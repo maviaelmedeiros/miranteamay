@@ -48,7 +48,7 @@
     .badge-money { background: var(--bg-soft); color: var(--primary); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
     .badge-rat { background: #e6f2ea; color: var(--forest); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
 
-    /* Linha do Tempo Cronológica Unificada (RDO + Acervo Fotográfico) */
+    /* Linha do Tempo Cronológica Unificada */
     .rdo-timeline {
       position: relative;
       padding-left: 24px;
@@ -86,14 +86,14 @@
     .rdo-photos img { width: 110px; height: 82px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; }
 
     .rdo-drawer {
-      margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);
+      margin-top: 14px; border-top: 1px dashed var(--border);
       background: var(--bg); border-radius: 12px; padding: 14px; cursor: default;
     }
     .drawer-section { margin-bottom: 14px; }
     .drawer-section:last-child { margin-bottom: 0; }
     .drawer-title {
       font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
-      color: var(--corten); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+      color: var(--corten); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
     .drawer-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
     .drawer-table th, .drawer-table td { padding: 8px 10px; border-bottom: 1px solid var(--bg-soft); text-align: left; }
@@ -107,6 +107,69 @@
     .view-switch-bar { display: inline-flex; background: var(--bg-soft); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
     .view-switch-btn { background: transparent; border: none; padding: 5px 10px; border-radius: 8px; font-size: 0.77rem; font-weight: 700; color: var(--muted); cursor: pointer; }
     .view-switch-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    /* Lightbox com Navegação Esquerda / Direita */
+    .lightbox-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #140e0a;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 260px;
+    }
+    .lightbox-stage img {
+      width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(34, 24, 18, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.15s;
+      z-index: 5;
+      user-select: none;
+    }
+    .lightbox-nav-btn:hover {
+      background: var(--corten);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .lightbox-nav-prev { left: 12px; }
+    .lightbox-nav-next { right: 12px; }
+    .lightbox-caption-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 4px 2px;
+      font-size: 0.84rem;
+      color: var(--primary);
+    }
+    .lightbox-counter {
+      background: var(--corten-soft);
+      color: var(--corten);
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
@@ -222,7 +285,7 @@
     <div class="card">
       <div class="card-header">
         <h2>Frentes de Execução (Orçado vs. Realizado, Rateio &amp; Checklist FVS)</h2>
-        <span style="font-size:0.78rem; color:var(--muted);">Clique na frente para abrir itens empregados e fotos cadastradas</span>
+        <span style="font-size:0.78rem; color:var(--muted);">Clique na frente para abrir itens empregados e fotos cronológicas</span>
       </div>
       <div id="lista-etapas"></div>
     </div>
@@ -308,7 +371,7 @@
       <div class="card-header">
         <div>
           <h2>Histórico Cronológico (RDO &amp; Fotos da Obra)</h2>
-          <span style="font-size:0.76rem; color:var(--muted);">Clique em qualquer item para expandir os itens empregados e todas as fotos cadastradas</span>
+          <span style="font-size:0.76rem; color:var(--muted);">Clique em qualquer item para expandir os itens empregados e todas as fotos cronológicas</span>
         </div>
         <input type="text" id="rdo-filtro" placeholder="Filtrar por etapa, equipe, data ou texto..." style="max-width:280px;" oninput="renderRDO()">
       </div>
@@ -537,14 +600,25 @@
   </div>
 </div>
 
-<!-- Modal Lightbox -->
+<!-- Modal Lightbox com Navegação Esquerda / Direita -->
 <div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:960px; padding:14px;">
+  <div class="modal-card" style="max-width:980px; padding:14px;">
     <div class="card-header" style="margin-bottom:10px;">
-      <h2 id="modal-foto-titulo">Registro Fotográfico</h2>
-      <button class="action-btn del-link" onclick="document.getElementById('modal-foto').classList.add('hidden')">Fechar ✕</button>
+      <h2 id="modal-foto-titulo" style="font-size:1rem;">Registro Fotográfico</h2>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="modal-foto-counter" class="lightbox-counter hidden"></span>
+        <button class="action-btn del-link" onclick="document.getElementById('modal-foto').classList.add('hidden')">Fechar ✕</button>
+      </div>
     </div>
-    <img id="modal-foto-img" src="" alt="Obra Mirante Amay" style="width:100%; border-radius:12px; display:block;">
+    <div class="lightbox-stage" id="lightbox-stage">
+      <button type="button" class="lightbox-nav-btn lightbox-nav-prev hidden" id="btn-lightbox-prev" title="Foto anterior (←)" onclick="navegarLightbox(-1)">◀</button>
+      <img id="modal-foto-img" src="" alt="Obra Mirante Amay">
+      <button type="button" class="lightbox-nav-btn lightbox-nav-next hidden" id="btn-lightbox-next" title="Próxima foto (→)" onclick="navegarLightbox(1)">▶</button>
+    </div>
+    <div class="lightbox-caption-bar" id="modal-foto-caption-bar">
+      <span id="modal-foto-legenda" style="font-weight:600; white-space:pre-line;"></span>
+      <a id="modal-foto-download" href="#" download="foto_obra.jpg" style="color:var(--corten); font-weight:700; text-decoration:none; font-size:0.8rem;">Baixar ⬇</a>
+    </div>
   </div>
 </div>
 
@@ -568,12 +642,220 @@
   const expandedTimelineKeys = new Set();
   const expandedEtapaIdxs = new Set();
 
-  function buildEtapaDossierHTML(db, etapaNome, dataPreferencial = null, rdoFotos = [], galFotosDia = null) {
+  /* ===== LIGHTBOX COM NAVEGAÇÃO LATERAL (ESQUERDA / DIREITA + TECLADO + SWIPE) ===== */
+  let lightboxItems = [];
+  let lightboxIndex = 0;
+
+  function renderLightboxCurrent() {
+    const item = lightboxItems[lightboxIndex];
+    if (!item) return;
+    const img = document.getElementById('modal-foto-img');
+    const titleEl = document.getElementById('modal-foto-titulo');
+    const legEl = document.getElementById('modal-foto-legenda');
+    const counterEl = document.getElementById('modal-foto-counter');
+    const prevBtn = document.getElementById('btn-lightbox-prev');
+    const nextBtn = document.getElementById('btn-lightbox-next');
+    const dlEl = document.getElementById('modal-foto-download');
+
+    img.classList.remove('hidden');
+    img.src = item.src;
+    if (dlEl) dlEl.href = item.src;
+    titleEl.innerText = item.titulo || 'Registro Fotográfico';
+    legEl.innerText = item.legenda || '';
+
+    const total = lightboxItems.length;
+    if (total > 1) {
+      counterEl.classList.remove('hidden');
+      counterEl.innerText = `${lightboxIndex + 1} / ${total}`;
+      prevBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+    } else {
+      counterEl.classList.add('hidden');
+      prevBtn.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+    }
+  }
+
+  function abrirLightboxLista(items, startIndex = 0) {
+    if (!items || !items.length) return;
+    lightboxItems = items;
+    lightboxIndex = Math.max(0, Math.min(items.length - 1, startIndex));
+    document.getElementById('modal-foto-caption-bar')?.classList.remove('hidden');
+    renderLightboxCurrent();
+    document.getElementById('modal-foto').classList.remove('hidden');
+  }
+
+  function navegarLightbox(delta) {
+    if (lightboxItems.length <= 1) return;
+    lightboxIndex = (lightboxIndex + delta + lightboxItems.length) % lightboxItems.length;
+    renderLightboxCurrent();
+  }
+
+  function abrirFotoModal(src, titulo, legenda = '') {
+    abrirLightboxLista([{ src, titulo, legenda }], 0);
+  }
+
+  function getChronologicalPhotoListForEtapa(db, etapaNome = null) {
+    const items = [];
+    const rdos = (db.rdo || [])
+      .filter(r => !etapaNome || r.frente === etapaNome)
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    rdos.forEach(r => {
+      (r.fotos || []).forEach((src, i) => {
+        items.push({
+          id: `rdo_${r.id}_${i}`,
+          data: r.data || '',
+          src,
+          titulo: `${r.frente}${r.data ? ' • ' + formatDate(r.data) : ''} (RDO)`,
+          legenda: r.atividades || ''
+        });
+      });
+    });
+
+    const gals = (db.galeriaEtapas || [])
+      .filter(g => !etapaNome || g.etapa === etapaNome)
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    gals.forEach(g => {
+      items.push({
+        id: `gal_${g.id}`,
+        data: g.data || '',
+        src: g.src,
+        titulo: `${g.etapa}${g.data ? ' • ' + formatDate(g.data) : ''}`,
+        legenda: g.legenda || 'Registro fotográfico'
+      });
+    });
+
+    return items.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  }
+
+  function abrirFotoCronologicaPorChave(etapaNome, targetKey) {
+    const db = loadDB();
+    const lista = getChronologicalPhotoListForEtapa(db, etapaNome);
+    const idx = lista.findIndex(x => x.id === targetKey);
+    abrirLightboxLista(lista, idx >= 0 ? idx : 0);
+  }
+
+  function abrirFotoGaleriaModal(id) {
+    const db = loadDB();
+    const g = (db.galeriaEtapas || []).find(x => String(x.id) === String(id));
+    if (!g) return;
+    const lista = getChronologicalPhotoListForEtapa(db, g.etapa);
+    const idx = lista.findIndex(x => x.id === `gal_${g.id}`);
+    abrirLightboxLista(lista, idx >= 0 ? idx : 0);
+  }
+
+  // Navegação por teclado (setas esquerda/direita e ESC)
+  document.addEventListener('keydown', (ev) => {
+    const modal = document.getElementById('modal-foto');
+    if (!modal || modal.classList.contains('hidden')) return;
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); navegarLightbox(1); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); navegarLightbox(-1); }
+    else if (ev.key === 'Escape') { modal.classList.add('hidden'); }
+  });
+
+  // Navegação por deslize (touch swipe) no celular
+  (function initLightboxSwipe() {
+    let startX = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (e.target && e.target.closest('#lightbox-stage')) {
+        startX = e.changedTouches[0].screenX;
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (e.target && e.target.closest('#lightbox-stage')) {
+        const diff = e.changedTouches[0].screenX - startX;
+        if (Math.abs(diff) > 45) navegarLightbox(diff < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
+
+  /* ===== BLOCO CRONOLÓGICO DE FOTOS & DOSSIÊ DA ETAPA (USADO EM ETAPAS/FVS, RDO E GALERIA) ===== */
+  function buildChronologicalPhotosHTML(db, etapaNome, galListaFiltrada = null, rdoListaFiltrada = null) {
+    const grupos = new Map();
+
+    const rdosSource = Array.isArray(rdoListaFiltrada)
+      ? rdoListaFiltrada
+      : (db.rdo || []).filter(r => r.frente === etapaNome);
+
+    rdosSource.forEach(r => {
+      if (!r.fotos || !r.fotos.length) return;
+      const d = r.data || '0000-00-00';
+      if (!grupos.has(d)) grupos.set(d, { data: d, rdoFotos: [], galFotos: [] });
+      r.fotos.forEach((src, idx) => {
+        grupos.get(d).rdoFotos.push({
+          key: `rdo_${r.id}_${idx}`,
+          src,
+          legenda: r.atividades || 'Registro fotográfico do turno (RDO)'
+        });
+      });
+    });
+
+    const galSource = Array.isArray(galListaFiltrada)
+      ? galListaFiltrada
+      : (db.galeriaEtapas || []).filter(g => g.etapa === etapaNome);
+
+    galSource.forEach(g => {
+      const d = g.data || '0000-00-00';
+      if (!grupos.has(d)) grupos.set(d, { data: d, rdoFotos: [], galFotos: [] });
+      grupos.get(d).galFotos.push(g);
+    });
+
+    const gruposOrdenados = Array.from(grupos.values()).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    if (!gruposOrdenados.length) {
+      return `<div style="font-size:0.8rem; color:var(--muted); padding:8px 10px; background:#fff; border:1px dashed var(--border); border-radius:10px;">Nenhuma foto cronológica cadastrada nesta frente ainda.</div>`;
+    }
+
+    const etEsc = etapaNome.replace(/'/g, "\\'");
+
+    return `
+      <div class="rdo-timeline" style="margin-top:8px;">
+        ${gruposOrdenados.map(grp => {
+          const totalDia = grp.rdoFotos.length + grp.galFotos.length;
+          const dataFmt = grp.data !== '0000-00-00' ? formatDate(grp.data) : 'Sem data';
+          return `
+            <div class="rdo-card" style="cursor:default; margin-bottom:10px; padding:12px 14px;">
+              <div class="rdo-head" style="margin-bottom:8px; padding-bottom:6px;">
+                <strong style="color:var(--primary); font-size:0.86rem;">📅 ${dataFmt} • ${etapaNome}</strong>
+                <span style="font-size:0.74rem; color:var(--muted);">${totalDia} foto(s)</span>
+              </div>
+              <div class="obra-gallery-grid">
+                ${grp.rdoFotos.map(rf => `
+                  <div class="obra-photo-card">
+                    <img src="${rf.src}" onclick="event.stopPropagation(); abrirFotoCronologicaPorChave('${etEsc}', '${rf.key}')">
+                    <div class="obra-photo-meta">
+                      <div>
+                        <div style="font-size:0.72rem; font-weight:700; color:var(--forest);">📋 Foto do Diário (RDO)</div>
+                        <strong style="display:block; color:var(--primary); font-size:0.81rem; white-space:pre-line;">${rf.legenda}</strong>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+                ${grp.galFotos.map(g => `
+                  <div class="obra-photo-card">
+                    <img src="${g.src}" onclick="event.stopPropagation(); abrirFotoCronologicaPorChave('${etEsc}', 'gal_${g.id}')">
+                    <div class="obra-photo-meta">
+                      <strong style="display:block; color:var(--primary); font-size:0.81rem; white-space:pre-line;">${g.legenda || 'Registro fotográfico'}</strong>
+                      <div class="admin-only" style="margin-top:6px; display:flex; gap:8px;">
+                        <button type="button" class="action-btn edit-link" style="padding:0;" onclick="event.stopPropagation(); editarFotoGaleria(${g.id})">✏️ Editar</button>
+                        <button type="button" class="action-btn del-link" style="padding:0;" onclick="event.stopPropagation(); removerFotoGaleria(${g.id})">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function buildEtapaDossierHTML(db, etapaNome, dataPreferencial = null) {
     const comprasEtapa = (db.compras || []).filter(c => c.etapa === etapaNome);
     const totalCompras = comprasEtapa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
-    const galLista = Array.isArray(galFotosDia)
-      ? galFotosDia
-      : (db.galeriaEtapas || []).filter(g => g.etapa === etapaNome);
+    const totalFotosEtapa = getChronologicalPhotoListForEtapa(db, etapaNome).length;
 
     const itensHtml = comprasEtapa.length ? `
       <div class="table-wrap">
@@ -613,35 +895,6 @@
       </div>
     ` : `<div style="font-size:0.8rem; color:var(--muted); padding:8px 10px; background:#fff; border:1px dashed var(--border); border-radius:10px;">Nenhum item ou serviço lançado nesta frente ainda.</div>`;
 
-    const rdoFotosCards = (rdoFotos || []).map((src, idx) => `
-      <div class="obra-photo-card">
-        <img src="${src}" onclick="event.stopPropagation(); abrirFotoModal('${src}', '${etapaNome.replace(/'/g, "\\'")} • Foto do RDO #${idx + 1}')">
-        <div class="obra-photo-meta">
-          <div style="font-size:0.72rem; font-weight:700; color:var(--forest);">📋 Foto anexada no RDO</div>
-          <strong style="display:block; color:var(--primary); font-size:0.81rem;">${etapaNome}</strong>
-        </div>
-      </div>
-    `).join('');
-
-    const galFotosCards = galLista.map(g => `
-      <div class="obra-photo-card">
-        <img src="${g.src}" onclick="event.stopPropagation(); abrirFotoGaleriaModal(${g.id})">
-        <div class="obra-photo-meta">
-          <div style="font-size:0.72rem; font-weight:700; color:var(--corten);">📅 ${g.data ? formatDate(g.data) : 'Sem data'}</div>
-          <strong style="display:block; color:var(--primary); font-size:0.81rem; white-space:pre-line;">${g.legenda || 'Registro fotográfico'}</strong>
-          <div class="admin-only" style="margin-top:6px; display:flex; gap:8px;">
-            <button type="button" class="action-btn edit-link" style="padding:0;" onclick="event.stopPropagation(); editarFotoGaleria(${g.id})">✏️ Editar</button>
-            <button type="button" class="action-btn del-link" style="padding:0;" onclick="event.stopPropagation(); removerFotoGaleria(${g.id})">Excluir</button>
-          </div>
-        </div>
-      </div>
-    `).join('');
-
-    const totalFotos = (rdoFotos ? rdoFotos.length : 0) + galLista.length;
-    const fotosHtml = totalFotos > 0
-      ? `<div class="obra-gallery-grid">${rdoFotosCards}${galFotosCards}</div>`
-      : `<div style="font-size:0.8rem; color:var(--muted); padding:8px 10px; background:#fff; border:1px dashed var(--border); border-radius:10px;">Nenhuma foto cadastrada neste registro ainda.</div>`;
-
     return `
       <div class="rdo-drawer" onclick="event.stopPropagation()">
         <div class="drawer-section">
@@ -653,10 +906,10 @@
         </div>
         <div class="drawer-section">
           <div class="drawer-title">
-            <span>📷 Fotos Cadastradas (${totalFotos})</span>
+            <span>📷 Cronologia Fotográfica da Frente (${totalFotosEtapa})</span>
             <button type="button" class="action-btn admin-only" style="color:var(--water); padding:0;" onclick="event.stopPropagation(); atalhoFotosNaEtapa('${etapaNome.replace(/'/g, "\\'")}', '${dataPreferencial || ''}')">+ Adicionar Fotos</button>
           </div>
-          ${fotosHtml}
+          ${buildChronologicalPhotosHTML(db, etapaNome)}
         </div>
       </div>
     `;
@@ -763,12 +1016,6 @@
     document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.remove('hidden');
     if (btn) btn.classList.add('active');
-  }
-
-  function abrirFotoModal(src, titulo) {
-    document.getElementById('modal-foto-img').src = src;
-    document.getElementById('modal-foto-titulo').innerText = titulo;
-    document.getElementById('modal-foto').classList.remove('hidden');
   }
 
   function populateSelects(db) {
@@ -893,7 +1140,7 @@
     el.innerHTML = db.etapas.map((e, idx) => {
       const comprasEtapa = db.compras.filter(c => c.etapa === e.nome);
       const gastoEtapa = comprasEtapa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
-      const fotosEtapaCount = (db.galeriaEtapas || []).filter(g => g.etapa === e.nome).length;
+      const fotosEtapaCount = getChronologicalPhotoListForEtapa(db, e.nome).length;
       const chkTotal = (e.checklist || []).length;
       const chkDone = (e.checklist || []).filter(c => c.ok).length;
       const isExpanded = expandedEtapaIdxs.has(idx);
@@ -987,7 +1234,7 @@
     if (saveDB(db)) renderAllObras();
   }
 
-  /* ===== CHECKLIST FVS ===== */
+  /* ===== CHECKLIST FVS + CRONOLOGIA DE FOTOS DA ETAPA ===== */
   function abrirModalFVS(idx) {
     activeFVSEtapaIdx = idx;
     const db = loadDB();
@@ -995,7 +1242,7 @@
     if (!et) return;
     document.getElementById('fvs-titulo').innerText = `☑️ Checklist de Qualidade (FVS) • ${et.nome}`;
     const list = et.checklist || [];
-    document.getElementById('fvs-lista').innerHTML = list.length
+    const checklistHtml = list.length
       ? list.map((item, i) => `
           <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:${item.ok ? '#e6f2ea' : '#fff'};">
             <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:var(--text);">
@@ -1005,7 +1252,19 @@
             <button class="action-btn del-link admin-only" onclick="removerItemFVS(${i})">✕</button>
           </div>
         `).join('')
-      : '<div class="empty-state">Nenhum item de verificação cadastrado nesta etapa.</div>';
+      : '<div class="empty-state" style="margin-bottom:12px;">Nenhum item de verificação cadastrado nesta etapa.</div>';
+
+    const totalFotosEtapa = getChronologicalPhotoListForEtapa(db, et.nome).length;
+    document.getElementById('fvs-lista').innerHTML = `
+      ${checklistHtml}
+      <div class="rdo-drawer" style="margin-top:14px;">
+        <div class="drawer-title">
+          <span>📷 Cronologia Fotográfica desta Etapa (${totalFotosEtapa})</span>
+          <button type="button" class="action-btn admin-only" style="color:var(--water); padding:0;" onclick="document.getElementById('modal-fvs').classList.add('hidden'); atalhoFotosNaEtapa('${et.nome.replace(/'/g, "\\'")}')">+ Adicionar Fotos</button>
+        </div>
+        ${buildChronologicalPhotosHTML(db, et.nome)}
+      </div>
+    `;
     document.getElementById('modal-fvs').classList.remove('hidden');
   }
 
@@ -1176,7 +1435,6 @@
     const db = loadDB();
     const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
 
-    // Unifica db.rdo + db.galeriaEtapas em uma linha do tempo cronológica por (Data + Etapa)
     const mapaNos = new Map();
 
     (db.rdo || []).forEach(r => {
@@ -1219,13 +1477,14 @@
       const isExpanded = expandedTimelineKeys.has(no.chave);
       const dataFmt = no.data && no.data !== '0000-00-00' ? formatDate(no.data) : 'Sem data';
       const qtdItensEtapa = (db.compras || []).filter(c => c.etapa === no.etapa).length;
-      const rdoFotosAll = no.rdos.flatMap(r => r.fotos || []);
+      const rdoFotosAll = no.rdos.flatMap(r => (r.fotos || []).map((src, idx) => ({ key: `rdo_${r.id}_${idx}`, src })));
       const totalFotosNo = rdoFotosAll.length + no.fotosGaleria.length;
+      const etEsc = no.etapa.replace(/'/g, "\\'");
 
       const thumbsHtml = !isExpanded && totalFotosNo > 0 ? `
         <div class="rdo-photos" onclick="event.stopPropagation()">
-          ${rdoFotosAll.map((src, idx) => `<img src="${src}" onclick="abrirFotoModal('${src}', '${no.etapa.replace(/'/g, "\\'")} • Foto RDO #${idx + 1}')">`).join('')}
-          ${no.fotosGaleria.map(g => `<img src="${g.src}" title="${(g.legenda || '').replace(/"/g, '&quot;')}" onclick="abrirFotoGaleriaModal(${g.id})">`).join('')}
+          ${rdoFotosAll.map(rf => `<img src="${rf.src}" onclick="abrirFotoCronologicaPorChave('${etEsc}', '${rf.key}')">`).join('')}
+          ${no.fotosGaleria.map(g => `<img src="${g.src}" title="${(g.legenda || '').replace(/"/g, '&quot;')}" onclick="abrirFotoCronologicaPorChave('${etEsc}', 'gal_${g.id}')">`).join('')}
         </div>
       ` : '';
 
@@ -1268,14 +1527,14 @@
               </div>
             </div>
             <div style="display:flex; gap:8px;" onclick="event.stopPropagation()">
-              <button class="action-btn" style="color:var(--water);" onclick="atalhoFotosNaEtapa('${no.etapa.replace(/'/g, "\\'")}', '${no.data !== '0000-00-00' ? no.data : ''}')">📷 + Fotos</button>
-              <button class="action-btn" style="color:var(--corten);" onclick="atalhoCompraNaEtapa('${no.etapa.replace(/'/g, "\\'")}', '${no.data !== '0000-00-00' ? no.data : ''}')">📦 + Produto/Serviço</button>
+              <button class="action-btn" style="color:var(--water);" onclick="atalhoFotosNaEtapa('${etEsc}', '${no.data !== '0000-00-00' ? no.data : ''}')">📷 + Fotos</button>
+              <button class="action-btn" style="color:var(--corten);" onclick="atalhoCompraNaEtapa('${etEsc}', '${no.data !== '0000-00-00' ? no.data : ''}')">📦 + Produto/Serviço</button>
             </div>
           </div>
           ${rdosDetalhesHtml}
           ${resumoSemRdoHtml}
           ${thumbsHtml}
-          ${isExpanded ? buildEtapaDossierHTML(db, no.etapa, no.data !== '0000-00-00' ? no.data : '', rdoFotosAll, no.fotosGaleria) : ''}
+          ${isExpanded ? buildEtapaDossierHTML(db, no.etapa, no.data !== '0000-00-00' ? no.data : '') : ''}
         </div>
       `;
     }).join('')}</div>`;
@@ -1324,36 +1583,13 @@
     if (!c) return;
     const fotos = getCompraFotosArray(c);
     if (!fotos.length) return;
-    document.getElementById('modal-foto-titulo').innerText = `Comprovantes (${fotos.length}) • ${c.item}`;
-    const container = document.getElementById('modal-foto-img').parentElement;
-    let gal = document.getElementById('modal-multi-fotos-wrap');
-    if (!gal) {
-      gal = document.createElement('div');
-      gal.id = 'modal-multi-fotos-wrap';
-      gal.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;';
-      container.appendChild(gal);
-    }
-    document.getElementById('modal-foto-img').classList.add('hidden');
-    gal.classList.remove('hidden');
-    gal.innerHTML = fotos.map((src, idx) => `
-      <div style="border:1px solid var(--border); border-radius:12px; overflow:hidden; background:#fff;">
-        <img src="${src}" alt="Comprovante ${idx + 1}" style="width:100%; display:block;">
-        <div style="padding:6px 10px; font-size:0.76rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center;">
-          <span>Foto ${idx + 1} de ${fotos.length}</span>
-          <a href="${src}" download="comprovante_${idx + 1}.jpg" style="color:var(--corten); font-weight:700; text-decoration:none;">Baixar ⬇</a>
-        </div>
-      </div>
-    `).join('');
-    document.getElementById('modal-foto').classList.remove('hidden');
+    const items = fotos.map((src, idx) => ({
+      src,
+      titulo: `Comprovante (${idx + 1}/${fotos.length}) • ${c.item}`,
+      legenda: `${c.etapa}${c.data ? ' • ' + formatDate(c.data) : ''}${c.forn ? ' • ' + c.forn : ''}`
+    }));
+    abrirLightboxLista(items, 0);
   }
-
-  const _origAbrirFotoModal = abrirFotoModal;
-  abrirFotoModal = function(src, titulo) {
-    const gal = document.getElementById('modal-multi-fotos-wrap');
-    if (gal) gal.classList.add('hidden');
-    document.getElementById('modal-foto-img').classList.remove('hidden');
-    _origAbrirFotoModal(src, titulo);
-  };
 
   function removerFotoDeCompraEmEdicao(compraId, fotoIdx) {
     const db = loadDB();
@@ -1759,7 +1995,7 @@
               <td>
                 <strong>${p.desc}</strong>
                 <div style="font-size:0.74rem;color:var(--muted)">${p.etapa}</div>
-                ${p.foto ? `<button class="action-btn" style="color:var(--water);padding:0;font-size:0.74rem;" onclick="abrirFotoModal('${p.foto}', '${p.desc}')">📷 Ver Foto</button>` : ''}
+                ${p.foto ? `<button class="action-btn" style="color:var(--water);padding:0;font-size:0.74rem;" onclick="abrirFotoModal('${p.foto}', '${p.desc.replace(/'/g, "\\'")}', '${p.etapa.replace(/'/g, "\\'")}')">📷 Ver Foto</button>` : ''}
               </td>
               <td>${p.resp || '—'} ${p.prazo ? `• até ${formatDate(p.prazo)}` : ''}</td>
               <td class="admin-only">
@@ -1893,15 +2129,12 @@
     const novaData = prompt('Data (AAAA-MM-DD):', g.data || '');
     g.legenda = novaObs.trim();
     if (novaData !== null && novaData.trim()) g.data = novaData.trim();
-    if (saveDB(db)) renderAllObras();
-  }
-
-  function abrirFotoGaleriaModal(id) {
-    const db = loadDB();
-    const g = (db.galeriaEtapas || []).find(x => String(x.id) === String(id));
-    if (!g) return;
-    const titulo = `${g.etapa}${g.data ? ' • ' + formatDate(g.data) : ''}${g.legenda ? ' — ' + g.legenda : ''}`;
-    abrirFotoModal(g.src, titulo);
+    if (saveDB(db)) {
+      renderAllObras();
+      if (activeFVSEtapaIdx !== null && !document.getElementById('modal-fvs').classList.contains('hidden')) {
+        abrirModalFVS(activeFVSEtapaIdx);
+      }
+    }
   }
 
   function renderGaleria(db) {
@@ -1978,9 +2211,10 @@
     const db = loadDB();
     db.galeriaEtapas = db.galeriaEtapas.filter(g => g.id !== id);
     if (saveDB(db)) {
-      renderGaleria(db);
-      renderRDO();
-      renderEtapas(db);
+      renderAllObras();
+      if (activeFVSEtapaIdx !== null && !document.getElementById('modal-fvs').classList.contains('hidden')) {
+        abrirModalFVS(activeFVSEtapaIdx);
+      }
     }
   }
 
