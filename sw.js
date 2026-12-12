@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mirante-amay-multipage-v33';
+const CACHE_NAME = 'mirante-amay-multipage-v36';
 const ASSETS = [
   '/',
   '/index.html',
