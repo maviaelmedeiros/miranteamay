@@ -48,9 +48,36 @@
     .badge-money { background: var(--bg-soft); color: var(--primary); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
     .badge-rat { background: #e6f2ea; color: var(--forest); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
 
+    /* Linha do Tempo Cronológica Unificada (RDO + Fotos Cronológicas) */
+    .rdo-timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+    .rdo-timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+    }
     .rdo-card {
+      position: relative;
       background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px;
       cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .rdo-card::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 20px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--corten);
+      border: 3px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--corten);
     }
     .rdo-card:hover { border-color: var(--corten); box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
     .rdo-card.expanded { border-color: var(--corten); }
@@ -197,7 +224,7 @@
     </div>
   </div>
 
-  <!-- ABA 2: DIÁRIO DE OBRA (RDO) PROFISSIONAL -->
+  <!-- ABA 2: DIÁRIO DE OBRA (RDO) PROFISSIONAL + LINHA DO TEMPO CRONOLÓGICA -->
   <div id="tab-rdo" class="obra-tab-panel hidden">
     <div class="card admin-only" style="margin-bottom:20px;">
       <div class="card-header">
@@ -276,10 +303,10 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2>Histórico Cronológico (RDO)</h2>
-          <span style="font-size:0.76rem; color:var(--muted);">Clique em qualquer registro para expandir os itens empregados e fotos cadastradas</span>
+          <h2>Histórico Cronológico (RDO &amp; Fotos da Obra)</h2>
+          <span style="font-size:0.76rem; color:var(--muted);">Clique em qualquer item para expandir os itens empregados e todas as fotos cadastradas</span>
         </div>
-        <input type="text" id="rdo-filtro" placeholder="Filtrar por etapa, equipe, clima ou texto..." style="max-width:280px;" oninput="renderRDO()">
+        <input type="text" id="rdo-filtro" placeholder="Filtrar por etapa, equipe, data ou texto..." style="max-width:280px;" oninput="renderRDO()">
       </div>
       <div id="lista-rdo"></div>
     </div>
@@ -529,13 +556,15 @@
 <script src="app.js"></script>
 <script>
   let activeFVSEtapaIdx = null;
-  const expandedRDOIds = new Set();
+  const expandedTimelineKeys = new Set();
   const expandedEtapaIdxs = new Set();
 
-  function buildEtapaDossierHTML(db, etapaNome, rdoData = null, rdoFotos = []) {
+  function buildEtapaDossierHTML(db, etapaNome, dataPreferencial = null, rdoFotos = [], galFotosDia = null) {
     const comprasEtapa = (db.compras || []).filter(c => c.etapa === etapaNome);
     const totalCompras = comprasEtapa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
-    const galEtapa = (db.galeriaEtapas || []).filter(g => g.etapa === etapaNome);
+    const galLista = Array.isArray(galFotosDia)
+      ? galFotosDia
+      : (db.galeriaEtapas || []).filter(g => g.etapa === etapaNome);
 
     const itensHtml = comprasEtapa.length ? `
       <div class="table-wrap">
@@ -585,7 +614,7 @@
       </div>
     `).join('');
 
-    const galFotosCards = galEtapa.map(g => `
+    const galFotosCards = galLista.map(g => `
       <div class="obra-photo-card">
         <img src="${g.src}" onclick="event.stopPropagation(); abrirFotoGaleriaModal(${g.id})">
         <div class="obra-photo-meta">
@@ -599,24 +628,24 @@
       </div>
     `).join('');
 
-    const totalFotos = (rdoFotos ? rdoFotos.length : 0) + galEtapa.length;
+    const totalFotos = (rdoFotos ? rdoFotos.length : 0) + galLista.length;
     const fotosHtml = totalFotos > 0
       ? `<div class="obra-gallery-grid">${rdoFotosCards}${galFotosCards}</div>`
-      : `<div style="font-size:0.8rem; color:var(--muted); padding:8px 10px; background:#fff; border:1px dashed var(--border); border-radius:10px;">Nenhuma foto cadastrada nesta frente ainda.</div>`;
+      : `<div style="font-size:0.8rem; color:var(--muted); padding:8px 10px; background:#fff; border:1px dashed var(--border); border-radius:10px;">Nenhuma foto cadastrada neste registro ainda.</div>`;
 
     return `
       <div class="rdo-drawer" onclick="event.stopPropagation()">
         <div class="drawer-section">
           <div class="drawer-title">
-            <span>🧱 Itens &amp; Serviços Empregados (${comprasEtapa.length} • Total: ${fmtBRL(totalCompras)})</span>
-            <button type="button" class="action-btn admin-only" style="color:var(--corten); padding:0;" onclick="event.stopPropagation(); atalhoCompraNaEtapa('${etapaNome.replace(/'/g, "\\'")}', '${rdoData || ''}')">+ Lançar Item</button>
+            <span>🧱 Itens &amp; Serviços Empregados na Frente (${comprasEtapa.length} • Total: ${fmtBRL(totalCompras)})</span>
+            <button type="button" class="action-btn admin-only" style="color:var(--corten); padding:0;" onclick="event.stopPropagation(); atalhoCompraNaEtapa('${etapaNome.replace(/'/g, "\\'")}', '${dataPreferencial || ''}')">+ Lançar Item</button>
           </div>
           ${itensHtml}
         </div>
         <div class="drawer-section">
           <div class="drawer-title">
-            <span>📷 Fotos Cadastradas na Frente (${totalFotos})</span>
-            <button type="button" class="action-btn admin-only" style="color:var(--water); padding:0;" onclick="event.stopPropagation(); atalhoFotosNaEtapa('${etapaNome.replace(/'/g, "\\'")}', '${rdoData || ''}')">+ Adicionar Fotos</button>
+            <span>📷 Fotos Cadastradas (${totalFotos})</span>
+            <button type="button" class="action-btn admin-only" style="color:var(--water); padding:0;" onclick="event.stopPropagation(); atalhoFotosNaEtapa('${etapaNome.replace(/'/g, "\\'")}', '${dataPreferencial || ''}')">+ Adicionar Fotos</button>
           </div>
           ${fotosHtml}
         </div>
@@ -833,7 +862,7 @@
       <div class="kpi-box"><span>Avanço Físico Médio</span><strong>${avancoMedio}%</strong><small>${db.etapas.length} etapa(s) ativa(s)</small></div>
       <div class="kpi-box"><span>Orçamento Previsto</span><strong>${fmtBRL(totalOrcado)}</strong><small>Utilizado: ${pctOrc}%</small></div>
       <div class="kpi-box"><span>Investimento Realizado</span><strong style="color:var(--corten)">${fmtBRL(totalGasto)}</strong><small>${db.compras.length} lançamento(s)</small></div>
-      <div class="kpi-box"><span>Pendências em Aberto</span><strong style="color:${abertas > 0 ? 'var(--danger)' : 'var(--forest)'}">${abertas}</strong><small>${db.rdo.length} RDO(s) registrado(s)</small></div>
+      <div class="kpi-box"><span>Pendências em Aberto</span><strong style="color:${abertas > 0 ? 'var(--danger)' : 'var(--forest)'}">${abertas}</strong><small>${db.rdo.length} RDO(s) • ${(db.galeriaEtapas || []).length} foto(s)</small></div>
     `;
   }
 
@@ -1002,7 +1031,7 @@
     if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
   }
 
-  /* ===== RDO COMPLETO + DUPLICAR + IMPRIMIR PDF + EXPANDIR ITENS E FOTOS ===== */
+  /* ===== RDO COMPLETO + LINHA DO TEMPO CRONOLÓGICA (RDO + FOTOS DO ACERVO) ===== */
   function duplicarUltimoRDO() {
     const db = loadDB();
     if (!db.rdo.length) return alert('Não há RDO anterior para duplicar.');
@@ -1128,61 +1157,120 @@
     win.document.close();
   }
 
-  function toggleRDODrawer(id) {
-    const key = String(id);
-    if (expandedRDOIds.has(key)) expandedRDOIds.delete(key);
-    else expandedRDOIds.add(key);
+  function toggleTimelineDrawer(chave) {
+    if (expandedTimelineKeys.has(chave)) expandedTimelineKeys.delete(chave);
+    else expandedTimelineKeys.add(chave);
     renderRDO();
   }
 
   function renderRDO() {
     const db = loadDB();
     const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
-    const list = db.rdo.filter(r =>
-      !q ||
-      (r.frente || '').toLowerCase().includes(q) ||
-      (r.equipe || '').toLowerCase().includes(q) ||
-      (r.atividades || '').toLowerCase().includes(q) ||
-      (r.clima || '').toLowerCase().includes(q)
-    );
+
+    // Unifica db.rdo + db.galeriaEtapas em uma linha do tempo cronológica por (Data + Etapa)
+    const mapaNos = new Map();
+
+    (db.rdo || []).forEach(r => {
+      const dataKey = r.data || '0000-00-00';
+      const etapaKey = r.frente || 'Geral / Infraestrutura';
+      const chave = `${dataKey}__${etapaKey}`;
+      if (!mapaNos.has(chave)) {
+        mapaNos.set(chave, { chave, data: dataKey, etapa: etapaKey, rdos: [], fotosGaleria: [] });
+      }
+      mapaNos.get(chave).rdos.push(r);
+    });
+
+    (db.galeriaEtapas || []).forEach(g => {
+      const dataKey = g.data || '0000-00-00';
+      const etapaKey = g.etapa || 'Geral / Infraestrutura';
+      const chave = `${dataKey}__${etapaKey}`;
+      if (!mapaNos.has(chave)) {
+        mapaNos.set(chave, { chave, data: dataKey, etapa: etapaKey, rdos: [], fotosGaleria: [] });
+      }
+      mapaNos.get(chave).fotosGaleria.push(g);
+    });
+
+    const listaCronologica = Array.from(mapaNos.values())
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''))
+      .filter(no => {
+        if (!q) return true;
+        const dataFmt = no.data && no.data !== '0000-00-00' ? formatDate(no.data) : '';
+        const txtRdo = no.rdos.map(r => `${r.frente} ${r.equipe} ${r.atividades} ${r.clima} ${r.equipamentos} ${r.materiaisUsados}`).join(' ');
+        const txtGal = no.fotosGaleria.map(g => `${g.legenda || ''} ${g.etapa || ''}`).join(' ');
+        return `${dataFmt} ${no.data} ${no.etapa} ${txtRdo} ${txtGal}`.toLowerCase().includes(q);
+      });
 
     const el = document.getElementById('lista-rdo');
-    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro no RDO.</div>'; return; }
+    if (!listaCronologica.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum registro no RDO ou acervo fotográfico.</div>';
+      return;
+    }
 
-    el.innerHTML = list.map(r => {
-      const isExpanded = expandedRDOIds.has(String(r.id));
-      const qtdItensEtapa = (db.compras || []).filter(c => c.etapa === r.frente).length;
-      const qtdFotosGal = (db.galeriaEtapas || []).filter(g => g.etapa === r.frente).length;
-      const totalFotos = (r.fotos ? r.fotos.length : 0) + qtdFotosGal;
+    el.innerHTML = `<div class="rdo-timeline">${listaCronologica.map(no => {
+      const isExpanded = expandedTimelineKeys.has(no.chave);
+      const dataFmt = no.data && no.data !== '0000-00-00' ? formatDate(no.data) : 'Sem data';
+      const qtdItensEtapa = (db.compras || []).filter(c => c.etapa === no.etapa).length;
+      const rdoFotosAll = no.rdos.flatMap(r => r.fotos || []);
+      const totalFotosNo = rdoFotosAll.length + no.fotosGaleria.length;
 
-      return `
-        <div class="rdo-card ${isExpanded ? 'expanded' : ''}" onclick="toggleRDODrawer(${r.id})">
-          <div class="rdo-head">
-            <div>
-              <strong style="color:var(--primary); font-size:0.95rem;">${isExpanded ? '▾' : '▸'} ${r.frente}</strong>
-              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
-                📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h ${r.clima ? `• ${r.clima}` : ''} ${r.equipe ? `• 👷 ${r.equipe}` : ''}
-                ${(r.lat && r.lon) ? ` • <a href="https://maps.google.com/?q=${r.lat},${r.lon}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--corten);font-weight:700;text-decoration:none;">GPS ↗</a>` : ''}
-                • <span style="color:var(--corten); font-weight:700;">🧱 ${qtdItensEtapa} item(ns) • 📷 ${totalFotos} foto(s)</span>
-              </div>
+      // Miniaturas visíveis antes de expandir
+      const thumbsHtml = !isExpanded && totalFotosNo > 0 ? `
+        <div class="rdo-photos" onclick="event.stopPropagation()">
+          ${rdoFotosAll.map((src, idx) => `<img src="${src}" onclick="abrirFotoModal('${src}', '${no.etapa.replace(/'/g, "\\'")} • Foto RDO #${idx + 1}')">`).join('')}
+          ${no.fotosGaleria.map(g => `<img src="${g.src}" title="${(g.legenda || '').replace(/"/g, '&quot;')}" onclick="abrirFotoGaleriaModal(${g.id})">`).join('')}
+        </div>
+      ` : '';
+
+      const rdosDetalhesHtml = no.rdos.map(r => `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <div style="font-size:0.78rem; color:var(--muted);">
+              ⏱️ ${r.horas || 0}h ${r.clima ? `• ${r.clima}` : ''} ${r.equipe ? `• 👷 ${r.equipe}` : ''}
+              ${(r.lat && r.lon) ? ` • <a href="https://maps.google.com/?q=${r.lat},${r.lon}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--corten);font-weight:700;text-decoration:none;">GPS ↗</a>` : ''}
             </div>
             <div style="display:flex; gap:8px;" onclick="event.stopPropagation()">
-              <button class="action-btn" style="color:var(--corten);" onclick="atalhoCompraNaEtapa('${r.frente.replace(/'/g, "\\'")}', '${r.data}')">📦 + Produto/Serviço</button>
               <button class="action-btn" style="color:var(--primary);" onclick="imprimirRDOPDF(${r.id})">🖨️ PDF</button>
-              <button class="action-btn edit-link admin-only" onclick="editarRDO(${r.id})">✏️ Editar</button>
+              <button class="action-btn edit-link admin-only" onclick="editarRDO(${r.id})">✏️ Editar RDO</button>
               <button class="action-btn del-link admin-only" onclick="removerRDO(${r.id})">✕</button>
             </div>
           </div>
-          <p style="margin:0 0 8px; font-size:0.88rem;">${r.atividades}</p>
+          <p style="margin:0 0 6px; font-size:0.88rem;">${r.atividades}</p>
           ${r.equipamentos ? `<div style="font-size:0.79rem; color:var(--primary);"><strong>🚜 Equipamentos:</strong> ${r.equipamentos}</div>` : ''}
           ${r.materiaisUsados ? `<div style="font-size:0.79rem; color:var(--primary);"><strong>🧱 Materiais usados:</strong> ${r.materiaisUsados}</div>` : ''}
           ${r.proximo ? `<div style="font-size:0.79rem; color:var(--forest);"><strong>Próximo passo:</strong> ${r.proximo}</div>` : ''}
           ${r.problemas ? `<div style="font-size:0.79rem; color:var(--corten);"><strong>Ocorrências:</strong> ${r.problemas}</div>` : ''}
-          ${(!isExpanded && r.fotos && r.fotos.length) ? `<div class="rdo-photos" onclick="event.stopPropagation()">${r.fotos.map(src => `<img src="${src}" onclick="abrirFotoModal('${src}', '${r.frente.replace(/'/g, "\\'")}')">`).join('')}</div>` : ''}
-          ${isExpanded ? buildEtapaDossierHTML(db, r.frente, r.data, r.fotos || []) : ''}
+        </div>
+      `).join('');
+
+      const resumoSemRdoHtml = (!no.rdos.length && no.fotosGaleria.length) ? `
+        <p style="margin:0 0 6px; font-size:0.86rem; color:var(--text);">
+          ${no.fotosGaleria[0].legenda || 'Registro fotográfico cronológico da etapa.'}
+        </p>
+      ` : '';
+
+      return `
+        <div class="rdo-card ${isExpanded ? 'expanded' : ''}" onclick="toggleTimelineDrawer('${no.chave.replace(/'/g, "\\'")}')">
+          <div class="rdo-head">
+            <div>
+              <strong style="color:var(--primary); font-size:0.95rem;">${isExpanded ? '▾' : '▸'} ${no.etapa}</strong>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+                📅 ${dataFmt}
+                • <span style="color:var(--corten); font-weight:700;">🧱 ${qtdItensEtapa} item(ns) • 📷 ${totalFotosNo} foto(s)</span>
+                ${!no.rdos.length ? ' • <span style="color:var(--water); font-weight:600;">Acervo Fotográfico</span>' : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;" onclick="event.stopPropagation()">
+              <button class="action-btn" style="color:var(--water);" onclick="atalhoFotosNaEtapa('${no.etapa.replace(/'/g, "\\'")}', '${no.data !== '0000-00-00' ? no.data : ''}')">📷 + Fotos</button>
+              <button class="action-btn" style="color:var(--corten);" onclick="atalhoCompraNaEtapa('${no.etapa.replace(/'/g, "\\'")}', '${no.data !== '0000-00-00' ? no.data : ''}')">📦 + Produto/Serviço</button>
+            </div>
+          </div>
+          ${rdosDetalhesHtml}
+          ${resumoSemRdoHtml}
+          ${thumbsHtml}
+          ${isExpanded ? buildEtapaDossierHTML(db, no.etapa, no.data !== '0000-00-00' ? no.data : '', rdoFotosAll, no.fotosGaleria) : ''}
         </div>
       `;
-    }).join('');
+    }).join('')}</div>`;
   }
 
   function editarRDO(id) {
@@ -1776,9 +1864,7 @@
       const box = document.getElementById('gal-lote-preview');
       box.classList.add('hidden');
       box.innerHTML = '';
-      renderGaleria(db);
-      renderRDO();
-      renderEtapas(db);
+      renderAllObras();
       alert(`${qtdAdicionada} foto(s) publicada(s) na frente "${etapa}"!`);
     }
   }
@@ -1792,11 +1878,7 @@
     const novaData = prompt('Data (AAAA-MM-DD):', g.data || '');
     g.legenda = novaObs.trim();
     if (novaData !== null && novaData.trim()) g.data = novaData.trim();
-    if (saveDB(db)) {
-      renderGaleria(db);
-      renderRDO();
-      renderEtapas(db);
-    }
+    if (saveDB(db)) renderAllObras();
   }
 
   function abrirFotoGaleriaModal(id) {
@@ -1837,11 +1919,7 @@
     if (!confirm('Excluir esta foto?')) return;
     const db = loadDB();
     db.galeriaEtapas = db.galeriaEtapas.filter(g => g.id !== id);
-    if (saveDB(db)) {
-      renderGaleria(db);
-      renderRDO();
-      renderEtapas(db);
-    }
+    if (saveDB(db)) renderAllObras();
   }
 
   function capturarGPSAtual() {
