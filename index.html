@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mirante Amay • Refúgio na Serra João do Vale • RN</title>
+  <meta name="description" content="Mirante Amay • Refúgio na Serra João do Vale, Rio Grande do Norte.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+  <nav class="header-nav auth-only">
+    <a class="header-link active" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<section class="hero-full">
+  <div class="hero-slides" id="hero-slides"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-inner">
+    <div class="hero-logo-pill">
+      <img src="logo.png" alt="Mirante Amay • Refúgio • Serra João do Vale • RN">
+    </div>
+    <div><span class="hero-tag">Chã do Cajueiro • Serra João do Vale • RN</span></div>
+    <h2 class="hero-title">Silêncio, Horizonte &amp; Natureza na Serra</h2>
+    <p class="hero-lead">
+      Um refúgio reservado na borda da Serra João do Vale, onde o clima ameno, o verde nativo e a vista aberta convidam à pausa.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
+      <a class="btn-hero-glass" href="#galeria-serra">📷 Galeria</a>
+      <button class="btn-hero-glass guest-only" onclick="abrirModalLogin()">🔐 Entrar</button>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="auth-only" id="restricted-dashboard">
+    <div class="kpi-grid" id="home-kpis"></div>
+
+    <div class="smart-radar-grid">
+      <div class="weather-card" id="home-weather-widget">
+        <div>
+          <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; opacity:0.85;">🌦️ Clima &amp; Previsão de Chuva • Serra João do Vale</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+            <div>
+              <strong id="wx-temp-now" style="font-size:1.85rem; line-height:1.1;">--°C</strong>
+              <div id="wx-desc-now" style="font-size:0.82rem; opacity:0.9;">Carregando estação meteorológica...</div>
+            </div>
+            <div style="text-align:right; font-size:0.78rem; opacity:0.9;">
+              <div id="wx-rain-prob">Chuva hoje: --%</div>
+              <div id="wx-wind-now">Vento: -- km/h</div>
+            </div>
+          </div>
+        </div>
+        <div class="weather-days" id="wx-days-grid"></div>
+      </div>
+
+      <div class="alerts-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:0.94rem; color:var(--primary);">🔔 Radar Inteligente &amp; Pendências</strong>
+          <button type="button" class="action-btn" style="color:var(--corten); padding:0; font-size:0.76rem;" onclick="abrirBuscaGlobal()">🔍 Busca Global (Ctrl+K)</button>
+        </div>
+        <div id="home-smart-alerts"></div>
+        <div class="storage-meter" id="home-storage-meter"></div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <h2>Módulos de Gestão</h2>
+        <p>Cada assunto em seu próprio espaço</p>
+      </div>
+    </div>
+    <div class="portal-grid" id="home-portal-grid"></div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-header"><h2>Saídas por Área</h2></div>
+        <div id="home-chart-areas"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Horas por Etapa de Obra</h2></div>
+        <div id="home-chart-horas"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="galeria-serra">
+    <div class="section-head">
+      <div>
+        <h2>Galeria da Serra</h2>
+        <p>Registros do horizonte, dos vales e do fim de tarde no Mirante Amay</p>
+      </div>
+      <a class="nav-pill auth-only admin-only" href="cadastros.html#tab-identidade" style="font-size:0.76rem; padding:6px 12px;">🖼️ Gerenciar Fotos</a>
+    </div>
+    <div class="carousel-card"><div class="carousel-stage" id="carousel-stage"></div></div>
+    <div class="carousel-thumbs" id="carousel-thumbs"></div>
+  </section>
+
+  <div class="about-strip guest-only">
+    <div class="about-box">
+      <h3>🌄 Mirante Natural</h3>
+      <p>Localizado na Chã do Cajueiro, na borda da Serra João do Vale, com vista aberta para os vales e clima serrano durante todo o ano.</p>
+    </div>
+    <div class="about-box">
+      <h3>🌿 Preservação &amp; Pomar</h3>
+      <p>Cultivo agroflorestal integrado à mata nativa, com pomar diversificado, captação de água da chuva e manejo sustentável.</p>
+    </div>
+    <div class="about-box">
+      <h3>📍 Localização &amp; Contato</h3>
+      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Mirante Amay • Refúgio na Serra João do Vale • RN</strong>
+      <span>Chã do Cajueiro • Serra João do Vale • Rio Grande do Norte</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
+      <a href="mailto:contato@miranteamay.com.br">✉️ contato@miranteamay.com.br</a>
+      <button class="btn-top btn-login-accent guest-only" onclick="abrirModalLogin()">🔐 Entrar</button>
+    </div>
+  </footer>
+</div>
+
+<div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:960px; padding:14px;">
+    <div class="card-header" style="margin-bottom:10px;">
+      <h2 id="modal-foto-titulo">Registro Fotográfico</h2>
+      <button class="action-btn del-link" onclick="document.getElementById('modal-foto').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <img id="modal-foto-img" src="" alt="Mirante Amay" style="width:100%; border-radius:12px; display:block;">
+  </div>
+</div>
+
+<div id="modal-login" class="modal-backdrop hidden" onclick="if(event.target===this){pendingRedirectUrl=null;this.classList.add('hidden');}">
+  <div class="modal-card login-box">
+    <div class="card-header">
+      <h2>🔐 Acesso Restrito</h2>
+      <button class="action-btn del-link" onclick="pendingRedirectUrl=null;document.getElementById('modal-login').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div style="text-align:center; margin-bottom:12px;">
+      <img class="login-logo-img" src="logo.png" alt="Mirante Amay" style="max-height:76px; background:var(--logo-bg); padding:8px 16px; border-radius:12px; border:1px solid var(--border);">
+    </div>
+    <div id="login-target-hint" class="hidden" style="background:var(--corten-soft); color:var(--corten); font-size:0.78rem; font-weight:600; padding:7px 10px; border-radius:8px; margin-bottom:10px; text-align:center;"></div>
+    <div style="margin-bottom:10px;">
+      <label>Usuário</label>
+      <input type="text" id="login-user-input" placeholder="Digite seu login" onkeydown="if(event.key==='Enter')autenticarUsuario()">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Senha</label>
+      <input type="password" id="login-pass-input" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')autenticarUsuario()">
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text); margin-bottom:10px; cursor:pointer;">
+      <input type="checkbox" id="login-keep-logged" checked style="width:auto; accent-color:var(--corten);">
+      <span>Manter conectado neste navegador (Cookie)</span>
+    </label>
+    <div id="login-erro-msg" style="color:var(--danger); font-size:0.8rem; font-weight:600; margin-bottom:8px;" class="hidden"></div>
+    <button class="btn-primary" onclick="autenticarUsuario()">Entrar</button>
+  </div>
+</div>
+
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item active" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  let carouselIdx = 0;
+  let carouselTimer = null;
+
+  function renderCarousel(db) {
+    const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
+    const total = slides.length;
+    document.getElementById('hero-slides').innerHTML = slides.map((s, i) => `
+      <div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.src}')"></div>
+    `).join('');
+    const navBtns = total > 1
+      ? `<button class="carousel-btn prev" onclick="moveCarousel(-1)">❮</button>
+         <button class="carousel-btn next" onclick="moveCarousel(1)">❯</button>`
+      : '';
+    document.getElementById('carousel-stage').innerHTML = slides.map((s, i) => `
+      <div class="carousel-item ${i === 0 ? 'active' : ''}">
+        <img src="${s.src}" alt="${s.titulo}" onclick="abrirFotoModal('${s.src}', '${s.titulo.replace(/'/g, "\'")}')">
+        <div class="carousel-caption-bar">
+          <div><strong>${s.titulo}</strong><span>${s.subtitulo || ''}</span></div>
+          <span class="carousel-counter">${i + 1} / ${total}</span>
+        </div>
+      </div>
+    `).join('') + navBtns;
+    document.getElementById('carousel-thumbs').innerHTML = total > 1
+      ? slides.map((s, i) => `<button class="thumb-btn ${i === 0 ? 'active' : ''}" onclick="goCarousel(${i})"><img src="${s.src}" alt="${s.titulo}"></button>`).join('')
+      : '';
+  }
+
+  function goCarousel(idx) {
+    const items = document.querySelectorAll('.carousel-item');
+    const thumbs = document.querySelectorAll('.thumb-btn');
+    const heroSlides = document.querySelectorAll('.hero-slide');
+    if (!items.length) return;
+    carouselIdx = (idx + items.length) % items.length;
+    items.forEach((el, i) => el.classList.toggle('active', i === carouselIdx));
+    thumbs.forEach((el, i) => el.classList.toggle('active', i === carouselIdx));
+    heroSlides.forEach((el, i) => el.classList.toggle('active', i === carouselIdx));
+  }
+
+  function moveCarousel(step) { goCarousel(carouselIdx + step); resetCarouselTimer(); }
+  function resetCarouselTimer() { if (carouselTimer) clearInterval(carouselTimer); carouselTimer = setInterval(() => goCarousel(carouselIdx + 1), 6000); }
+  function abrirFotoModalByIdx(idx) {
+    const db = loadDB();
+    const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
+    const s = slides[idx];
+    if (s) abrirFotoModal(s.src, s.titulo);
+  }
+
+  function abrirFotoModal(src, titulo) {
+    document.getElementById('modal-foto-img').src = src;
+    document.getElementById('modal-foto-titulo').innerText = titulo;
+    document.getElementById('modal-foto').classList.remove('hidden');
+  }
+
+  function getPortalMetrics(db, target) {
+    if (target === 'obra') return [`${db.rdo.length} RDOs`, fmtBRL(db.compras.reduce((a, b) => a + b.valor, 0))];
+    if (target === 'pomar') {
+      const mudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
+      const custo = db.plantas.reduce((a, p) => a + (p.historico || []).reduce((s, h) => s + (h.custo || 0), 0), 0);
+      return [`${mudas} mudas`, fmtBRL(custo)];
+    }
+    if (target === 'agua') {
+      const litros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
+      return [`${litros.toLocaleString('pt-BR')} L`, fmtBRL(db.agua.reduce((a, b) => a + b.valor, 0))];
+    }
+    if (target === 'equipe') return [`${db.trabalhadores.length} pessoas`, fmtBRL(db.pagamentosTrab.reduce((a, b) => a + b.valor, 0))];
+    if (target === 'imoveis') return [`${db.casa.length} lançamentos`, fmtBRL(db.casa.reduce((a, b) => a + b.valor, 0))];
+    if (target === 'veiculos') return [`${db.carros.length} veículos`, fmtBRL(db.abastecimentos.reduce((a, b) => a + b.total, 0))];
+    if (target === 'saude') return [`${db.saudeRegistros.length} registros`, `${db.familia.length} pessoas`];
+    if (target === 'financas') return ['Saldo Líquido', fmtBRL(getConsolidatedFinancials(db).saldo)];
+    return ['Tabelas Base', 'Abrir →'];
+  }
+
+  function renderHomePage() {
+    const db = loadDB();
+    renderCarousel(db);
+    if (!isLoggedIn()) return;
+
+    const groupsToRender = db.portalGroups.filter(g => g.target !== 'cadastros' || isAdmin());
+    document.getElementById('home-portal-grid').innerHTML = groupsToRender.map(g => {
+      const href = PAGE_ROUTES[g.target] || 'index.html';
+      const [mLeft, mRight] = getPortalMetrics(db, g.target);
+      return `
+        <a class="portal-card" href="${href}">
+          <div class="portal-thumb" style="background-image:url('${g.img}')">
+            <div class="portal-badge">${g.icon || ''} ${g.titulo}</div>
+          </div>
+          <div class="portal-content">
+            <p>${g.desc}</p>
+            <div class="portal-metric"><span>${mLeft}</span><span>${mRight}</span></div>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+    const fin = getConsolidatedFinancials(db);
+    const avancoMedio = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
+    const totMudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
+
+    document.getElementById('home-kpis').innerHTML = `
+      <div class="kpi-box"><span>Avanço da Obra</span><strong>${avancoMedio}%</strong><small>${db.etapas.length} etapas</small></div>
+      <div class="kpi-box"><span>Pomar</span><strong>${totMudas} mudas</strong><small>${db.plantas.length} talhões</small></div>
+      <div class="kpi-box"><span>Saídas Totais</span><strong style="color:var(--danger)">${fmtBRL(fin.totalSaidas)}</strong><small>Todas as áreas</small></div>
+      <div class="kpi-box"><span>Resultado Líquido</span><strong>${fmtBRL(fin.saldo)}</strong><small>Receitas: ${fmtBRL(fin.receitas)}</small></div>
+    `;
+
+    renderBars('home-chart-areas', fin.porArea, fmtBRL, 'var(--corten)', 'Sem despesas registradas.');
+    const mapH = {};
+    db.rdo.forEach(r => { mapH[r.frente] = (mapH[r.frente] || 0) + (parseFloat(r.horas) || 0); });
+    renderBars('home-chart-horas', mapH, v => `${v}h`, 'var(--primary)', 'Sem horas registradas.');
+    renderSmartRadar(db);
+    loadSerraWeather();
+  }
+
+  function weatherCodeLabel(code) {
+    if (code === 0) return ['☀️', 'Céu limpo'];
+    if (code <= 3) return ['⛅', 'Parcialmente nublado'];
+    if (code <= 48) return ['🌫️', 'Neblina serrana'];
+    if (code <= 67) return ['🌧️', 'Chuva'];
+    if (code <= 82) return ['🌦️', 'Pancadas de chuva'];
+    return ['⛈️', 'Trovoadas'];
+  }
+
+  async function loadSerraWeather() {
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-5.9735&longitude=-36.9942&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=America%2FFortaleza&forecast_days=5';
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.current || !data.daily) return;
+
+      const [ico, lbl] = weatherCodeLabel(data.current.weather_code);
+      document.getElementById('wx-temp-now').innerText = `${ico} ${Math.round(data.current.temperature_2m)}°C`;
+      document.getElementById('wx-desc-now').innerText = `${lbl} • Platô Serra João do Vale`;
+      document.getElementById('wx-rain-prob').innerText = `Chuva hoje: ${data.daily.precipitation_probability_max[0] || 0}% (${(data.daily.precipitation_sum[0] || 0).toFixed(1)} mm)`;
+      document.getElementById('wx-wind-now').innerText = `Vento: ${Math.round(data.current.wind_speed_10m)} km/h`;
+
+      const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      document.getElementById('wx-days-grid').innerHTML = data.daily.time.map((dtStr, i) => {
+        const d = new Date(dtStr + 'T12:00:00');
+        const labelDia = i === 0 ? 'Hoje' : diasSem[d.getDay()];
+        const [dIco] = weatherCodeLabel(data.daily.weather_code[i]);
+        const rainMm = data.daily.precipitation_sum[i] || 0;
+        return `
+          <div class="weather-day-pill">
+            <div style="font-weight:700;">${labelDia}</div>
+            <div style="font-size:1.05rem; margin:2px 0;">${dIco}</div>
+            <div>${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°</div>
+            <div style="opacity:0.85; font-size:0.68rem;">💧 ${rainMm.toFixed(0)}mm</div>
+          </div>
+        `;
+      }).join('');
+    } catch {
+      const desc = document.getElementById('wx-desc-now');
+      if (desc) desc.innerText = 'Modo offline (sem previsão online)';
+    }
+  }
+
+  function renderSmartRadar(db) {
+    const alerts = getSmartAlerts(db);
+    const el = document.getElementById('home-smart-alerts');
+    if (el) {
+      el.innerHTML = alerts.slice(0, 4).map(a => `
+        <div class="alert-row ${a.level}">
+          <span>${a.icon} ${a.text}</span>
+          <a href="${a.href}" style="color:var(--corten); font-weight:700; text-decoration:none; white-space:nowrap;">${a.action} →</a>
+        </div>
+      `).join('');
+    }
+    const st = getStorageUsageStats();
+    const stEl = document.getElementById('home-storage-meter');
+    if (stEl) {
+      const barColor = st.pctLocal >= 80 ? 'var(--danger)' : (st.pctLocal >= 55 ? 'var(--corten)' : 'var(--forest)');
+      stEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between;">
+          <span>📦 Tamanho da Base &amp; Fotos: <strong>${st.mb.toFixed(2)} MB</strong></span>
+          <span>${st.pctLocal}% do cache local</span>
+        </div>
+        <div class="storage-bar"><div class="storage-fill" style="width:${st.pctLocal}%; background:${barColor};"></div></div>
+      `;
+    }
+  }
+
+
+  checkAuthSession(false, false);
+  renderHomePage();
+  resetCarouselTimer();
+</script>
+</body>
+</html>

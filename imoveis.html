@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imóveis • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .empty-state {
+      text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem;
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link active" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="page-top-bar">
+    <div>
+      <h2>🏠 Imóveis</h2>
+      <p>Manutenção patrimonial, energia, internet e taxas por propriedade</p>
+    </div>
+    <button class="btn-new-toggle admin-only" onclick="abrirNovoImovelLanc()">+ Novo Lançamento</button>
+  </div>
+
+  <div class="kpi-grid" id="imoveis-kpis"></div>
+
+  <div id="box-form-imovel" class="card collapsible-form hidden admin-only">
+    <div class="card-header">
+      <h2 id="cs-form-title">Novo Lançamento Patrimonial</h2>
+      <button class="action-btn del-link" onclick="toggleFormBox('box-form-imovel', false)">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="cs-edit-id">
+    <div class="form-grid">
+      <div>
+        <label>Imóvel / Propriedade</label>
+        <div class="select-add-wrap">
+          <select id="cs-imovel"></select>
+          <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: 'Imóveis', label: 'Nome do imóvel', listKey: 'imoveisLista', selectId: 'cs-imovel', onAfterRender: renderAllImoveis })">+</button>
+        </div>
+      </div>
+      <div><label>Data</label><input type="date" id="cs-data"></div>
+      <div>
+        <label>Categoria</label>
+        <div class="select-add-wrap">
+          <select id="cs-tipo"></select>
+          <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: 'Categorias', label: 'Categoria', listKey: 'casaTipos', selectId: 'cs-tipo', onAfterRender: renderAllImoveis })">+</button>
+        </div>
+      </div>
+      <div><label>Valor (R$)</label><input type="number" id="cs-valor" step="0.01" placeholder="0,00"></div>
+    </div>
+    <div style="margin-bottom:10px;"><label>Descrição</label><input type="text" id="cs-desc" placeholder="Ex.: Fatura Starlink / Energia Cosern / Manutenção cerca"></div>
+    <button class="btn-primary" id="btn-salvar-cs" onclick="salvarDespesaCasa()">Salvar Lançamento</button>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="card-header"><h2>Gastos por Imóvel</h2></div>
+      <div id="chart-imoveis"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2>Registros Patrimoniais</h2>
+        <select id="filtro-imovel-sel" style="max-width:220px;" onchange="renderTabelaCasa()"><option value="ALL">Todos os Imóveis</option></select>
+      </div>
+      <div class="table-wrap" id="tabela-casa"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item active" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  function abrirNovoImovelLanc() {
+    document.getElementById('cs-edit-id').value = '';
+    document.getElementById('cs-data').value = new Date().toISOString().slice(0, 10);
+    ['cs-valor', 'cs-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('cs-form-title').innerText = 'Novo Lançamento Patrimonial';
+    document.getElementById('btn-salvar-cs').innerText = 'Salvar Lançamento';
+    toggleFormBox('box-form-imovel', true);
+  }
+
+  function salvarDespesaCasa() {
+    const editId = document.getElementById('cs-edit-id').value;
+    const imovel = document.getElementById('cs-imovel').value;
+    const data = document.getElementById('cs-data').value;
+    const tipo = document.getElementById('cs-tipo').value;
+    const valor = parseFloat(document.getElementById('cs-valor').value) || 0;
+    const desc = document.getElementById('cs-desc').value.trim();
+    if (!data || valor <= 0) return alert('Informe data e valor.');
+
+    const db = loadDB();
+    if (editId) {
+      const idx = db.casa.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.casa[idx] = { ...db.casa[idx], imovel, data, tipo, valor, desc };
+    } else {
+      db.casa.unshift({ id: Date.now(), imovel, data, tipo, valor, desc });
+    }
+    if (saveDB(db)) { toggleFormBox('box-form-imovel', false); renderAllImoveis(); }
+  }
+
+  function editarCasa(id) {
+    const db = loadDB();
+    const c = db.casa.find(x => String(x.id) === String(id));
+    if (!c) return;
+    document.getElementById('cs-edit-id').value = c.id;
+    document.getElementById('cs-imovel').value = c.imovel;
+    document.getElementById('cs-data').value = c.data;
+    document.getElementById('cs-tipo').value = c.tipo;
+    document.getElementById('cs-valor').value = c.valor || 0;
+    document.getElementById('cs-desc').value = c.desc || '';
+    document.getElementById('cs-form-title').innerText = 'Editando (' + formatDate(c.data) + ')';
+    document.getElementById('btn-salvar-cs').innerText = 'Salvar Alterações';
+    toggleFormBox('box-form-imovel', true);
+  }
+
+  function removerCasa(id) {
+    if (!confirm('Excluir registro?')) return;
+    const db = loadDB();
+    db.casa = db.casa.filter(c => c.id !== id);
+    if (saveDB(db)) renderAllImoveis();
+  }
+
+  function renderTabelaCasa() {
+    const db = loadDB();
+    const filtro = document.getElementById('filtro-imovel-sel')?.value || 'ALL';
+    const list = db.casa.filter(c => filtro === 'ALL' || c.imovel === filtro);
+    const el = document.getElementById('tabela-casa');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro patrimonial.</div>'; return; }
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Imóvel</th><th>Categoria / Descrição</th><th>Valor</th><th class="admin-only"></th></tr></thead>
+        <tbody>
+          ${list.map(c => `
+            <tr>
+              <td>${formatDate(c.data)}</td>
+              <td><strong>${c.imovel}</strong></td>
+              <td>${c.tipo}${c.desc ? `<div style="font-size:0.75rem;color:var(--muted)">${c.desc}</div>` : ''}</td>
+              <td style="font-weight:700; color:var(--primary)">${fmtBRL(c.valor)}</td>
+              <td class="admin-only"><button class="action-btn edit-link" onclick="editarCasa(${c.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerCasa(${c.id})">✕</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderAllImoveis() {
+    const db = loadDB();
+    const imovs = db.imoveisLista && db.imoveisLista.length ? db.imoveisLista : ['Mirante Amay'];
+    document.getElementById('cs-imovel').innerHTML = imovs.map(v => `<option value="${v}">${v}</option>`).join('');
+    document.getElementById('cs-tipo').innerHTML = (db.casaTipos || []).map(v => `<option value="${v}">${v}</option>`).join('');
+
+    const fSel = document.getElementById('filtro-imovel-sel');
+    const prev = fSel.value;
+    fSel.innerHTML = '<option value="ALL">Todos os Imóveis</option>' + imovs.map(v => `<option value="${v}">${v}</option>`).join('');
+    if ([...fSel.options].some(o => o.value === prev)) fSel.value = prev;
+
+    const total = db.casa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
+    document.getElementById('imoveis-kpis').innerHTML = `
+      <div class="kpi-box"><span>Imóveis Mapeados</span><strong>${imovs.length}</strong><small>Propriedades ativas</small></div>
+      <div class="kpi-box"><span>Manutenção &amp; Contas</span><strong style="color:var(--corten)">${fmtBRL(total)}</strong><small>${db.casa.length} lançamento(s)</small></div>
+    `;
+
+    const mapIm = {};
+    db.casa.forEach(c => { mapIm[c.imovel] = (mapIm[c.imovel] || 0) + (Number(c.valor) || 0); });
+    renderBars('chart-imoveis', mapIm, fmtBRL, 'var(--corten)', 'Sem lançamentos.');
+    renderTabelaCasa();
+  }
+
+  if (checkAuthSession(true, false)) { renderAllImoveis(); }
+</script>
+</body>
+</html>

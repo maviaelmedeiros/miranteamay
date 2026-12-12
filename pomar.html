@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomar &amp; Cultivos • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .module-hero {
+      position: relative; border-radius: var(--radius); overflow: hidden; min-height: 185px;
+      display: flex; align-items: flex-end; padding: 24px; margin-bottom: 22px; color: #fff;
+      background-image: linear-gradient(180deg, rgba(22,15,11,0.28) 0%, rgba(22,15,11,0.86) 100%), url('assets/serra-vale.jpg');
+      background-size: cover; background-position: center; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .module-hero-content { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; flex-wrap: wrap; gap: 14px; }
+    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
+    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
+
+    .sub-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; background: var(--surface);
+      padding: 8px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .sub-tab-btn {
+      background: transparent; border: none; color: var(--muted); padding: 9px 14px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
+    .sub-tab-btn.active { background: var(--forest); color: #fff; box-shadow: 0 3px 10px rgba(45, 90, 60, 0.28); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+
+    .cultura-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .cultura-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+    .cultura-cover {
+      height: 150px; background: var(--bg-soft); background-size: cover; background-position: center;
+      position: relative; display: flex; align-items: flex-end; padding: 12px;
+    }
+    .cultura-cover::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(20,14,10,0.75) 100%);
+    }
+    .cultura-cover-title { position: relative; z-index: 2; color: #fff; }
+    .cultura-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .status-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem;
+      font-weight: 700; background: #e6f2ea; color: var(--forest);
+    }
+    .hist-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .empty-state {
+      text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem;
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link active" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="quick-pills auth-only">
+    <a class="nav-pill" href="index.html">🏡 Início</a>
+    <a class="nav-pill" href="obras.html">🏗️ Engenharia &amp; Obras</a>
+    <a class="nav-pill active" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
+    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
+    <a class="nav-pill" href="frota.html">🚙 Gestão de Frota</a>
+    <a class="nav-pill" href="saude.html">🩺 Saúde da Família</a>
+    <a class="nav-pill" href="financeiro.html">💰 Gestão Financeira</a>
+    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
+  </nav>
+
+  <section class="module-hero">
+    <div class="module-hero-content">
+      <div>
+        <span class="hero-tag" style="margin-bottom:6px; background:var(--forest);">Agrofloresta &amp; Fruticultura • Serra João do Vale</span>
+        <h2>Pomar &amp; Cultivos</h2>
+        <p>Inventário de matrizes e talhões, controle fenológico, adubação, manejo agronômico e linha do tempo fotográfica.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <select id="filtro-setor-pomar" style="max-width:240px; background:rgba(255,255,255,0.95);" onchange="renderAllPomar()">
+          <option value="ALL">Todos os Setores</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <div class="kpi-grid" id="pomar-kpis"></div>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" onclick="switchPomarTab('inventario', this)">🌳 Inventário &amp; Matrizes</button>
+    <button class="sub-tab-btn admin-only" onclick="switchPomarTab('novo', this)">➕ Novo Plantio / Lote</button>
+    <button class="sub-tab-btn" onclick="switchPomarTab('analise', this)">📊 Custos &amp; Distribuição</button>
+  </div>
+
+  <!-- ABA 1: INVENTÁRIO -->
+  <div id="tab-inventario" class="pomar-tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Culturas &amp; Talhões Ativos</h2>
+        <input type="text" id="busca-pomar" placeholder="Buscar espécie, clone ou nota..." style="max-width:260px;" oninput="renderCulturas()">
+      </div>
+      <div id="grid-culturas"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2: NOVO PLANTIO -->
+  <div id="tab-novo" class="pomar-tab-panel hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2 id="pl-form-title">Cadastrar Nova Matriz, Cultura ou Lote de Mudas</h2>
+        <span style="font-size:0.78rem; color:var(--forest); font-weight:600;">Custos integram automaticamente ao Financeiro</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Espécie / Variedade / Clone</label>
+          <input type="hidden" id="pl-edit-id"><input type="text" id="pl-nome" placeholder="Ex.: Cajueiro BRS 226 / Manga Tommy / Café">
+        </div>
+        <div>
+          <label>Setor / Talhão</label>
+          <div class="select-add-wrap">
+            <select id="pl-setor"></select>
+            <button type="button" class="btn-select-add" title="Novo setor" onclick="abrirQuickAdd({ title: '+ Novo Setor / Talhão', label: 'Nome do setor', placeholder: 'Ex.: Encosta Norte / Horta', listKey: 'pomarSetores', selectId: 'pl-setor', onAfterRender: renderAllPomar })">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Quantidade de Mudas / Covas</label>
+          <input type="number" id="pl-qtd" min="1" value="1">
+        </div>
+        <div>
+          <label>Data do Plantio / Aquisição</label>
+          <input type="date" id="pl-data">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Estágio / Status Fenológico</label>
+          <div class="select-add-wrap">
+            <select id="pl-status"></select>
+            <button type="button" class="btn-select-add" title="Novo status" onclick="abrirQuickAdd({ title: '+ Novo Status Fenológico', label: 'Descrição do estágio', placeholder: 'Ex.: ✂️ Poda Drástica', listKey: 'pomarStatusLista', selectId: 'pl-status', onAfterRender: renderAllPomar })">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Custo Inicial (Mudas / Insumos) R$</label>
+          <input type="number" id="pl-custo" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <label>Foto de Capa da Cultura (opcional)</label>
+          <input type="file" id="pl-foto" accept="image/*">
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Observações Agronômicas / Origem das Mudas</label>
+        <textarea id="pl-notas" rows="2" placeholder="Espaçamento, adubação de cova, viveiro fornecedor..."></textarea>
+      </div>
+      <button class="btn-primary" id="btn-salvar-pl" style="background:var(--forest);" onclick="salvarNovaPlanta()">+ Salvar no Inventário do Pomar</button>
+    </div>
+  </div>
+
+  <!-- ABA 3: ANÁLISE -->
+  <div id="tab-analise" class="pomar-tab-panel hidden">
+    <div class="row">
+      <div class="card">
+        <div class="card-header"><h2>Mudas por Setor / Talhão</h2></div>
+        <div id="chart-pomar-setor"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Investimento Acumulado por Cultura</h2></div>
+        <div id="chart-pomar-custo"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Linha do Tempo & Manejo da Cultura -->
+<div id="modal-manejo" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:720px;">
+    <div class="card-header">
+      <h2 id="manejo-titulo">Manejo &amp; Linha do Tempo</h2>
+      <button class="action-btn del-link" onclick="document.getElementById('modal-manejo').classList.add('hidden')">Fechar ✕</button>
+    </div>
+
+    <div class="admin-only" style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px;">
+      <div class="form-grid">
+        <div>
+          <label>Atualizar Status Fenológico</label>
+          <div class="select-add-wrap">
+            <select id="man-status" onchange="atualizarStatusPlanta(this.value)"></select>
+            <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: '+ Novo Status', label: 'Estágio', listKey: 'pomarStatusLista', selectId: 'man-status', onAfterRender: () => abrirModalManejo(activePlantaId) })">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Data do Manejo</label>
+          <input type="date" id="man-data">
+        </div>
+        <div>
+          <label>Tipo de Manejo</label>
+          <div class="select-add-wrap">
+            <select id="man-tipo"></select>
+            <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: '+ Novo Tipo de Manejo', label: 'Manejo', listKey: 'pomarManejoTipos', selectId: 'man-tipo', onAfterRender: () => abrirModalManejo(activePlantaId) })">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Descrição / Insumo Aplicado</label>
+          <input type="text" id="man-desc" placeholder="Ex.: 200g NPK + esterco curtido">
+        </div>
+        <div>
+          <label>Custo do Manejo (R$)</label>
+          <input type="number" id="man-custo" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <label>Foto de Evolução (opcional)</label>
+          <input type="file" id="man-foto" accept="image/*">
+        </div>
+      </div>
+      <button class="btn-primary" style="background:var(--forest);" onclick="salvarEventoManejo()">+ Registrar na Linha do Tempo</button>
+    </div>
+
+    <div id="manejo-historico-lista"></div>
+  </div>
+</div>
+
+<!-- Barra Inferior Mobile -->
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item active" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  let activePlantaId = null;
+
+  function switchPomarTab(tabName, btn) {
+    document.querySelectorAll('.pomar-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    if (btn) btn.classList.add('active');
+  }
+
+  function populatePomarSelects(db) {
+    const setores = db.pomarSetores && db.pomarSetores.length ? db.pomarSetores : ['Pomar Principal'];
+    const fSel = document.getElementById('filtro-setor-pomar');
+    const prev = fSel.value;
+    fSel.innerHTML = '<option value="ALL">Todos os Setores</option>' + setores.map(s => `<option value="${s}">${s}</option>`).join('');
+    if ([...fSel.options].some(o => o.value === prev)) fSel.value = prev;
+
+    const plSetor = document.getElementById('pl-setor');
+    if (plSetor) plSetor.innerHTML = setores.map(s => `<option value="${s}">${s}</option>`).join('');
+
+    const plStatus = document.getElementById('pl-status');
+    if (plStatus) plStatus.innerHTML = (db.pomarStatusLista || []).map(s => `<option value="${s}">${s}</option>`).join('');
+  }
+
+  function renderPomarKPIs(db) {
+    const filtro = document.getElementById('filtro-setor-pomar')?.value || 'ALL';
+    const list = db.plantas.filter(p => filtro === 'ALL' || p.setor === filtro);
+    const totalMudas = list.reduce((s, p) => s + (Number(p.qtd) || 0), 0);
+    const totalCusto = list.reduce((s, p) => s + (p.historico || []).reduce((a, h) => a + (Number(h.custo) || 0), 0), 0);
+    const frutificando = list.filter(p => (p.status || '').toLowerCase().includes('frutific') || (p.status || '').toLowerCase().includes('flora')).length;
+
+    document.getElementById('pomar-kpis').innerHTML = `
+      <div class="kpi-box"><span>Total de Plantas / Mudas</span><strong style="color:var(--forest)">${totalMudas}</strong><small>${list.length} talhão(ões) / lote(s)</small></div>
+      <div class="kpi-box"><span>Em Floração / Produção</span><strong>${frutificando}</strong><small>Culturas produtivas</small></div>
+      <div class="kpi-box"><span>Investimento no Pomar</span><strong style="color:var(--corten)">${fmtBRL(totalCusto)}</strong><small>Mudas, adubação e manejo</small></div>
+      <div class="kpi-box"><span>Setores Mapeados</span><strong>${(db.pomarSetores || []).length}</strong><small>Áreas de cultivo</small></div>
+    `;
+  }
+
+  async function salvarNovaPlanta() {
+    const nome = document.getElementById('pl-nome').value.trim();
+    const setor = document.getElementById('pl-setor').value;
+    const qtd = parseInt(document.getElementById('pl-qtd').value, 10) || 1;
+    const data = document.getElementById('pl-data').value;
+    const status = document.getElementById('pl-status').value;
+    const custo = parseFloat(document.getElementById('pl-custo').value) || 0;
+    const notas = document.getElementById('pl-notas').value.trim();
+    const file = document.getElementById('pl-foto').files[0];
+
+    if (!nome) return alert('Informe o nome da espécie ou cultura.');
+    const fotoCapa = file ? await compressImageFile(file, 1000, 0.8) : '';
+
+    const editId = document.getElementById('pl-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const p = db.plantas.find(x => String(x.id) === String(editId));
+      if (p) {
+        p.nome = nome; p.setor = setor; p.qtd = qtd; p.data = data; p.status = status; p.notas = notas;
+        if (fotoCapa) p.fotoCapa = fotoCapa;
+      }
+      document.getElementById('pl-edit-id').value = '';
+      document.getElementById('pl-form-title').innerText = 'Cadastrar Nova Matriz, Cultura ou Lote de Mudas';
+      document.getElementById('btn-salvar-pl').innerText = '+ Salvar no Inventário do Pomar';
+    } else {
+      db.plantas.unshift({
+        id: Date.now(),
+        nome, setor, qtd, data, status, notas, fotoCapa,
+        historico: [{
+          data: data || new Date().toISOString().slice(0, 10),
+          tipo: 'Plantio / Aquisição',
+          desc: notas || `Cadastro inicial (${qtd} muda(s))`,
+          custo,
+          foto: fotoCapa
+        }]
+      });
+    }
+
+    if (saveDB(db)) {
+      ['pl-nome', 'pl-custo', 'pl-notas', 'pl-foto'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('pl-qtd').value = '1';
+      renderAllPomar();
+      switchPomarTab('inventario', document.querySelector('.sub-tab-btn'));
+    }
+  }
+
+  function renderCulturas() {
+    const db = loadDB();
+    const filtro = document.getElementById('filtro-setor-pomar')?.value || 'ALL';
+    const q = (document.getElementById('busca-pomar')?.value || '').toLowerCase();
+
+    const list = db.plantas.filter(p =>
+      (filtro === 'ALL' || p.setor === filtro) &&
+      (!q || (p.nome || '').toLowerCase().includes(q) || (p.notas || '').toLowerCase().includes(q) || (p.setor || '').toLowerCase().includes(q))
+    );
+
+    const el = document.getElementById('grid-culturas');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">Nenhuma cultura cadastrada neste filtro. Use a aba "+ Novo Plantio / Lote" para registrar.</div>';
+      return;
+    }
+
+    el.innerHTML = `
+      <div class="cultura-grid">
+        ${list.map(p => {
+          const custo = (p.historico || []).reduce((s, h) => s + (Number(h.custo) || 0), 0);
+          const bg = p.fotoCapa || 'assets/serra-vale.jpg';
+          return `
+            <div class="cultura-card">
+              <div class="cultura-cover" style="background-image:url('${bg}')">
+                <div class="cultura-cover-title">
+                  <strong style="font-size:1.02rem; display:block;">${p.nome}</strong>
+                  <span style="font-size:0.75rem; color:#e5d8c8;">📍 ${p.setor} • <strong>${p.qtd} muda(s)</strong></span>
+                </div>
+              </div>
+              <div class="cultura-body">
+                <div>
+                  <span class="status-pill">${p.status}</span>
+                  ${p.data ? `<span style="font-size:0.75rem; color:var(--muted); margin-left:6px;">📅 ${formatDate(p.data)}</span>` : ''}
+                  ${p.notas ? `<p style="font-size:0.81rem; color:var(--muted); margin:8px 0 0; white-space:pre-line;">${p.notas}</p>` : ''}
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--bg-soft);">
+                  <strong style="font-size:0.82rem; color:var(--corten);">${fmtBRL(custo)}</strong>
+                  <div style="display:flex; gap:8px;">
+                    <button class="action-btn admin-only" style="color:var(--water);" onclick="editarPlanta(${p.id})">✏️ Editar</button>
+                    <button class="action-btn" style="color:var(--forest);" onclick="abrirModalManejo(${p.id})">📋 Manejo (${(p.historico || []).length})</button>
+                    <button class="action-btn del-link admin-only" onclick="removerPlanta(${p.id})">✕</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function editarPlanta(id) {
+    const db = loadDB();
+    const p = db.plantas.find(x => String(x.id) === String(id));
+    if (!p) return;
+    document.getElementById('pl-edit-id').value = p.id;
+    document.getElementById('pl-nome').value = p.nome || '';
+    document.getElementById('pl-setor').value = p.setor || '';
+    document.getElementById('pl-qtd').value = p.qtd || 1;
+    document.getElementById('pl-data').value = p.data || '';
+    document.getElementById('pl-status').value = p.status || '';
+    document.getElementById('pl-notas').value = p.notas || '';
+    document.getElementById('pl-form-title').innerText = 'Editando Cultura: ' + p.nome;
+    document.getElementById('btn-salvar-pl').innerText = 'Salvar Alterações da Cultura';
+    switchPomarTab('novo', document.querySelectorAll('.sub-tab-btn')[1]);
+  }
+
+  function removerPlanta(id) {
+    if (!confirm('Remover esta cultura do inventário?')) return;
+    const db = loadDB();
+    db.plantas = db.plantas.filter(p => p.id !== id);
+    if (saveDB(db)) renderAllPomar();
+  }
+
+  function abrirModalManejo(id) {
+    activePlantaId = id;
+    const db = loadDB();
+    const p = db.plantas.find(x => x.id === id);
+    if (!p) return;
+
+    document.getElementById('manejo-titulo').innerText = `🌱 ${p.nome} (${p.qtd} muda(s))`;
+    document.getElementById('man-data').value = new Date().toISOString().slice(0, 10);
+
+    const stSel = document.getElementById('man-status');
+    stSel.innerHTML = (db.pomarStatusLista || []).map(s => `<option value="${s}">${s}</option>`).join('');
+    stSel.value = p.status;
+
+    const tpSel = document.getElementById('man-tipo');
+    tpSel.innerHTML = (db.pomarManejoTipos || []).map(t => `<option value="${t}">${t}</option>`).join('');
+
+    const hist = p.historico || [];
+    document.getElementById('manejo-historico-lista').innerHTML = hist.length
+      ? hist.map((h, i) => `
+          <div class="hist-item">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
+              <span>📅 ${formatDate(h.data)} • <strong>${h.tipo}</strong> ${h.custo > 0 ? `• <span style="color:var(--corten);font-weight:700;">${fmtBRL(h.custo)}</span>` : ''}</span>
+              <button class="action-btn del-link admin-only" style="padding:0;" onclick="removerEventoManejo(${i})">Excluir</button>
+            </div>
+            <div style="font-size:0.85rem; white-space:pre-line;">${h.desc || ''}</div>
+            ${h.foto ? `<img src="${h.foto}" alt="Manejo" style="margin-top:8px; max-height:130px; border-radius:10px; border:1px solid var(--border);">` : ''}
+          </div>
+        `).join('')
+      : '<div class="empty-state">Nenhum registro na linha do tempo.</div>';
+
+    document.getElementById('modal-manejo').classList.remove('hidden');
+  }
+
+  function atualizarStatusPlanta(novoStatus) {
+    const db = loadDB();
+    const p = db.plantas.find(x => x.id === activePlantaId);
+    if (!p) return;
+    p.status = novoStatus;
+    if (saveDB(db)) renderAllPomar();
+  }
+
+  async function salvarEventoManejo() {
+    const data = document.getElementById('man-data').value;
+    const tipo = document.getElementById('man-tipo').value;
+    const desc = document.getElementById('man-desc').value.trim();
+    const custo = parseFloat(document.getElementById('man-custo').value) || 0;
+    const file = document.getElementById('man-foto').files[0];
+
+    const foto = file ? await compressImageFile(file, 1000, 0.8) : '';
+    const db = loadDB();
+    const p = db.plantas.find(x => x.id === activePlantaId);
+    if (!p) return;
+    p.historico = p.historico || [];
+    p.historico.unshift({ data, tipo, desc, custo, foto });
+    if (foto && !p.fotoCapa) p.fotoCapa = foto;
+
+    if (saveDB(db)) {
+      document.getElementById('man-desc').value = '';
+      document.getElementById('man-custo').value = '';
+      document.getElementById('man-foto').value = '';
+      abrirModalManejo(activePlantaId);
+      renderAllPomar();
+    }
+  }
+
+  function removerEventoManejo(idx) {
+    const db = loadDB();
+    const p = db.plantas.find(x => x.id === activePlantaId);
+    if (!p) return;
+    p.historico.splice(idx, 1);
+    if (saveDB(db)) {
+      abrirModalManejo(activePlantaId);
+      renderAllPomar();
+    }
+  }
+
+  function renderAnalisePomar(db) {
+    const mapSetor = {};
+    const mapCusto = {};
+    db.plantas.forEach(p => {
+      mapSetor[p.setor] = (mapSetor[p.setor] || 0) + (Number(p.qtd) || 0);
+      const c = (p.historico || []).reduce((s, h) => s + (Number(h.custo) || 0), 0);
+      if (c > 0) mapCusto[p.nome] = (mapCusto[p.nome] || 0) + c;
+    });
+    renderBars('chart-pomar-setor', mapSetor, v => `${v} mudas`, 'var(--forest)', 'Sem mudas cadastradas.');
+    renderBars('chart-pomar-custo', mapCusto, fmtBRL, 'var(--corten)', 'Sem custos registrados no pomar.');
+  }
+
+  function renderAllPomar() {
+    const db = loadDB();
+    populatePomarSelects(db);
+    renderPomarKPIs(db);
+    renderCulturas();
+    renderAnalisePomar(db);
+  }
+
+  if (checkAuthSession(true, false)) {
+    document.getElementById('pl-data').value = new Date().toISOString().slice(0, 10);
+    renderAllPomar();
+  }
+</script>
+</body>
+</html>

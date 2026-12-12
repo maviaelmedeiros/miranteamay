@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão Financeira &amp; Rateios • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .module-hero {
+      position: relative; border-radius: var(--radius); overflow: hidden; min-height: 185px;
+      display: flex; align-items: flex-end; padding: 24px; margin-bottom: 22px; color: #fff;
+      background-image: linear-gradient(180deg, rgba(22,15,11,0.34) 0%, rgba(22,15,11,0.88) 100%), url('assets/serra-panorama.jpg');
+      background-size: cover; background-position: center; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .module-hero-content { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; flex-wrap: wrap; gap: 14px; }
+    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
+    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
+
+    .sub-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; background: var(--surface);
+      padding: 8px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .sub-tab-btn {
+      background: transparent; border: none; color: var(--muted); padding: 9px 14px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
+    .sub-tab-btn.active { background: var(--corten); color: #fff; box-shadow: 0 3px 10px rgba(164, 90, 56, 0.28); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pill-in { background: #e6f2ea; color: var(--forest); padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill-out { background: #fae8e6; color: var(--danger); padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .edit-link { color: var(--water); }
+    .empty-state {
+      text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.85rem;
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    }
+    .socio-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .socio-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link active" href="financeiro.html">Financeiro</a>
+  </nav>
+
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="quick-pills auth-only">
+    <a class="nav-pill" href="index.html">🏡 Início</a>
+    <a class="nav-pill" href="obras.html">🏗️ Engenharia &amp; Obras</a>
+    <a class="nav-pill" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
+    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
+    <a class="nav-pill" href="frota.html">🚙 Gestão de Frota</a>
+    <a class="nav-pill" href="saude.html">🩺 Saúde da Família</a>
+    <a class="nav-pill active" href="financeiro.html">💰 Gestão Financeira</a>
+    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
+  </nav>
+
+  <section class="module-hero">
+    <div class="module-hero-content">
+      <div>
+        <span class="hero-tag" style="margin-bottom:6px;">Fluxo de Caixa &amp; Gastos Compartilhados</span>
+        <h2>Gestão Financeira &amp; Rateios</h2>
+        <p>Consolidação financeira de todas as áreas e prestação de contas automática por participante (cercagem, limpeza, retroescavadeira e documentação).</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="kpi-grid" id="fin-kpis"></div>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" onclick="switchFinTab('extrato', this)">💰 Fluxo Consolidado &amp; Lançamentos</button>
+    <button class="sub-tab-btn" onclick="switchFinTab('rateios', this)">⚖️ Prestação de Contas / Rateio por Pessoa</button>
+  </div>
+
+  <!-- ABA 1: EXTRATO CONSOLIDADO -->
+  <div id="tab-extrato" class="fin-tab-panel">
+    <div class="row">
+      <div class="card">
+        <div class="card-header"><h2>Saídas Consolidadas por Módulo / Área</h2></div>
+        <div id="chart-fin-areas"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Receitas &amp; Lançamentos Diretos por Categoria</h2></div>
+        <div id="chart-fin-cats"></div>
+      </div>
+    </div>
+
+    <div class="card admin-only" style="margin-bottom:20px;">
+      <div class="card-header"><h2 id="fn-form-title">Novo Lançamento Financeiro Direto (Receita ou Despesa Compartilhada)</h2></div>
+      <div class="form-grid">
+        <div>
+          <label>Tipo</label>
+          <select id="fn-tipo">
+            <option value="Receita">Receita / Reembolso Recebido (+)</option>
+            <option value="Despesa">Despesa / Aquisição Direta (-)</option>
+          </select>
+        </div>
+        <div><label>Data</label><input type="date" id="fn-data"></div>
+        <div>
+          <label>Categoria</label>
+          <div class="select-add-wrap">
+            <select id="fn-cat"></select>
+            <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: '+ Nova Categoria Financeira', label: 'Nome', listKey: 'finCategorias', selectId: 'fn-cat', onAfterRender: renderAllFinanceiro })">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Regra de Rateio (se for despesa compartilhada)</label>
+          <select id="fn-rateio"></select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div><label>Valor (R$)</label><input type="number" id="fn-valor" step="0.01" placeholder="0,00"></div>
+        <div><label>Descrição / Participante</label><input type="text" id="fn-desc" placeholder="Ex.: Jedson • Reembolso Cercas / Escritura Cartório"></div>
+        <div><label>Observações (opcional)</label><input type="text" id="fn-obs"></div>
+      </div>
+      <input type="hidden" id="fn-edit-id"><button class="btn-primary" id="btn-salvar-fn" onclick="salvarLancamentoFin()">Registrar no Fluxo Financeiro</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Extrato Financeiro Unificado (Todos os Módulos)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="filtro-origem-fin" style="max-width:210px;" onchange="renderExtratoFin()">
+            <option value="ALL">Todas as Origens</option>
+            <option value="DIRETO">Lançamentos Diretos</option>
+            <option value="OBRAS">Engenharia &amp; Obras</option>
+            <option value="EQUIPE">Equipe Operacional</option>
+            <option value="AGUA">Recursos Hídricos</option>
+            <option value="POMAR">Pomar &amp; Mudas</option>
+            <option value="FROTA">Gestão de Frota</option>
+          </select>
+          <input type="text" id="busca-fin" placeholder="Buscar descrição..." style="max-width:220px;" oninput="renderExtratoFin()">
+        </div>
+      </div>
+      <div class="table-wrap" id="tabela-extrato-fin"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2: PRESTAÇÃO DE CONTAS / RATEIO POR PESSOA -->
+  <div id="tab-rateios" class="fin-tab-panel hidden">
+    <div class="socio-cards" id="rateio-socio-cards"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Detalhamento das Cotas por Participante</h2>
+        <select id="filtro-socio-rateio" style="max-width:240px;" onchange="renderRateioTab()"></select>
+      </div>
+      <div class="table-wrap" id="tabela-detalhe-rateio"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Barra Inferior Mobile -->
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item active" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  function switchFinTab(tabName, btn) {
+    document.querySelectorAll('.fin-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    if (btn) btn.classList.add('active');
+  }
+
+  function populateFinSelects(db) {
+    const catSel = document.getElementById('fn-cat');
+    if (catSel) catSel.innerHTML = (db.finCategorias || []).map(c => `<option value="${c}">${c}</option>`).join('');
+
+    const ratSel = document.getElementById('fn-rateio');
+    if (ratSel) {
+      ratSel.innerHTML = '<option value="">Sem rateio (100% Geral)</option>' +
+        (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
+    }
+
+    const socSel = document.getElementById('filtro-socio-rateio');
+    if (socSel) {
+      const prev = socSel.value;
+      socSel.innerHTML = (db.rateioSocios || []).map(s => `<option value="${s}">${s}</option>`).join('');
+      if (prev && (db.rateioSocios || []).includes(prev)) socSel.value = prev;
+    }
+  }
+
+  function renderFinKPIs(db) {
+    const fin = getConsolidatedFinancials(db);
+    document.getElementById('fin-kpis').innerHTML = `
+      <div class="kpi-box"><span>Total de Receitas / Rateios</span><strong style="color:var(--forest)">${fmtBRL(fin.receitas)}</strong><small>${db.financas.filter(f => f.tipo === 'Receita').length} entrada(s)</small></div>
+      <div class="kpi-box"><span>Total de Saídas Consolidadas</span><strong style="color:var(--danger)">${fmtBRL(fin.totalSaidas)}</strong><small>Todas as áreas somadas</small></div>
+      <div class="kpi-box"><span>Resultado Líquido</span><strong style="color:${fin.saldo >= 0 ? 'var(--forest)' : 'var(--primary)'}">${fmtBRL(fin.saldo)}</strong><small>Receitas menos saídas</small></div>
+      <div class="kpi-box"><span>Obras + Equipe Operacional</span><strong style="color:var(--corten)">${fmtBRL(fin.porArea['Engenharia & Obras'] + fin.porArea['Equipe Operacional'])}</strong><small>Execução física no refúgio</small></div>
+    `;
+
+    renderBars('chart-fin-areas', fin.porArea, fmtBRL, 'var(--corten)', 'Nenhuma saída registrada.');
+    const mapCat = {};
+    db.financas.forEach(f => { mapCat[`${f.tipo}: ${f.categoria}`] = (mapCat[`${f.tipo}: ${f.categoria}`] || 0) + (Number(f.valor) || 0); });
+    renderBars('chart-fin-cats', mapCat, fmtBRL, 'var(--primary)', 'Sem lançamentos diretos.');
+  }
+
+  function salvarLancamentoFin() {
+    const tipo = document.getElementById('fn-tipo').value;
+    const data = document.getElementById('fn-data').value;
+    const categoria = document.getElementById('fn-cat').value;
+    const rateioId = document.getElementById('fn-rateio').value;
+    const valor = parseFloat(document.getElementById('fn-valor').value) || 0;
+    const descricao = document.getElementById('fn-desc').value.trim();
+    const obs = document.getElementById('fn-obs').value.trim();
+
+    if (!data || !descricao || valor <= 0) return alert('Preencha data, descrição e valor.');
+    const editId = document.getElementById('fn-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const idx = db.financas.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        db.financas[idx] = { ...db.financas[idx], data, tipo, categoria, rateioId, descricao, valor, obs };
+      }
+      document.getElementById('fn-edit-id').value = '';
+      document.getElementById('fn-form-title').innerText = 'Novo Lançamento Financeiro Direto (Receita ou Despesa Compartilhada)';
+      document.getElementById('btn-salvar-fn').innerText = 'Registrar no Fluxo Financeiro';
+    } else {
+      db.financas.unshift({ id: Date.now(), data, tipo, categoria, rateioId, descricao, valor, obs });
+    }
+    if (saveDB(db)) {
+      ['fn-valor', 'fn-desc', 'fn-obs'].forEach(id => document.getElementById(id).value = '');
+      renderAllFinanceiro();
+    }
+  }
+
+  function editarFinDireto(id) {
+    const db = loadDB();
+    const f = db.financas.find(x => String(x.id) === String(id));
+    if (!f) return;
+    document.getElementById('fn-edit-id').value = f.id;
+    document.getElementById('fn-tipo').value = f.tipo;
+    document.getElementById('fn-data').value = f.data;
+    document.getElementById('fn-cat').value = f.categoria;
+    document.getElementById('fn-rateio').value = f.rateioId || '';
+    document.getElementById('fn-valor').value = f.valor;
+    document.getElementById('fn-desc').value = f.descricao || '';
+    document.getElementById('fn-obs').value = f.obs || '';
+    document.getElementById('fn-form-title').innerText = 'Editando Lançamento: ' + f.descricao;
+    document.getElementById('btn-salvar-fn').innerText = 'Salvar Alterações';
+    document.getElementById('tab-extrato').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerFinDireto(id) {
+    if (!confirm('Excluir lançamento direto?')) return;
+    const db = loadDB();
+    db.financas = db.financas.filter(f => f.id !== id);
+    if (saveDB(db)) renderAllFinanceiro();
+  }
+
+  function renderExtratoFin() {
+    const db = loadDB();
+    const origemFiltro = document.getElementById('filtro-origem-fin')?.value || 'ALL';
+    const q = (document.getElementById('busca-fin')?.value || '').toLowerCase();
+
+    const unified = [];
+    db.financas.forEach(f => unified.push({
+      id: f.id, canDelete: true, origem: 'DIRETO', origemLabel: f.categoria,
+      data: f.data, tipo: f.tipo, desc: f.descricao, obs: f.obs, valor: Number(f.valor) || 0
+    }));
+    db.compras.forEach(c => unified.push({
+      id: c.id, canDelete: false, origem: 'OBRAS', origemLabel: `Obras • ${c.etapa}`,
+      data: c.data, tipo: 'Despesa', desc: c.item, obs: c.forn, valor: Number(c.valor) || 0
+    }));
+    db.pagamentosTrab.forEach(p => unified.push({
+      id: p.id, canDelete: false, origem: 'EQUIPE', origemLabel: `Equipe • ${p.trabalhador}`,
+      data: p.data, tipo: 'Despesa', desc: p.servico || 'Mão de obra', obs: p.obs, valor: Number(p.valor) || 0
+    }));
+    db.agua.forEach(a => unified.push({
+      id: a.id, canDelete: false, origem: 'AGUA', origemLabel: `Água • ${a.origem}`,
+      data: a.data, tipo: 'Despesa', desc: a.litros ? `${a.litros} L` : 'Abastecimento', obs: a.obs, valor: Number(a.valor) || 0
+    }));
+    db.plantas.forEach(p => (p.historico || []).forEach(h => {
+      if ((Number(h.custo) || 0) > 0) {
+        unified.push({
+          id: p.id, canDelete: false, origem: 'POMAR', origemLabel: `Pomar • ${p.nome}`,
+          data: h.data || p.data, tipo: 'Despesa', desc: h.tipo, obs: h.desc, valor: Number(h.custo) || 0
+        });
+      }
+    }));
+    db.abastecimentos.forEach(v => unified.push({
+      id: v.id, canDelete: false, origem: 'FROTA', origemLabel: `Frota • ${v.categoria}`,
+      data: v.data, tipo: 'Despesa', desc: v.local || 'Frota', obs: v.obs, valor: Number(v.total) || 0
+    }));
+
+    const filtered = unified
+      .filter(u => (origemFiltro === 'ALL' || u.origem === origemFiltro) &&
+        (!q || (u.desc || '').toLowerCase().includes(q) || (u.origemLabel || '').toLowerCase().includes(q) || (u.obs || '').toLowerCase().includes(q)))
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    const el = document.getElementById('tabela-extrato-fin');
+    if (!filtered.length) { el.innerHTML = '<div class="empty-state">Nenhum lançamento neste filtro.</div>'; return; }
+
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Tipo</th><th>Módulo / Categoria</th><th>Descrição</th><th>Valor</th><th class="admin-only"></th></tr></thead>
+        <tbody>
+          ${filtered.map(u => `
+            <tr>
+              <td>${formatDate(u.data)}</td>
+              <td><span class="${u.tipo === 'Receita' ? 'pill-in' : 'pill-out'}">${u.tipo}</span></td>
+              <td><strong>${u.origemLabel}</strong></td>
+              <td>${u.desc}${u.obs ? `<div style="font-size:0.75rem;color:var(--muted);white-space:pre-line;">${u.obs}</div>` : ''}</td>
+              <td style="font-weight:700; color:${u.tipo === 'Receita' ? 'var(--forest)' : 'var(--primary)'}">${u.tipo === 'Receita' ? '+' : '-'} ${fmtBRL(u.valor)}</td>
+              <td class="admin-only">${u.canDelete ? `<button class="action-btn edit-link" onclick="editarFinDireto(${u.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerFinDireto(${u.id})">✕</button>` : ''}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+
+  function copiarResumoRateioWhatsApp(socioNome) {
+    const db = loadDB();
+    const resumo = getRateioSummary(db);
+    const s = resumo[socioNome];
+    if (!s) return;
+    const itens = s.detalhes.slice(0, 12).map(d => `• ${formatDate(d.data)} - ${d.desc}: ${fmtBRL(d.valor)}`).join('\n');
+    const msg = `*Prestação de Contas • Mirante Amay*\nParticipante: *${s.nome}*\n\nCota total nas despesas: ${fmtBRL(s.devido)}\nJá reembolsado: ${fmtBRL(s.pagoReembolsado)}\n*Saldo a acertar: ${fmtBRL(Math.abs(s.saldo))}*\n\nLançamentos recentes:\n${itens}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(() => alert(`Resumo de prestação de contas de ${s.nome} copiado para enviar no WhatsApp!`));
+    } else {
+      prompt('Copie o resumo:', msg);
+    }
+  }
+
+  function renderRateioTab() {
+    const db = loadDB();
+    const resumo = getRateioSummary(db);
+    const cardsEl = document.getElementById('rateio-socio-cards');
+
+    cardsEl.innerHTML = Object.values(resumo).map(s => `
+      <div class="socio-card">
+        <strong style="font-size:1rem; color:var(--primary); display:block; margin-bottom:6px;">👤 ${s.nome}</strong>
+        <div style="font-size:0.8rem; color:var(--muted);">Cota nas despesas: <strong style="color:var(--primary)">${fmtBRL(s.devido)}</strong></div>
+        ${s.nome !== 'Mavi' ? `
+          <div style="font-size:0.8rem; color:var(--muted);">Já reembolsado / pago: <strong style="color:var(--forest)">${fmtBRL(s.pagoReembolsado)}</strong></div>
+          <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--bg-soft); font-size:0.84rem; font-weight:700; color:${s.saldo >= 0 ? 'var(--forest)' : 'var(--corten)'}; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span>${s.saldo >= 0 ? `Crédito: ${fmtBRL(s.saldo)}` : `A acertar: ${fmtBRL(Math.abs(s.saldo))}`}</span>
+            ${s.saldo < -0.5 ? `<button type="button" class="action-btn" style="color:var(--water); padding:0; font-size:0.75rem;" onclick="copiarResumoRateioWhatsApp('${s.nome}')">📲 Resumo</button>` : ''}
+          </div>
+        ` : `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--bg-soft); font-size:0.78rem; color:var(--muted);">Gestor / Pagador Central</div>`}
+      </div>
+    `).join('');
+
+    const socioSel = document.getElementById('filtro-socio-rateio')?.value || 'Mavi';
+    const info = resumo[socioSel];
+    const tabEl = document.getElementById('tabela-detalhe-rateio');
+    if (!info || !info.detalhes.length) {
+      tabEl.innerHTML = '<div class="empty-state">Nenhuma despesa rateada vinculada a este participante ainda.</div>';
+      return;
+    }
+
+    tabEl.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Frente / Etapa</th><th>Descrição e Percentual</th><th>Valor da Cota</th></tr></thead>
+        <tbody>
+          ${info.detalhes.sort((a, b) => (b.data || '').localeCompare(a.data || '')).map(d => `
+            <tr>
+              <td>${formatDate(d.data)}</td>
+              <td><strong>${d.frente}</strong></td>
+              <td>${d.desc}</td>
+              <td style="font-weight:700; color:var(--corten)">${fmtBRL(d.valor)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderAllFinanceiro() {
+    const db = loadDB();
+    populateFinSelects(db);
+    renderFinKPIs(db);
+    renderExtratoFin();
+    renderRateioTab();
+  }
+
+  if (checkAuthSession(true, false)) {
+    document.getElementById('fn-data').value = new Date().toISOString().slice(0, 10);
+    renderAllFinanceiro();
+  }
+</script>
+</body>
+</html>

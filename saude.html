@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saúde da Família • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .module-hero {
+      position: relative; border-radius: var(--radius); overflow: hidden; min-height: 185px;
+      display: flex; align-items: flex-end; padding: 24px; margin-bottom: 22px; color: #fff;
+      background-image: linear-gradient(180deg, rgba(22,15,11,0.34) 0%, rgba(22,15,11,0.88) 100%), url('assets/serra-arcoiris.jpg');
+      background-size: cover; background-position: center; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .module-hero-content { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; flex-wrap: wrap; gap: 14px; }
+    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
+    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
+
+    .sub-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; background: var(--surface);
+      padding: 8px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .sub-tab-btn {
+      background: transparent; border: none; color: var(--muted); padding: 9px 14px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
+    .sub-tab-btn.active { background: var(--corten); color: #fff; box-shadow: 0 3px 10px rgba(164, 90, 56, 0.28); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+    .clin-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .vac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .vac-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 12px; background: #fff; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+    }
+    .vac-item.checked { background: #e6f2ea; border-color: var(--forest); color: var(--forest); }
+    .vac-item input { width: auto; accent-color: var(--forest); }
+    .edit-link { color: var(--water); }
+    .empty-state {
+      text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.85rem;
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link active" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="quick-pills auth-only">
+    <a class="nav-pill" href="index.html">🏡 Início</a>
+    <a class="nav-pill" href="obras.html">🏗️ Engenharia &amp; Obras</a>
+    <a class="nav-pill" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
+    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
+    <a class="nav-pill" href="frota.html">🚙 Gestão de Frota</a>
+    <a class="nav-pill active" href="saude.html">🩺 Saúde da Família</a>
+    <a class="nav-pill" href="financeiro.html">💰 Gestão Financeira</a>
+    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
+  </nav>
+
+  <section class="module-hero">
+    <div class="module-hero-content">
+      <div>
+        <span class="hero-tag" style="margin-bottom:6px;">Prontuário &amp; Prevenção</span>
+        <h2>Saúde da Família</h2>
+        <p>Histórico clínico vitalício, consultas, exames detalhados, prescrições, biometria e caderneta vacinal por integrante.</p>
+      </div>
+      <div class="select-add-wrap" style="max-width:290px;">
+        <select id="filtro-membro-saude" style="background:rgba(255,255,255,0.96);" onchange="renderAllSaude()"></select>
+        <button type="button" class="btn-select-add" title="Novo integrante" onclick="quickAddFamiliarSaude('filtro-membro-saude')">+</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="kpi-grid" id="saude-kpis"></div>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" onclick="switchSaudeTab('historico', this)">📋 Prontuário &amp; Exames</button>
+    <button class="sub-tab-btn admin-only" onclick="switchSaudeTab('novo', this)">➕ Novo Registro Clínico</button>
+    <button class="sub-tab-btn" onclick="switchSaudeTab('vacinas', this)">💉 Caderneta Vacinal</button>
+  </div>
+
+  <!-- ABA 1: HISTÓRICO -->
+  <div id="tab-historico" class="saude-tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Registros Clínicos</h2>
+        <input type="text" id="busca-saude" placeholder="Buscar médico, exame ou prescrição..." style="max-width:260px;" oninput="renderHistoricoSaude()">
+      </div>
+      <div id="lista-saude"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2: NOVO REGISTRO -->
+  <div id="tab-novo" class="saude-tab-panel hidden">
+    <div class="card">
+      <div class="card-header"><h2 id="sd-form-title">Adicionar Atendimento, Exame ou Biometria</h2></div>
+      <div class="form-grid">
+        <div>
+          <label>Integrante</label>
+          <div class="select-add-wrap">
+            <select id="sd-membro"></select>
+            <button type="button" class="btn-select-add" onclick="quickAddFamiliarSaude('sd-membro')">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Data</label>
+          <input type="date" id="sd-data">
+        </div>
+        <div>
+          <label>Tipo de Registro</label>
+          <div class="select-add-wrap">
+            <select id="sd-tipo"></select>
+            <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: '+ Novo Tipo Clínico', label: 'Tipo', listKey: 'saudeTipos', selectId: 'sd-tipo', onAfterRender: renderAllSaude })">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Profissional / Clínica / Laboratório</label>
+          <input type="text" id="sd-local" placeholder="Ex.: Dr. / Laboratório / Hospital">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Título / Especialidade</label>
+          <input type="text" id="sd-titulo" placeholder="Ex.: Hemograma / Pediatria / Biometria">
+        </div>
+        <div>
+          <label>Biometria (Peso kg / Altura cm) - opcional</label>
+          <input type="text" id="sd-bio" placeholder="Ex.: 78 kg • 172 cm">
+        </div>
+        <div>
+          <label>Anexo / Foto de Receita ou Laudo (opcional)</label>
+          <input type="file" id="sd-foto" accept="image/*">
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Resultados, Prescrições e Conduta</label>
+        <textarea id="sd-desc" rows="3" placeholder="Descreva os achados, medicamentos prescritos e orientações..."></textarea>
+      </div>
+      <input type="hidden" id="sd-edit-id"><button class="btn-primary" id="btn-salvar-sd" onclick="salvarRegistroSaude()">Salvar no Prontuário</button>
+    </div>
+  </div>
+
+  <!-- ABA 3: VACINAS -->
+  <div id="tab-vacinas" class="saude-tab-panel hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2 id="vac-titulo">Caderneta Vacinal</h2>
+        <button type="button" class="btn-top admin-only" style="background:var(--corten); border:none;" onclick="abrirQuickAdd({ title: '+ Nova Vacina na Lista', label: 'Nome da vacina', listKey: 'vacinasLista', onAfterRender: renderAllSaude })">+ Adicionar Vacina</button>
+      </div>
+      <div id="grid-vacinas"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Barra Inferior Mobile -->
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item active" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  function quickAddFamiliarSaude(selectId) {
+    abrirQuickAdd({
+      title: '+ Novo Integrante da Família',
+      label: 'Nome',
+      placeholder: 'Ex.: Mavi / Karol / Alice / Yan',
+      extraLabel: 'Vínculo (Titular, Cônjuge, Filho(a))',
+      selectId,
+      onSave: (db, nome, papel) => {
+        const id = 'fam_' + Date.now();
+        db.familia.push({ id, nome, papel: papel || 'Familiar', nasc: '', sangue: '' });
+        return id;
+      },
+      onAfterRender: () => renderAllSaude()
+    });
+  }
+
+  function switchSaudeTab(tabName, btn) {
+    document.querySelectorAll('.saude-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    if (btn) btn.classList.add('active');
+  }
+
+  function populateSaudeSelects(db) {
+    const membros = db.familia || [];
+    const opts = membros.length
+      ? membros.map(m => `<option value="${m.id}">${m.nome} (${m.papel})</option>`).join('')
+      : '<option value="geral">Geral (Cadastre a família em Cadastros)</option>';
+
+    ['filtro-membro-saude', 'sd-membro'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = opts;
+      if ([...el.options].some(o => o.value === prev)) el.value = prev;
+    });
+
+    const tpSel = document.getElementById('sd-tipo');
+    if (tpSel) tpSel.innerHTML = (db.saudeTipos || []).map(t => `<option value="${t}">${t}</option>`).join('');
+  }
+
+  function renderSaudeKPIs(db) {
+    const membroId = document.getElementById('filtro-membro-saude')?.value;
+    const recs = db.saudeRegistros.filter(r => !membroId || r.membroId === membroId);
+    const vacMap = (db.vacinas && db.vacinas[membroId]) || {};
+    const vacCount = Object.values(vacMap).filter(Boolean).length;
+
+    document.getElementById('saude-kpis').innerHTML = `
+      <div class="kpi-box"><span>Integrantes Cadastrados</span><strong>${(db.familia || []).length}</strong><small>Perfis clínicos ativos</small></div>
+      <div class="kpi-box"><span>Registros Clínicos</span><strong style="color:var(--corten)">${recs.length}</strong><small>Consultas, exames e receitas</small></div>
+      <div class="kpi-box"><span>Vacinas Aplicadas</span><strong style="color:var(--forest)">${vacCount} / ${(db.vacinasLista || []).length}</strong><small>Caderneta individual</small></div>
+      <div class="kpi-box"><span>Total Geral Família</span><strong>${db.saudeRegistros.length}</strong><small>Eventos clínicos acumulados</small></div>
+    `;
+  }
+
+  async function salvarRegistroSaude() {
+    const membroId = document.getElementById('sd-membro').value;
+    const data = document.getElementById('sd-data').value;
+    const tipo = document.getElementById('sd-tipo').value;
+    const local = document.getElementById('sd-local').value.trim();
+    const titulo = document.getElementById('sd-titulo').value.trim();
+    const bio = document.getElementById('sd-bio').value.trim();
+    const desc = document.getElementById('sd-desc').value.trim();
+    const file = document.getElementById('sd-foto').files[0];
+
+    if (!data || !titulo) return alert('Informe a data e o título do registro.');
+    const foto = file ? await compressImageFile(file, 1200, 0.82) : '';
+
+    const editId = document.getElementById('sd-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const idx = db.saudeRegistros.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        const prevFoto = db.saudeRegistros[idx].foto || '';
+        db.saudeRegistros[idx] = { ...db.saudeRegistros[idx], membroId, data, tipo, local, titulo, bio, desc, foto: foto || prevFoto };
+      }
+      document.getElementById('sd-edit-id').value = '';
+      document.getElementById('sd-form-title').innerText = 'Adicionar Atendimento, Exame ou Biometria';
+      document.getElementById('btn-salvar-sd').innerText = 'Salvar no Prontuário';
+    } else {
+      db.saudeRegistros.unshift({ id: Date.now(), membroId, data, tipo, local, titulo, bio, desc, foto });
+    }
+    if (saveDB(db)) {
+      ['sd-local', 'sd-titulo', 'sd-bio', 'sd-desc', 'sd-foto'].forEach(id => document.getElementById(id).value = '');
+      renderAllSaude();
+      switchSaudeTab('historico', document.querySelector('.sub-tab-btn'));
+    }
+  }
+
+  function renderHistoricoSaude() {
+    const db = loadDB();
+    const membroId = document.getElementById('filtro-membro-saude')?.value;
+    const q = (document.getElementById('busca-saude')?.value || '').toLowerCase();
+    const famMap = {};
+    (db.familia || []).forEach(m => { famMap[m.id] = m.nome; });
+
+    const list = db.saudeRegistros.filter(r =>
+      (!membroId || r.membroId === membroId) &&
+      (!q || (r.titulo || '').toLowerCase().includes(q) || (r.local || '').toLowerCase().includes(q) || (r.desc || '').toLowerCase().includes(q))
+    );
+
+    const el = document.getElementById('lista-saude');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum registro clínico encontrado para este integrante.</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(r => `
+      <div class="clin-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px;">
+          <div>
+            <strong style="color:var(--primary); font-size:0.95rem;">${r.titulo}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">
+              👤 ${famMap[r.membroId] || 'Integrante'} • 📅 ${formatDate(r.data)} • 🏷️ ${r.tipo}
+              ${r.local ? `• 🏥 ${r.local}` : ''}
+              ${r.bio ? `• 📏 ${r.bio}` : ''}
+            </div>
+          </div>
+          <div><button class="action-btn edit-link admin-only" onclick="editarSaude(${r.id})">✏️ Editar</button> <button class="action-btn del-link admin-only" onclick="removerSaude(${r.id})">✕</button></div>
+        </div>
+        ${r.desc ? `<p style="margin:6px 0 0; font-size:0.86rem; white-space:pre-line;">${r.desc}</p>` : ''}
+        ${r.foto ? `<img src="${r.foto}" alt="Anexo clínico" style="margin-top:10px; max-height:180px; border-radius:10px; border:1px solid var(--border);">` : ''}
+      </div>
+    `).join('');
+  }
+
+  function editarSaude(id) {
+    const db = loadDB();
+    const r = db.saudeRegistros.find(x => String(x.id) === String(id));
+    if (!r) return;
+    document.getElementById('sd-edit-id').value = r.id;
+    document.getElementById('sd-membro').value = r.membroId;
+    document.getElementById('sd-data').value = r.data;
+    document.getElementById('sd-tipo').value = r.tipo;
+    document.getElementById('sd-local').value = r.local || '';
+    document.getElementById('sd-titulo').value = r.titulo || '';
+    document.getElementById('sd-bio').value = r.bio || '';
+    document.getElementById('sd-desc').value = r.desc || '';
+    document.getElementById('sd-form-title').innerText = 'Editando Registro: ' + r.titulo;
+    document.getElementById('btn-salvar-sd').innerText = 'Salvar Alterações';
+    switchSaudeTab('novo', document.querySelectorAll('.sub-tab-btn')[1]);
+  }
+
+  function removerSaude(id) {
+    if (!confirm('Excluir este registro clínico?')) return;
+    const db = loadDB();
+    db.saudeRegistros = db.saudeRegistros.filter(r => r.id !== id);
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function renderVacinas(db) {
+    const membroId = document.getElementById('filtro-membro-saude')?.value;
+    const membro = (db.familia || []).find(m => m.id === membroId);
+    document.getElementById('vac-titulo').innerText = `Caderneta Vacinal • ${membro ? membro.nome : 'Integrante'}`;
+
+    const vacMap = (db.vacinas && db.vacinas[membroId]) || {};
+    document.getElementById('grid-vacinas').innerHTML = `
+      <div class="vac-grid">
+        ${(db.vacinasLista || []).map(v => {
+          const ok = !!vacMap[v];
+          return `
+            <label class="vac-item ${ok ? 'checked' : ''}">
+              <input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleVacina('${v.replace(/'/g, "\\'")}', this.checked)">
+              <span>${v}</span>
+            </label>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function toggleVacina(vacName, checked) {
+    const membroId = document.getElementById('filtro-membro-saude')?.value;
+    if (!membroId) return;
+    const db = loadDB();
+    db.vacinas = db.vacinas || {};
+    db.vacinas[membroId] = db.vacinas[membroId] || {};
+    db.vacinas[membroId][vacName] = checked;
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function renderAllSaude() {
+    const db = loadDB();
+    populateSaudeSelects(db);
+    renderSaudeKPIs(db);
+    renderHistoricoSaude();
+    renderVacinas(db);
+  }
+
+  if (checkAuthSession(true, false)) {
+    document.getElementById('sd-data').value = new Date().toISOString().slice(0, 10);
+    renderAllSaude();
+  }
+</script>
+</body>
+</html>

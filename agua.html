@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Água • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .empty-state {
+      text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem;
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link active" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="page-top-bar">
+    <div>
+      <h2>💧 Água</h2>
+      <p>Abastecimento hídrico, cisterna, adutora CAERN e carros-pipa</p>
+    </div>
+    <button class="btn-new-toggle admin-only" onclick="abrirNovoAgua()">+ Novo Abastecimento</button>
+  </div>
+
+  <div class="kpi-grid" id="agua-kpis"></div>
+
+  <div id="box-form-agua" class="card collapsible-form hidden admin-only">
+    <div class="card-header">
+      <h2 id="ag-form-title">Novo Abastecimento Hídrico</h2>
+      <button class="action-btn del-link" onclick="fecharFormAgua()">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="ag-edit-id">
+    <div class="form-grid">
+      <div><label>Data</label><input type="date" id="ag-data"></div>
+      <div>
+        <label>Origem / Fonte</label>
+        <div class="select-add-wrap">
+          <select id="ag-origem"></select>
+          <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: 'Origens Hídricas', label: 'Nome da origem', listKey: 'aguaOrigens', selectId: 'ag-origem', onAfterRender: renderAllAgua })">+</button>
+        </div>
+      </div>
+      <div><label>Volume (Litros)</label><input type="number" id="ag-litros" step="1" placeholder="Ex.: 10000"></div>
+      <div><label>Valor Pago (R$)</label><input type="number" id="ag-valor" step="0.01" placeholder="0,00"></div>
+    </div>
+    <div style="margin-bottom:10px;"><label>Observações / Fornecedor Pipa</label><input type="text" id="ag-obs" placeholder="Ex.: Jesson • 2 viagens de 2.000L"></div>
+    <button class="btn-primary" id="btn-salvar-ag" style="background:var(--water);" onclick="salvarAgua()">Salvar Registro</button>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="card-header"><h2>Volume por Origem (Litros)</h2></div>
+      <div id="chart-agua-origem"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2>Histórico Hídrico</h2>
+        <input type="text" id="busca-agua" placeholder="Buscar origem ou obs..." style="max-width:220px;" oninput="renderTabelaAgua()">
+      </div>
+      <div class="table-wrap" id="tabela-agua"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item active" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  function abrirNovoAgua() {
+    document.getElementById('ag-edit-id').value = '';
+    document.getElementById('ag-data').value = new Date().toISOString().slice(0, 10);
+    ['ag-litros', 'ag-valor', 'ag-obs'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ag-form-title').innerText = 'Novo Abastecimento Hídrico';
+    document.getElementById('btn-salvar-ag').innerText = 'Salvar Registro';
+    toggleFormBox('box-form-agua', true);
+  }
+  function fecharFormAgua() { toggleFormBox('box-form-agua', false); }
+
+  function salvarAgua() {
+    const editId = document.getElementById('ag-edit-id').value;
+    const data = document.getElementById('ag-data').value;
+    const origem = document.getElementById('ag-origem').value;
+    const litros = parseFloat(document.getElementById('ag-litros').value) || 0;
+    const valor = parseFloat(document.getElementById('ag-valor').value) || 0;
+    const obs = document.getElementById('ag-obs').value.trim();
+    if (!data) return alert('Informe a data.');
+
+    const db = loadDB();
+    if (editId) {
+      const idx = db.agua.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.agua[idx] = { ...db.agua[idx], data, origem, litros, valor, obs };
+    } else {
+      db.agua.unshift({ id: Date.now(), data, origem, litros, valor, obs });
+    }
+    if (saveDB(db)) { fecharFormAgua(); renderAllAgua(); }
+  }
+
+  function editarAgua(id) {
+    const db = loadDB();
+    const a = db.agua.find(x => String(x.id) === String(id));
+    if (!a) return;
+    document.getElementById('ag-edit-id').value = a.id;
+    document.getElementById('ag-data').value = a.data;
+    document.getElementById('ag-origem').value = a.origem;
+    document.getElementById('ag-litros').value = a.litros || '';
+    document.getElementById('ag-valor').value = a.valor || 0;
+    document.getElementById('ag-obs').value = a.obs || '';
+    document.getElementById('ag-form-title').innerText = 'Editando Abastecimento (' + formatDate(a.data) + ')';
+    document.getElementById('btn-salvar-ag').innerText = 'Salvar Alterações';
+    toggleFormBox('box-form-agua', true);
+  }
+
+  function removerAgua(id) {
+    if (!confirm('Excluir este registro?')) return;
+    const db = loadDB();
+    db.agua = db.agua.filter(a => a.id !== id);
+    if (saveDB(db)) renderAllAgua();
+  }
+
+  function renderTabelaAgua() {
+    const db = loadDB();
+    const q = (document.getElementById('busca-agua')?.value || '').toLowerCase();
+    const list = db.agua.filter(a => !q || (a.origem || '').toLowerCase().includes(q) || (a.obs || '').toLowerCase().includes(q));
+    const el = document.getElementById('tabela-agua');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro hídrico.</div>'; return; }
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Origem</th><th>Volume</th><th>Valor</th><th class="admin-only"></th></tr></thead>
+        <tbody>
+          ${list.map(a => `
+            <tr>
+              <td>${formatDate(a.data)}</td>
+              <td><strong>${a.origem}</strong>${a.obs ? `<div style="font-size:0.75rem;color:var(--muted)">${a.obs}</div>` : ''}</td>
+              <td>${a.litros ? Number(a.litros).toLocaleString('pt-BR') + ' L' : '—'}</td>
+              <td style="font-weight:700; color:var(--primary)">${fmtBRL(a.valor)}</td>
+              <td class="admin-only"><button class="action-btn edit-link" onclick="editarAgua(${a.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerAgua(${a.id})">✕</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderAllAgua() {
+    const db = loadDB();
+    const sel = document.getElementById('ag-origem');
+    if (sel) sel.innerHTML = (db.aguaOrigens || []).map(v => `<option value="${v}">${v}</option>`).join('');
+
+    const totLitros = db.agua.reduce((s, a) => s + (Number(a.litros) || 0), 0);
+    const custoAgua = db.agua.reduce((s, a) => s + (Number(a.valor) || 0), 0);
+    const custoPorMil = totLitros > 0 ? (custoAgua / (totLitros / 1000)) : 0;
+
+    document.getElementById('agua-kpis').innerHTML = `
+      <div class="kpi-box"><span>Volume Acumulado</span><strong style="color:var(--water)">${totLitros.toLocaleString('pt-BR')} L</strong><small>${db.agua.length} abastecimento(s)</small></div>
+      <div class="kpi-box"><span>Investimento Total</span><strong>${fmtBRL(custoAgua)}</strong><small>Adutora e carros-pipa</small></div>
+      <div class="kpi-box"><span>Custo Médio / 1.000 L</span><strong>${custoPorMil > 0 ? fmtBRL(custoPorMil) : '—'}</strong><small>Média por milheiro de litros</small></div>
+    `;
+
+    const mapOr = {};
+    db.agua.forEach(a => { mapOr[a.origem] = (mapOr[a.origem] || 0) + (Number(a.litros) || 0); });
+    renderBars('chart-agua-origem', mapOr, v => `${v.toLocaleString('pt-BR')} L`, 'var(--water)', 'Sem volumes registrados.');
+    renderTabelaAgua();
+  }
+
+  if (checkAuthSession(true, false)) { renderAllAgua(); }
+</script>
+</body>
+</html>

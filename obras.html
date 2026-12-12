@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engenharia &amp; Obras • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .module-hero {
+      position: relative; border-radius: var(--radius); overflow: hidden; min-height: 190px;
+      display: flex; align-items: flex-end; padding: 24px; margin-bottom: 22px; color: #fff;
+      background-image: linear-gradient(180deg, rgba(22,15,11,0.28) 0%, rgba(22,15,11,0.86) 100%), url('assets/serra-arcoiris.jpg');
+      background-size: cover; background-position: center; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .module-hero-content { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; flex-wrap: wrap; gap: 14px; }
+    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
+    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
+
+    .sub-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; background: var(--surface);
+      padding: 8px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .sub-tab-btn {
+      background: transparent; border: none; color: var(--muted); padding: 9px 14px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
+    .sub-tab-btn.active { background: var(--corten); color: #fff; box-shadow: 0 3px 10px rgba(164, 90, 56, 0.28); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--corten); cursor: pointer; }
+    body.viewer-mode input[type="range"] { pointer-events: none; opacity: 0.65; }
+
+    .etapa-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; margin-bottom: 12px; }
+    .etapa-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .etapa-top strong { font-size: 0.96rem; color: var(--primary); }
+    .etapa-badges { display: flex; gap: 8px; align-items: center; font-size: 0.78rem; flex-wrap: wrap; }
+    .badge-pill { background: var(--corten-soft); color: var(--corten); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+    .badge-money { background: var(--bg-soft); color: var(--primary); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+    .badge-rat { background: #e6f2ea; color: var(--forest); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+
+    .rdo-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .rdo-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; border-bottom: 1px solid var(--bg-soft); padding-bottom: 8px; }
+    .rdo-photos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .rdo-photos img { width: 110px; height: 82px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; }
+
+    .obra-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .obra-photo-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+    .obra-photo-card img { width: 100%; height: 165px; object-fit: cover; display: block; cursor: zoom-in; }
+    .obra-photo-meta { padding: 10px 12px; font-size: 0.8rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .empty-state {
+      text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem;
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    }
+    .btn-outline-corten {
+      background: var(--corten-soft); color: var(--corten); border: 1px solid var(--corten);
+      padding: 8px 13px; border-radius: 10px; font-size: 0.81rem; font-weight: 700; cursor: pointer;
+    }
+    .pend-open { background: #fae8e6; color: var(--danger); padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+    .edit-link { color: var(--water); }
+    .pend-done { background: #e6f2ea; color: var(--forest); padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link active" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="quick-pills auth-only">
+    <a class="nav-pill" href="index.html">🏡 Início</a>
+    <a class="nav-pill active" href="obras.html">🏗️ Engenharia &amp; Obras</a>
+    <a class="nav-pill" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
+    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
+    <a class="nav-pill" href="frota.html">🚙 Gestão de Frota</a>
+    <a class="nav-pill" href="saude.html">🩺 Saúde da Família</a>
+    <a class="nav-pill" href="financeiro.html">💰 Gestão Financeira</a>
+    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
+  </nav>
+
+  <div class="page-top-bar">
+    <div>
+      <h2>🏗️ Obras</h2>
+      <p>Etapas, Diário de Obra (RDO), compras, cotações, sobras e pendências</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;" class="admin-only">
+      <button class="btn-new-toggle" onclick="atalhoCompraNaEtapa()">+ Lançar Produto / Serviço</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="obras-kpis"></div>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" onclick="switchObraTab('etapas', this)">📊 Etapas &amp; FVS</button>
+    <button class="sub-tab-btn" onclick="switchObraTab('rdo', this)">📋 Diário de Obra (RDO)</button>
+    <button class="sub-tab-btn" onclick="switchObraTab('compras', this)">🧱 Compras &amp; Serviços</button>
+    <button class="sub-tab-btn" onclick="switchObraTab('cotacoes', this)">🛒 Lista de Compra &amp; Sobras</button>
+    <button class="sub-tab-btn" onclick="switchObraTab('pendencias', this)">⚠️ Pendências</button>
+    <button class="sub-tab-btn" onclick="switchObraTab('galeria', this)">📷 Galeria &amp; GPS</button>
+  </div>
+
+  <!-- ABA 1: ETAPAS, RATEIO & CHECKLIST DE QUALIDADE (FVS) -->
+  <div id="tab-etapas" class="obra-tab-panel">
+    <div class="card admin-only" style="margin-bottom:20px;">
+      <div class="card-header"><h2 id="etapa-form-title">Cadastrar Nova Etapa / Frente de Obra</h2></div>
+      <div class="form-grid">
+        <div>
+          <label>Nome da Etapa ou Frente</label>
+          <input type="hidden" id="etapa-edit-idx"><input type="text" id="nova-etapa-nome" placeholder="Ex.: Cercagem / Limpeza & Retro / Cisterna / Casa">
+        </div>
+        <div>
+          <label>Orçamento Previsto (R$)</label>
+          <input type="number" id="nova-etapa-orc" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <label>Regra de Rateio / Gasto Compartilhado</label>
+          <div class="select-add-wrap">
+            <select id="nova-etapa-rateio"></select>
+            <button type="button" class="btn-select-add" title="Gerenciar regras em Cadastros" onclick="window.location.href='cadastros.html'">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Avanço Inicial (%)</label>
+          <input type="number" id="nova-etapa-pct" min="0" max="100" value="0">
+        </div>
+      </div>
+      <button class="btn-primary" id="btn-salvar-etapa" onclick="adicionarEtapa()">+ Adicionar Etapa</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Frentes de Execução (Orçado vs. Realizado, Rateio &amp; Checklist FVS)</h2>
+        <span style="font-size:0.78rem; color:var(--muted);">Arraste o controle para atualizar o percentual concluído</span>
+      </div>
+      <div id="lista-etapas"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2: DIÁRIO DE OBRA (RDO) PROFISSIONAL -->
+  <div id="tab-rdo" class="obra-tab-panel hidden">
+    <div class="card admin-only" style="margin-bottom:20px;">
+      <div class="card-header">
+        <h2 id="rdo-form-title">Novo Registro no Diário de Obra (RDO)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn-outline-corten" onclick="atalhoCompraNaEtapa(document.getElementById('rdo-frente').value, document.getElementById('rdo-data').value)">📦 + Lançar Produto / Serviço nesta Etapa</button><button type="button" class="btn-outline-corten" onclick="duplicarUltimoRDO()">📋 Duplicar Último RDO</button></div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Etapa / Frente Trabalhada</label>
+          <div class="select-add-wrap"><select id="rdo-frente"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('rdo-frente')">+</button></div>
+        </div>
+        <div>
+          <label>Data da Execução</label>
+          <input type="date" id="rdo-data">
+        </div>
+        <div>
+          <label>Horas Trabalhadas</label>
+          <input type="number" id="rdo-horas" step="0.5" placeholder="Ex.: 8">
+        </div>
+        <div>
+          <label>Condição Climática</label>
+          <select id="rdo-clima">
+            <option value="☀️ Sol / Tempo Aberto">☀️ Sol / Tempo Aberto</option>
+            <option value="⛅ Parcialmente Nublado">⛅ Parcialmente Nublado</option>
+            <option value="🌦️ Chuva Leve (Sem Impacto)">🌦️ Chuva Leve (Sem Impacto)</option>
+            <option value="🌧️ Chuva Forte / Terreno Impraticável">🌧️ Chuva Forte / Terreno Impraticável</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Equipe / Profissionais Presentes</label>
+          <input type="text" id="rdo-equipe" placeholder="Ex.: Odair, Ademir, Enildo">
+        </div>
+        <div>
+          <label>Equipamentos / Maquinário em Operação</label>
+          <input type="text" id="rdo-equip" placeholder="Ex.: Retroescavadeira, Betoneira, Motosserra, Gerador">
+        </div>
+        <div>
+          <label>Materiais Consumidos no Dia (Baixa Canteiro)</label>
+          <input type="text" id="rdo-mat-usado" placeholder="Ex.: 12 sacos cimento, 400 tijolos">
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Descrição das Atividades Executadas</label>
+        <textarea id="rdo-atividades" rows="3" placeholder="Descreva os serviços realizados no turno..."></textarea>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Próximos Passos / Planejamento</label>
+          <input type="text" id="rdo-proximo" placeholder="O que segue na próxima etapa">
+        </div>
+        <div>
+          <label>Ocorrências / Imprevistos</label>
+          <input type="text" id="rdo-problemas" placeholder="Atrasos, falta de insumo ou ajustes técnicos">
+        </div>
+        <div>
+          <label>Fotos do Turno (selecione várias de uma vez)</label>
+          <input type="file" id="rdo-fotos-input" accept="image/*" multiple>
+        </div>
+      </div>
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div>
+            <label>Setor / Ponto Georreferenciado do RDO</label>
+            <input type="text" id="rdo-local-desc" placeholder="Ex.: Platô Superior / Base Cisterna">
+          </div>
+          <div><label>Latitude</label><input type="number" id="rdo-lat" step="any" placeholder="-5.973500"></div>
+          <div><label>Longitude</label><input type="number" id="rdo-lon" step="any" placeholder="-36.994200"></div>
+        </div>
+        <button type="button" class="btn-outline-corten" onclick="capturarGPSRDO()">📡 Capturar GPS Atual do RDO</button>
+      </div>
+      <input type="hidden" id="rdo-edit-id"><button class="btn-primary" id="btn-salvar-rdo" onclick="salvarRDO()">Salvar Registro no RDO</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Histórico Cronológico (RDO)</h2>
+        <input type="text" id="rdo-filtro" placeholder="Filtrar por etapa, equipe, clima ou texto..." style="max-width:280px;" oninput="renderRDO()">
+      </div>
+      <div id="lista-rdo"></div>
+    </div>
+  </div>
+
+  <!-- ABA 3: COMPRAS DE MATERIAIS & CONTRATAÇÃO DE SERVIÇOS (COM HISTÓRICO DE PREÇOS + RATEIO + NOTA FISCAL) -->
+  <div id="tab-compras" class="obra-tab-panel hidden">
+    <div class="card admin-only" style="margin-bottom:20px;">
+      <div class="card-header">
+        <h2 id="comp-form-title">Lançar Compra de Material ou Serviço Executado</h2>
+        <span style="font-size:0.78rem; color:var(--corten); font-weight:600;">Atualiza o histórico de preços do produto/serviço e o rateio</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Tipo de Lançamento</label>
+          <select id="comp-tipo-item" onchange="toggleListaCatalogoCompra()">
+            <option value="PRODUTO">📦 Material / Produto</option>
+            <option value="SERVICO">🛠️ Serviço / Mão de Obra / Máquina</option>
+          </select>
+        </div>
+        <div>
+          <label>Data</label>
+          <input type="date" id="comp-data">
+        </div>
+        <div>
+          <label>Etapa / Frente de Obra</label>
+          <div class="select-add-wrap"><select id="comp-etapa" onchange="syncRateioFromEtapa()"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('comp-etapa')">+</button></div>
+        </div>
+        <div>
+          <label>Regra de Rateio deste Lançamento</label>
+          <div class="select-add-wrap"><select id="comp-rateio"></select><button type="button" class="btn-select-add" title="Gerenciar regras de rateio" onclick="window.location.href='cadastros.html'">+</button></div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Fornecedor / Prestador</label>
+          <div class="select-add-wrap">
+            <select id="comp-forn"></select>
+            <button type="button" class="btn-select-add" onclick="quickAddFornecedorObra('comp-forn')">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Item (selecione do catálogo ou digite novo)</label>
+          <input type="text" id="comp-item" list="lista-catalogo-compra" placeholder="Digite ou escolha..." onchange="preencherPrecoCatalogoCompra()">
+          <datalist id="lista-catalogo-compra"></datalist>
+        </div>
+        <div>
+          <label>Quantidade</label>
+          <input type="number" id="comp-qtd-num" step="0.01" value="1" oninput="calcTotalCompraObra()">
+        </div>
+        <div>
+          <label>Preço Unitário (R$)</label>
+          <input type="number" id="comp-unit" step="0.01" placeholder="0,00" oninput="calcTotalCompraObra()">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Frete (R$)</label>
+          <input type="number" id="comp-frete" step="0.01" value="0" placeholder="0,00" oninput="calcTotalCompraObra()">
+        </div>
+        <div>
+          <label>Valor Total (R$)</label>
+          <input type="number" id="comp-valor" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <label>Marca / Observação</label>
+          <input type="text" id="comp-marca" placeholder="Ex.: Poty / Entrega no platô">
+        </div>
+        <div>
+          <label>Fotos de Comprovantes (NF, Recibo, PIX — até 4 fotos)</label>
+          <input type="file" id="comp-nota-foto" accept="image/*" multiple>
+        </div>
+      </div>
+      <div id="comp-fotos-existentes" class="hidden" style="margin-bottom:12px;"></div>
+      <input type="hidden" id="comp-edit-id"><button class="btn-primary" id="btn-salvar-comp" onclick="salvarCompraObra()">Registrar Despesa &amp; Atualizar Histórico de Preço</button>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-header"><h2>Investimento por Etapa</h2></div>
+        <div id="chart-compras-etapa"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Lançamentos de Materiais &amp; Serviços</h2></div>
+        <div class="table-wrap" id="tabela-compras-obra"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 4: LISTA DE COMPRAS / COTAÇÕES ANTES DA COMPRA & CONTROLE DE SOBRAS -->
+  <div id="tab-cotacoes" class="obra-tab-panel hidden">
+    <div class="row">
+      <div class="card admin-only">
+        <div class="card-header"><h2>🛒 Nova Cotação / Lista Antes da Compra</h2></div>
+        <div class="form-grid">
+          <div><label>Material / Serviço</label><input type="text" id="lc-item" placeholder="Ex.: Telha Sanduíche / 50 sacos cimento"></div>
+          <div><label>Fornecedor / Loja</label><input type="text" id="lc-forn" placeholder="Ex.: Brazão / Casa do Cimento"></div>
+          <div><label>Etapa Destino</label><div class="select-add-wrap"><select id="lc-etapa"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('lc-etapa')">+</button></div></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Quantidade</label><input type="number" id="lc-qtd" step="0.01" value="1"></div>
+          <div><label>Preço Unitário (R$)</label><input type="number" id="lc-unit" step="0.01" placeholder="0,00"></div>
+          <div><label>Frete (R$)</label><input type="number" id="lc-frete" step="0.01" value="0"></div>
+          <div><label>Prazo / Condição</label><input type="text" id="lc-cond" placeholder="Ex.: Entrega amanhã • Pix"></div>
+        </div>
+        <button class="btn-primary" onclick="salvarItemListaCompra()">+ Adicionar à Lista de Cotação</button>
+      </div>
+
+      <div class="card admin-only">
+        <div class="card-header"><h2>♻️ Controle de Sobras no Canteiro</h2></div>
+        <div class="form-grid">
+          <div><label>Material Sobrando</label><input type="text" id="sb-item" placeholder="Ex.: Tijolo 8 furos / Cano PVC 20mm"></div>
+          <div><label>Quantidade &amp; Unidade</label><input type="text" id="sb-qtd" placeholder="Ex.: 180 unidades / 3 varas"></div>
+          <div><label>Origem / Próximo Uso</label><input type="text" id="sb-obs" placeholder="Ex.: Sobrou da cisterna -> usar na garagem"></div>
+        </div>
+        <button class="btn-primary" style="background:var(--forest);" onclick="salvarSobraObra()">+ Registrar Sobra Reaproveitável</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <h2>Comparativo de Cotações Pendentes (Aprovar e Converter em Compra)</h2>
+        <button type="button" class="btn-outline-corten admin-only" onclick="gerarMensagemWhatsAppCotacao()">📲 Copiar Lista de Cotação p/ WhatsApp</button>
+      </div>
+      <div class="table-wrap" id="tabela-lista-compras"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Estoque de Sobras Disponíveis no Refúgio</h2></div>
+      <div class="table-wrap" id="tabela-sobras"></div>
+    </div>
+  </div>
+
+  <!-- ABA 5: CENTRAL DE PENDÊNCIAS DA OBRA -->
+  <div id="tab-pendencias" class="obra-tab-panel hidden">
+    <div class="card admin-only" style="margin-bottom:20px;">
+      <div class="card-header"><h2>Registrar Nova Pendência / Apontamento de Campo</h2></div>
+      <div class="form-grid">
+        <div><label>Descrição da Pendência</label><input type="text" id="pd-desc" placeholder="Ex.: Conferir passagem hidráulica da cisterna"></div>
+        <div><label>Etapa</label><div class="select-add-wrap"><select id="pd-etapa"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('pd-etapa')">+</button></div></div>
+        <div><label>Responsável</label><input type="text" id="pd-resp" placeholder="Ex.: Mavi / Odair / Ademir"></div>
+        <div><label>Prazo</label><input type="date" id="pd-prazo"></div>
+      </div>
+      <div style="margin-bottom:10px;"><label>Foto do Apontamento (opcional)</label><input type="file" id="pd-foto" accept="image/*"></div>
+      <button class="btn-primary" onclick="salvarPendenciaObra()">+ Registrar Pendência</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Quadro de Pendências</h2></div>
+      <div class="table-wrap" id="tabela-pendencias"></div>
+    </div>
+  </div>
+
+  <!-- ABA 6: GALERIA & GPS -->
+  <div id="tab-galeria" class="obra-tab-panel hidden">
+    <div class="row">
+      <div class="card admin-only">
+        <div class="card-header">
+          <h2>Adicionar Fotos à Frente Trabalhada</h2>
+          <span style="font-size:0.76rem; color:var(--corten); font-weight:700;">Seleção múltipla em lote</span>
+        </div>
+        <div class="form-grid">
+          <div><label>Etapa / Frente Trabalhada</label><div class="select-add-wrap"><select id="gal-etapa"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('gal-etapa')">+</button></div></div>
+          <div><label>Data do Registro</label><input type="date" id="gal-data"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Observações Gerais do Lote (aplicada às fotos sem legenda individual)</label>
+          <textarea id="gal-legenda" rows="2" placeholder="Ex.: Concretagem das placas da cisterna 54.000L, estrutura interna e enchimento..."></textarea>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Selecionar Várias Imagens (Segure Ctrl/Shift ou marque várias no celular)</label>
+          <input type="file" id="gal-arquivo" accept="image/*" multiple onchange="prepararPreviewLoteGaleria(event)">
+        </div>
+        <div id="gal-lote-preview" class="hidden" style="margin-bottom:12px; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px;"></div>
+        <button class="btn-primary" id="btn-pub-galeria" onclick="adicionarFotoGaleria()">+ Publicar Fotos na Frente</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Pontos Georreferenciados (GPS)</h2></div>
+        <div class="admin-only" style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--bg-soft);">
+          <div class="form-grid">
+            <div><label>Identificação do Marco</label><input type="text" id="gps-nome" placeholder="Ex.: Eixo da Casa / Cisterna"></div>
+            <div><label>Latitude</label><input type="number" id="gps-lat" step="any" placeholder="-5.973500"></div>
+            <div><label>Longitude</label><input type="number" id="gps-lon" step="any" placeholder="-36.994200"></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline-corten" onclick="capturarGPSAtual()">📡 Usar GPS do Celular</button>
+            <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarPontoGPS()">Salvar Ponto</button>
+          </div>
+        </div>
+        <div id="lista-gps"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Acervo Fotográfico da Construção</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="filtro-gal-etapa" style="max-width:240px;" onchange="renderGaleria(loadDB())"><option value="ALL">Todas as Frentes / Etapas</option></select>
+          <input type="text" id="busca-gal-obs" placeholder="Buscar data ou observação..." style="max-width:210px;" oninput="renderGaleria(loadDB())">
+        </div>
+      </div>
+      <div id="grid-galeria-obra"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Checklist FVS da Etapa -->
+<div id="modal-fvs" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card">
+    <div class="card-header">
+      <h2 id="fvs-titulo">Checklist de Conferência (FVS)</h2>
+      <button class="action-btn del-link" onclick="document.getElementById('modal-fvs').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="admin-only" style="display:flex; gap:8px; margin-bottom:14px;">
+      <input type="text" id="fvs-novo-item" placeholder="Ex.: Nível e prumo conferidos / Impermeabilização testada">
+      <button class="btn-primary" style="width:auto; margin-top:0;" onclick="adicionarItemFVS()">+ Adicionar</button>
+    </div>
+    <div id="fvs-lista"></div>
+  </div>
+</div>
+
+<!-- Modal Lightbox -->
+<div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:960px; padding:14px;">
+    <div class="card-header" style="margin-bottom:10px;">
+      <h2 id="modal-foto-titulo">Registro Fotográfico</h2>
+      <button class="action-btn del-link" onclick="document.getElementById('modal-foto').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <img id="modal-foto-img" src="" alt="Obra Mirante Amay" style="width:100%; border-radius:12px; display:block;">
+  </div>
+</div>
+
+<!-- Barra Inferior Mobile -->
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item active" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  let activeFVSEtapaIdx = null;
+
+  function quickAddEtapaObra(selectId) {
+    abrirQuickAdd({
+      title: 'Etapas / Frentes de Obra',
+      label: 'Nova etapa',
+      placeholder: 'Ex.: Cercagem / Limpeza / Cisterna / Casa',
+      extraLabel: 'Orçamento previsto (R$) - opcional',
+      extraPlaceholder: '0,00',
+      selectId,
+      getItems: (db) => (db.etapas || []).map((e, idx) => ({ id: idx, label: e.nome, value: e.nome })),
+      onSave: (db, nome, orcStr) => {
+        const orcamento = parseFloat(orcStr.replace(',', '.')) || 0;
+        if (!db.etapas.some(e => e.nome.toLowerCase() === nome.toLowerCase())) {
+          db.etapas.push({ nome, orcamento, pct: 0, rateioId: 'rat_mavi_100', checklist: [] });
+        }
+        return nome;
+      },
+      onEdit: (db, item, novoNome) => {
+        const et = db.etapas[item.id];
+        if (!et) return false;
+        const oldName = et.nome;
+        et.nome = novoNome;
+        (db.rdo || []).forEach(r => { if (r.frente === oldName) r.frente = novoNome; });
+        (db.compras || []).forEach(c => { if (c.etapa === oldName) c.etapa = novoNome; });
+        return novoNome;
+      },
+      onDelete: (db, item) => {
+        const nome = item.value;
+        const linked = (db.rdo || []).filter(r => r.frente === nome).length +
+                       (db.compras || []).filter(c => c.etapa === nome).length +
+                       (db.pendenciasObra || []).filter(p => p.etapa === nome).length;
+        if (linked > 0) {
+          alert(`Não é possível excluir "${nome}" porque existem ${linked} registro(s) vinculado(s) a esta etapa.`);
+          return false;
+        }
+        db.etapas.splice(item.id, 1);
+      },
+      onAfterRender: () => renderAllObras()
+    });
+  }
+
+  function quickAddFornecedorObra(selectId) {
+    abrirQuickAdd({
+      title: 'Fornecedores / Prestadores',
+      label: 'Nome',
+      placeholder: 'Ex.: Brazão / Erisson Retro / Ademir',
+      extraLabel: 'Especialidade',
+      selectId,
+      getItems: (db) => (db.fornecedores || []).map(f => ({ id: f.id, label: f.nome, value: f.nome })),
+      onSave: (db, nome, esp) => {
+        if (!db.fornecedores.some(f => f.nome.toLowerCase() === nome.toLowerCase())) {
+          db.fornecedores.unshift({ id: Date.now(), nome, grupo: 'Construção Civil', esp, tel: '', endereco: '', mapsUrl: '', conversas: [] });
+        }
+        return nome;
+      },
+      onEdit: (db, item, novoNome) => {
+        const f = db.fornecedores.find(x => x.id === item.id);
+        if (!f) return false;
+        const oldName = f.nome;
+        f.nome = novoNome;
+        (db.compras || []).forEach(c => { if (c.forn === oldName) c.forn = novoNome; });
+        return novoNome;
+      },
+      onDelete: (db, item) => {
+        const linked = (db.compras || []).filter(c => c.forn === item.value).length;
+        if (linked > 0) {
+          alert(`Não é possível excluir "${item.value}" porque existem ${linked} lançamento(s) vinculado(s).`);
+          return false;
+        }
+        db.fornecedores = db.fornecedores.filter(f => f.id !== item.id);
+      },
+      onAfterRender: () => renderAllObras()
+    });
+  }
+
+  function atalhoCompraNaEtapa(etapaNome = null, dataIso = null) {
+    const btns = document.querySelectorAll('.sub-tab-btn');
+    switchObraTab('compras', btns[2]);
+    if (etapaNome) {
+      const sel = document.getElementById('comp-etapa');
+      if (sel) { sel.value = etapaNome; syncRateioFromEtapa(); }
+    }
+    if (dataIso) {
+      const dt = document.getElementById('comp-data');
+      if (dt) dt.value = dataIso;
+    }
+    const itemInp = document.getElementById('comp-item');
+    if (itemInp) setTimeout(() => itemInp.focus(), 80);
+  }
+
+  function switchObraTab(tabName, btn) {
+    document.querySelectorAll('.obra-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    if (btn) btn.classList.add('active');
+  }
+
+  function abrirFotoModal(src, titulo) {
+    document.getElementById('modal-foto-img').src = src;
+    document.getElementById('modal-foto-titulo').innerText = titulo;
+    document.getElementById('modal-foto').classList.remove('hidden');
+  }
+
+  function populateSelects(db) {
+    const options = db.etapas.length
+      ? db.etapas.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('')
+      : '<option value="Geral / Infraestrutura">Geral / Infraestrutura</option>';
+
+    ['rdo-frente', 'comp-etapa', 'gal-etapa', 'lc-etapa', 'pd-etapa'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        const prev = el.value;
+        el.innerHTML = options;
+        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+      }
+    });
+    const fGal = document.getElementById('filtro-gal-etapa');
+    if (fGal) {
+      const prevF = fGal.value;
+      fGal.innerHTML = '<option value="ALL">Todas as Frentes / Etapas</option>' + options;
+      if (prevF && [...fGal.options].some(o => o.value === prevF)) fGal.value = prevF;
+    }
+
+    const ratOpts = (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
+    ['nova-etapa-rateio', 'comp-rateio'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = ratOpts;
+    });
+
+    const fornSel = document.getElementById('comp-forn');
+    if (fornSel) {
+      fornSel.innerHTML = '<option value="">Selecione ou adicione (+)</option>' +
+        db.fornecedores.map(f => `<option value="${f.nome}">${f.nome}</option>`).join('');
+    }
+    toggleListaCatalogoCompra();
+    syncRateioFromEtapa();
+  }
+
+  function syncRateioFromEtapa() {
+    const db = loadDB();
+    const etNome = document.getElementById('comp-etapa')?.value;
+    const et = (db.etapas || []).find(e => e.nome === etNome);
+    const ratSel = document.getElementById('comp-rateio');
+    if (et && ratSel && et.rateioId) ratSel.value = et.rateioId;
+  }
+
+  function toggleListaCatalogoCompra() {
+    const db = loadDB();
+    const tipo = document.getElementById('comp-tipo-item')?.value || 'PRODUTO';
+    const dl = document.getElementById('lista-catalogo-compra');
+    if (!dl) return;
+    if (tipo === 'PRODUTO') {
+      dl.innerHTML = (db.produtos || []).map(p => `<option value="${p.nome}">${p.marca ? p.marca + ' • ' : ''}${fmtBRL(p.preco)} / ${p.un}</option>`).join('');
+    } else {
+      dl.innerHTML = (db.servicosCatalogo || []).map(s => `<option value="${s.nome}">${s.unidade} • ${fmtBRL(s.valorRef)}</option>`).join('');
+    }
+  }
+
+  function preencherPrecoCatalogoCompra() {
+    const nome = document.getElementById('comp-item').value.trim().toLowerCase();
+    const tipo = document.getElementById('comp-tipo-item').value;
+    const db = loadDB();
+    if (tipo === 'PRODUTO') {
+      const p = (db.produtos || []).find(x => x.nome.toLowerCase() === nome);
+      if (p) {
+        if (p.preco > 0) document.getElementById('comp-unit').value = p.preco;
+        if (p.marca) document.getElementById('comp-marca').value = p.marca;
+        calcTotalCompraObra();
+      }
+    } else {
+      const s = (db.servicosCatalogo || []).find(x => x.nome.toLowerCase() === nome);
+      if (s) {
+        if (s.valorRef > 0) document.getElementById('comp-unit').value = s.valorRef;
+        if (s.prestador) document.getElementById('comp-forn').value = s.prestador;
+        calcTotalCompraObra();
+      }
+    }
+  }
+
+  function calcTotalCompraObra() {
+    const q = parseFloat(document.getElementById('comp-qtd-num').value) || 0;
+    const u = parseFloat(document.getElementById('comp-unit').value) || 0;
+    const frete = parseFloat(document.getElementById('comp-frete').value) || 0;
+    if (q > 0 && u > 0) {
+      document.getElementById('comp-valor').value = ((q * u) + frete).toFixed(2);
+    } else if (frete > 0 && !document.getElementById('comp-valor').value) {
+      document.getElementById('comp-valor').value = frete.toFixed(2);
+    }
+  }
+
+  function renderObrasKPIs(db) {
+    const avancoMedio = db.etapas.length
+      ? Math.round(db.etapas.reduce((s, e) => s + (Number(e.pct) || 0), 0) / db.etapas.length)
+      : 0;
+    const totalOrcado = db.etapas.reduce((s, e) => s + (Number(e.orcamento) || 0), 0);
+    const totalGasto = db.compras.reduce((s, c) => s + (Number(c.valor) || 0), 0);
+    const pctOrc = totalOrcado > 0 ? Math.round((totalGasto / totalOrcado) * 100) : 0;
+    const abertas = (db.pendenciasObra || []).filter(p => p.status !== 'Resolvida').length;
+
+    document.getElementById('obras-kpis').innerHTML = `
+      <div class="kpi-box"><span>Avanço Físico Médio</span><strong>${avancoMedio}%</strong><small>${db.etapas.length} etapa(s) ativa(s)</small></div>
+      <div class="kpi-box"><span>Orçamento Previsto</span><strong>${fmtBRL(totalOrcado)}</strong><small>Utilizado: ${pctOrc}%</small></div>
+      <div class="kpi-box"><span>Investimento Realizado</span><strong style="color:var(--corten)">${fmtBRL(totalGasto)}</strong><small>${db.compras.length} lançamento(s)</small></div>
+      <div class="kpi-box"><span>Pendências em Aberto</span><strong style="color:${abertas > 0 ? 'var(--danger)' : 'var(--forest)'}">${abertas}</strong><small>${db.rdo.length} RDO(s) registrado(s)</small></div>
+    `;
+  }
+
+  function renderEtapas(db) {
+    const el = document.getElementById('lista-etapas');
+    if (!db.etapas.length) {
+      el.innerHTML = '<div class="empty-state">Nenhuma etapa cadastrada ainda.</div>';
+      return;
+    }
+    const regrasMap = {};
+    (db.rateioRegras || []).forEach(r => { regrasMap[r.id] = r.nome; });
+
+    el.innerHTML = db.etapas.map((e, idx) => {
+      const gastoEtapa = db.compras.filter(c => c.etapa === e.nome).reduce((s, c) => s + (Number(c.valor) || 0), 0);
+      const chkTotal = (e.checklist || []).length;
+      const chkDone = (e.checklist || []).filter(c => c.ok).length;
+      return `
+        <div class="etapa-item">
+          <div class="etapa-top">
+            <div>
+              <strong>${e.nome}</strong>
+              <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge-rat">⚖️ ${regrasMap[e.rateioId] || 'Exclusivo Mavi (100%)'}</span>
+                <button class="action-btn" style="color:var(--primary); padding:0 6px;" onclick="abrirModalFVS(${idx})">☑️ Checklist FVS (${chkDone}/${chkTotal})</button>
+              </div>
+            </div>
+            <div class="etapa-badges">
+              <span class="badge-money">Previsto: ${fmtBRL(e.orcamento)}</span>
+              <span class="badge-money" style="background:var(--corten-soft); color:var(--corten);">Realizado: ${fmtBRL(gastoEtapa)}</span>
+              <span class="badge-pill" id="pct-label-${idx}">${e.pct}%</span>
+              <button class="action-btn" style="color:var(--water);" onclick="atalhoFotosNaEtapa('${e.nome.replace(/'/g, "\'")}')">📷 + Fotos</button>
+              <button class="action-btn edit-link admin-only" onclick="editarEtapa(${idx})">✏️ Editar</button>
+              <button class="action-btn del-link admin-only" onclick="removerEtapa(${idx})">✕</button>
+            </div>
+          </div>
+          <input type="range" min="0" max="100" value="${e.pct}"
+            oninput="document.getElementById('pct-label-${idx}').innerText = this.value + '%'"
+            onchange="atualizarPctEtapa(${idx}, this.value)">
+        </div>
+      `;
+    }).join('');
+  }
+
+  function adicionarEtapa() {
+    const editIdx = document.getElementById('etapa-edit-idx').value;
+    const nome = document.getElementById('nova-etapa-nome').value.trim();
+    const orcamento = parseFloat(document.getElementById('nova-etapa-orc').value) || 0;
+    const rateioId = document.getElementById('nova-etapa-rateio').value || 'rat_mavi_100';
+    const pct = Math.min(100, Math.max(0, parseInt(document.getElementById('nova-etapa-pct').value, 10) || 0));
+    if (!nome) return alert('Informe o nome da etapa.');
+    const db = loadDB();
+    if (editIdx !== '') {
+      const idx = parseInt(editIdx, 10);
+      const oldName = db.etapas[idx].nome;
+      db.etapas[idx] = { ...db.etapas[idx], nome, orcamento, pct, rateioId };
+      if (oldName !== nome) {
+        (db.rdo || []).forEach(r => { if (r.frente === oldName) r.frente = nome; });
+        (db.compras || []).forEach(c => { if (c.etapa === oldName) c.etapa = nome; });
+      }
+      document.getElementById('etapa-edit-idx').value = '';
+      document.getElementById('etapa-form-title').innerText = 'Cadastrar Nova Etapa / Frente de Obra';
+      document.getElementById('btn-salvar-etapa').innerText = '+ Adicionar Etapa';
+    } else {
+      db.etapas.push({ nome, orcamento, pct, rateioId, checklist: [] });
+    }
+    if (saveDB(db)) {
+      document.getElementById('nova-etapa-nome').value = '';
+      document.getElementById('nova-etapa-orc').value = '';
+      document.getElementById('nova-etapa-pct').value = '0';
+      renderAllObras();
+    }
+  }
+
+  function editarEtapa(idx) {
+    const db = loadDB();
+    const e = db.etapas[idx];
+    if (!e) return;
+    document.getElementById('etapa-edit-idx').value = idx;
+    document.getElementById('nova-etapa-nome').value = e.nome;
+    document.getElementById('nova-etapa-orc').value = e.orcamento || 0;
+    document.getElementById('nova-etapa-rateio').value = e.rateioId || 'rat_mavi_100';
+    document.getElementById('nova-etapa-pct').value = e.pct || 0;
+    document.getElementById('etapa-form-title').innerText = 'Editando Etapa: ' + e.nome;
+    document.getElementById('btn-salvar-etapa').innerText = 'Salvar Alterações da Etapa';
+    document.getElementById('tab-etapas').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function atualizarPctEtapa(idx, val) {
+    const db = loadDB();
+    if (!db.etapas[idx]) return;
+    db.etapas[idx].pct = Number(val) || 0;
+    if (saveDB(db)) renderObrasKPIs(db);
+  }
+
+  function removerEtapa(idx) {
+    if (!confirm('Remover esta etapa?')) return;
+    const db = loadDB();
+    db.etapas.splice(idx, 1);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  /* ===== CHECKLIST FVS ===== */
+  function abrirModalFVS(idx) {
+    activeFVSEtapaIdx = idx;
+    const db = loadDB();
+    const et = db.etapas[idx];
+    if (!et) return;
+    document.getElementById('fvs-titulo').innerText = `☑️ Checklist de Qualidade (FVS) • ${et.nome}`;
+    const list = et.checklist || [];
+    document.getElementById('fvs-lista').innerHTML = list.length
+      ? list.map((item, i) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:${item.ok ? '#e6f2ea' : '#fff'};">
+            <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:var(--text);">
+              <input type="checkbox" style="width:auto;" ${item.ok ? 'checked' : ''} onchange="toggleItemFVS(${i}, this.checked)">
+              <span style="${item.ok ? 'text-decoration:line-through; color:var(--forest);' : ''}">${item.texto}</span>
+            </label>
+            <button class="action-btn del-link admin-only" onclick="removerItemFVS(${i})">✕</button>
+          </div>
+        `).join('')
+      : '<div class="empty-state">Nenhum item de verificação cadastrado nesta etapa.</div>';
+    document.getElementById('modal-fvs').classList.remove('hidden');
+  }
+
+  function adicionarItemFVS() {
+    const texto = document.getElementById('fvs-novo-item').value.trim();
+    if (!texto) return;
+    const db = loadDB();
+    const et = db.etapas[activeFVSEtapaIdx];
+    if (!et) return;
+    et.checklist = et.checklist || [];
+    et.checklist.push({ texto, ok: false });
+    if (saveDB(db)) {
+      document.getElementById('fvs-novo-item').value = '';
+      abrirModalFVS(activeFVSEtapaIdx);
+      renderEtapas(db);
+    }
+  }
+
+  function toggleItemFVS(i, checked) {
+    const db = loadDB();
+    const et = db.etapas[activeFVSEtapaIdx];
+    if (!et || !et.checklist[i]) return;
+    et.checklist[i].ok = checked;
+    if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  function removerItemFVS(i) {
+    const db = loadDB();
+    const et = db.etapas[activeFVSEtapaIdx];
+    if (!et) return;
+    et.checklist.splice(i, 1);
+    if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  /* ===== RDO COMPLETO + DUPLICAR + IMPRIMIR PDF ===== */
+  function duplicarUltimoRDO() {
+    const db = loadDB();
+    if (!db.rdo.length) return alert('Não há RDO anterior para duplicar.');
+    const last = db.rdo[0];
+    document.getElementById('rdo-frente').value = last.frente;
+    document.getElementById('rdo-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('rdo-horas').value = last.horas || '';
+    document.getElementById('rdo-clima').value = last.clima || '☀️ Sol / Tempo Aberto';
+    document.getElementById('rdo-equipe').value = last.equipe || '';
+    document.getElementById('rdo-equip').value = last.equipamentos || '';
+    document.getElementById('rdo-local-desc').value = last.localDesc || '';
+    if (last.lat) document.getElementById('rdo-lat').value = last.lat;
+    if (last.lon) document.getElementById('rdo-lon').value = last.lon;
+    alert('Dados da etapa, equipe e equipamentos copiados do último RDO. Informe as atividades de hoje.');
+  }
+
+  function capturarGPSRDO() {
+    if (!navigator.geolocation) return alert('GPS não suportado.');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        document.getElementById('rdo-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('rdo-lon').value = pos.coords.longitude.toFixed(6);
+      },
+      () => alert('Não foi possível capturar o GPS.')
+    );
+  }
+
+  async function salvarRDO() {
+    const frente = document.getElementById('rdo-frente').value;
+    const data = document.getElementById('rdo-data').value;
+    const horas = parseFloat(document.getElementById('rdo-horas').value) || 0;
+    const clima = document.getElementById('rdo-clima').value;
+    const equipe = document.getElementById('rdo-equipe').value.trim();
+    const equipamentos = document.getElementById('rdo-equip').value.trim();
+    const materiaisUsados = document.getElementById('rdo-mat-usado').value.trim();
+    const atividades = document.getElementById('rdo-atividades').value.trim();
+    const proximo = document.getElementById('rdo-proximo').value.trim();
+    const problemas = document.getElementById('rdo-problemas').value.trim();
+    const localDesc = document.getElementById('rdo-local-desc').value.trim();
+    const lat = parseFloat(document.getElementById('rdo-lat').value);
+    const lon = parseFloat(document.getElementById('rdo-lon').value);
+
+    if (!data || !atividades) return alert('Preencha data e atividades executadas.');
+    const files = Array.from(document.getElementById('rdo-fotos-input').files || []);
+    const fotos = [];
+    for (const f of files) fotos.push(await compressImageFile(f, 1280, 0.8));
+
+    const editId = document.getElementById('rdo-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const idx = db.rdo.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        const prevFotos = db.rdo[idx].fotos || [];
+        db.rdo[idx] = {
+          ...db.rdo[idx],
+          frente, data, horas, clima, equipe, equipamentos, materiaisUsados,
+          atividades, proximo, problemas,
+          fotos: fotos.length ? fotos : prevFotos,
+          localDesc,
+          lat: isNaN(lat) ? null : lat,
+          lon: isNaN(lon) ? null : lon
+        };
+      }
+      document.getElementById('rdo-edit-id').value = '';
+      document.getElementById('rdo-form-title').innerText = 'Novo Registro no Diário de Obra (RDO)';
+      document.getElementById('btn-salvar-rdo').innerText = 'Salvar Registro no RDO';
+    } else {
+      db.rdo.unshift({
+        id: Date.now(),
+        frente, data, horas, clima, equipe, equipamentos, materiaisUsados,
+        atividades, proximo, problemas, fotos, localDesc,
+        lat: isNaN(lat) ? null : lat,
+        lon: isNaN(lon) ? null : lon
+      });
+    }
+
+    if (saveDB(db)) {
+      ['rdo-horas', 'rdo-equip', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-fotos-input'].forEach(id => document.getElementById(id).value = '');
+      renderAllObras();
+    }
+  }
+
+  function imprimirRDOPDF(id) {
+    const db = loadDB();
+    const r = db.rdo.find(x => x.id === id);
+    if (!r) return;
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html><head><title>RDO • ${r.frente} (${formatDate(r.data)})</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 28px; color: #222; }
+        .head { display:flex; justify-content:space-between; border-bottom:2px solid #2f2118; padding-bottom:12px; margin-bottom:18px; }
+        h1 { margin:0; font-size:20px; color:#2f2118; }
+        .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; background:#f7f3ee; padding:12px; border-radius:8px; }
+        .sec { margin-bottom:14px; }
+        .sec strong { display:block; font-size:12px; text-transform:uppercase; color:#6b5a4d; margin-bottom:4px; }
+        .photos img { width:180px; height:135px; object-fit:cover; margin:6px; border-radius:6px; border:1px solid #ccc; }
+        .sign { margin-top:44px; display:flex; justify-content:space-between; gap:40px; }
+        .sign div { flex:1; border-top:1px solid #333; padding-top:6px; text-align:center; font-size:12px; }
+      </style></head><body>
+      <div class="head">
+        <div><h1>RELATÓRIO DIÁRIO DE OBRA (RDO)</h1><div>Mirante Amay • Serra João do Vale • RN</div></div>
+        <div style="text-align:right;"><strong>Data: ${formatDate(r.data)}</strong><div>Turno: ${r.horas || 0}h</div></div>
+      </div>
+      <div class="grid">
+        <div><strong>Etapa / Frente:</strong> ${r.frente}</div>
+        <div><strong>Clima:</strong> ${r.clima || 'Não informado'}</div>
+        <div><strong>Equipe:</strong> ${r.equipe || '—'}</div>
+        <div><strong>Equipamentos:</strong> ${r.equipamentos || '—'}</div>
+        <div><strong>Local / GPS:</strong> ${r.localDesc || ''} ${(r.lat && r.lon) ? `(${r.lat}, ${r.lon})` : ''}</div>
+        <div><strong>Materiais Consumidos:</strong> ${r.materiaisUsados || '—'}</div>
+      </div>
+      <div class="sec"><strong>Atividades Executadas</strong><p>${r.atividades}</p></div>
+      ${r.proximo ? `<div class="sec"><strong>Planejamento / Próximos Passos</strong><p>${r.proximo}</p></div>` : ''}
+      ${r.problemas ? `<div class="sec"><strong>Ocorrências / Pendências</strong><p>${r.problemas}</p></div>` : ''}
+      ${(r.fotos && r.fotos.length) ? `<div class="sec"><strong>Registro Fotográfico</strong><div class="photos">${r.fotos.map(s => `<img src="${s}">`).join('')}</div></div>` : ''}
+      <div class="sign"><div>Responsável pelo Canteiro</div><div>Proprietário / Fiscalização (Mirante Amay)</div></div>
+      <script>window.onload = () => window.print();<\/script>
+      </body></html>
+    `);
+    win.document.close();
+  }
+
+  function renderRDO() {
+    const db = loadDB();
+    const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
+    const list = db.rdo.filter(r =>
+      !q ||
+      (r.frente || '').toLowerCase().includes(q) ||
+      (r.equipe || '').toLowerCase().includes(q) ||
+      (r.atividades || '').toLowerCase().includes(q) ||
+      (r.clima || '').toLowerCase().includes(q)
+    );
+
+    const el = document.getElementById('lista-rdo');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro no RDO.</div>'; return; }
+
+    el.innerHTML = list.map(r => `
+      <div class="rdo-card">
+        <div class="rdo-head">
+          <div>
+            <strong style="color:var(--primary); font-size:0.95rem;">${r.frente}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">
+              📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h ${r.clima ? `• ${r.clima}` : ''} ${r.equipe ? `• 👷 ${r.equipe}` : ''}
+              ${(r.lat && r.lon) ? ` • <a href="https://maps.google.com/?q=${r.lat},${r.lon}" target="_blank" rel="noopener" style="color:var(--corten);font-weight:700;text-decoration:none;">GPS ↗</a>` : ''}
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="action-btn" style="color:var(--corten);" onclick="atalhoCompraNaEtapa('${r.frente.replace(/'/g, "\\'")}', '${r.data}')">📦 + Produto/Serviço</button>
+            <button class="action-btn" style="color:var(--primary);" onclick="imprimirRDOPDF(${r.id})">🖨️ PDF</button>
+            <button class="action-btn edit-link admin-only" onclick="editarRDO(${r.id})">✏️ Editar</button>
+            <button class="action-btn del-link admin-only" onclick="removerRDO(${r.id})">✕</button>
+          </div>
+        </div>
+        <p style="margin:0 0 8px; font-size:0.88rem;">${r.atividades}</p>
+        ${r.equipamentos ? `<div style="font-size:0.79rem; color:var(--primary);"><strong>🚜 Equipamentos:</strong> ${r.equipamentos}</div>` : ''}
+        ${r.materiaisUsados ? `<div style="font-size:0.79rem; color:var(--primary);"><strong>🧱 Materiais usados:</strong> ${r.materiaisUsados}</div>` : ''}
+        ${r.proximo ? `<div style="font-size:0.79rem; color:var(--forest);"><strong>Próximo passo:</strong> ${r.proximo}</div>` : ''}
+        ${r.problemas ? `<div style="font-size:0.79rem; color:var(--corten);"><strong>Ocorrências:</strong> ${r.problemas}</div>` : ''}
+        ${(r.fotos && r.fotos.length) ? `<div class="rdo-photos">${r.fotos.map(src => `<img src="${src}" onclick="abrirFotoModal('${src}', '${r.frente}')">`).join('')}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function editarRDO(id) {
+    const db = loadDB();
+    const r = db.rdo.find(x => String(x.id) === String(id));
+    if (!r) return;
+    document.getElementById('rdo-edit-id').value = r.id;
+    document.getElementById('rdo-frente').value = r.frente;
+    document.getElementById('rdo-data').value = r.data;
+    document.getElementById('rdo-horas').value = r.horas || '';
+    document.getElementById('rdo-clima').value = r.clima || '☀️ Sol / Tempo Aberto';
+    document.getElementById('rdo-equipe').value = r.equipe || '';
+    document.getElementById('rdo-equip').value = r.equipamentos || '';
+    document.getElementById('rdo-mat-usado').value = r.materiaisUsados || '';
+    document.getElementById('rdo-atividades').value = r.atividades || '';
+    document.getElementById('rdo-proximo').value = r.proximo || '';
+    document.getElementById('rdo-problemas').value = r.problemas || '';
+    document.getElementById('rdo-local-desc').value = r.localDesc || '';
+    document.getElementById('rdo-lat').value = r.lat || '';
+    document.getElementById('rdo-lon').value = r.lon || '';
+    document.getElementById('rdo-form-title').innerText = 'Editando RDO (' + formatDate(r.data) + ')';
+    document.getElementById('btn-salvar-rdo').innerText = 'Salvar Alterações do RDO';
+    document.getElementById('tab-rdo').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerRDO(id) {
+    if (!confirm('Excluir RDO?')) return;
+    const db = loadDB();
+    db.rdo = db.rdo.filter(r => r.id !== id);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  /* ===== COMPRAS & HISTÓRICO DE PREÇOS + RATEIO + NOTAS FISCAIS + FRETE ===== */
+  function getCompraFotosArray(c) {
+    if (Array.isArray(c.notaFotos) && c.notaFotos.length) return c.notaFotos;
+    if (c.notaFoto) return [c.notaFoto];
+    return [];
+  }
+
+  function abrirFotosCompraModal(id) {
+    const db = loadDB();
+    const c = db.compras.find(x => String(x.id) === String(id));
+    if (!c) return;
+    const fotos = getCompraFotosArray(c);
+    if (!fotos.length) return;
+    document.getElementById('modal-foto-titulo').innerText = `Comprovantes (${fotos.length}) • ${c.item}`;
+    const container = document.getElementById('modal-foto-img').parentElement;
+    let gal = document.getElementById('modal-multi-fotos-wrap');
+    if (!gal) {
+      gal = document.createElement('div');
+      gal.id = 'modal-multi-fotos-wrap';
+      gal.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;';
+      container.appendChild(gal);
+    }
+    document.getElementById('modal-foto-img').classList.add('hidden');
+    gal.classList.remove('hidden');
+    gal.innerHTML = fotos.map((src, idx) => `
+      <div style="border:1px solid var(--border); border-radius:12px; overflow:hidden; background:#fff;">
+        <img src="${src}" alt="Comprovante ${idx + 1}" style="width:100%; display:block;">
+        <div style="padding:6px 10px; font-size:0.76rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center;">
+          <span>Foto ${idx + 1} de ${fotos.length}</span>
+          <a href="${src}" download="comprovante_${idx + 1}.jpg" style="color:var(--corten); font-weight:700; text-decoration:none;">Baixar ⬇</a>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('modal-foto').classList.remove('hidden');
+  }
+
+  // Restore single-image mode when abrirFotoModal is called normally
+  const _origAbrirFotoModal = abrirFotoModal;
+  abrirFotoModal = function(src, titulo) {
+    const gal = document.getElementById('modal-multi-fotos-wrap');
+    if (gal) gal.classList.add('hidden');
+    document.getElementById('modal-foto-img').classList.remove('hidden');
+    _origAbrirFotoModal(src, titulo);
+  };
+
+  function removerFotoDeCompraEmEdicao(compraId, fotoIdx) {
+    const db = loadDB();
+    const c = db.compras.find(x => String(x.id) === String(compraId));
+    if (!c) return;
+    const arr = getCompraFotosArray(c);
+    arr.splice(fotoIdx, 1);
+    c.notaFotos = arr;
+    c.notaFoto = arr[0] || '';
+    if (saveDB(db)) {
+      renderPreviewFotosEdicaoCompra(c);
+      renderCompras(db);
+    }
+  }
+
+  function renderPreviewFotosEdicaoCompra(c) {
+    const box = document.getElementById('comp-fotos-existentes');
+    const fotos = getCompraFotosArray(c);
+    if (!fotos.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <label style="margin-bottom:6px;">Comprovantes já anexados (${fotos.length}) — selecione novos acima para acrescentar:</label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        ${fotos.map((src, i) => `
+          <div style="position:relative; width:96px; height:76px; border-radius:10px; overflow:hidden; border:1px solid var(--border);">
+            <img src="${src}" style="width:100%; height:100%; object-fit:cover; cursor:zoom-in;" onclick="abrirFotosCompraModal(${c.id})">
+            <button type="button" onclick="removerFotoDeCompraEmEdicao(${c.id}, ${i})" title="Remover esta foto"
+              style="position:absolute; top:3px; right:3px; background:rgba(166,52,41,0.92); color:#fff; border:none; border-radius:999px; width:20px; height:20px; font-size:0.7rem; font-weight:800; cursor:pointer; line-height:1;">✕</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  async function salvarCompraObra() {
+    const tipoItem = document.getElementById('comp-tipo-item').value;
+    const data = document.getElementById('comp-data').value;
+    const etapa = document.getElementById('comp-etapa').value;
+    const rateioId = document.getElementById('comp-rateio').value;
+    const forn = document.getElementById('comp-forn').value.trim();
+    const item = document.getElementById('comp-item').value.trim();
+    const qtdNum = parseFloat(document.getElementById('comp-qtd-num').value) || 1;
+    const unit = parseFloat(document.getElementById('comp-unit').value) || 0;
+    const frete = parseFloat(document.getElementById('comp-frete').value) || 0;
+    const valor = parseFloat(document.getElementById('comp-valor').value) || ((qtdNum * unit) + frete);
+    const marca = document.getElementById('comp-marca').value.trim();
+    const files = Array.from(document.getElementById('comp-nota-foto').files || []);
+
+    if (!data || !item || valor < 0) return alert('Preencha data, item e valor.');
+
+    const novasFotos = [];
+    for (const f of files.slice(0, 4)) {
+      novasFotos.push(await compressImageFile(f, 1000, 0.8));
+    }
+
+    const valorSemFrete = Math.max(0, valor - frete);
+    const unitEfetivo = unit > 0 ? unit : (qtdNum > 0 ? valorSemFrete / qtdNum : valorSemFrete);
+
+    const editId = document.getElementById('comp-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const idx = db.compras.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        const prevFotos = getCompraFotosArray(db.compras[idx]);
+        const mergedFotos = [...prevFotos, ...novasFotos].slice(0, 6);
+        db.compras[idx] = {
+          ...db.compras[idx],
+          tipoItem, data, etapa, rateioId, forn, item,
+          qtd: `${qtdNum}`,
+          qtdNum,
+          unit: unitEfetivo,
+          frete,
+          valor,
+          marca,
+          notaFotos: mergedFotos,
+          notaFoto: mergedFotos[0] || ''
+        };
+      }
+      document.getElementById('comp-edit-id').value = '';
+      document.getElementById('comp-form-title').innerText = 'Lançar Compra de Material ou Serviço Executado';
+      document.getElementById('btn-salvar-comp').innerText = 'Registrar Despesa & Atualizar Histórico de Preço';
+      document.getElementById('comp-fotos-existentes').classList.add('hidden');
+    } else {
+      db.compras.unshift({
+        id: Date.now(),
+        tipoItem, data, etapa, rateioId, forn, item,
+        qtd: `${qtdNum}`,
+        qtdNum,
+        unit: unitEfetivo,
+        frete,
+        valor,
+        marca,
+        notaFotos: novasFotos,
+        notaFoto: novasFotos[0] || ''
+      });
+    }
+
+    // Sincronizar automaticamente com o histórico de preços (preço unitário limpo sem frete)
+    if (tipoItem === 'PRODUTO') {
+      let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === item.toLowerCase());
+      if (!prod) {
+        prod = { id: Date.now() + 1, nome: item, marca, categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: qtdNum, preco: unitEfetivo, foto: '', historico: [] };
+        db.produtos.unshift(prod);
+      }
+      prod.historico = prod.historico || [];
+      prod.historico.unshift({
+        data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca,
+        qtd: qtdNum, unit: unitEfetivo, total: valor,
+        obs: `${etapa}${frete > 0 ? ' • Frete: ' + fmtBRL(frete) : ''}`
+      });
+      if (unitEfetivo > 0) prod.preco = unitEfetivo;
+    } else {
+      let serv = (db.servicosCatalogo || []).find(s => s.nome.toLowerCase() === item.toLowerCase());
+      if (!serv) {
+        serv = { id: Date.now() + 1, nome: item, unidade: 'Diária', prestador: forn, valorRef: unitEfetivo, historico: [] };
+        db.servicosCatalogo.unshift(serv);
+      }
+      serv.historico = serv.historico || [];
+      serv.historico.unshift({
+        data, tipo: 'Contratação Real', fornecedor: forn || 'Não informado',
+        unit: unitEfetivo, obs: `${etapa}${frete > 0 ? ' • Frete: ' + fmtBRL(frete) : ''}${marca ? ' • ' + marca : ''}`
+      });
+      if (unitEfetivo > 0) serv.valorRef = unitEfetivo;
+    }
+
+    if (saveDB(db)) {
+      ['comp-item', 'comp-unit', 'comp-valor', 'comp-marca', 'comp-nota-foto'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('comp-qtd-num').value = '1';
+      document.getElementById('comp-frete').value = '0';
+      renderAllObras();
+    }
+  }
+
+  function renderCompras(db) {
+    const mapEtapa = {};
+    db.compras.forEach(c => { mapEtapa[c.etapa] = (mapEtapa[c.etapa] || 0) + (Number(c.valor) || 0); });
+    renderBars('chart-compras-etapa', mapEtapa, fmtBRL, 'var(--corten)', 'Nenhuma despesa lançada.');
+
+    const regrasMap = {};
+    (db.rateioRegras || []).forEach(r => { regrasMap[r.id] = r.nome; });
+
+    const el = document.getElementById('tabela-compras-obra');
+    if (!db.compras.length) { el.innerHTML = '<div class="empty-state">Nenhuma compra registrada.</div>'; return; }
+
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Item / Fornecedor</th><th>Etapa / Rateio</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+          ${db.compras.map(c => {
+            const fotos = getCompraFotosArray(c);
+            const freteVal = Number(c.frete) || 0;
+            return `
+              <tr>
+                <td>${formatDate(c.data)}</td>
+                <td>
+                  <strong>${c.item}</strong> ${c.qtd ? `<small style="color:var(--muted)">(${c.qtd}×)</small>` : ''}
+                  ${c.forn ? `<div style="font-size:0.74rem;color:var(--muted)">${c.forn}</div>` : ''}
+                  ${freteVal > 0 ? `<div style="font-size:0.72rem;color:var(--corten);">🚚 Frete: ${fmtBRL(freteVal)}</div>` : ''}
+                  ${fotos.length ? `<button class="action-btn" style="color:var(--water);padding:0;font-size:0.74rem;" onclick="abrirFotosCompraModal(${c.id})">🧾 Ver ${fotos.length === 1 ? 'Nota' : `Notas (${fotos.length})`}</button>` : ''}
+                </td>
+                <td>
+                  ${c.etapa}
+                  ${c.rateioId && c.rateioId !== 'rat_mavi_100' ? `<div style="font-size:0.72rem;color:var(--forest);font-weight:700;">⚖️ ${regrasMap[c.rateioId] || 'Rateado'}</div>` : ''}
+                </td>
+                <td style="font-weight:700; color:var(--primary)">${fmtBRL(c.valor)}</td>
+                <td class="admin-only"><button class="action-btn edit-link" onclick="editarCompra(${c.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerCompra(${c.id})">✕</button></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function editarCompra(id) {
+    const db = loadDB();
+    const c = db.compras.find(x => String(x.id) === String(id));
+    if (!c) return;
+    document.getElementById('comp-edit-id').value = c.id;
+    document.getElementById('comp-tipo-item').value = c.tipoItem || 'PRODUTO';
+    toggleListaCatalogoCompra();
+    document.getElementById('comp-data').value = c.data;
+    document.getElementById('comp-etapa').value = c.etapa;
+    document.getElementById('comp-rateio').value = c.rateioId || 'rat_mavi_100';
+    document.getElementById('comp-forn').value = c.forn || '';
+    document.getElementById('comp-item').value = c.item || '';
+    document.getElementById('comp-qtd-num').value = c.qtdNum || parseFloat(c.qtd) || 1;
+    document.getElementById('comp-unit').value = c.unit || '';
+    document.getElementById('comp-frete').value = c.frete || 0;
+    document.getElementById('comp-valor').value = c.valor || 0;
+    document.getElementById('comp-marca').value = c.marca || '';
+    document.getElementById('comp-nota-foto').value = '';
+    renderPreviewFotosEdicaoCompra(c);
+    document.getElementById('comp-form-title').innerText = 'Editando Lançamento: ' + c.item;
+    document.getElementById('btn-salvar-comp').innerText = 'Salvar Alterações do Lançamento';
+    document.getElementById('tab-compras').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerCompra(id) {
+    if (!confirm('Remover esta despesa?')) return;
+    const db = loadDB();
+    db.compras = db.compras.filter(c => c.id !== id);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  /* ===== LISTA DE COMPRA / COTAÇÕES ANTES DA COMPRA & SOBRAS ===== */
+  function salvarItemListaCompra() {
+    const item = document.getElementById('lc-item').value.trim();
+    const forn = document.getElementById('lc-forn').value.trim();
+    const etapa = document.getElementById('lc-etapa').value;
+    const qtd = parseFloat(document.getElementById('lc-qtd').value) || 1;
+    const unit = parseFloat(document.getElementById('lc-unit').value) || 0;
+    const frete = parseFloat(document.getElementById('lc-frete').value) || 0;
+    const cond = document.getElementById('lc-cond').value.trim();
+    if (!item) return alert('Informe o material ou serviço.');
+
+    const db = loadDB();
+    db.listaComprasObra = db.listaComprasObra || [];
+    db.listaComprasObra.unshift({ id: Date.now(), item, forn, etapa, qtd, unit, frete, total: (qtd * unit) + frete, cond });
+    if (saveDB(db)) {
+      ['lc-item', 'lc-forn', 'lc-unit', 'lc-cond'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('lc-qtd').value = '1';
+      document.getElementById('lc-frete').value = '0';
+      renderListaComprasESobras(db);
+    }
+  }
+
+
+  function gerarMensagemWhatsAppCotacao() {
+    const db = loadDB();
+    const list = db.listaComprasObra || [];
+    if (!list.length) return alert('Adicione itens na Lista de Cotação acima primeiro.');
+    const linhas = list.map((x, i) => `${i + 1}. ${x.item} — Qtd: ${x.qtd}${x.etapa ? ' (' + x.etapa + ')' : ''}`);
+    const msg = `Olá! Poderia cotar estes materiais para entrega no Mirante Amay (Serra João do Vale)?\n\n${linhas.join('\n')}\n\nFavor informar valor unitário à vista/PIX, prazo e frete. Obrigado!`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(() => alert('Texto do pedido copiado! Cole diretamente no WhatsApp do fornecedor (Brazão, Casa do Cimento, Zezão).'));
+    } else {
+      prompt('Copie o texto abaixo:', msg);
+    }
+  }
+
+  function aprovarCotacaoLista(id) {
+    const db = loadDB();
+    const idx = (db.listaComprasObra || []).findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const lc = db.listaComprasObra[idx];
+    const et = (db.etapas || []).find(e => e.nome === lc.etapa);
+    const today = new Date().toISOString().slice(0, 10);
+
+    db.compras.unshift({
+      id: Date.now(),
+      tipoItem: 'PRODUTO',
+      data: today,
+      etapa: lc.etapa,
+      rateioId: et ? (et.rateioId || 'rat_mavi_100') : 'rat_mavi_100',
+      forn: lc.forn,
+      item: lc.item,
+      qtd: `${lc.qtd}`,
+      qtdNum: lc.qtd,
+      unit: lc.unit,
+      valor: lc.total,
+      marca: lc.cond,
+      notaFoto: ''
+    });
+    db.listaComprasObra.splice(idx, 1);
+    if (saveDB(db)) {
+      alert('Proposta aprovada e convertida em compra realizada!');
+      renderAllObras();
+    }
+  }
+
+  function removerItemListaCompra(id) {
+    const db = loadDB();
+    db.listaComprasObra = (db.listaComprasObra || []).filter(x => x.id !== id);
+    if (saveDB(db)) renderListaComprasESobras(db);
+  }
+
+  function salvarSobraObra() {
+    const item = document.getElementById('sb-item').value.trim();
+    const qtd = document.getElementById('sb-qtd').value.trim();
+    const obs = document.getElementById('sb-obs').value.trim();
+    if (!item) return alert('Informe o material.');
+    const db = loadDB();
+    db.sobrasObra = db.sobrasObra || [];
+    db.sobrasObra.unshift({ id: Date.now(), item, qtd, obs });
+    if (saveDB(db)) {
+      ['sb-item', 'sb-qtd', 'sb-obs'].forEach(id => document.getElementById(id).value = '');
+      renderListaComprasESobras(db);
+    }
+  }
+
+  function editarSobraObra(id) {
+    const db = loadDB();
+    const s = (db.sobrasObra || []).find(x => String(x.id) === String(id));
+    if (!s) return;
+    const nItem = prompt('Material:', s.item);
+    if (nItem === null || !nItem.trim()) return;
+    const nQtd = prompt('Quantidade e unidade:', s.qtd || '');
+    const nObs = prompt('Origem / Próximo uso:', s.obs || '');
+    s.item = nItem.trim();
+    if (nQtd !== null) s.qtd = nQtd.trim();
+    if (nObs !== null) s.obs = nObs.trim();
+    if (saveDB(db)) renderListaComprasESobras(db);
+  }
+
+  function removerSobraObra(id) {
+    const db = loadDB();
+    db.sobrasObra = (db.sobrasObra || []).filter(s => s.id !== id);
+    if (saveDB(db)) renderListaComprasESobras(db);
+  }
+
+  function renderListaComprasESobras(db) {
+    const lcList = db.listaComprasObra || [];
+    document.getElementById('tabela-lista-compras').innerHTML = lcList.length
+      ? `<table><thead><tr><th>Item</th><th>Loja</th><th>Etapa</th><th>Qtd × Unit + Frete</th><th>Total</th><th></th></tr></thead><tbody>
+          ${lcList.map(x => `
+            <tr>
+              <td><strong>${x.item}</strong>${x.cond ? `<div style="font-size:0.74rem;color:var(--muted)">${x.cond}</div>` : ''}</td>
+              <td>${x.forn || '—'}</td>
+              <td>${x.etapa}</td>
+              <td>${x.qtd} × ${fmtBRL(x.unit)} ${x.frete > 0 ? `+ ${fmtBRL(x.frete)}` : ''}</td>
+              <td><strong>${fmtBRL(x.total)}</strong></td>
+              <td class="admin-only">
+                <button class="action-btn" style="color:var(--forest);" onclick="aprovarCotacaoLista(${x.id})">✅ Comprar</button>
+                <button class="action-btn del-link" onclick="removerItemListaCompra(${x.id})">✕</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody></table>`
+      : '<div class="empty-state">Nenhuma cotação pendente na lista de compras.</div>';
+
+    const sbList = db.sobrasObra || [];
+    document.getElementById('tabela-sobras').innerHTML = sbList.length
+      ? `<table><thead><tr><th>Material em Estoque</th><th>Quantidade</th><th>Origem / Reaproveitamento</th><th></th></tr></thead><tbody>
+          ${sbList.map(s => `
+            <tr>
+              <td><strong>${s.item}</strong></td>
+              <td>${s.qtd || '—'}</td>
+              <td>${s.obs || '—'}</td>
+              <td class="admin-only"><button class="action-btn edit-link" onclick="editarSobraObra(${s.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerSobraObra(${s.id})">Baixar / Usar</button></td>
+            </tr>
+          `).join('')}
+        </tbody></table>`
+      : '<div class="empty-state">Nenhuma sobra registrada no canteiro.</div>';
+  }
+
+  /* ===== PENDÊNCIAS ===== */
+  async function salvarPendenciaObra() {
+    const desc = document.getElementById('pd-desc').value.trim();
+    const etapa = document.getElementById('pd-etapa').value;
+    const resp = document.getElementById('pd-resp').value.trim();
+    const prazo = document.getElementById('pd-prazo').value;
+    const file = document.getElementById('pd-foto').files[0];
+    if (!desc) return alert('Descreva a pendência.');
+    const foto = file ? await compressImageFile(file, 900, 0.8) : '';
+
+    const db = loadDB();
+    db.pendenciasObra = db.pendenciasObra || [];
+    db.pendenciasObra.unshift({ id: Date.now(), desc, etapa, resp, prazo, foto, status: 'Aberta' });
+    if (saveDB(db)) {
+      ['pd-desc', 'pd-resp', 'pd-prazo', 'pd-foto'].forEach(id => document.getElementById(id).value = '');
+      renderAllObras();
+    }
+  }
+
+  function toggleStatusPendencia(id) {
+    const db = loadDB();
+    const p = (db.pendenciasObra || []).find(x => x.id === id);
+    if (!p) return;
+    p.status = p.status === 'Resolvida' ? 'Aberta' : 'Resolvida';
+    if (saveDB(db)) renderAllObras();
+  }
+
+  function editarPendencia(id) {
+    const db = loadDB();
+    const p = (db.pendenciasObra || []).find(x => String(x.id) === String(id));
+    if (!p) return;
+    const novoTexto = prompt('Editar descrição da pendência:', p.desc);
+    if (novoTexto === null || !novoTexto.trim()) return;
+    const novoResp = prompt('Responsável:', p.resp || '');
+    const novoPrazo = prompt('Prazo (AAAA-MM-DD):', p.prazo || '');
+    p.desc = novoTexto.trim();
+    if (novoResp !== null) p.resp = novoResp.trim();
+    if (novoPrazo !== null) p.prazo = novoPrazo.trim();
+    if (saveDB(db)) renderAllObras();
+  }
+
+  function removerPendencia(id) {
+    const db = loadDB();
+    db.pendenciasObra = (db.pendenciasObra || []).filter(x => x.id !== id);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  function renderPendencias(db) {
+    const list = db.pendenciasObra || [];
+    document.getElementById('tabela-pendencias').innerHTML = list.length
+      ? `<table><thead><tr><th>Status</th><th>Pendência / Etapa</th><th>Responsável / Prazo</th><th></th></tr></thead><tbody>
+          ${list.map(p => `
+            <tr>
+              <td><span class="${p.status === 'Resolvida' ? 'pend-done' : 'pend-open'}">${p.status}</span></td>
+              <td>
+                <strong>${p.desc}</strong>
+                <div style="font-size:0.74rem;color:var(--muted)">${p.etapa}</div>
+                ${p.foto ? `<button class="action-btn" style="color:var(--water);padding:0;font-size:0.74rem;" onclick="abrirFotoModal('${p.foto}', '${p.desc}')">📷 Ver Foto</button>` : ''}
+              </td>
+              <td>${p.resp || '—'} ${p.prazo ? `• até ${formatDate(p.prazo)}` : ''}</td>
+              <td class="admin-only">
+                <button class="action-btn" style="color:var(--forest);" onclick="toggleStatusPendencia(${p.id})">${p.status === 'Resolvida' ? 'Reabrir' : 'Resolver ✓'}</button>
+                <button class="action-btn edit-link" onclick="editarPendencia(${p.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerPendencia(${p.id})">✕</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody></table>`
+      : '<div class="empty-state">Nenhuma pendência registrada.</div>';
+  }
+
+  /* ===== GALERIA & GPS (LOTE DE MÚLTIPLAS FOTOS) ===== */
+  let galBatchItems = [];
+
+  function atalhoFotosNaEtapa(etapaNome) {
+    const btns = document.querySelectorAll('.sub-tab-btn');
+    switchObraTab('galeria', btns[5]);
+    const sel = document.getElementById('gal-etapa');
+    if (sel && etapaNome) sel.value = etapaNome;
+    const fSel = document.getElementById('filtro-gal-etapa');
+    if (fSel && etapaNome) { fSel.value = etapaNome; renderGaleria(loadDB()); }
+    const fileInp = document.getElementById('gal-arquivo');
+    if (fileInp) fileInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function prepararPreviewLoteGaleria(ev) {
+    const files = Array.from(ev.target.files || []);
+    const box = document.getElementById('gal-lote-preview');
+    if (!files.length) {
+      galBatchItems = [];
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = `<div style="font-size:0.82rem; color:var(--corten); font-weight:700;">⏳ Comprimindo ${files.length} foto(s)...</div>`;
+    galBatchItems = [];
+    for (let i = 0; i < files.length; i++) {
+      const src = await compressImageFile(files[i], 1280, 0.8);
+      galBatchItems.push({ src, obs: '' });
+    }
+    renderPreviewLoteGaleria();
+  }
+
+  function renderPreviewLoteGaleria() {
+    const box = document.getElementById('gal-lote-preview');
+    if (!galBatchItems.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = `
+      <div style="font-size:0.8rem; font-weight:700; color:var(--primary); margin-bottom:8px;">
+        ${galBatchItems.length} foto(s) pronta(s) — opcionalmente escreva uma observação individual abaixo de cada foto:
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:10px; max-height:320px; overflow-y:auto;">
+        ${galBatchItems.map((item, idx) => `
+          <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:6px; position:relative;">
+            <img src="${item.src}" style="width:100%; height:95px; object-fit:cover; border-radius:7px; display:block; margin-bottom:6px;">
+            <button type="button" onclick="removerItemPreviewLote(${idx})" title="Remover foto do lote"
+              style="position:absolute; top:10px; right:10px; background:rgba(166,52,41,0.92); color:#fff; border:none; border-radius:999px; width:20px; height:20px; font-size:0.7rem; font-weight:800; cursor:pointer;">✕</button>
+            <input type="text" placeholder="Obs. foto #${idx + 1} (opcional)" value="${item.obs.replace(/"/g, '&quot;')}"
+              style="padding:5px 7px; font-size:0.78rem;" oninput="galBatchItems[${idx}].obs = this.value">
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function removerItemPreviewLote(idx) {
+    galBatchItems.splice(idx, 1);
+    renderPreviewLoteGaleria();
+  }
+
+  async function adicionarFotoGaleria() {
+    const etapa = document.getElementById('gal-etapa').value;
+    const data = document.getElementById('gal-data').value;
+    const legendaGeral = document.getElementById('gal-legenda').value.trim();
+
+    if (!galBatchItems.length) {
+      const files = Array.from(document.getElementById('gal-arquivo').files || []);
+      if (!files.length) return alert('Selecione pelo menos uma imagem.');
+      for (const f of files) {
+        galBatchItems.push({ src: await compressImageFile(f, 1280, 0.8), obs: '' });
+      }
+    }
+
+    const db = loadDB();
+    db.galeriaEtapas = db.galeriaEtapas || [];
+    const baseId = Date.now();
+    // Reverse so first selected appears first
+    [...galBatchItems].reverse().forEach((item, idx) => {
+      const textoFinal = item.obs.trim() || legendaGeral;
+      db.galeriaEtapas.unshift({
+        id: baseId + idx,
+        etapa,
+        data,
+        legenda: textoFinal,
+        src: item.src
+      });
+    });
+
+    const qtdAdicionada = galBatchItems.length;
+    if (saveDB(db)) {
+      galBatchItems = [];
+      document.getElementById('gal-legenda').value = '';
+      document.getElementById('gal-arquivo').value = '';
+      const box = document.getElementById('gal-lote-preview');
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      renderGaleria(db);
+      alert(`${qtdAdicionada} foto(s) publicada(s) na frente "${etapa}"!`);
+    }
+  }
+
+  function editarFotoGaleria(id) {
+    const db = loadDB();
+    const g = (db.galeriaEtapas || []).find(x => String(x.id) === String(id));
+    if (!g) return;
+    const novaObs = prompt('Observação / Legenda da foto:', g.legenda || '');
+    if (novaObs === null) return;
+    const novaData = prompt('Data (AAAA-MM-DD):', g.data || '');
+    g.legenda = novaObs.trim();
+    if (novaData !== null && novaData.trim()) g.data = novaData.trim();
+    if (saveDB(db)) renderGaleria(db);
+  }
+
+  function abrirFotoGaleriaModal(id) {
+    const db = loadDB();
+    const g = (db.galeriaEtapas || []).find(x => String(x.id) === String(id));
+    if (!g) return;
+    const titulo = `${g.etapa}${g.data ? ' • ' + formatDate(g.data) : ''}${g.legenda ? ' — ' + g.legenda : ''}`;
+    abrirFotoModal(g.src, titulo);
+  }
+
+  function renderGaleria(db) {
+    const el = document.getElementById('grid-galeria-obra');
+    const filtroEt = document.getElementById('filtro-gal-etapa')?.value || 'ALL';
+    const q = (document.getElementById('busca-gal-obs')?.value || '').toLowerCase();
+
+    const list = (db.galeriaEtapas || []).filter(g =>
+      (filtroEt === 'ALL' || g.etapa === filtroEt) &&
+      (!q || (g.legenda || '').toLowerCase().includes(q) || (g.etapa || '').toLowerCase().includes(q) || (g.data || '').includes(q))
+    );
+
+    el.innerHTML = list.length
+      ? `<div class="obra-gallery-grid">${list.map(g => `
+          <div class="obra-photo-card">
+            <img src="${g.src}" onclick="abrirFotoGaleriaModal(${g.id})">
+            <div class="obra-photo-meta">
+              <div style="font-size:0.73rem; font-weight:700; color:var(--corten); margin-bottom:2px;">📅 ${g.data ? formatDate(g.data) : 'Sem data'} • ${g.etapa}</div>
+              <strong style="display:block; color:var(--primary); font-size:0.84rem; white-space:pre-line;">${g.legenda || 'Registro fotográfico'}</strong>
+              <div class="admin-only" style="margin-top:6px; display:flex; gap:8px;">
+                <button class="action-btn edit-link" style="padding:0;" onclick="editarFotoGaleria(${g.id})">✏️ Editar</button>
+                <button class="action-btn del-link" style="padding:0;" onclick="removerFotoGaleria(${g.id})">Excluir</button>
+              </div>
+            </div>
+          </div>`).join('')}</div>`
+      : '<div class="empty-state">Nenhuma foto publicada nesta frente ainda.</div>';
+  }
+
+  function removerFotoGaleria(id) {
+    if (!confirm('Excluir esta foto?')) return;
+    const db = loadDB();
+    db.galeriaEtapas = db.galeriaEtapas.filter(g => g.id !== id);
+    if (saveDB(db)) renderGaleria(db);
+  }
+
+  function capturarGPSAtual() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('gps-lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('gps-lon').value = pos.coords.longitude.toFixed(6);
+    });
+  }
+
+  function salvarPontoGPS() {
+    const nome = document.getElementById('gps-nome').value.trim();
+    const lat = parseFloat(document.getElementById('gps-lat').value);
+    const lon = parseFloat(document.getElementById('gps-lon').value);
+    if (!nome || isNaN(lat) || isNaN(lon)) return alert('Preencha nome, latitude e longitude.');
+    const db = loadDB();
+    db.gpsPoints.push({ id: Date.now(), nome, lat, lon });
+    if (saveDB(db)) { ['gps-nome', 'gps-lat', 'gps-lon'].forEach(id => document.getElementById(id).value = ''); renderGPS(db); }
+  }
+
+  function renderGPS(db) {
+    const el = document.getElementById('lista-gps');
+    el.innerHTML = db.gpsPoints.length
+      ? db.gpsPoints.map(p => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--bg-soft);">
+            <div><strong style="font-size:0.88rem; display:block;">📍 ${p.nome}</strong><span style="font-size:0.76rem; color:var(--muted);">${p.lat}, ${p.lon}</span></div>
+            <div style="display:flex; gap:8px;">
+              <a href="https://maps.google.com/?q=${p.lat},${p.lon}" target="_blank" rel="noopener" style="font-size:0.78rem; font-weight:700; color:var(--corten); text-decoration:none;">Mapa ↗</a>
+              <button class="action-btn del-link admin-only" onclick="removerGPS(${p.id})">✕</button>
+            </div>
+          </div>`).join('')
+      : '<div class="empty-state">Nenhum marco GPS cadastrado.</div>';
+  }
+
+  function removerGPS(id) {
+    const db = loadDB();
+    db.gpsPoints = db.gpsPoints.filter(p => p.id !== id);
+    if (saveDB(db)) renderGPS(db);
+  }
+
+  function renderAllObras() {
+    const db = loadDB();
+    populateSelects(db);
+    renderObrasKPIs(db);
+    renderEtapas(db);
+    renderRDO();
+    renderCompras(db);
+    renderListaComprasESobras(db);
+    renderPendencias(db);
+    renderGaleria(db);
+    renderGPS(db);
+  }
+
+  if (checkAuthSession(true, false)) {
+    const today = new Date().toISOString().slice(0, 10);
+    ['rdo-data', 'comp-data', 'gal-data'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+    renderAllObras();
+  }
+</script>
+</body>
+</html>

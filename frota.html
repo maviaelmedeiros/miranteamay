@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Frota • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .module-hero {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 185px;
+      display: flex;
+      align-items: flex-end;
+      padding: 24px;
+      margin-bottom: 22px;
+      color: #fff;
+      background-image: linear-gradient(180deg, rgba(22,15,11,0.34) 0%, rgba(22,15,11,0.88) 100%), url('assets/serra-vale.jpg');
+      background-size: cover;
+      background-position: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .module-hero-content {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      width: 100%; flex-wrap: wrap; gap: 14px;
+    }
+    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
+    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
+
+    .sub-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      background: var(--surface); padding: 8px; border-radius: 14px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .sub-tab-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px 14px; border-radius: 10px; font-size: 0.83rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
+    .sub-tab-btn.active { background: var(--corten); color: #fff; box-shadow: 0 3px 10px rgba(164, 90, 56, 0.28); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+
+    /* Cards de Veículos */
+    .fleet-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 22px;
+    }
+    .fleet-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    .fleet-card-top {
+      display: flex; align-items: center; gap: 14px; padding: 16px;
+      border-bottom: 1px solid var(--bg-soft); background: #fff;
+    }
+    .fleet-card-top img {
+      width: 72px; height: 54px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .fleet-icon-box {
+      width: 72px; height: 54px; border-radius: 12px; background: var(--bg-soft);
+      display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0;
+    }
+    .fleet-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 16px; background: var(--bg);
+    }
+    .fleet-stat-item span { display: block; font-size: 0.69rem; color: var(--muted); text-transform: uppercase; }
+    .fleet-stat-item strong { display: block; font-size: 0.94rem; color: var(--primary); margin-top: 2px; }
+
+    /* Dropzone Drivvo */
+    .drivvo-dropzone {
+      border: 2px dashed var(--corten); background: var(--corten-soft); border-radius: 16px;
+      padding: 24px 18px; text-align: center; cursor: pointer; transition: background 0.15s;
+    }
+    .drivvo-dropzone:hover { background: #f2dfd4; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .cat-pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem;
+      font-weight: 600; background: var(--bg-soft); color: var(--primary);
+    }
+    .edit-link { color: var(--water); }
+    .empty-state {
+      text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem;
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link active" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="quick-pills auth-only">
+    <a class="nav-pill" href="index.html">🏡 Início</a>
+    <a class="nav-pill" href="obras.html">🏗️ Engenharia &amp; Obras</a>
+    <a class="nav-pill" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
+    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
+    <a class="nav-pill active" href="frota.html">🚙 Gestão de Frota</a>
+    <a class="nav-pill" href="saude.html">🩺 Saúde da Família</a>
+    <a class="nav-pill" href="financeiro.html">💰 Gestão Financeira</a>
+    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
+  </nav>
+
+  <section class="module-hero">
+    <div class="module-hero-content">
+      <div>
+        <span class="hero-tag" style="margin-bottom:6px;">Mobilidade, Eficiência &amp; Manutenção</span>
+        <h2>Gestão de Frota</h2>
+        <p>Controle de recargas elétricas, abastecimentos diesel, manutenções, seguros e importação direta do arquivo CSV do Drivvo.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn-hero-glass admin-only" href="cadastros.html">🚙 Cadastrar Veículos</a>
+        <button class="btn-hero-main admin-only" onclick="switchFrotaTab('drivvo', document.getElementById('btn-tab-drivvo'))">📥 Importar CSV Drivvo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filtro Global de Veículo + KPIs -->
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <strong style="color:var(--primary); font-size:0.95rem;">Indicadores Consolidados da Frota</strong>
+    <div class="select-add-wrap" style="max-width:300px;"><select id="filtro-veiculo-global" onchange="renderAllFrota()"><option value="ALL">Todos os Veículos</option></select><button type="button" class="btn-select-add" title="Cadastrar veículo" onclick="quickAddVeiculoFrota('filtro-veiculo-global')">+</button></div>
+  </div>
+
+  <div class="kpi-grid" id="frota-kpis"></div>
+
+  <!-- Cards Individuais por Veículo -->
+  <div class="fleet-cards-grid" id="fleet-cards-grid"></div>
+
+  <!-- Sub-abas -->
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" onclick="switchFrotaTab('lancamentos', this)">⛽ Lançamentos &amp; Histórico</button>
+    <button class="sub-tab-btn admin-only" id="btn-tab-drivvo" onclick="switchFrotaTab('drivvo', this)">📥 Importar Drivvo (.csv)</button>
+    <button class="sub-tab-btn" onclick="switchFrotaTab('analise', this)">📊 Análise por Categoria &amp; Posto</button>
+  </div>
+
+  <!-- ABA 1: LANÇAMENTO MANUAL & HISTÓRICO -->
+  <div id="tab-lancamentos" class="frota-tab-panel">
+    <div class="card admin-only" style="margin-bottom:20px;">
+      <div class="card-header">
+        <h2 id="frota-form-title">Novo Lançamento de Frota</h2>
+        <span style="font-size:0.78rem; color:var(--corten); font-weight:600;">Integra automaticamente com o Financeiro</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Veículo</label>
+          <div class="select-add-wrap"><select id="lanc-veiculo"></select><button type="button" class="btn-select-add" title="Cadastrar veículo" onclick="quickAddVeiculoFrota('lanc-veiculo')">+</button></div>
+        </div>
+        <div>
+          <label>Data</label>
+          <input type="date" id="lanc-data">
+        </div>
+        <div>
+          <label>Categoria / Tipo</label>
+          <div class="select-add-wrap"><select id="lanc-cat"></select><button type="button" class="btn-select-add" title="Nova categoria" onclick="abrirQuickAdd({ title: '+ Nova Categoria de Frota', label: 'Nome da categoria', placeholder: 'Ex.: ⚡ Carregador Portátil / Pedágio', listKey: 'veicCategorias', selectId: 'lanc-cat', onAfterRender: renderAllFrota })">+</button></div>
+        </div>
+        <div>
+          <label>Odômetro (km)</label>
+          <input type="number" id="lanc-km" step="1" placeholder="Ex.: 12450">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Volume (Litros ou kWh)</label>
+          <input type="number" id="lanc-vol" step="0.01" placeholder="Ex.: 38.5" oninput="calcUnitarioFrota()">
+        </div>
+        <div>
+          <label>Valor Total (R$)</label>
+          <input type="number" id="lanc-total" step="0.01" placeholder="0,00" oninput="calcUnitarioFrota()">
+        </div>
+        <div>
+          <label>Preço Unitário (R$/L ou R$/kWh)</label>
+          <input type="number" id="lanc-unit" step="0.001" placeholder="Calculado auto">
+        </div>
+        <div>
+          <label>Local / Eletroposto / Posto / Oficina</label>
+          <input type="text" id="lanc-local" placeholder="Ex.: Tupi / Raio Charge / Posto">
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Observações / Detalhes do Serviço</label>
+        <input type="text" id="lanc-obs" placeholder="Ex.: Carga rápida DC 60kW, revisão 10.000 km, troca de óleo...">
+      </div>
+      <input type="hidden" id="frota-edit-id"><button class="btn-primary" id="btn-salvar-frota" onclick="salvarLancamentoFrota()">Salvar Lançamento</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Histórico de Abastecimentos, Recargas &amp; Despesas</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="busca-frota" placeholder="Buscar posto, categoria ou obs..." style="max-width:240px;" oninput="renderTabelaFrota()">
+          <button class="action-btn del-link admin-only" onclick="limparHistoricoFrota()">Limpar Tudo</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="tabela-frota"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2: IMPORTADOR CSV DO DRIVVO -->
+  <div id="tab-drivvo" class="frota-tab-panel hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>Importação Inteligente de Arquivo CSV do Drivvo</h2>
+        <span style="font-size:0.78rem; color:var(--muted);">Suporta exportação padrão em Português e Inglês</span>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div>
+          <label>Vincular registros importados ao veículo:</label>
+          <div class="select-add-wrap"><select id="drivvo-veiculo-destino"></select><button type="button" class="btn-select-add" title="Cadastrar veículo" onclick="quickAddVeiculoFrota('drivvo-veiculo-destino')">+</button></div>
+        </div>
+        <div>
+          <label>Modo de Importação</label>
+          <select id="drivvo-modo">
+            <option value="merge">Mesclar (evitar registros duplicados)</option>
+            <option value="append">Adicionar todos os registros</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="drivvo-dropzone" onclick="document.getElementById('drivvo-file-input').click()">
+        <div style="font-size:2rem; margin-bottom:6px;">📄</div>
+        <strong style="color:var(--primary); display:block; font-size:0.98rem;">Clique para selecionar o arquivo CSV exportado do Drivvo</strong>
+        <span style="color:var(--muted); font-size:0.82rem;">Ex.: 20261210_214925_DRIVVO.csv (Abastecimentos, Recargas, Despesas e Serviços)</span>
+        <input type="file" id="drivvo-file-input" accept=".csv,text/csv" class="hidden" onchange="processarArquivoDrivvo(event)">
+      </div>
+
+      <div id="drivvo-preview-box" class="hidden" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <strong id="drivvo-resumo-titulo" style="color:var(--forest); font-size:0.96rem;"></strong>
+            <div id="drivvo-resumo-sub" style="font-size:0.8rem; color:var(--muted);"></div>
+          </div>
+          <button class="btn-primary" style="width:auto; margin-top:0;" onclick="confirmarImportacaoDrivvo()">✅ Confirmar e Gravar no Portal</button>
+        </div>
+        <div class="table-wrap" id="drivvo-preview-table"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 3: ANÁLISE POR CATEGORIA & LOCAL -->
+  <div id="tab-analise" class="frota-tab-panel hidden">
+    <div class="row">
+      <div class="card">
+        <div class="card-header"><h2>Gastos por Categoria</h2></div>
+        <div id="chart-frota-cat"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Top Eletropostos / Postos / Fornecedores</h2></div>
+        <div id="chart-frota-locais"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Barra Inferior Mobile -->
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item active" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  let parsedDrivvoRecords = [];
+
+  function quickAddVeiculoFrota(selectId) {
+    abrirQuickAdd({
+      title: '+ Novo Veículo da Frota',
+      label: 'Modelo do veículo',
+      placeholder: 'Ex.: Omoda E5 Elite / Toyota Bandeirante',
+      extraLabel: 'Motorização (EV, DIESEL, FLEX ou HIBRIDO)',
+      extraPlaceholder: 'Ex.: EV ou DIESEL',
+      selectId,
+      onSave: (db, nome, tipoRaw) => {
+        const tipo = (tipoRaw || 'EV').toUpperCase();
+        const id = 'veic_' + Date.now();
+        db.carros.push({ id, nome, tipo, placa: '', specs: tipo, foto: '' });
+        return id;
+      },
+      onAfterRender: () => renderAllFrota()
+    });
+  }
+
+  function switchFrotaTab(tabName, btn) {
+    document.querySelectorAll('.frota-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    if (btn) btn.classList.add('active');
+  }
+
+  function calcUnitarioFrota() {
+    const vol = parseFloat(document.getElementById('lanc-vol').value) || 0;
+    const tot = parseFloat(document.getElementById('lanc-total').value) || 0;
+    if (vol > 0 && tot > 0) {
+      document.getElementById('lanc-unit').value = (tot / vol).toFixed(3);
+    }
+  }
+
+  function populateFrotaSelects(db) {
+    const hasCars = db.carros.length > 0;
+    const carOpts = hasCars
+      ? db.carros.map(c => `<option value="${c.id}">${c.nome}${c.placa ? ' (' + c.placa + ')' : ''}</option>`).join('')
+      : '<option value="geral">Veículo Geral (Cadastre em Cadastros)</option>';
+
+    const filterSel = document.getElementById('filtro-veiculo-global');
+    const prevFilter = filterSel.value;
+    filterSel.innerHTML = '<option value="ALL">Todos os Veículos</option>' + carOpts;
+    if ([...filterSel.options].some(o => o.value === prevFilter)) filterSel.value = prevFilter;
+
+    ['lanc-veiculo', 'drivvo-veiculo-destino'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = carOpts;
+    });
+
+    const catSel = document.getElementById('lanc-cat');
+    if (catSel) {
+      catSel.innerHTML = (db.veicCategorias || []).map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+  }
+
+  function getFilteredRecords(db) {
+    const filtro = document.getElementById('filtro-veiculo-global')?.value || 'ALL';
+    return db.abastecimentos.filter(r => filtro === 'ALL' || r.veiculoId === filtro);
+  }
+
+  function calcEfficiencyStats(records) {
+    // Sort by odometer ascending for valid km intervals
+    const fuelRecs = records
+      .filter(r => (Number(r.km) || 0) > 0 && (Number(r.vol) || 0) > 0)
+      .sort((a, b) => a.km - b.km);
+
+    let totalKm = 0;
+    let totalVol = 0;
+    for (let i = 1; i < fuelRecs.length; i++) {
+      const diff = fuelRecs[i].km - fuelRecs[i - 1].km;
+      if (diff > 0 && diff < 2500) {
+        totalKm += diff;
+        totalVol += Number(fuelRecs[i].vol) || 0;
+      }
+    }
+    const kmSpan = fuelRecs.length >= 2 ? (fuelRecs[fuelRecs.length - 1].km - fuelRecs[0].km) : 0;
+    return {
+      avgEff: totalVol > 0 ? (totalKm / totalVol) : 0,
+      kmSpan
+    };
+  }
+
+  function renderFrotaKPIs(db, records) {
+    const totalGasto = records.reduce((s, r) => s + (Number(r.total) || 0), 0);
+    const totalVol = records.reduce((s, r) => s + (Number(r.vol) || 0), 0);
+    const eff = calcEfficiencyStats(records);
+    const custoPorKm = eff.kmSpan > 0 ? (totalGasto / eff.kmSpan) : 0;
+
+    document.getElementById('frota-kpis').innerHTML = `
+      <div class="kpi-box"><span>Investimento Total</span><strong style="color:var(--corten)">${fmtBRL(totalGasto)}</strong><small>${records.length} lançamento(s)</small></div>
+      <div class="kpi-box"><span>Volume Abastecido / Recarga</span><strong>${totalVol.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</strong><small>Litros ou kWh acumulados</small></div>
+      <div class="kpi-box"><span>Média de Eficiência</span><strong>${eff.avgEff > 0 ? eff.avgEff.toFixed(2) : '—'}</strong><small>km/L ou km/kWh</small></div>
+      <div class="kpi-box"><span>Custo por Quilômetro</span><strong>${custoPorKm > 0 ? fmtBRL(custoPorKm) : '—'}</strong><small>${eff.kmSpan > 0 ? eff.kmSpan.toLocaleString('pt-BR') + ' km rastreados' : 'Aguardando 2+ odômetros'}</small></div>
+    `;
+  }
+
+  function renderFleetCards(db) {
+    const el = document.getElementById('fleet-cards-grid');
+    if (!db.carros.length) {
+      el.innerHTML = '';
+      return;
+    }
+
+    el.innerHTML = db.carros.map(c => {
+      const recs = db.abastecimentos.filter(r => r.veiculoId === c.id);
+      const gasto = recs.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const vol = recs.reduce((s, r) => s + (Number(r.vol) || 0), 0);
+      const eff = calcEfficiencyStats(recs);
+      const isEV = (c.tipo || '').toUpperCase().includes('EV') || (c.tipo || '').toLowerCase().includes('elétric') || (c.tipo || '').toLowerCase().includes('eletric');
+      const unitLabel = isEV ? 'kWh' : 'L';
+      const effLabel = isEV ? 'km/kWh' : 'km/L';
+
+      return `
+        <div class="fleet-card">
+          <div class="fleet-card-top">
+            ${c.foto ? `<img src="${c.foto}" alt="${c.nome}">` : `<div class="fleet-icon-box">${isEV ? '⚡' : '🚙'}</div>`}
+            <div>
+              <strong style="color:var(--primary); font-size:0.98rem; display:block;">${c.nome}</strong>
+              <span style="font-size:0.76rem; color:var(--muted);">${c.specs || c.tipo} ${c.placa ? '• ' + c.placa : ''}</span>
+            </div>
+          </div>
+          <div class="fleet-stats">
+            <div class="fleet-stat-item"><span>Total Gasto</span><strong>${fmtBRL(gasto)}</strong></div>
+            <div class="fleet-stat-item"><span>Consumo (${unitLabel})</span><strong>${vol.toFixed(1)} ${unitLabel}</strong></div>
+            <div class="fleet-stat-item"><span>Eficiência</span><strong>${eff.avgEff > 0 ? eff.avgEff.toFixed(2) + ' ' + effLabel : '—'}</strong></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function salvarLancamentoFrota() {
+    const veiculoId = document.getElementById('lanc-veiculo').value;
+    const data = document.getElementById('lanc-data').value;
+    const categoria = document.getElementById('lanc-cat').value;
+    const km = parseFloat(document.getElementById('lanc-km').value) || 0;
+    const vol = parseFloat(document.getElementById('lanc-vol').value) || 0;
+    const total = parseFloat(document.getElementById('lanc-total').value) || 0;
+    const unit = parseFloat(document.getElementById('lanc-unit').value) || (vol > 0 ? total / vol : 0);
+    const local = document.getElementById('lanc-local').value.trim();
+    const obs = document.getElementById('lanc-obs').value.trim();
+
+    if (!data || total <= 0) return alert('Informe a data e o valor total.');
+
+    const editId = document.getElementById('frota-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const idx = db.abastecimentos.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        db.abastecimentos[idx] = { ...db.abastecimentos[idx], veiculoId, data, categoria, km, vol, unit, total, local, obs };
+      }
+      document.getElementById('frota-edit-id').value = '';
+      document.getElementById('frota-form-title').innerText = 'Novo Lançamento de Frota';
+      document.getElementById('btn-salvar-frota').innerText = 'Salvar Lançamento';
+    } else {
+      db.abastecimentos.unshift({
+        id: Date.now(),
+        veiculoId,
+        data,
+        categoria,
+        km,
+        vol,
+        unit,
+        total,
+        local,
+        obs
+      });
+    }
+
+    if (saveDB(db)) {
+      ['lanc-km', 'lanc-vol', 'lanc-total', 'lanc-unit', 'lanc-local', 'lanc-obs'].forEach(id => document.getElementById(id).value = '');
+      renderAllFrota();
+    }
+  }
+
+  function renderTabelaFrota() {
+    const db = loadDB();
+    const q = (document.getElementById('busca-frota')?.value || '').toLowerCase();
+    const carMap = {};
+    db.carros.forEach(c => { carMap[c.id] = c.nome; });
+
+    const list = getFilteredRecords(db)
+      .filter(r =>
+        !q ||
+        (r.categoria || '').toLowerCase().includes(q) ||
+        (r.local || '').toLowerCase().includes(q) ||
+        (r.obs || '').toLowerCase().includes(q)
+      )
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    const el = document.getElementById('tabela-frota');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum lançamento encontrado. Importe seu CSV do Drivvo ou adicione manualmente acima.</div>';
+      return;
+    }
+
+    el.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Veículo</th>
+            <th>Categoria</th>
+            <th>Odômetro</th>
+            <th>Volume</th>
+            <th>Total</th>
+            <th>Local / Detalhes</th>
+            <th class="admin-only"></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(r => `
+            <tr>
+              <td>${formatDate(r.data)}</td>
+              <td><strong>${carMap[r.veiculoId] || 'Geral'}</strong></td>
+              <td><span class="cat-pill">${r.categoria}</span></td>
+              <td>${r.km ? r.km.toLocaleString('pt-BR') + ' km' : '—'}</td>
+              <td>${r.vol ? Number(r.vol).toFixed(2) : '—'}</td>
+              <td style="font-weight:700; color:var(--primary)">${fmtBRL(r.total)}</td>
+              <td>
+                ${r.local ? `<strong>${r.local}</strong>` : ''}
+                ${r.obs ? `<div style="font-size:0.75rem; color:var(--muted)">${r.obs}</div>` : ''}
+              </td>
+              <td class="admin-only"><button class="action-btn edit-link" onclick="editarLancFrota(${r.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerLancFrota(${r.id})">✕</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function editarLancFrota(id) {
+    const db = loadDB();
+    const r = db.abastecimentos.find(x => String(x.id) === String(id));
+    if (!r) return;
+    document.getElementById('frota-edit-id').value = r.id;
+    document.getElementById('lanc-veiculo').value = r.veiculoId;
+    document.getElementById('lanc-data').value = r.data;
+    document.getElementById('lanc-cat').value = r.categoria;
+    document.getElementById('lanc-km').value = r.km || '';
+    document.getElementById('lanc-vol').value = r.vol || '';
+    document.getElementById('lanc-total').value = r.total || 0;
+    document.getElementById('lanc-unit').value = r.unit || '';
+    document.getElementById('lanc-local').value = r.local || '';
+    document.getElementById('lanc-obs').value = r.obs || '';
+    document.getElementById('frota-form-title').innerText = 'Editando Lançamento (' + formatDate(r.data) + ')';
+    document.getElementById('btn-salvar-frota').innerText = 'Salvar Alterações';
+    document.getElementById('tab-lancamentos').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerLancFrota(id) {
+    if (!confirm('Remover este registro?')) return;
+    const db = loadDB();
+    db.abastecimentos = db.abastecimentos.filter(r => r.id !== id);
+    if (saveDB(db)) renderAllFrota();
+  }
+
+  function limparHistoricoFrota() {
+    if (!confirm('Deseja apagar todos os lançamentos da frota?')) return;
+    const db = loadDB();
+    db.abastecimentos = [];
+    if (saveDB(db)) renderAllFrota();
+  }
+
+  function renderAnaliseFrota(records) {
+    const mapCat = {};
+    const mapLocal = {};
+    records.forEach(r => {
+      mapCat[r.categoria] = (mapCat[r.categoria] || 0) + (Number(r.total) || 0);
+      if (r.local) mapLocal[r.local] = (mapLocal[r.local] || 0) + (Number(r.total) || 0);
+    });
+    renderBars('chart-frota-cat', mapCat, fmtBRL, 'var(--corten)', 'Sem lançamentos por categoria.');
+    renderBars('chart-frota-locais', mapLocal, fmtBRL, 'var(--primary)', 'Sem locais registrados.');
+  }
+
+  /* ===== PARSER UNIVERSAL CSV DRIVVO ===== */
+  function parseCSVLine(line, sep) {
+    const out = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else { inQuotes = !inQuotes; }
+      } else if (ch === sep && !inQuotes) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseNumberBR(str) {
+    if (!str) return 0;
+    let s = String(str).replace(/[R$\s]/g, '').trim();
+    if (!s) return 0;
+    if (s.includes(',') && s.includes('.')) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+      else s = s.replace(/,/g, '');
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function parseDrivvoDate(raw) {
+    if (!raw) return '';
+    const part = raw.trim().split(' ')[0];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(part)) return part;
+    const m = part.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    return part;
+  }
+
+  function processarArquivoDrivvo(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let currentSection = 'RECARGA / ABASTECIMENTO';
+      let headers = [];
+      let sep = ',';
+      const extracted = [];
+
+      for (const line of lines) {
+        if (line.startsWith('##')) {
+          const sec = line.replace(/^#+\s*/, '').toLowerCase();
+          if (sec.includes('refuel') || sec.includes('abastec') || sec.includes('charg') || sec.includes('recarga')) currentSection = 'ABASTECIMENTO';
+          else if (sec.includes('expense') || sec.includes('despesa')) currentSection = 'DESPESA';
+          else if (sec.includes('service') || sec.includes('servi') || sec.includes('manut')) currentSection = 'SERVICO';
+          else if (sec.includes('income') || sec.includes('receita')) currentSection = 'RECEITA';
+          else currentSection = 'OUTROS';
+          headers = [];
+          continue;
+        }
+
+        const candidateSep = (line.split(';').length > line.split(',').length) ? ';' : ',';
+        const cols = parseCSVLine(line, candidateSep);
+
+        // Detect header line
+        const lowerCols = cols.map(c => c.toLowerCase());
+        if (lowerCols.some(c => c === 'data' || c === 'date' || c.includes('odômetro') || c.includes('odometer'))) {
+          sep = candidateSep;
+          headers = lowerCols;
+          continue;
+        }
+
+        if (!headers.length || cols.length < 2) continue;
+
+        const getCol = (keys) => {
+          const idx = headers.findIndex(h => keys.some(k => h.includes(k)));
+          return idx >= 0 && idx < cols.length ? cols[idx] : '';
+        };
+
+        const rawDate = getCol(['data', 'date']);
+        const isoDate = parseDrivvoDate(rawDate);
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) continue;
+
+        const km = parseNumberBR(getCol(['odômetro', 'odometro', 'odometer', 'km']));
+        const vol = parseNumberBR(getCol(['volume', 'litros', 'liters', 'kwh', 'quantidade']));
+        const unit = parseNumberBR(getCol(['preço', 'preco', 'price', 'unit']));
+        const total = parseNumberBR(getCol(['valor total', 'total', 'valor', 'value', 'amount'])) || (vol * unit);
+        const fuelType = getCol(['combustível', 'combustivel', 'fuel', 'tipo']);
+        const expenseType = getCol(['tipo de despesa', 'tipo de serviço', 'categoria', 'category', 'type', 'título', 'title']);
+        const local = getCol(['posto', 'station', 'local', 'estabelecimento', 'place']);
+        const obs = getCol(['observa', 'note', 'obs', 'descri']);
+
+        if (total <= 0 && vol <= 0 && km <= 0) continue;
+
+        let categoria = '⚡ Recarga Elétrica / Wallbox';
+        const hint = `${currentSection} ${fuelType} ${expenseType}`.toLowerCase();
+        if (hint.includes('diesel') || hint.includes('gasolina') || hint.includes('etanol')) categoria = '⛽ Abastecimento Diesel / Combustível';
+        else if (hint.includes('elétric') || hint.includes('eletric') || hint.includes('kwh') || hint.includes('carga') || currentSection === 'ABASTECIMENTO') {
+          categoria = vol > 0 && (fuelType.toLowerCase().includes('diesel') || fuelType.toLowerCase().includes('gas'))
+            ? '⛽ Abastecimento Diesel / Combustível'
+            : '⚡ Recarga Elétrica / Wallbox';
+        } else if (hint.includes('seguro') || hint.includes('insurance')) categoria = '🛡️ Seguro Veicular';
+        else if (hint.includes('ipva') || hint.includes('licenc') || hint.includes('tax')) categoria = '📄 IPVA / Licenciamento / Taxas';
+        else if (hint.includes('pneu') || hint.includes('alinh') || hint.includes('tire')) categoria = '🛞 Pneus, Alinhamento & Suspensão';
+        else if (hint.includes('lavag') || hint.includes('estacion') || hint.includes('wash') || hint.includes('park')) categoria = '🧼 Lavagem, Estética & Estacionamento';
+        else if (currentSection === 'SERVICO' || hint.includes('revis') || hint.includes('manut') || hint.includes('óleo')) categoria = '🔧 Revisão & Manutenção Mecânica';
+        else if (expenseType) categoria = expenseType;
+
+        extracted.push({
+          data: isoDate,
+          categoria,
+          km,
+          vol,
+          unit: unit || (vol > 0 ? total / vol : 0),
+          total,
+          local,
+          obs: [fuelType, expenseType, obs].filter(Boolean).join(' • ')
+        });
+      }
+
+      parsedDrivvoRecords = extracted;
+      const box = document.getElementById('drivvo-preview-box');
+      if (!extracted.length) {
+        alert('Nenhum lançamento válido foi identificado neste CSV. Verifique se o arquivo foi exportado pelo Drivvo.');
+        box.classList.add('hidden');
+        return;
+      }
+
+      const soma = extracted.reduce((s, r) => s + r.total, 0);
+      document.getElementById('drivvo-resumo-titulo').innerText = `${extracted.length} registro(s) pronto(s) para importar`;
+      document.getElementById('drivvo-resumo-sub').innerText = `Total identificado no arquivo: ${fmtBRL(soma)}`;
+
+      document.getElementById('drivvo-preview-table').innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Categoria</th><th>Odômetro</th><th>Volume</th><th>Total</th><th>Local</th></tr>
+          </thead>
+          <tbody>
+            ${extracted.slice(0, 15).map(r => `
+              <tr>
+                <td>${formatDate(r.data)}</td>
+                <td>${r.categoria}</td>
+                <td>${r.km ? r.km + ' km' : '—'}</td>
+                <td>${r.vol ? r.vol.toFixed(2) : '—'}</td>
+                <td><strong>${fmtBRL(r.total)}</strong></td>
+                <td>${r.local || '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        ${extracted.length > 15 ? `<p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">Exibindo os primeiros 15 de ${extracted.length} registros.</p>` : ''}
+      `;
+      box.classList.remove('hidden');
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function confirmarImportacaoDrivvo() {
+    if (!parsedDrivvoRecords.length) return;
+    const veiculoId = document.getElementById('drivvo-veiculo-destino').value;
+    const modo = document.getElementById('drivvo-modo').value;
+    const db = loadDB();
+
+    let added = 0;
+    parsedDrivvoRecords.forEach((rec, idx) => {
+      const isDup = modo === 'merge' && db.abastecimentos.some(ex =>
+        ex.veiculoId === veiculoId &&
+        ex.data === rec.data &&
+        Math.abs((Number(ex.total) || 0) - rec.total) < 0.05 &&
+        (Number(ex.km) || 0) === (Number(rec.km) || 0)
+      );
+      if (!isDup) {
+        db.abastecimentos.push({
+          id: Date.now() + idx,
+          veiculoId,
+          ...rec
+        });
+        added++;
+      }
+    });
+
+    if (saveDB(db)) {
+      alert(`${added} registro(s) importado(s) com sucesso para a frota!`);
+      parsedDrivvoRecords = [];
+      document.getElementById('drivvo-preview-box').classList.add('hidden');
+      document.getElementById('drivvo-file-input').value = '';
+      renderAllFrota();
+      switchFrotaTab('lancamentos', document.querySelector('.sub-tab-btn'));
+    }
+  }
+
+  function renderAllFrota() {
+    const db = loadDB();
+    populateFrotaSelects(db);
+    const records = getFilteredRecords(db);
+    renderFrotaKPIs(db, records);
+    renderFleetCards(db);
+    renderTabelaFrota();
+    renderAnaliseFrota(records);
+  }
+
+  if (checkAuthSession(true, false)) {
+    document.getElementById('lanc-data').value = new Date().toISOString().slice(0, 10);
+    renderAllFrota();
+  }
+</script>
+</body>
+</html>
