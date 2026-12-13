@@ -998,10 +998,10 @@ if (document.readyState === 'loading') {
   initImagePasteSupport();
 }
 
-/* ===== SINCRONIZAÇÃO AUTOMÁTICA CLOUDFLARE KV (v33 SAME-ORIGIN + FALLBACK) ===== */
-const SYNC_ENDPOINTS = ['/api/sync', 'https://sync.miranteamay.com.br'];
+/* ===== SINCRONIZAÇÃO AUTOMÁTICA CLOUDFLARE KV (SAME-ORIGIN ONLY) ===== */
+const SYNC_ENDPOINTS = ['/api/sync'];
 const SYNC_META_KEY = 'mirante_amay_sync_meta';
-let activeSyncUrl = localStorage.getItem('mirante_active_sync_url') || '/api/sync';
+let activeSyncUrl = '/api/sync';
 let syncPushTimer = null;
 let syncInFlight = false;
 let lastSyncErrorDetail = '';
@@ -1060,9 +1060,8 @@ function triggerCurrentPageRender() {
 }
 
 async function fetchSyncWithFallback(options) {
-  const ordered = [activeSyncUrl, ...SYNC_ENDPOINTS.filter(u => u !== activeSyncUrl)];
   let lastErr = null;
-  for (const url of ordered) {
+  for (const url of SYNC_ENDPOINTS) {
     try {
       const res = await fetch(url, options);
       const text = await res.text();
@@ -1076,7 +1075,7 @@ async function fetchSyncWithFallback(options) {
       }
       lastErr = `Endpoint ${url} -> HTTP ${res.status}${data && data.error ? ' (' + data.error + ')' : ''}`;
     } catch (e) {
-      lastErr = `Endpoint ${url} -> Falha de rede/CORS (${e && e.message ? e.message : 'NetworkError'})`;
+      lastErr = `Endpoint ${url} -> Falha de rede (${e && e.message ? e.message : 'NetworkError'})`;
     }
   }
   lastSyncErrorDetail = lastErr || 'Nenhum endpoint respondeu.';
@@ -1173,10 +1172,9 @@ async function manualSyncNow() {
   if (!ok && lastSyncErrorDetail) {
     if (lastSyncErrorDetail.includes('KV_NOT_BOUND') || lastSyncErrorDetail.includes('503')) {
       alert(
-        'Falta apenas ligar o KV no Cloudflare Pages (1 minuto):\n\n' +
+        'Falta apenas ligar o KV no Cloudflare Workers & Pages (1 minuto):\n\n' +
         '1. Painel Cloudflare > Workers & Pages > miranteamay > Settings > Bindings.\n' +
-        '2. Add > KV namespace > Variable name: MIRANTE_KV > Namespace: MIRANTE_AMAY_KV.\n' +
-        '3. Faça Retry deployment na última implantação.'
+        '2. Add > KV namespace > Variable name: MIRANTE_KV > Namespace: MIRANTE_AMAY_KV.'
       );
     } else {
       alert('Diagnóstico da Sincronização:\n\n' + lastSyncErrorDetail);
@@ -1196,7 +1194,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-/* ===== v31 SMART ENGINE: BUSCA GLOBAL (CTRL+K) + RADAR DE ALERTAS + MONITOR DE ARMAZENAMENTO ===== */
+/* ===== SMART ENGINE: BUSCA GLOBAL (CTRL+K) + RADAR DE ALERTAS + MONITOR DE ARMAZENAMENTO ===== */
 function getStorageUsageStats() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || '';
