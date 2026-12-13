@@ -40,13 +40,97 @@
     body.viewer-mode input[type="range"] { pointer-events: none; opacity: 0.65; }
 
     .etapa-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
-    .etapa-item:hover { border-color: var(--corten); box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+    .etapa-item:hover { border-color: var(--corten); box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
     .etapa-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
     .etapa-top strong { font-size: 0.96rem; color: var(--primary); }
     .etapa-badges { display: flex; gap: 8px; align-items: center; font-size: 0.78rem; flex-wrap: wrap; }
     .badge-pill { background: var(--corten-soft); color: var(--corten); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
     .badge-money { background: var(--bg-soft); color: var(--primary); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
     .badge-rat { background: #e6f2ea; color: var(--forest); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+
+    /* Totalizador Pago / A Pagar / Desconto */
+    .fin-status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fin-pill-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .fin-pill-card.pago { border-left-color: var(--forest); }
+    .fin-pill-card.apagar { border-left-color: var(--danger); }
+    .fin-pill-card.desconto { border-left-color: var(--corten); }
+    .fin-pill-card span {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .fin-pill-card strong {
+      display: block;
+      font-size: 1.12rem;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+    .fin-pill-card small { font-size: 0.72rem; color: var(--muted); }
+    .status-badge-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status-badge-btn.pago { background: #e6f2ea; color: var(--forest); }
+    .status-badge-btn.apagar { background: #fae8e6; color: var(--danger); }
+
+    /* Modal Detalhado da Etapa */
+    .etapa-modal-card {
+      max-width: 1120px !important;
+      width: 96vw;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px !important;
+    }
+    .etapa-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .etapa-chart-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .etapa-chart-box h4 {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+    }
+    .progress-dual-track {
+      height: 14px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+      border: 1px solid var(--border);
+    }
+    .progress-dual-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
 
     /* Linha do Tempo Cronológica Unificada */
     .rdo-timeline {
@@ -89,7 +173,7 @@
       margin-top: 14px; border-top: 1px dashed var(--border);
       background: var(--bg); border-radius: 12px; padding: 14px; cursor: default;
     }
-    .drawer-section { margin-bottom: 14px; }
+    .drawer-section { margin-bottom: 16px; }
     .drawer-section:last-child { margin-bottom: 0; }
     .drawer-title {
       font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
@@ -99,7 +183,7 @@
     .drawer-table th, .drawer-table td { padding: 8px 10px; border-bottom: 1px solid var(--bg-soft); text-align: left; }
     .drawer-table th { background: var(--bg-soft); color: var(--muted); font-size: 0.72rem; }
 
-    .obra-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .obra-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
     .obra-photo-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.04); display: flex; flex-direction: column; }
     .obra-photo-card img { width: 100%; height: 165px; object-fit: cover; display: block; cursor: zoom-in; }
     .obra-photo-meta { padding: 10px 12px; font-size: 0.8rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
@@ -285,7 +369,7 @@
     <div class="card">
       <div class="card-header">
         <h2>Frentes de Execução (Orçado vs. Realizado, Rateio &amp; Checklist FVS)</h2>
-        <span style="font-size:0.78rem; color:var(--muted);">Clique na frente para abrir itens empregados e fotos cronológicas</span>
+        <span style="font-size:0.78rem; color:var(--corten); font-weight:700;">Clique em qualquer etapa para abrir gráficos de gestão, conferência/edição e fotos</span>
       </div>
       <div id="lista-etapas"></div>
     </div>
@@ -379,12 +463,12 @@
     </div>
   </div>
 
-  <!-- ABA 3: COMPRAS DE MATERIAIS & CONTRATAÇÃO DE SERVIÇOS (COM HISTÓRICO DE PREÇOS + RATEIO + NOTA FISCAL) -->
+  <!-- ABA 3: COMPRAS DE MATERIAIS & CONTRATAÇÃO DE SERVIÇOS (COM HISTÓRICO DE PREÇOS + RATEIO + NOTA FISCAL + PAGO/A PAGAR/DESCONTO) -->
   <div id="tab-compras" class="obra-tab-panel hidden">
     <div class="card admin-only" style="margin-bottom:20px;">
       <div class="card-header">
         <h2 id="comp-form-title">Lançar Compra de Material ou Serviço Executado</h2>
-        <span style="font-size:0.78rem; color:var(--corten); font-weight:600;">Atualiza o histórico de preços do produto/serviço e o rateio</span>
+        <span style="font-size:0.78rem; color:var(--corten); font-weight:600;">Atualiza o histórico de preços, rateio e controle Pago / A Pagar</span>
       </div>
       <div class="form-grid">
         <div>
@@ -435,9 +519,22 @@
           <input type="number" id="comp-frete" step="0.01" value="0" placeholder="0,00" oninput="calcTotalCompraObra()">
         </div>
         <div>
-          <label>Valor Total (R$)</label>
+          <label>Desconto Obtido (R$)</label>
+          <input type="number" id="comp-desconto" step="0.01" value="0" placeholder="0,00" oninput="calcTotalCompraObra()">
+        </div>
+        <div>
+          <label>Valor Total Líquido (R$)</label>
           <input type="number" id="comp-valor" step="0.01" placeholder="0,00">
         </div>
+        <div>
+          <label>Status do Pagamento</label>
+          <select id="comp-status">
+            <option value="Pago">✅ Pago</option>
+            <option value="A Pagar">⏳ A Pagar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
         <div>
           <label>Marca / Observação</label>
           <input type="text" id="comp-marca" placeholder="Ex.: Poty / Entrega no platô">
@@ -450,6 +547,9 @@
       <div id="comp-fotos-existentes" class="hidden" style="margin-bottom:12px;"></div>
       <input type="hidden" id="comp-edit-id"><button class="btn-primary" id="btn-salvar-comp" onclick="salvarCompraObra()">Registrar Despesa &amp; Atualizar Histórico de Preço</button>
     </div>
+
+    <!-- Totalizador Pago / A Pagar / Desconto na Aba Compras -->
+    <div class="fin-status-strip" id="compras-fin-status-strip"></div>
 
     <div class="row">
       <div class="card">
@@ -585,6 +685,54 @@
   </div>
 </div>
 
+<!-- MODAL DE GESTÃO COMPLETA DA ETAPA (GRÁFICOS + CONFERÊNCIA/EDIÇÃO/EXCLUSÃO + FOTOS VINCULADAS) -->
+<div id="modal-etapa-detalhe" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card etapa-modal-card">
+    <div class="card-header" style="margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+      <div>
+        <h2 id="modal-etapa-titulo" style="font-size:1.25rem;">Painel da Etapa</h2>
+        <span id="modal-etapa-subtitulo" style="font-size:0.8rem; color:var(--muted);"></span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn-outline-corten admin-only" id="btn-modal-etapa-add-compra">+ Lançar Material/Serviço</button>
+        <button type="button" class="btn-outline-corten admin-only" id="btn-modal-etapa-add-foto" style="border-color:var(--water); color:var(--water);">📷 + Fotos</button>
+        <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-etapa-detalhe').classList.add('hidden')">Fechar ✕</button>
+      </div>
+    </div>
+
+    <!-- KPIs Rápidos da Etapa -->
+    <div class="kpi-grid" id="modal-etapa-kpis" style="margin-bottom:16px;"></div>
+
+    <!-- Gráficos de Gestão da Etapa -->
+    <div class="etapa-charts-grid" id="modal-etapa-charts"></div>
+
+    <!-- Tabela de Materiais & Serviços da Etapa (Conferência / Edição / Exclusão) -->
+    <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
+      <div class="drawer-title">
+        <span id="modal-etapa-compras-title">🧱 Materiais &amp; Serviços Vinculados</span>
+        <span style="font-size:0.74rem; color:var(--muted);">Clique no status para alternar Pago / A Pagar ou use Editar / Excluir</span>
+      </div>
+      <div class="table-wrap" id="modal-etapa-compras-tabela"></div>
+    </div>
+
+    <!-- Registros do Diário de Obra (RDO) da Etapa -->
+    <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
+      <div class="drawer-title">
+        <span id="modal-etapa-rdo-title">📋 Diário de Obra (RDO) desta Etapa</span>
+      </div>
+      <div id="modal-etapa-rdo-lista"></div>
+    </div>
+
+    <!-- Galeria Cronológica Vinculada à Etapa -->
+    <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px;">
+      <div class="drawer-title">
+        <span id="modal-etapa-fotos-title">📷 Fotos Vinculadas à Etapa (Cronologia)</span>
+      </div>
+      <div id="modal-etapa-fotos-galeria"></div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Checklist FVS da Etapa -->
 <div id="modal-fvs" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card">
@@ -638,9 +786,9 @@
 <script src="app.js"></script>
 <script>
   let activeFVSEtapaIdx = null;
+  let activeEtapaDetalheIdx = null;
   let galViewMode = 'timeline';
   const expandedTimelineKeys = new Set();
-  const expandedEtapaIdxs = new Set();
 
   /* ===== LIGHTBOX COM NAVEGAÇÃO LATERAL (ESQUERDA / DIREITA + TECLADO + SWIPE) ===== */
   let lightboxItems = [];
@@ -746,16 +894,19 @@
     abrirLightboxLista(lista, idx >= 0 ? idx : 0);
   }
 
-  // Navegação por teclado (setas esquerda/direita e ESC)
   document.addEventListener('keydown', (ev) => {
-    const modal = document.getElementById('modal-foto');
-    if (!modal || modal.classList.contains('hidden')) return;
-    if (ev.key === 'ArrowRight') { ev.preventDefault(); navegarLightbox(1); }
-    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); navegarLightbox(-1); }
-    else if (ev.key === 'Escape') { modal.classList.add('hidden'); }
+    const modalFoto = document.getElementById('modal-foto');
+    if (modalFoto && !modalFoto.classList.contains('hidden')) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); navegarLightbox(1); return; }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); navegarLightbox(-1); return; }
+      if (ev.key === 'Escape') { modalFoto.classList.add('hidden'); return; }
+    }
+    const modalEtapa = document.getElementById('modal-etapa-detalhe');
+    if (modalEtapa && !modalEtapa.classList.contains('hidden') && ev.key === 'Escape') {
+      modalEtapa.classList.add('hidden');
+    }
   });
 
-  // Navegação por deslize (touch swipe) no celular
   (function initLightboxSwipe() {
     let startX = 0;
     document.addEventListener('touchstart', (e) => {
@@ -771,7 +922,231 @@
     }, { passive: true });
   })();
 
-  /* ===== BLOCO CRONOLÓGICO DE FOTOS & DOSSIÊ DA ETAPA (USADO EM ETAPAS/FVS, RDO E GALERIA) ===== */
+  /* ===== MODAL DE GESTÃO COMPLETA AO CLICAR NA ETAPA ===== */
+  function calcularResumoFinanceiroLista(lista) {
+    let pago = 0;
+    let aPagar = 0;
+    let desconto = 0;
+    let qtdPendentes = 0;
+    (lista || []).forEach(c => {
+      const val = Number(c.valor) || 0;
+      const desc = Number(c.desconto) || 0;
+      desconto += desc;
+      const isPendente = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+      if (isPendente) {
+        aPagar += val;
+        qtdPendentes += 1;
+      } else {
+        pago += val;
+      }
+    });
+    return { pago, aPagar, desconto, qtdPendentes, total: pago + aPagar };
+  }
+
+  function abrirModalEtapaDetalhe(idx) {
+    activeEtapaDetalheIdx = idx;
+    const db = loadDB();
+    const et = db.etapas[idx];
+    if (!et) return;
+
+    const regrasMap = {};
+    (db.rateioRegras || []).forEach(r => { regrasMap[r.id] = r.nome; });
+
+    const comprasEtapa = (db.compras || []).filter(c => c.etapa === et.nome);
+    const rdosEtapa = (db.rdo || []).filter(r => r.frente === et.nome);
+    const fotosEtapa = getChronologicalPhotoListForEtapa(db, et.nome);
+    const resumoFin = calcularResumoFinanceiroLista(comprasEtapa);
+
+    const orcado = Number(et.orcamento) || 0;
+    const realizado = resumoFin.total;
+    const saldoOrc = orcado - realizado;
+    const pctOrc = orcado > 0 ? Math.round((realizado / orcado) * 100) : 0;
+    const horasEtapa = rdosEtapa.reduce((s, r) => s + (parseFloat(r.horas) || 0), 0);
+
+    document.getElementById('modal-etapa-titulo').innerText = `🏗️ ${et.nome}`;
+    document.getElementById('modal-etapa-subtitulo').innerText =
+      `Avanço físico: ${et.pct}% • Rateio: ${regrasMap[et.rateioId] || 'Exclusivo Mavi (100%)'} • ${rdosEtapa.length} RDO(s) (${horasEtapa}h) • ${fotosEtapa.length} foto(s)`;
+
+    const etEsc = et.nome.replace(/'/g, "\\'");
+    document.getElementById('btn-modal-etapa-add-compra').onclick = () => {
+      document.getElementById('modal-etapa-detalhe').classList.add('hidden');
+      atalhoCompraNaEtapa(et.nome);
+    };
+    document.getElementById('btn-modal-etapa-add-foto').onclick = () => {
+      document.getElementById('modal-etapa-detalhe').classList.add('hidden');
+      atalhoFotosNaEtapa(et.nome);
+    };
+
+    // KPIs do Modal da Etapa
+    document.getElementById('modal-etapa-kpis').innerHTML = `
+      <div class="kpi-box">
+        <span>Orçamento Previsto</span>
+        <strong>${fmtBRL(orcado)}</strong>
+        <small>${orcado > 0 ? (saldoOrc >= 0 ? 'Saldo: ' + fmtBRL(saldoOrc) : 'Excedido: ' + fmtBRL(Math.abs(saldoOrc))) : 'Sem teto definido'}</small>
+      </div>
+      <div class="kpi-box">
+        <span>Total Realizado</span>
+        <strong style="color:var(--corten);">${fmtBRL(realizado)}</strong>
+        <small>${comprasEtapa.length} lançamento(s) • ${orcado > 0 ? pctOrc + '% do orçado' : 'Avanço ' + et.pct + '%'}</small>
+      </div>
+      <div class="kpi-box">
+        <span>✅ Pago / ⏳ A Pagar</span>
+        <strong style="color:var(--forest);">${fmtBRL(resumoFin.pago)}</strong>
+        <small style="color:${resumoFin.aPagar > 0 ? 'var(--danger)' : 'var(--muted)'};">A pagar: ${fmtBRL(resumoFin.aPagar)} (${resumoFin.qtdPendentes})</small>
+      </div>
+      <div class="kpi-box">
+        <span>🏷️ Descontos &amp; Horas</span>
+        <strong>${fmtBRL(resumoFin.desconto)}</strong>
+        <small>${horasEtapa}h trabalhadas em ${rdosEtapa.length} turno(s)</small>
+      </div>
+    `;
+
+    // Gráficos de Gestão da Etapa
+    const pctBarraOrc = Math.min(100, pctOrc);
+    const corBarraOrc = pctOrc > 100 ? 'var(--danger)' : (pctOrc > 85 ? 'var(--corten)' : 'var(--forest)');
+
+    document.getElementById('modal-etapa-charts').innerHTML = `
+      <div class="etapa-chart-box">
+        <h4>📊 Orçado vs. Realizado &amp; Execução</h4>
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:4px;">
+          <span>Execução Financeira: <strong>${orcado > 0 ? pctOrc + '%' : '—'}</strong></span>
+          <span>Avanço Físico: <strong>${et.pct}%</strong></span>
+        </div>
+        <div class="progress-dual-track" title="Execução Financeira">
+          <div class="progress-dual-fill" style="width:${orcado > 0 ? pctBarraOrc : 0}%; background:${corBarraOrc};"></div>
+        </div>
+        <div class="progress-dual-track" title="Avanço Físico">
+          <div class="progress-dual-fill" style="width:${et.pct}%; background:var(--primary);"></div>
+        </div>
+        <div id="chart-modal-etapa-status" style="margin-top:10px;"></div>
+      </div>
+      <div class="etapa-chart-box">
+        <h4>🏪 Investimento por Fornecedor / Prestador</h4>
+        <div id="chart-modal-etapa-forn"></div>
+      </div>
+      <div class="etapa-chart-box">
+        <h4>📅 Desembolso por Data na Etapa</h4>
+        <div id="chart-modal-etapa-datas"></div>
+      </div>
+    `;
+
+    // Renderizar barras dentro dos gráficos do modal
+    const mapStatus = {
+      '✅ Pago': resumoFin.pago,
+      '⏳ A Pagar': resumoFin.aPagar,
+      '🏷️ Desconto': resumoFin.desconto
+    };
+    renderBars('chart-modal-etapa-status', mapStatus, fmtBRL, 'var(--forest)', 'Sem valores lançados.');
+
+    const mapForn = {};
+    comprasEtapa.forEach(c => {
+      const f = c.forn || 'Não informado';
+      mapForn[f] = (mapForn[f] || 0) + (Number(c.valor) || 0);
+    });
+    renderBars('chart-modal-etapa-forn', mapForn, fmtBRL, 'var(--corten)', 'Nenhum fornecedor nesta etapa.');
+
+    const mapDatas = {};
+    comprasEtapa.forEach(c => {
+      const dt = c.data ? formatDate(c.data) : 'Sem data';
+      mapDatas[dt] = (mapDatas[dt] || 0) + (Number(c.valor) || 0);
+    });
+    renderBars('chart-modal-etapa-datas', mapDatas, fmtBRL, 'var(--primary)', 'Sem datas registradas.');
+
+    // Tabela de Conferência, Alteração e Exclusão dos Materiais & Serviços da Etapa
+    document.getElementById('modal-etapa-compras-title').innerText =
+      `🧱 Materiais & Serviços Vinculados (${comprasEtapa.length} • Total: ${fmtBRL(realizado)})`;
+
+    document.getElementById('modal-etapa-compras-tabela').innerHTML = comprasEtapa.length ? `
+      <table class="drawer-table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Item / Fornecedor</th>
+            <th>Qtd × Unit</th>
+            <th>Desc. / Frete</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${comprasEtapa.map(c => {
+            const fotosComp = getCompraFotosArray(c);
+            const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+            const descVal = Number(c.desconto) || 0;
+            const freteVal = Number(c.frete) || 0;
+            return `
+              <tr>
+                <td>${formatDate(c.data)}</td>
+                <td>
+                  <strong>${c.item}</strong>
+                  ${c.forn ? `<div style="font-size:0.74rem; color:var(--muted);">${c.forn}</div>` : ''}
+                  ${c.marca ? `<div style="font-size:0.72rem; color:var(--muted);">${c.marca}</div>` : ''}
+                  ${fotosComp.length ? `<button type="button" class="action-btn" style="color:var(--water); padding:0; font-size:0.73rem;" onclick="abrirFotosCompraModal(${c.id})">🧾 Ver Nota (${fotosComp.length})</button>` : ''}
+                </td>
+                <td>${c.qtd || 1} × ${fmtBRL(c.unit || 0)}</td>
+                <td style="font-size:0.75rem;">
+                  ${descVal > 0 ? `<div style="color:var(--forest); font-weight:700;">- ${fmtBRL(descVal)}</div>` : ''}
+                  ${freteVal > 0 ? `<div style="color:var(--corten);">+ ${fmtBRL(freteVal)} frete</div>` : ''}
+                  ${!descVal && !freteVal ? '—' : ''}
+                </td>
+                <td style="font-weight:700; color:var(--primary);">${fmtBRL(c.valor)}</td>
+                <td>
+                  <button type="button" class="status-badge-btn ${isAPagar ? 'apagar' : 'pago'}" onclick="alternarStatusCompra(${c.id})">
+                    ${isAPagar ? '⏳ A Pagar' : '✅ Pago'}
+                  </button>
+                </td>
+                <td class="admin-only" style="white-space:nowrap;">
+                  <button type="button" class="action-btn edit-link" onclick="document.getElementById('modal-etapa-detalhe').classList.add('hidden'); editarCompraDesdeDrawer(${c.id})">✏️ Editar</button>
+                  <button type="button" class="action-btn del-link" onclick="removerCompra(${c.id})">✕ Excluir</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty-state">Nenhum material ou serviço lançado nesta etapa ainda.</div>';
+
+    // Lista de RDOs da Etapa com Editar / Excluir
+    document.getElementById('modal-etapa-rdo-title').innerText = `📋 Diário de Obra (RDO) desta Etapa (${rdosEtapa.length})`;
+    document.getElementById('modal-etapa-rdo-lista').innerHTML = rdosEtapa.length ? rdosEtapa.map(r => `
+      <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+          <strong style="font-size:0.84rem; color:var(--primary);">📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h ${r.equipe ? '• 👷 ' + r.equipe : ''}</strong>
+          <div class="admin-only" style="display:flex; gap:8px;">
+            <button type="button" class="action-btn" style="color:var(--primary); padding:0;" onclick="imprimirRDOPDF(${r.id})">🖨️ PDF</button>
+            <button type="button" class="action-btn edit-link" style="padding:0;" onclick="document.getElementById('modal-etapa-detalhe').classList.add('hidden'); switchObraTab('rdo', document.querySelectorAll('.sub-tab-btn')[1]); editarRDO(${r.id})">✏️ Editar</button>
+            <button type="button" class="action-btn del-link" style="padding:0;" onclick="removerRDO(${r.id})">✕ Excluir</button>
+          </div>
+        </div>
+        <p style="margin:0; font-size:0.83rem;">${r.atividades}</p>
+        ${r.materiaisUsados ? `<div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">🧱 Materiais: ${r.materiaisUsados}</div>` : ''}
+      </div>
+    `).join('') : '<div class="empty-state">Nenhum RDO registrado para esta etapa.</div>';
+
+    // Fotos Vinculadas à Etapa
+    document.getElementById('modal-etapa-fotos-title').innerText = `📷 Fotos Vinculadas à Etapa (${fotosEtapa.length})`;
+    document.getElementById('modal-etapa-fotos-galeria').innerHTML = buildChronologicalPhotosHTML(db, et.nome);
+
+    document.getElementById('modal-etapa-detalhe').classList.remove('hidden');
+  }
+
+  function alternarStatusCompra(id) {
+    const db = loadDB();
+    const c = (db.compras || []).find(x => String(x.id) === String(id));
+    if (!c) return;
+    const isCurrentlyAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+    c.status = isCurrentlyAPagar ? 'Pago' : 'A Pagar';
+    c.pago = isCurrentlyAPagar;
+    if (saveDB(db)) {
+      renderAllObras();
+      if (activeEtapaDetalheIdx !== null && !document.getElementById('modal-etapa-detalhe').classList.contains('hidden')) {
+        abrirModalEtapaDetalhe(activeEtapaDetalheIdx);
+      }
+    }
+  }
+
+  /* ===== BLOCO CRONOLÓGICO DE FOTOS & DOSSIÊ DA ETAPA ===== */
   function buildChronologicalPhotosHTML(db, etapaNome, galListaFiltrada = null, rdoListaFiltrada = null) {
     const grupos = new Map();
 
@@ -1098,10 +1473,11 @@
     const q = parseFloat(document.getElementById('comp-qtd-num').value) || 0;
     const u = parseFloat(document.getElementById('comp-unit').value) || 0;
     const frete = parseFloat(document.getElementById('comp-frete').value) || 0;
+    const desc = parseFloat(document.getElementById('comp-desconto').value) || 0;
     if (q > 0 && u > 0) {
-      document.getElementById('comp-valor').value = ((q * u) + frete).toFixed(2);
-    } else if (frete > 0 && !document.getElementById('comp-valor').value) {
-      document.getElementById('comp-valor').value = frete.toFixed(2);
+      document.getElementById('comp-valor').value = Math.max(0, (q * u) + frete - desc).toFixed(2);
+    } else if ((frete > 0 || desc > 0) && !document.getElementById('comp-valor').value) {
+      document.getElementById('comp-valor').value = Math.max(0, frete - desc).toFixed(2);
     }
   }
 
@@ -1110,22 +1486,16 @@
       ? Math.round(db.etapas.reduce((s, e) => s + (Number(e.pct) || 0), 0) / db.etapas.length)
       : 0;
     const totalOrcado = db.etapas.reduce((s, e) => s + (Number(e.orcamento) || 0), 0);
-    const totalGasto = db.compras.reduce((s, c) => s + (Number(c.valor) || 0), 0);
-    const pctOrc = totalOrcado > 0 ? Math.round((totalGasto / totalOrcado) * 100) : 0;
+    const resumoFin = calcularResumoFinanceiroLista(db.compras || []);
+    const pctOrc = totalOrcado > 0 ? Math.round((resumoFin.total / totalOrcado) * 100) : 0;
     const abertas = (db.pendenciasObra || []).filter(p => p.status !== 'Resolvida').length;
 
     document.getElementById('obras-kpis').innerHTML = `
       <div class="kpi-box"><span>Avanço Físico Médio</span><strong>${avancoMedio}%</strong><small>${db.etapas.length} etapa(s) ativa(s)</small></div>
       <div class="kpi-box"><span>Orçamento Previsto</span><strong>${fmtBRL(totalOrcado)}</strong><small>Utilizado: ${pctOrc}%</small></div>
-      <div class="kpi-box"><span>Investimento Realizado</span><strong style="color:var(--corten)">${fmtBRL(totalGasto)}</strong><small>${db.compras.length} lançamento(s)</small></div>
-      <div class="kpi-box"><span>Pendências em Aberto</span><strong style="color:${abertas > 0 ? 'var(--danger)' : 'var(--forest)'}">${abertas}</strong><small>${db.rdo.length} RDO(s) • ${(db.galeriaEtapas || []).length} foto(s)</small></div>
+      <div class="kpi-box"><span>Investimento Realizado</span><strong style="color:var(--corten)">${fmtBRL(resumoFin.total)}</strong><small>Pago: ${fmtBRL(resumoFin.pago)} • A Pagar: ${fmtBRL(resumoFin.aPagar)}</small></div>
+      <div class="kpi-box"><span>Pendências &amp; Acervo</span><strong style="color:${abertas > 0 ? 'var(--danger)' : 'var(--forest)'}">${abertas}</strong><small>${db.rdo.length} RDO(s) • ${(db.galeriaEtapas || []).length} foto(s)</small></div>
     `;
-  }
-
-  function toggleEtapaDrawer(idx) {
-    if (expandedEtapaIdxs.has(idx)) expandedEtapaIdxs.delete(idx);
-    else expandedEtapaIdxs.add(idx);
-    renderEtapas(loadDB());
   }
 
   function renderEtapas(db) {
@@ -1139,27 +1509,28 @@
 
     el.innerHTML = db.etapas.map((e, idx) => {
       const comprasEtapa = db.compras.filter(c => c.etapa === e.nome);
-      const gastoEtapa = comprasEtapa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
+      const resumoFin = calcularResumoFinanceiroLista(comprasEtapa);
       const fotosEtapaCount = getChronologicalPhotoListForEtapa(db, e.nome).length;
       const chkTotal = (e.checklist || []).length;
       const chkDone = (e.checklist || []).filter(c => c.ok).length;
-      const isExpanded = expandedEtapaIdxs.has(idx);
 
       return `
-        <div class="etapa-item" onclick="toggleEtapaDrawer(${idx})">
+        <div class="etapa-item" onclick="abrirModalEtapaDetalhe(${idx})" title="Clique para abrir gráficos de gestão, conferência/edição e fotos da etapa">
           <div class="etapa-top">
             <div>
-              <strong>${isExpanded ? '▾' : '▸'} ${e.nome}</strong>
+              <strong>📊 ${e.nome}</strong>
               <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="badge-rat">⚖️ ${regrasMap[e.rateioId] || 'Exclusivo Mavi (100%)'}</span>
                 <span style="font-size:0.74rem; color:var(--muted);">🧱 ${comprasEtapa.length} item(ns) • 📷 ${fotosEtapaCount} foto(s)</span>
+                ${resumoFin.aPagar > 0 ? `<span style="font-size:0.73rem; color:var(--danger); font-weight:700;">• ⏳ A Pagar: ${fmtBRL(resumoFin.aPagar)}</span>` : ''}
                 <button class="action-btn" style="color:var(--primary); padding:0 6px;" onclick="event.stopPropagation(); abrirModalFVS(${idx})">☑️ Checklist FVS (${chkDone}/${chkTotal})</button>
               </div>
             </div>
             <div class="etapa-badges" onclick="event.stopPropagation()">
               <span class="badge-money">Previsto: ${fmtBRL(e.orcamento)}</span>
-              <span class="badge-money" style="background:var(--corten-soft); color:var(--corten);">Realizado: ${fmtBRL(gastoEtapa)}</span>
+              <span class="badge-money" style="background:var(--corten-soft); color:var(--corten);">Realizado: ${fmtBRL(resumoFin.total)}</span>
               <span class="badge-pill" id="pct-label-${idx}">${e.pct}%</span>
+              <button class="action-btn" style="color:var(--primary); font-weight:700;" onclick="abrirModalEtapaDetalhe(${idx})">📈 Painel</button>
               <button class="action-btn" style="color:var(--water);" onclick="atalhoFotosNaEtapa('${e.nome.replace(/'/g, "\\'")}')">📷 + Fotos</button>
               <button class="action-btn edit-link admin-only" onclick="editarEtapa(${idx})">✏️ Editar</button>
               <button class="action-btn del-link admin-only" onclick="removerEtapa(${idx})">✕</button>
@@ -1169,7 +1540,6 @@
             onclick="event.stopPropagation()"
             oninput="document.getElementById('pct-label-${idx}').innerText = this.value + '%'"
             onchange="atualizarPctEtapa(${idx}, this.value)">
-          ${isExpanded ? buildEtapaDossierHTML(db, e.nome) : ''}
         </div>
       `;
     }).join('');
@@ -1299,7 +1669,7 @@
     if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
   }
 
-  /* ===== RDO COMPLETO + LINHA DO TEMPO CRONOLÓGICA (RDO + FOTOS DO ACERVO) ===== */
+  /* ===== RDO COMPLETO + LINHA DO TEMPO CRONOLÓGICA ===== */
   function duplicarUltimoRDO() {
     const db = loadDB();
     if (!db.rdo.length) return alert('Não há RDO anterior para duplicar.');
@@ -1521,8 +1891,7 @@
             <div>
               <strong style="color:var(--primary); font-size:0.95rem;">${isExpanded ? '▾' : '▸'} ${no.etapa}</strong>
               <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
-                📅 ${dataFmt}
-                • <span style="color:var(--corten); font-weight:700;">🧱 ${qtdItensEtapa} item(ns) • 📷 ${totalFotosNo} foto(s)</span>
+                📅 ${dataFmt} - <span style="color:var(--corten); font-weight:700;">🧱 ${qtdItensEtapa} item(ns) • 📷 ${totalFotosNo} foto(s)</span>
                 ${!no.rdos.length ? ' • <span style="color:var(--water); font-weight:600;">Acervo Fotográfico</span>' : ''}
               </div>
             </div>
@@ -1567,10 +1936,15 @@
     if (!confirm('Excluir RDO?')) return;
     const db = loadDB();
     db.rdo = db.rdo.filter(r => r.id !== id);
-    if (saveDB(db)) renderAllObras();
+    if (saveDB(db)) {
+      renderAllObras();
+      if (activeEtapaDetalheIdx !== null && !document.getElementById('modal-etapa-detalhe').classList.contains('hidden')) {
+        abrirModalEtapaDetalhe(activeEtapaDetalheIdx);
+      }
+    }
   }
 
-  /* ===== COMPRAS & HISTÓRICO DE PREÇOS + RATEIO + NOTAS FISCAIS + FRETE ===== */
+  /* ===== COMPRAS & HISTÓRICO DE PREÇOS + RATEIO + NOTAS FISCAIS + FRETE + DESCONTO + STATUS ===== */
   function getCompraFotosArray(c) {
     if (Array.isArray(c.notaFotos) && c.notaFotos.length) return c.notaFotos;
     if (c.notaFoto) return [c.notaFoto];
@@ -1638,7 +2012,10 @@
     const qtdNum = parseFloat(document.getElementById('comp-qtd-num').value) || 1;
     const unit = parseFloat(document.getElementById('comp-unit').value) || 0;
     const frete = parseFloat(document.getElementById('comp-frete').value) || 0;
-    const valor = parseFloat(document.getElementById('comp-valor').value) || ((qtdNum * unit) + frete);
+    const desconto = parseFloat(document.getElementById('comp-desconto').value) || 0;
+    const status = document.getElementById('comp-status').value || 'Pago';
+    const pago = status === 'Pago';
+    const valor = parseFloat(document.getElementById('comp-valor').value) || Math.max(0, (qtdNum * unit) + frete - desconto);
     const marca = document.getElementById('comp-marca').value.trim();
     const files = Array.from(document.getElementById('comp-nota-foto').files || []);
 
@@ -1649,7 +2026,7 @@
       novasFotos.push(await compressImageFile(f, 1000, 0.8));
     }
 
-    const valorSemFrete = Math.max(0, valor - frete);
+    const valorSemFrete = Math.max(0, valor - frete + desconto);
     const unitEfetivo = unit > 0 ? unit : (qtdNum > 0 ? valorSemFrete / qtdNum : valorSemFrete);
 
     const editId = document.getElementById('comp-edit-id').value;
@@ -1666,6 +2043,9 @@
           qtdNum,
           unit: unitEfetivo,
           frete,
+          desconto,
+          status,
+          pago,
           valor,
           marca,
           notaFotos: mergedFotos,
@@ -1684,6 +2064,9 @@
         qtdNum,
         unit: unitEfetivo,
         frete,
+        desconto,
+        status,
+        pago,
         valor,
         marca,
         notaFotos: novasFotos,
@@ -1701,7 +2084,7 @@
       prod.historico.unshift({
         data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca,
         qtd: qtdNum, unit: unitEfetivo, total: valor,
-        obs: `${etapa}${frete > 0 ? ' • Frete: ' + fmtBRL(frete) : ''}`
+        obs: `${etapa}${frete > 0 ? ' • Frete: ' + fmtBRL(frete) : ''}${desconto > 0 ? ' • Desc.: ' + fmtBRL(desconto) : ''}`
       });
       if (unitEfetivo > 0) prod.preco = unitEfetivo;
     } else {
@@ -1722,11 +2105,35 @@
       ['comp-item', 'comp-unit', 'comp-valor', 'comp-marca', 'comp-nota-foto'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('comp-qtd-num').value = '1';
       document.getElementById('comp-frete').value = '0';
+      document.getElementById('comp-desconto').value = '0';
+      document.getElementById('comp-status').value = 'Pago';
       renderAllObras();
     }
   }
 
   function renderCompras(db) {
+    const resumoFin = calcularResumoFinanceiroLista(db.compras || []);
+    const stripEl = document.getElementById('compras-fin-status-strip');
+    if (stripEl) {
+      stripEl.innerHTML = `
+        <div class="fin-pill-card pago">
+          <span>✅ Total Pago</span>
+          <strong style="color:var(--forest);">${fmtBRL(resumoFin.pago)}</strong>
+          <small>Lançamentos quitados</small>
+        </div>
+        <div class="fin-pill-card apagar">
+          <span>⏳ Total A Pagar</span>
+          <strong style="color:var(--danger);">${fmtBRL(resumoFin.aPagar)}</strong>
+          <small>${resumoFin.qtdPendentes} pendente(s)</small>
+        </div>
+        <div class="fin-pill-card desconto">
+          <span>🏷️ Descontos Obtidos</span>
+          <strong style="color:var(--corten);">${fmtBRL(resumoFin.desconto)}</strong>
+          <small>Economia nas compras</small>
+        </div>
+      `;
+    }
+
     const mapEtapa = {};
     db.compras.forEach(c => { mapEtapa[c.etapa] = (mapEtapa[c.etapa] || 0) + (Number(c.valor) || 0); });
     renderBars('chart-compras-etapa', mapEtapa, fmtBRL, 'var(--corten)', 'Nenhuma despesa lançada.');
@@ -1739,11 +2146,13 @@
 
     el.innerHTML = `
       <table>
-        <thead><tr><th>Data</th><th>Item / Fornecedor</th><th>Etapa / Rateio</th><th>Total</th><th></th></tr></thead>
+        <thead><tr><th>Data</th><th>Item / Fornecedor</th><th>Etapa / Rateio</th><th>Total / Status</th><th></th></tr></thead>
         <tbody>
           ${db.compras.map(c => {
             const fotos = getCompraFotosArray(c);
             const freteVal = Number(c.frete) || 0;
+            const descVal = Number(c.desconto) || 0;
+            const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
             return `
               <tr>
                 <td>${formatDate(c.data)}</td>
@@ -1751,13 +2160,19 @@
                   <strong>${c.item}</strong> ${c.qtd ? `<small style="color:var(--muted)">(${c.qtd}×)</small>` : ''}
                   ${c.forn ? `<div style="font-size:0.74rem;color:var(--muted)">${c.forn}</div>` : ''}
                   ${freteVal > 0 ? `<div style="font-size:0.72rem;color:var(--corten);">🚚 Frete: ${fmtBRL(freteVal)}</div>` : ''}
+                  ${descVal > 0 ? `<div style="font-size:0.72rem;color:var(--forest);">🏷️ Desconto: -${fmtBRL(descVal)}</div>` : ''}
                   ${fotos.length ? `<button class="action-btn" style="color:var(--water);padding:0;font-size:0.74rem;" onclick="abrirFotosCompraModal(${c.id})">🧾 Ver ${fotos.length === 1 ? 'Nota' : `Notas (${fotos.length})`}</button>` : ''}
                 </td>
                 <td>
                   ${c.etapa}
                   ${c.rateioId && c.rateioId !== 'rat_mavi_100' ? `<div style="font-size:0.72rem;color:var(--forest);font-weight:700;">⚖️ ${regrasMap[c.rateioId] || 'Rateado'}</div>` : ''}
                 </td>
-                <td style="font-weight:700; color:var(--primary)">${fmtBRL(c.valor)}</td>
+                <td>
+                  <div style="font-weight:700; color:var(--primary); margin-bottom:3px;">${fmtBRL(c.valor)}</div>
+                  <button type="button" class="status-badge-btn ${isAPagar ? 'apagar' : 'pago'}" onclick="alternarStatusCompra(${c.id})">
+                    ${isAPagar ? '⏳ A Pagar' : '✅ Pago'}
+                  </button>
+                </td>
                 <td class="admin-only"><button class="action-btn edit-link" onclick="editarCompra(${c.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerCompra(${c.id})">✕</button></td>
               </tr>
             `;
@@ -1782,6 +2197,9 @@
     document.getElementById('comp-qtd-num').value = c.qtdNum || parseFloat(c.qtd) || 1;
     document.getElementById('comp-unit').value = c.unit || '';
     document.getElementById('comp-frete').value = c.frete || 0;
+    document.getElementById('comp-desconto').value = c.desconto || 0;
+    const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+    document.getElementById('comp-status').value = isAPagar ? 'A Pagar' : 'Pago';
     document.getElementById('comp-valor').value = c.valor || 0;
     document.getElementById('comp-marca').value = c.marca || '';
     document.getElementById('comp-nota-foto').value = '';
@@ -1795,7 +2213,12 @@
     if (!confirm('Remover esta despesa?')) return;
     const db = loadDB();
     db.compras = db.compras.filter(c => c.id !== id);
-    if (saveDB(db)) renderAllObras();
+    if (saveDB(db)) {
+      renderAllObras();
+      if (activeEtapaDetalheIdx !== null && !document.getElementById('modal-etapa-detalhe').classList.contains('hidden')) {
+        abrirModalEtapaDetalhe(activeEtapaDetalheIdx);
+      }
+    }
   }
 
   /* ===== LISTA DE COMPRA / COTAÇÕES ANTES DA COMPRA & SOBRAS ===== */
@@ -1852,6 +2275,10 @@
       qtd: `${lc.qtd}`,
       qtdNum: lc.qtd,
       unit: lc.unit,
+      frete: lc.frete || 0,
+      desconto: 0,
+      status: 'Pago',
+      pago: true,
       valor: lc.total,
       marca: lc.cond,
       notaFoto: ''
@@ -2008,7 +2435,7 @@
       : '<div class="empty-state">Nenhuma pendência registrada.</div>';
   }
 
-  /* ===== GALERIA & GPS (LOTE DE MÚLTIPLAS FOTOS + LINHA DO TEMPO) ===== */
+  /* ===== GALERIA & GPS ===== */
   let galBatchItems = [];
 
   function setGaleriaViewMode(mode) {
@@ -2134,6 +2561,9 @@
       if (activeFVSEtapaIdx !== null && !document.getElementById('modal-fvs').classList.contains('hidden')) {
         abrirModalFVS(activeFVSEtapaIdx);
       }
+      if (activeEtapaDetalheIdx !== null && !document.getElementById('modal-etapa-detalhe').classList.contains('hidden')) {
+        abrirModalEtapaDetalhe(activeEtapaDetalheIdx);
+      }
     }
   }
 
@@ -2172,7 +2602,6 @@
       return;
     }
 
-    // Modo Linha do Tempo agrupado por Data + Etapa
     const grupos = new Map();
     list.forEach(g => {
       const d = g.data || '0000-00-00';
@@ -2214,6 +2643,9 @@
       renderAllObras();
       if (activeFVSEtapaIdx !== null && !document.getElementById('modal-fvs').classList.contains('hidden')) {
         abrirModalFVS(activeFVSEtapaIdx);
+      }
+      if (activeEtapaDetalheIdx !== null && !document.getElementById('modal-etapa-detalhe').classList.contains('hidden')) {
+        abrirModalEtapaDetalhe(activeEtapaDetalheIdx);
       }
     }
   }
