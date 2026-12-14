@@ -65,100 +65,7 @@
       color: var(--corten);
     }
 
-    /* Carrossel Público (Visitante) */
-    .public-carousel-wrap {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #140e0a;
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(34, 24, 18, 0.08);
-      margin-top: 20px;
-    }
-    .public-carousel-track {
-      position: relative;
-      height: 460px;
-    }
-    @media (max-width: 767px) {
-      .public-carousel-track { height: 300px; }
-    }
-    .public-slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-      pointer-events: none;
-    }
-    .public-slide.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .public-slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .public-slide-caption {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 28px 20px 18px;
-      background: linear-gradient(to top, rgba(20, 14, 10, 0.85), transparent);
-      color: #fff;
-    }
-    .public-slide-caption strong {
-      display: block;
-      font-size: 1.05rem;
-    }
-    .public-slide-caption span {
-      font-size: 0.82rem;
-      opacity: 0.88;
-    }
-    .carousel-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(20, 14, 10, 0.55);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-    }
-    .carousel-arrow:hover { background: var(--corten); }
-    .carousel-arrow.prev { left: 12px; }
-    .carousel-arrow.next { right: 12px; }
-    .carousel-dots {
-      position: absolute;
-      bottom: 12px;
-      right: 16px;
-      display: flex;
-      gap: 6px;
-      z-index: 5;
-    }
-    .carousel-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.45);
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
-    .carousel-dot.active {
-      width: 22px;
-      background: #fff;
-    }
-
-    /* Feed Cronológico (Logado) */
+    /* Feed Cronológico (Somente Logado) */
     .fb-timeline-bar {
       display: flex;
       flex-wrap: wrap;
@@ -336,17 +243,17 @@
   <div class="header-actions">
     <span id="session-badge" class="user-pill hidden"></span>
 
-    <!-- Menu agrupado para limpar a barra superior -->
     <div class="admin-dropdown auth-only admin-only">
       <button type="button" class="btn-top" onclick="toggleAdminMenu(event)">⚙️ Gestão ▾</button>
       <div id="admin-dropdown-menu" class="admin-dropdown-menu hidden">
         <a href="cadastros.html">⚙️ Cadastros Base</a>
-        <a href="cadastros.html#tab-identidade">🖼️ Fotos da Capa/Carrossel</a>
+        <a href="cadastros.html#tab-identidade">🖼️ Fotos do Carrossel</a>
         <button type="button" onclick="exportBackup()">⬇ Exportar Backup</button>
         <button type="button" onclick="triggerGlobalRestore()">⬆ Restaurar Backup</button>
       </div>
     </div>
 
+    <!-- Único botão de Entrar da página -->
     <button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button>
     <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
   </div>
@@ -366,14 +273,13 @@
     </p>
     <div class="hero-actions">
       <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
-      <button class="btn-hero-glass guest-only" onclick="abrirModalLogin()">🔐 Acesso Proprietário</button>
     </div>
   </div>
 </section>
 
 <div class="container">
 
-  <!-- 1. RESUMO OPERACIONAL (SOMENTE LOGADO — SEM DUPLICAR O FINANCEIRO DETALHADO) -->
+  <!-- 1. RESUMO OPERACIONAL (SOMENTE LOGADO) -->
   <div class="auth-only" id="restricted-kpis">
     <div class="kpi-grid" id="home-kpis"></div>
   </div>
@@ -407,23 +313,23 @@
     </div>
   </div>
 
-  <!-- 3A. VISÃO PÚBLICA (SEM LOGIN): APENAS CARROSSEL DE FOTOS DO REFÚGIO -->
-  <section class="guest-only" id="public-gallery-section" style="margin-top:24px;">
-    <div class="section-head">
-      <div>
-        <h2>Paisagens do Mirante</h2>
-        <p>Registros naturais da Serra João do Vale</p>
-      </div>
+  <!-- 3. BLOCOS INSTITUCIONAIS (SOMENTE SEM LOGIN) -->
+  <div class="about-strip guest-only">
+    <div class="about-box">
+      <h3>🌄 Mirante Natural</h3>
+      <p>Localizado na Chã do Cajueiro, na borda da Serra João do Vale, com vista aberta para os vales e clima serrano durante todo o ano.</p>
     </div>
-    <div class="public-carousel-wrap">
-      <div class="public-carousel-track" id="public-carousel-track"></div>
-      <button type="button" class="carousel-arrow prev" aria-label="Anterior" onclick="moverCarrosselPublico(-1)">❮</button>
-      <button type="button" class="carousel-arrow next" aria-label="Próxima" onclick="moverCarrosselPublico(1)">❯</button>
-      <div class="carousel-dots" id="public-carousel-dots"></div>
+    <div class="about-box">
+      <h3>🌿 Preservação &amp; Pomar</h3>
+      <p>Cultivo agroflorestal integrado à mata nativa, com pomar diversificado, captação de água da chuva e manejo sustentável.</p>
     </div>
-  </section>
+    <div class="about-box">
+      <h3>📍 Localização &amp; Contato</h3>
+      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
+    </div>
+  </div>
 
-  <!-- 3B. VISÃO PRIVADA (LOGADO): LINHA DO TEMPO COMPLETA DE OBRA & PROPRIEDADE -->
+  <!-- 4. LINHA DO TEMPO VISUAL (SOMENTE LOGADO) -->
   <section class="auth-only" id="galeria-serra" style="margin-top:24px;">
     <div class="section-head">
       <div>
@@ -487,7 +393,7 @@
     </div>
     <div style="margin-bottom:10px;">
       <label>Título / Marco</label>
-      <input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxurrada da cisterna">
+      <input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxorrada da cisterna">
     </div>
     <div style="margin-bottom:10px;">
       <label>Etapa ou Área (opcional)</label>
@@ -550,8 +456,6 @@
 <script>
   let heroIdx = 0;
   let heroTimer = null;
-  let publicCarouselIdx = 0;
-  let publicCarouselTimer = null;
   let filtroAnoCronologia = 'TODOS';
   let modalFotosLista = [];
   let modalFotoAtualIdx = 0;
@@ -582,53 +486,6 @@
         els.forEach((el, i) => el.classList.toggle('active', i === heroIdx));
       }, 6000);
     }
-  }
-
-  /* Carrossel exclusivo para visitantes (somente fotos curadas da capa/galeria pública) */
-  function renderPublicCarousel(db) {
-    const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
-    const track = document.getElementById('public-carousel-track');
-    const dots = document.getElementById('public-carousel-dots');
-    if (!track || !dots) return;
-
-    track.innerHTML = slides.map((s, i) => `
-      <div class="public-slide ${i === 0 ? 'active' : ''}">
-        <img src="${s.src}" alt="${s.titulo || 'Mirante Amay'}" loading="${i === 0 ? 'eager' : 'lazy'}">
-        <div class="public-slide-caption">
-          <strong>${s.titulo || 'Mirante Amay'}</strong>
-          ${s.subtitulo ? `<span>${s.subtitulo}</span>` : ''}
-        </div>
-      </div>
-    `).join('');
-
-    dots.innerHTML = slides.map((_, i) => `
-      <button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" onclick="irParaSlidePublico(${i})"></button>
-    `).join('');
-
-    publicCarouselIdx = 0;
-    if (publicCarouselTimer) clearInterval(publicCarouselTimer);
-    if (slides.length > 1) {
-      publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
-    }
-  }
-
-  function atualizarSlidePublico() {
-    const slides = document.querySelectorAll('.public-slide');
-    const dots = document.querySelectorAll('.carousel-dot');
-    slides.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
-    dots.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
-  }
-
-  function moverCarrosselPublico(delta) {
-    const slides = document.querySelectorAll('.public-slide');
-    if (!slides.length) return;
-    publicCarouselIdx = (publicCarouselIdx + delta + slides.length) % slides.length;
-    atualizarSlidePublico();
-  }
-
-  function irParaSlidePublico(idx) {
-    publicCarouselIdx = idx;
-    atualizarSlidePublico();
   }
 
   function getAllTimelinePosts(db) {
@@ -907,13 +764,10 @@
     const climaWrapper = document.getElementById('clima-radar-wrapper');
 
     if (!isLoggedIn()) {
-      // Visitante: clima ocupa largura total e mostra apenas o carrossel público
       if (climaWrapper) climaWrapper.style.gridTemplateColumns = '1fr';
-      renderPublicCarousel(db);
       return;
     }
 
-    // Logado: grade clima + radar lado a lado e painel enxuto
     if (climaWrapper) climaWrapper.style.gridTemplateColumns = '';
 
     const fin = getConsolidatedFinancials(db);
