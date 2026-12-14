@@ -321,9 +321,16 @@ function registrarAuditoriaGlobal(dbNovo) {
     });
   });
 
-  if (dbNovo.auditLog.length > 1500) dbNovo.auditLog = dbNovo.auditLog.slice(0, 1500);
-  return dbNovo;
-}
+  if (dbAnt.projetoArquitetonico && dbNovo.projetoArquitetonico) {
+    const diffArq = compararCamposAuditoria(dbAnt.projetoArquitetonico, dbNovo.projetoArquitetonico);
+    if (diffArq) {
+      dbNovo.auditLog.unshift({
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        dataHora: agora.texto, iso: agora.iso, usuario, acao: 'ALTEROU',
+        modulo: 'projetoArquitetonico', item: 'Projeto Arquitetônico (Sidney)', detalhe: diffArq
+      });
+    }
+  }
 
 /* ===== PERMISSÕES E GRAVAÇÃO ===== */
 function isLoggedIn() { return !!currentUser; }
