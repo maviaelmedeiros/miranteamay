@@ -368,7 +368,7 @@
       Um refúgio reservado na borda da Serra João do Vale, onde o clima ameno, o verde nativo e a vista aberta convidam à pausa.
     </p>
     <div class="hero-actions">
-      <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
+      <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" onclick="registrarCliqueMaps()">📍 Google Maps</a>
     </div>
   </div>
 </section>
@@ -437,7 +437,7 @@
     </div>
     <div class="about-box">
       <h3>📍 Localização &amp; Contato</h3>
-      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
+      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" onclick="registrarCliqueMaps()" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
     </div>
   </div>
 
@@ -467,7 +467,7 @@
       <span>Chã do Cajueiro • Serra João do Vale • Rio Grande do Norte</span>
     </div>
     <div class="footer-links">
-      <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
+      <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" onclick="registrarCliqueMaps()">📍 Google Maps</a>
       <a href="mailto:contato@miranteamay.com.br">✉️ contato@miranteamay.com.br</a>
     </div>
   </footer>
@@ -921,6 +921,34 @@
     return totalAPagar;
   }
 
+  /* Contagem discreta de visitas públicas e cliques no Google Maps */
+  function registrarAcessoVisitante() {
+    if (isLoggedIn()) return;
+    if (sessionStorage.getItem('amay_visit_counted')) return;
+    sessionStorage.setItem('amay_visit_counted', '1');
+    try {
+      fetch('/api/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipo: 'visita_publica',
+          data: new Date().toISOString().slice(0, 10),
+          origem: document.referrer || 'direto'
+        })
+      }).catch(() => {});
+    } catch {}
+  }
+
+  function registrarCliqueMaps() {
+    if (isLoggedIn()) return;
+    try {
+      navigator.sendBeacon?.('/api/analytics', JSON.stringify({
+        tipo: 'clique_maps',
+        data: new Date().toISOString().slice(0, 10)
+      }));
+    } catch {}
+  }
+
   function renderHomePage() {
     const db = loadDB();
     renderHeroSlides(db);
@@ -931,6 +959,7 @@
     if (!isLoggedIn()) {
       if (climaWrapper) climaWrapper.style.gridTemplateColumns = '1fr';
       renderPublicCarousel(db);
+      registrarAcessoVisitante();
       return;
     }
 
