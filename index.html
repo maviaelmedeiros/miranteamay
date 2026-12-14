@@ -11,7 +11,154 @@
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* Feed Cronológico estilo Facebook */
+    /* Navegação única por dispositivo (evita repetição desktop + mobile) */
+    @media (min-width: 768px) {
+      .bottom-nav { display: none !important; }
+    }
+    @media (max-width: 767px) {
+      .header-nav { display: none !important; }
+    }
+
+    /* Dropdown discreto no topo para Cadastros / Backup / Restaurar */
+    .admin-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .admin-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(20, 14, 10, 0.18);
+      min-width: 175px;
+      padding: 6px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .admin-dropdown-menu.hidden {
+      display: none !important;
+    }
+    .admin-dropdown-menu a,
+    .admin-dropdown-menu button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-dropdown-menu a:hover,
+    .admin-dropdown-menu button:hover {
+      background: var(--corten-soft, rgba(184, 93, 56, 0.12));
+      color: var(--corten);
+    }
+
+    /* Carrossel Público (Visitante) */
+    .public-carousel-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #140e0a;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(34, 24, 18, 0.08);
+      margin-top: 20px;
+    }
+    .public-carousel-track {
+      position: relative;
+      height: 460px;
+    }
+    @media (max-width: 767px) {
+      .public-carousel-track { height: 300px; }
+    }
+    .public-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+    .public-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .public-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .public-slide-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 20px 18px;
+      background: linear-gradient(to top, rgba(20, 14, 10, 0.85), transparent);
+      color: #fff;
+    }
+    .public-slide-caption strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+    .public-slide-caption span {
+      font-size: 0.82rem;
+      opacity: 0.88;
+    }
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(20, 14, 10, 0.55);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .carousel-arrow:hover { background: var(--corten); }
+    .carousel-arrow.prev { left: 12px; }
+    .carousel-arrow.next { right: 12px; }
+    .carousel-dots {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .carousel-dot.active {
+      width: 22px;
+      background: #fff;
+    }
+
+    /* Feed Cronológico (Logado) */
     .fb-timeline-bar {
       display: flex;
       flex-wrap: wrap;
@@ -144,72 +291,22 @@
       font-size: 0.76rem;
       color: var(--muted);
     }
-
-    /* Totalizador Pago / A Pagar / Desconto */
-    .fin-status-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin: 14px 0 18px;
-    }
-    .fin-pill-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .fin-pill-card.pago { border-left-color: var(--forest, #2e6f40); }
-    .fin-pill-card.apagar { border-left-color: var(--danger, #b9382c); }
-    .fin-pill-card.desconto { border-left-color: var(--corten, #b85d38); }
-    .fin-pill-card span {
-      display: block;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .fin-pill-card strong {
-      display: block;
-      font-size: 1.18rem;
-      margin-top: 3px;
-      color: var(--primary);
-    }
-    .fin-pill-card small {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-    .quick-action-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .btn-quick-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--primary);
-      padding: 7px 13px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn-quick-pill:hover {
-      border-color: var(--corten);
-      color: var(--corten);
-    }
     .modal-nav-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       margin-top: 10px;
+    }
+    .kpi-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .kpi-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--corten);
     }
   </style>
 </head>
@@ -223,6 +320,7 @@
       <span>Refúgio • Serra João do Vale • RN</span>
     </div>
   </a>
+
   <nav class="header-nav auth-only">
     <a class="header-link active" href="index.html">Início</a>
     <a class="header-link" href="obras.html">Obras</a>
@@ -234,11 +332,21 @@
     <a class="header-link" href="saude.html">Saúde</a>
     <a class="header-link" href="financeiro.html">Financeiro</a>
   </nav>
+
   <div class="header-actions">
     <span id="session-badge" class="user-pill hidden"></span>
-    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
-    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
-    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+
+    <!-- Menu agrupado para limpar a barra superior -->
+    <div class="admin-dropdown auth-only admin-only">
+      <button type="button" class="btn-top" onclick="toggleAdminMenu(event)">⚙️ Gestão ▾</button>
+      <div id="admin-dropdown-menu" class="admin-dropdown-menu hidden">
+        <a href="cadastros.html">⚙️ Cadastros Base</a>
+        <a href="cadastros.html#tab-identidade">🖼️ Fotos da Capa/Carrossel</a>
+        <button type="button" onclick="exportBackup()">⬇ Exportar Backup</button>
+        <button type="button" onclick="triggerGlobalRestore()">⬆ Restaurar Backup</button>
+      </div>
+    </div>
+
     <button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button>
     <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
   </div>
@@ -258,88 +366,72 @@
     </p>
     <div class="hero-actions">
       <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
-      <a class="btn-hero-glass" href="#galeria-serra">📷 Linha do Tempo</a>
-      <button class="btn-hero-glass guest-only" onclick="abrirModalLogin()">🔐 Entrar</button>
+      <button class="btn-hero-glass guest-only" onclick="abrirModalLogin()">🔐 Acesso Proprietário</button>
     </div>
   </div>
 </section>
 
 <div class="container">
-  <div class="auth-only" id="restricted-dashboard">
-    <!-- Botões Rápidos de Lançamento e Conferência -->
-    <div class="quick-action-bar">
-      <a class="btn-quick-pill" href="obras.html">🏗️ Etapas &amp; RDO</a>
-      <a class="btn-quick-pill" href="financeiro.html">💰 Contas Pagas / A Pagar</a>
-      <a class="btn-quick-pill" href="pomar.html">🌱 Pomar</a>
-      <a class="btn-quick-pill" href="agua.html">💧 Água &amp; Cisterna</a>
-      <button type="button" class="btn-quick-pill" onclick="abrirModalPostFoto()">📸 Postar Fotos na Cronologia</button>
-      <button type="button" class="btn-quick-pill" onclick="abrirBuscaGlobal()">🔍 Busca Global (Ctrl+K)</button>
-    </div>
 
-    <!-- KPIs Principais -->
+  <!-- 1. RESUMO OPERACIONAL (SOMENTE LOGADO — SEM DUPLICAR O FINANCEIRO DETALHADO) -->
+  <div class="auth-only" id="restricted-kpis">
     <div class="kpi-grid" id="home-kpis"></div>
+  </div>
 
-    <!-- Totalizador Pago / A Pagar / Desconto -->
-    <div class="fin-status-strip" id="home-fin-status-strip"></div>
-
-    <div class="smart-radar-grid">
-      <div class="weather-card" id="home-weather-widget">
-        <div>
-          <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; opacity:0.85;">🌦️ Clima &amp; Previsão de Chuva • Serra João do Vale</span>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-            <div>
-              <strong id="wx-temp-now" style="font-size:1.85rem; line-height:1.1;">--°C</strong>
-              <div id="wx-desc-now" style="font-size:0.82rem; opacity:0.9;">Carregando estação meteorológica...</div>
-            </div>
-            <div style="text-align:right; font-size:0.78rem; opacity:0.9;">
-              <div id="wx-rain-prob">Chuva hoje: --%</div>
-              <div id="wx-wind-now">Vento: -- km/h</div>
-            </div>
+  <!-- 2. CLIMA (PÚBLICO E LOGADO) + RADAR DE PENDÊNCIAS (SOMENTE LOGADO) -->
+  <div class="smart-radar-grid" id="clima-radar-wrapper">
+    <div class="weather-card" id="home-weather-widget">
+      <div>
+        <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; opacity:0.85;">🌦️ Clima &amp; Previsão • Serra João do Vale</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+          <div>
+            <strong id="wx-temp-now" style="font-size:1.85rem; line-height:1.1;">--°C</strong>
+            <div id="wx-desc-now" style="font-size:0.82rem; opacity:0.9;">Carregando estação meteorológica...</div>
+          </div>
+          <div style="text-align:right; font-size:0.78rem; opacity:0.9;">
+            <div id="wx-rain-prob">Chuva hoje: --%</div>
+            <div id="wx-wind-now">Vento: -- km/h</div>
           </div>
         </div>
-        <div class="weather-days" id="wx-days-grid"></div>
       </div>
-
-      <div class="alerts-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong style="font-size:0.94rem; color:var(--primary);">🔔 Radar Inteligente &amp; Pendências</strong>
-          <button type="button" class="action-btn" style="color:var(--corten); padding:0; font-size:0.76rem;" onclick="abrirBuscaGlobal()">🔍 Busca Global (Ctrl+K)</button>
-        </div>
-        <div id="home-smart-alerts"></div>
-        <div class="storage-meter" id="home-storage-meter"></div>
-      </div>
+      <div class="weather-days" id="wx-days-grid"></div>
     </div>
 
-    <div class="section-head">
-      <div>
-        <h2>Módulos de Gestão</h2>
-        <p>Cada assunto em seu próprio espaço</p>
+    <div class="alerts-card auth-only">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:0.94rem; color:var(--primary);">🔔 Radar de Pendências</strong>
+        <button type="button" class="action-btn" style="color:var(--corten); padding:0; font-size:0.76rem;" onclick="abrirBuscaGlobal()">🔍 Buscar (Ctrl+K)</button>
       </div>
-    </div>
-    <div class="portal-grid" id="home-portal-grid"></div>
-
-    <div class="row">
-      <div class="card">
-        <div class="card-header"><h2>Saídas por Área</h2></div>
-        <div id="home-chart-areas"></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><h2>Horas por Etapa de Obra</h2></div>
-        <div id="home-chart-horas"></div>
-      </div>
+      <div id="home-smart-alerts"></div>
+      <div class="storage-meter" id="home-storage-meter"></div>
     </div>
   </div>
 
-  <!-- Cronologia Visual estilo Facebook -->
-  <section id="galeria-serra">
+  <!-- 3A. VISÃO PÚBLICA (SEM LOGIN): APENAS CARROSSEL DE FOTOS DO REFÚGIO -->
+  <section class="guest-only" id="public-gallery-section" style="margin-top:24px;">
+    <div class="section-head">
+      <div>
+        <h2>Paisagens do Mirante</h2>
+        <p>Registros naturais da Serra João do Vale</p>
+      </div>
+    </div>
+    <div class="public-carousel-wrap">
+      <div class="public-carousel-track" id="public-carousel-track"></div>
+      <button type="button" class="carousel-arrow prev" aria-label="Anterior" onclick="moverCarrosselPublico(-1)">❮</button>
+      <button type="button" class="carousel-arrow next" aria-label="Próxima" onclick="moverCarrosselPublico(1)">❯</button>
+      <div class="carousel-dots" id="public-carousel-dots"></div>
+    </div>
+  </section>
+
+  <!-- 3B. VISÃO PRIVADA (LOGADO): LINHA DO TEMPO COMPLETA DE OBRA & PROPRIEDADE -->
+  <section class="auth-only" id="galeria-serra" style="margin-top:24px;">
     <div class="section-head">
       <div>
         <h2>Linha do Tempo • Mirante Amay</h2>
         <p>Memória visual cronológica da evolução na Serra João do Vale</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-primary auth-only" style="width:auto; padding:8px 14px; font-size:0.8rem;" onclick="abrirModalPostFoto()">+ Adicionar Fotos à Cronologia</button>
-        <a class="nav-pill auth-only admin-only" href="cadastros.html#tab-identidade" style="font-size:0.76rem; padding:6px 12px;">🖼️ Gerenciar Capa</a>
+        <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.8rem;" onclick="abrirModalPostFoto()">+ Postar Fotos na Cronologia</button>
       </div>
     </div>
 
@@ -351,21 +443,6 @@
     <div class="fb-feed-list" id="fb-timeline-feed"></div>
   </section>
 
-  <div class="about-strip guest-only">
-    <div class="about-box">
-      <h3>🌄 Mirante Natural</h3>
-      <p>Localizado na Chã do Cajueiro, na borda da Serra João do Vale, com vista aberta para os vales e clima serrano durante todo o ano.</p>
-    </div>
-    <div class="about-box">
-      <h3>🌿 Preservação &amp; Pomar</h3>
-      <p>Cultivo agroflorestal integrado à mata nativa, com pomar diversificado, captação de água da chuva e manejo sustentável.</p>
-    </div>
-    <div class="about-box">
-      <h3>📍 Localização &amp; Contato</h3>
-      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
-    </div>
-  </div>
-
   <footer class="site-footer">
     <div>
       <strong>Mirante Amay • Refúgio na Serra João do Vale • RN</strong>
@@ -374,7 +451,6 @@
     <div class="footer-links">
       <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
       <a href="mailto:contato@miranteamay.com.br">✉️ contato@miranteamay.com.br</a>
-      <button class="btn-top btn-login-accent guest-only" onclick="abrirModalLogin()">🔐 Entrar</button>
     </div>
   </footer>
 </div>
@@ -411,7 +487,7 @@
     </div>
     <div style="margin-bottom:10px;">
       <label>Título / Marco</label>
-      <input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxorrada da cisterna">
+      <input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxurrada da cisterna">
     </div>
     <div style="margin-bottom:10px;">
       <label>Etapa ou Área (opcional)</label>
@@ -474,9 +550,21 @@
 <script>
   let heroIdx = 0;
   let heroTimer = null;
+  let publicCarouselIdx = 0;
+  let publicCarouselTimer = null;
   let filtroAnoCronologia = 'TODOS';
   let modalFotosLista = [];
   let modalFotoAtualIdx = 0;
+
+  function toggleAdminMenu(e) {
+    e.stopPropagation();
+    const menu = document.getElementById('admin-dropdown-menu');
+    if (menu) menu.classList.toggle('hidden');
+  }
+  document.addEventListener('click', () => {
+    const menu = document.getElementById('admin-dropdown-menu');
+    if (menu) menu.classList.add('hidden');
+  });
 
   function renderHeroSlides(db) {
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
@@ -496,9 +584,55 @@
     }
   }
 
+  /* Carrossel exclusivo para visitantes (somente fotos curadas da capa/galeria pública) */
+  function renderPublicCarousel(db) {
+    const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
+    const track = document.getElementById('public-carousel-track');
+    const dots = document.getElementById('public-carousel-dots');
+    if (!track || !dots) return;
+
+    track.innerHTML = slides.map((s, i) => `
+      <div class="public-slide ${i === 0 ? 'active' : ''}">
+        <img src="${s.src}" alt="${s.titulo || 'Mirante Amay'}" loading="${i === 0 ? 'eager' : 'lazy'}">
+        <div class="public-slide-caption">
+          <strong>${s.titulo || 'Mirante Amay'}</strong>
+          ${s.subtitulo ? `<span>${s.subtitulo}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    dots.innerHTML = slides.map((_, i) => `
+      <button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" onclick="irParaSlidePublico(${i})"></button>
+    `).join('');
+
+    publicCarouselIdx = 0;
+    if (publicCarouselTimer) clearInterval(publicCarouselTimer);
+    if (slides.length > 1) {
+      publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
+    }
+  }
+
+  function atualizarSlidePublico() {
+    const slides = document.querySelectorAll('.public-slide');
+    const dots = document.querySelectorAll('.carousel-dot');
+    slides.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
+    dots.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
+  }
+
+  function moverCarrosselPublico(delta) {
+    const slides = document.querySelectorAll('.public-slide');
+    if (!slides.length) return;
+    publicCarouselIdx = (publicCarouselIdx + delta + slides.length) % slides.length;
+    atualizarSlidePublico();
+  }
+
+  function irParaSlidePublico(idx) {
+    publicCarouselIdx = idx;
+    atualizarSlidePublico();
+  }
+
   function getAllTimelinePosts(db) {
     const posts = [];
-    // 1. Publicações dedicadas da linha do tempo (db.cronologiaPosts)
     if (Array.isArray(db.cronologiaPosts)) {
       db.cronologiaPosts.forEach(p => {
         posts.push({
@@ -512,7 +646,6 @@
         });
       });
     }
-    // 2. Fotos vinculadas às etapas de obra (db.galeriaEtapas) agrupadas por data + etapa
     if (Array.isArray(db.galeriaEtapas) && db.galeriaEtapas.length) {
       const grupos = {};
       db.galeriaEtapas.forEach(f => {
@@ -534,7 +667,6 @@
       });
       Object.values(grupos).forEach(g => { if (g.fotos.length) posts.push(g); });
     }
-    // 3. Fallback para fotos iniciais do carrossel caso ainda não haja posts
     if (!posts.length) {
       const base = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
       base.forEach((s, idx) => {
@@ -589,7 +721,7 @@
       return;
     }
 
-    feedEl.innerHTML = filtrados.map((post, pIdx) => {
+    feedEl.innerHTML = filtrados.map(post => {
       const qtd = post.fotos.length;
       const gridClass = qtd === 1 ? 'count-1' : (qtd === 2 ? 'count-2' : (qtd === 3 ? 'count-3' : 'count-multi'));
       const visiveis = post.fotos.slice(0, 4);
@@ -748,115 +880,73 @@
     renderHomePage();
   }
 
-  function calcularResumoStatusFinanceiro(db) {
-    let totalPago = 0;
+  function calcularTotalAPagar(db) {
     let totalAPagar = 0;
-    let totalDesconto = 0;
-    let qtdPendentes = 0;
-
-    const processarItem = (item, campoValor = 'valor') => {
-      const bruto = Number(item[campoValor]) || 0;
+    const somarPendente = (item, campo = 'valor') => {
+      const bruto = Number(item[campo]) || 0;
       const desc = Number(item.desconto) || 0;
       const liquido = Math.max(0, bruto - desc);
-      totalDesconto += desc;
-
       const status = String(item.status || '').toLowerCase();
-      const isPendente = status === 'a pagar' || status === 'pendente' || status === 'aberto' || item.pago === false;
-      if (isPendente) {
+      if (status === 'a pagar' || status === 'pendente' || status === 'aberto' || item.pago === false) {
         totalAPagar += liquido;
-        qtdPendentes += 1;
-      } else {
-        totalPago += liquido;
       }
     };
-
-    (db.compras || []).forEach(c => processarItem(c, 'valor'));
-    (db.pagamentosTrab || []).forEach(p => processarItem(p, 'valor'));
-    (db.agua || []).forEach(a => processarItem(a, 'valor'));
-    (db.casa || []).forEach(c => processarItem(c, 'valor'));
-    (db.abastecimentos || []).forEach(ab => processarItem(ab, 'total'));
-
-    return { totalPago, totalAPagar, totalDesconto, qtdPendentes };
-  }
-
-  function getPortalMetrics(db, target) {
-    if (target === 'obra') return [`${db.rdo.length} RDOs`, fmtBRL(db.compras.reduce((a, b) => a + b.valor, 0))];
-    if (target === 'pomar') {
-      const mudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
-      const custo = db.plantas.reduce((a, p) => a + (p.historico || []).reduce((s, h) => s + (h.custo || 0), 0), 0);
-      return [`${mudas} mudas`, fmtBRL(custo)];
-    }
-    if (target === 'agua') {
-      const litros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
-      return [`${litros.toLocaleString('pt-BR')} L`, fmtBRL(db.agua.reduce((a, b) => a + b.valor, 0))];
-    }
-    if (target === 'equipe') return [`${db.trabalhadores.length} pessoas`, fmtBRL(db.pagamentosTrab.reduce((a, b) => a + b.valor, 0))];
-    if (target === 'imoveis') return [`${db.casa.length} lançamentos`, fmtBRL(db.casa.reduce((a, b) => a + b.valor, 0))];
-    if (target === 'veiculos') return [`${db.carros.length} veículos`, fmtBRL(db.abastecimentos.reduce((a, b) => a + b.total, 0))];
-    if (target === 'saude') return [`${db.saudeRegistros.length} registros`, `${db.familia.length} pessoas`];
-    if (target === 'financas') return ['Saldo Líquido', fmtBRL(getConsolidatedFinancials(db).saldo)];
-    return ['Tabelas Base', 'Abrir →'];
+    (db.compras || []).forEach(c => somarPendente(c, 'valor'));
+    (db.pagamentosTrab || []).forEach(p => somarPendente(p, 'valor'));
+    (db.agua || []).forEach(a => somarPendente(a, 'valor'));
+    (db.casa || []).forEach(c => somarPendente(c, 'valor'));
+    (db.abastecimentos || []).forEach(ab => somarPendente(ab, 'total'));
+    return totalAPagar;
   }
 
   function renderHomePage() {
     const db = loadDB();
     renderHeroSlides(db);
-    renderFacebookTimeline(db);
-    if (!isLoggedIn()) return;
+    loadSerraWeather();
 
-    const groupsToRender = db.portalGroups.filter(g => g.target !== 'cadastros' || isAdmin());
-    document.getElementById('home-portal-grid').innerHTML = groupsToRender.map(g => {
-      const href = PAGE_ROUTES[g.target] || 'index.html';
-      const [mLeft, mRight] = getPortalMetrics(db, g.target);
-      return `
-        <a class="portal-card" href="${href}">
-          <div class="portal-thumb" style="background-image:url('${g.img}')">
-            <div class="portal-badge">${g.icon || ''} ${g.titulo}</div>
-          </div>
-          <div class="portal-content">
-            <p>${g.desc}</p>
-            <div class="portal-metric"><span>${mLeft}</span><span>${mRight}</span></div>
-          </div>
-        </a>
-      `;
-    }).join('');
+    const climaWrapper = document.getElementById('clima-radar-wrapper');
+
+    if (!isLoggedIn()) {
+      // Visitante: clima ocupa largura total e mostra apenas o carrossel público
+      if (climaWrapper) climaWrapper.style.gridTemplateColumns = '1fr';
+      renderPublicCarousel(db);
+      return;
+    }
+
+    // Logado: grade clima + radar lado a lado e painel enxuto
+    if (climaWrapper) climaWrapper.style.gridTemplateColumns = '';
 
     const fin = getConsolidatedFinancials(db);
-    const statusFin = calcularResumoStatusFinanceiro(db);
+    const aPagar = calcularTotalAPagar(db);
     const avancoMedio = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
     const totMudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
+    const totLitros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
 
     document.getElementById('home-kpis').innerHTML = `
-      <div class="kpi-box"><span>Avanço da Obra</span><strong>${avancoMedio}%</strong><small>${db.etapas.length} etapas</small></div>
-      <div class="kpi-box"><span>Pomar</span><strong>${totMudas} mudas</strong><small>${db.plantas.length} talhões</small></div>
-      <div class="kpi-box"><span>Saídas Totais</span><strong style="color:var(--danger)">${fmtBRL(fin.totalSaidas)}</strong><small>Todas as áreas</small></div>
-      <div class="kpi-box"><span>Resultado Líquido</span><strong>${fmtBRL(fin.saldo)}</strong><small>Receitas: ${fmtBRL(fin.receitas)}</small></div>
+      <a class="kpi-box kpi-link" href="obras.html">
+        <span>🏗️ Avanço da Obra</span>
+        <strong>${avancoMedio}%</strong>
+        <small>${db.etapas.length} etapas • ${db.rdo.length} RDOs →</small>
+      </a>
+      <a class="kpi-box kpi-link" href="pomar.html">
+        <span>🌱 Pomar</span>
+        <strong>${totMudas} mudas</strong>
+        <small>${db.plantas.length} talhões ativos →</small>
+      </a>
+      <a class="kpi-box kpi-link" href="agua.html">
+        <span>💧 Reserva de Água</span>
+        <strong>${totLitros.toLocaleString('pt-BR')} L</strong>
+        <small>Cisterna &amp; abastecimento →</small>
+      </a>
+      <a class="kpi-box kpi-link" href="financeiro.html">
+        <span>💰 Financeiro</span>
+        <strong>${fmtBRL(fin.saldo)}</strong>
+        <small>A pagar: ${fmtBRL(aPagar)} →</small>
+      </a>
     `;
 
-    document.getElementById('home-fin-status-strip').innerHTML = `
-      <div class="fin-pill-card pago">
-        <span>✅ Total Pago</span>
-        <strong style="color:var(--forest, #2e6f40);">${fmtBRL(statusFin.totalPago)}</strong>
-        <small>Lançamentos quitados</small>
-      </div>
-      <div class="fin-pill-card apagar">
-        <span>⏳ Total A Pagar</span>
-        <strong style="color:var(--danger, #b9382c);">${fmtBRL(statusFin.totalAPagar)}</strong>
-        <small>${statusFin.qtdPendentes} ${statusFin.qtdPendentes === 1 ? 'lançamento pendente' : 'lançamentos pendentes'}</small>
-      </div>
-      <div class="fin-pill-card desconto">
-        <span>🏷️ Descontos Obtidos</span>
-        <strong style="color:var(--corten, #b85d38);">${fmtBRL(statusFin.totalDesconto)}</strong>
-        <small>Economia acumulada</small>
-      </div>
-    `;
-
-    renderBars('home-chart-areas', fin.porArea, fmtBRL, 'var(--corten)', 'Sem despesas registradas.');
-    const mapH = {};
-    db.rdo.forEach(r => { mapH[r.frente] = (mapH[r.frente] || 0) + (parseFloat(r.horas) || 0); });
-    renderBars('home-chart-horas', mapH, v => `${v}h`, 'var(--primary)', 'Sem horas registradas.');
     renderSmartRadar(db);
-    loadSerraWeather();
+    renderFacebookTimeline(db);
   }
 
   function weatherCodeLabel(code) {
@@ -920,8 +1010,8 @@
       const barColor = st.pctLocal >= 80 ? 'var(--danger)' : (st.pctLocal >= 55 ? 'var(--corten)' : 'var(--forest)');
       stEl.innerHTML = `
         <div style="display:flex; justify-content:space-between;">
-          <span>📦 Tamanho da Base &amp; Fotos: <strong>${st.mb.toFixed(2)} MB</strong></span>
-          <span>${st.pctLocal}% do cache local</span>
+          <span>📦 Base &amp; Fotos: <strong>${st.mb.toFixed(2)} MB</strong></span>
+          <span>${st.pctLocal}% do cache</span>
         </div>
         <div class="storage-bar"><div class="storage-fill" style="width:${st.pctLocal}%; background:${barColor};"></div></div>
       `;
