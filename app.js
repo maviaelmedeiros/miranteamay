@@ -1,6 +1,4 @@
-// ============================================================================
-// PORTAL MIRANTE AMAY • NÚCLEO UNIFICADO (AUTH, PERMISSÕES, AUDITORIA & SYNC)
-// ============================================================================
+const SEED_BACKUP_DB = {"siteLogo": "logo.png", "siteIcon": "icon-192.png", "siteTitle": "MIRANTE AMAY", "siteSubtitle": "Refúgio • Serra João do Vale • RN", "galleryCarousel": [{"id": "car_1", "src": "assets/serra-panorama.jpg", "titulo": "Horizonte Panorâmico da Serra João do Vale", "subtitulo": "Vista ampla a partir do platô em manhã de céu aberto"}, {"id": "car_2", "src": "assets/serra-vale.jpg", "titulo": "Encostas & Vales Preservados", "subtitulo": "Vegetação serrana, relevo recortado e acesso pela serra"}, {"id": "car_3", "src": "assets/serra-arcoiris.jpg", "titulo": "Arco-íris no Fim de Tarde", "subtitulo": "Clima ameno e chuvas finas sobre o platô verde"}], "heroCover": "", "usuarios": [{"id": 1, "nome": "Mavi (Administrador)", "login": "mavi", "senha": "8892", "role": "admin"}, {"id": 2, "nome": "Família / Visualização", "login": "familia", "senha": "1234", "role": "viewer"}], "etapas": [{"nome": "Cisterna 54.000L & Captação Pluvial", "orcamento": 0, "pct": 0, "rateioId": "rat_mavi_100", "checklist": []}, {"nome": "Casa Principal no Platô", "orcamento": 85000, "pct": 15, "rateioId": "rat_mavi_100", "checklist": []}, {"nome": "Terraplanagem & Infraestrutura de Acesso", "orcamento": 18000, "pct": 85, "rateioId": "rat_mavi_100", "checklist": []}, {"nome": "Cercamento, Broca & Limpeza de Área", "orcamento": 10000, "pct": 90, "rateioId": "rat_mavi_100", "checklist": []}, {"nome": "Rede Hídrica, Caixas d'Água & Irrigação", "orcamento": 8000, "pct": 80, "rateioId": "rat_mavi_100", "checklist": []}, {"nome": "Instalação de Energia Elétrica", "orcamento": 3000, "pct": 70, "rateioId": "rat_mavi_100", "checklist": []}], "galeriaEtapas": [], "gpsPoints": [{"id": 1, "nome": "Mirante Amay • Estrada Chã do Cajueiro", "lat": -5.9735, "lon": -36.9942}], "fornecedores": [{"id": 1796958938169, "nome": "Odacir", "grupo": "Construção Civil", "esp": "Pedreiro", "tel": "", "endereco": "Jucurutu - RN", "mapsUrl": "", "conversas": []}, {"id": 1796958904407, "nome": "Odair", "grupo": "Construção Civil", "esp": "Pedreiro", "tel": "8499969114", "endereco": "Jucurutu - RN", "mapsUrl": "", "conversas": []}, {"id": 1000, "nome": "Deposito do Brazão", "grupo": "Construção Civil", "esp": "Material de Construção", "tel": "84999065038", "endereco": "Triunfo Potiguar - RN", "mapsUrl": "https://maps.app.goo.gl/ApS7JTKkhaq3Kf6SA", "conversas": []}, {"id": 1001, "nome": "Casa Do Cimento Jucurutu (Jobinho)", "grupo": "Construção Civil", "esp": "Material de Construção", "tel": "84996930022", "endereco": "Jucurutu - RN", "mapsUrl": "https://maps.app.goo.gl/Mq4SjhHEKNDcUEaL7", "conversas": []}, {"id": 1002, "nome": "Armazem Zezão", "grupo": "Construção Civil", "esp": "Materiais de Construção", "tel": "84999252616", "endereco": "Caicó - RN", "mapsUrl": "https://maps.app.goo.gl/XEiXiUj7qcg7gZjG9", "conversas": []}, {"id": 1003, "nome": "Ademir", "grupo": "Pomar & Agrofloresta", "esp": "Manutenção Mensal, Roço e Zeladoria, Mão de obra, Roçadeira, Veneno", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1004, "nome": "Enildo Brocador", "grupo": "Pomar & Agrofloresta", "esp": "Broca, Roço e Cercas, Brocadores, Mão de obra", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1005, "nome": "Adalberto Cercas", "grupo": "Construção Civil", "esp": "Cercas e Estacas", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1006, "nome": "Jesson", "grupo": "Recursos Hídricos / Pipa", "esp": "Carro-Pipa e Abastecimento", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1007, "nome": "Basto Cisternas", "grupo": "Construção Civil", "esp": "Cisternas e Captação Pluvial", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1008, "nome": "Erisson Retro", "grupo": "Construção Civil", "esp": "Terraplanagem e Retroescavadeira", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1009, "nome": "Januncio Jr", "grupo": "Construção Civil", "esp": "Terraplanagem e Retroescavadeira", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1010, "nome": "João Pequeno", "grupo": "Pomar & Agrofloresta", "esp": "Serviço de Motosserra e Manejo, Serviço Moto Serra", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1011, "nome": "Divan Pedreiro", "grupo": "Construção Civil", "esp": "Alvenaria, Hidráulica e Mureta de Energia, Instalação De Energia Elétrica, Mão de obra", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1012, "nome": "Lampadinha", "grupo": "Energia Solar & Elétrica", "esp": "Instalações Elétricas e Irrigação", "tel": "", "endereco": "Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1013, "nome": "Evangelista Pacajus", "grupo": "Pomar & Agrofloresta", "esp": "Mudas Enxertadas (Caju, Manga, Frutíferas)", "tel": "", "endereco": "Pacajus - CE", "mapsUrl": "", "conversas": []}, {"id": 1014, "nome": "Itarema Mudas", "grupo": "Pomar & Agrofloresta", "esp": "Mudas Frutíferas (Jabuticaba)", "tel": "", "endereco": "Itarema - CE", "mapsUrl": "", "conversas": []}, {"id": 1015, "nome": "Vital", "grupo": "Outros Serviços", "esp": "Certificação Rural e Georreferenciamento", "tel": "", "endereco": "RN", "mapsUrl": "", "conversas": []}, {"id": 1016, "nome": "Cartório Jucurutu RN", "grupo": "Outros Serviços", "esp": "Escritura Pública, Matrícula e Registro", "tel": "", "endereco": "Jucurutu - RN", "mapsUrl": "", "conversas": []}, {"id": 1017, "nome": "Cartório Campo Grande RN", "grupo": "Outros Serviços", "esp": "Certidões Cartorárias, Certidão", "tel": "", "endereco": "Campo Grande - RN", "mapsUrl": "", "conversas": []}, {"id": 1018, "nome": "Posto Dois Irmãos", "grupo": "Frota & Oficina", "esp": "Combustível (Gasolina), Combustível (Gas. Comum)", "tel": "", "endereco": "RN", "mapsUrl": "", "conversas": []}, {"id": 1019, "nome": "Associacao de Desenvolvimento Comunitario da Comunidade Rural da Cha do Cajueiro", "grupo": "Recursos Hídricos / Pipa", "esp": "Abastecimento Comunitário de Água", "tel": "", "endereco": "Chã do Cajueiro, Serra João do Vale - RN", "mapsUrl": "", "conversas": []}, {"id": 1020, "nome": "Adutora", "grupo": "Recursos Hídricos / Pipa", "esp": "Adutora / Água", "tel": "", "endereco": "", "mapsUrl": "", "conversas": []}, {"id": 1021, "nome": "Sra. Helena", "grupo": "Outros Serviços", "esp": "Aquisição de Propriedade Rural", "tel": "", "endereco": "", "mapsUrl": "", "conversas": []}, {"id": 1022, "nome": "Edileuza", "grupo": "Outros Serviços", "esp": "Doação", "tel": "", "endereco": "", "mapsUrl": "", "conversas": []}], "fornGrupos": ["Construção Civil", "Energia Solar & Elétrica", "Frota & Oficina", "Outros Serviços", "Pomar & Agrofloresta", "Recursos Hídricos / Pipa"], "produtos": [{"id": 1796983930510, "nome": "Aditivo Plastificante Quartzolit 18L", "marca": "Quartzolit 18L (à vista; cotado a R$ 240 em Mossoró). Pedido por Odair e trazido de Caicó pelo Gordo (+ R$ 15,00 frete à parte)", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 1, "preco": 193.5, "foto": "", "historico": [{"data": "2026-12-01", "tipo": "Compra Real", "fornecedor": "Armazem Zezão", "marca": "Quartzolit 18L (à vista; cotado a R$ 240 em Mossoró). Pedido por Odair e trazido de Caicó pelo Gordo (+ R$ 15,00 frete à parte)", "qtd": 1, "unit": 193.5, "total": 193.5, "obs": "Cisterna 54.000L & Captação Pluvial"}]}, {"id": 1796982424093, "nome": "Caibros de 3 metros", "marca": "Corte em pçs de 1,5m p/ gabarito e marcação da Casa Principal (pedido do pedreiro)", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 16, "preco": 24, "foto": "", "historico": [{"data": "2026-12-10", "tipo": "Compra Real", "fornecedor": "Deposito do Brazão", "marca": "Corte em pçs de 1,5m p/ gabarito e marcação da Casa Principal (pedido do pedreiro)", "qtd": 16, "unit": 24, "total": 384, "obs": "Cisterna 54.000L & Captação Pluvial"}]}, {"id": 1796982089768, "nome": "Caibros", "marca": "", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 16, "preco": 24, "foto": "", "historico": [{"data": "2026-12-10", "tipo": "Compra Real", "fornecedor": "Deposito do Brazão", "marca": "", "qtd": 16, "unit": 24, "total": 384, "obs": "Cisterna 54.000L & Captação Pluvial"}]}, {"id": 1796959648433, "nome": "Cisterna", "marca": "", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 1, "preco": 9500, "foto": "", "historico": [{"data": "2026-10-28", "tipo": "Compra Real", "fornecedor": "Basto Cisternas", "marca": "", "qtd": 1, "unit": 9500, "total": 9500, "obs": "Cisterna 54.000L & Captação Pluvial"}]}, {"id": 1796958669910, "nome": "Tijolo de 8 Furos", "marca": "1ª Linha Parelhas", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 1, "preco": 1, "foto": "", "historico": [{"data": "2026-12-05", "tipo": "Cotação", "fornecedor": "Brazão", "marca": "1ª Linha Parelhas", "qtd": 1, "unit": 1, "total": 1, "obs": "Frete Incluso"}]}, {"id": 1, "nome": "Tijolo de 8 Furos", "marca": "2ª Linha Assu", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 1, "preco": 0.9, "foto": "", "historico": [{"data": "2026-12-05", "tipo": "Cotação", "fornecedor": "Brazão", "marca": "2ª Linha Assu", "qtd": 1, "unit": 0.9, "total": 0.9, "obs": "Incluso"}]}, {"id": 2, "nome": "Lajota", "marca": "", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 1, "preco": 1.5, "foto": "", "historico": []}, {"id": 3, "nome": "Nervura", "marca": "", "categoria": "Construção Básica", "un": "Metro", "qtdPadrao": 1, "preco": 18, "foto": "", "historico": []}, {"id": 4, "nome": "Cano PVC 20mm", "marca": "", "categoria": "Construção Básica", "un": "Vara", "qtdPadrao": 1, "preco": 20, "foto": "", "historico": []}, {"id": 5, "nome": "Caixa d'Água 2000L", "marca": "", "categoria": "Construção Básica", "un": "Unidade", "qtdPadrao": 1, "preco": 1450, "foto": "", "historico": []}], "carros": [{"id": "veic_mirante_gerador", "nome": "Mirante Serra João Do Vale (Gerador / Base)", "tipo": "Gasolina / Etanol (Litros)", "placa": "", "specs": "Gerador • Tanque 100 gal • Registro Geral Drivvo", "foto": ""}], "veicTipos": ["100% Elétrico (kWh)", "Diesel (Litros)", "Gasolina / Etanol (Litros)", "Híbrido (Litros + kWh)"], "veicCategorias": ["⚡ Recarga Elétrica / Wallbox", "⛽ Abastecimento Diesel / Combustível", "🔧 Revisão & Manutenção Mecânica", "🛡️ Seguro Veicular", "📄 IPVA / Licenciamento / Taxas", "🛞 Pneus, Alinhamento & Suspensão", "🏕️ Acessórios Overland / Equipamentos", "🧼 Lavagem, Estética & Estacionamento", "🚨 Multas / Pedágios / Outros"], "familia": [{"id": "fam_mavi", "nome": "Mavi Medeiros", "papel": "Titular", "nasc": "1984-05-01", "sangue": ""}, {"id": "fam_karol", "nome": "Anny Karoliny (Karol)", "papel": "Cônjuge", "nasc": "1987-01-31", "sangue": ""}, {"id": "fam_alice", "nome": "Alice", "papel": "Filho(a)", "nasc": "", "sangue": ""}, {"id": "fam_yan", "nome": "Yan", "papel": "Filho(a)", "nasc": "2024-10-31", "sangue": ""}], "famPapeis": ["Titular", "Cônjuge", "Filho(a)", "Familiar"], "aguaOrigens": ["CAERN (Adutora / Fatura)", "Carro-Pipa Avulso", "Associação Comunitária Chã do Cajueiro", "Captação Chuva (Cisterna 120.000L)"], "imoveisLista": ["Mirante Amay • Chã do Cajueiro (Serra João do Vale - RN)", "Apartamento Mossoró - RN", "Usina Solar Triunfo Potiguar - RN"], "pomarSetores": ["Pomar Principal (Gotejamento)", "Talhão Café (Sombrite 50%)", "Cajueiral Serra (BRS 226 / CCP 76)", "Horta & Frutíferas Diversas"], "finCategorias": ["Investimentos / Aquisição Rural", "Documentação & Cartório", "Rateio Sócios / Reembolsos", "Venda de Lotes / Receitas", "Doações & Comunidade", "Moradia & Contas Fixas", "Alimentação & Supermercado", "Educação & Filhos", "Saúde & Bem-estar", "Lazer & Expedições"], "trabalhadores": [{"id": 1, "nome": "Ademir", "vinculo": "Fixo Mensal", "funcao": "Zeladoria, Roço e Manutenção Geral", "base": 500, "pix": ""}, {"id": 2, "nome": "Enildo Brocador", "vinculo": "Diária / Empreita", "funcao": "Broca, Limpeza e Cercas", "base": 200, "pix": ""}, {"id": 3, "nome": "Adalberto Cercas", "vinculo": "Diária / Empreita", "funcao": "Construção de Cercas", "base": 100, "pix": "94254656491"}, {"id": 4, "nome": "Divan Pedreiro", "vinculo": "Empreita / Serviço", "funcao": "Alvenaria e Hidráulica", "base": 0, "pix": ""}, {"id": 5, "nome": "João Pequeno", "vinculo": "Empreita / Serviço", "funcao": "Motosserra e Manejo", "base": 0, "pix": ""}], "rdo": [{"id": 1796959562399, "frente": "Cisterna 54.000L & Captação Pluvial", "data": "2026-10-28", "horas": 120, "clima": "☀️ Sol / Tempo Aberto", "equipe": "Basto Cisternas", "equipamentos": "Betoneira", "materiaisUsados": "48 Sacos de cimento, uma carrada de areia, uma carrada de brita e ferros", "atividades": "Construção da Cisterna", "proximo": "", "problemas": "", "fotos": [], "localDesc": "", "lat": null, "lon": null}, {"id": 1730000001, "frente": "Terraplanagem & Infraestrutura de Acesso", "data": "2026-10-29", "horas": 20, "equipe": "Erisson Retro", "atividades": "Serviço de retroescavadeira consolidado (26/10: 6h; 27/10: 3h; 28/10: 8h; 29/10: 3h = 20 horas executadas).", "proximo": "Preparação do platô e abertura da base da cisterna.", "problemas": "", "fotos": []}], "compras": [{"id": 200008, "data": "2026-12-10", "etapa": "Cisterna 54.000L & Captação Pluvial", "forn": "Deposito do Brazão", "item": "Caibros de 3 metros", "qtd": "16", "valor": 384, "tipoItem": "PRODUTO", "rateioId": "rat_mavi_100", "qtdNum": 16, "unit": 24, "marca": "Corte em pçs de 1,5m p/ gabarito e marcação da Casa Principal (pedido do pedreiro)", "notaFoto": ""}], "plantas": [], "agua": [], "pagamentosTrab": [], "casa": [], "abastecimentos": [], "saudeRegistros": [], "vacinas": {}, "financas": [], "portalGroups": [{"id": "grp_obra", "icon": "🏗️", "titulo": "Obras", "desc": "Etapas com rateio, RDO completo com PDF, compras, cotações, sobras e pendências.", "target": "obra", "img": "assets/serra-arcoiris.jpg"}, {"id": "grp_ideias", "icon": "💡", "titulo": "Ideias", "desc": "Banco de inspirações visuais, vídeos e links de referência para o projeto.", "target": "ideias", "img": "assets/serra-panorama.jpg"}, {"id": "grp_pomar", "icon": "🌱", "titulo": "Pomar", "desc": "Inventário de mudas e talhões, manejo agronômico e linha do tempo fotográfica.", "target": "pomar", "img": "assets/serra-vale.jpg"}, {"id": "grp_agua", "icon": "💧", "titulo": "Água", "desc": "Captação pluvial, cisterna, adutora CAERN e abastecimento por carro-pipa.", "target": "agua", "img": "assets/serra-panorama.jpg"}, {"id": "grp_equipe", "icon": "👷", "titulo": "Equipe", "desc": "Trabalhadores fixos e diaristas, chaves PIX e histórico de pagamentos.", "target": "equipe", "img": "assets/serra-vale.jpg"}, {"id": "grp_imoveis", "icon": "🏠", "titulo": "Imóveis", "desc": "Manutenção patrimonial e contas fixas do Mirante Amay, Mossoró e Usina Solar.", "target": "imoveis", "img": "assets/serra-panorama.jpg"}, {"id": "grp_veiculos", "icon": "🚙", "titulo": "Frota", "desc": "Importação Drivvo, eficiência (km/kWh e km/L), custo por km, seguros e revisões.", "target": "veiculos", "img": "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=800&q=80"}, {"id": "grp_saude", "icon": "🩺", "titulo": "Saúde", "desc": "Prontuário clínico vitalício, exames, prescrições, biometria e vacinas da família.", "target": "saude", "img": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80"}, {"id": "grp_financas", "icon": "💰", "titulo": "Financeiro", "desc": "Fluxo de caixa consolidado e acerto de rateios por participante.", "target": "financas", "img": "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=800&q=80"}, {"id": "grp_cadastros", "icon": "⚙️", "titulo": "Cadastros", "desc": "Produtos, serviços, usuários/poderes, auditoria, fornecedores e marca.", "target": "cadastros", "img": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80"}], "pomarStatusLista": ["🌱 Recém-plantada / Adaptação", "🌿 Desenvolvimento Vegetativo", "🌸 Floração", "🥭 Frutificação / Colheita", "🩺 Em Tratamento / Poda"], "pomarManejoTipos": ["Adubação Orgânica / Química", "Poda de Formação / Limpeza", "Irrigação / Gotejamento", "Controle Fitossanitário", "Coroamento & Cobertura Morta", "Colheita / Avaliação"], "trabVinculos": ["Fixo Mensal", "Diária / Empreita", "Empreita / Serviço", "Consultoria Técnica"], "casaTipos": ["Manutenção Preventiva", "Reparo Corretivo", "Energia / Conta Fixa", "Internet / Starlink", "Imposto / Taxa Patrimonial", "Equipamento / Ferramenta"], "saudeTipos": ["Consulta Médica", "Exame Laboratorial", "Exame de Imagem", "Prescrição / Receita", "Biometria / Medidas", "Internação / Procedimento"], "vacinasLista": ["BCG", "Hepatite B", "Penta / DTP", "VIP / VOP (Poliomielite)", "Rotavírus", "Pneumocócica 10/13", "Meningocócica C / ACWY", "Febre Amarela", "Tríplice Viral (SCR)", "Varicela", "Hepatite A", "HPV", "Influenza (Gripe)", "COVID-19", "dTpa (Tétano/Difteria)"], "rateioSocios": ["Mavi", "Jedson", "Judson", "Manel", "Gleydson"], "rateioRegras": [{"id": "rat_mavi_100", "nome": "Exclusivo Mavi (100%)", "cotas": {"Mavi": 100}}, {"id": "rat_mirante_4", "nome": "Rateio Mirante (Mavi 30% • Manel 25% • Jedson 25% • Judson 20%)", "cotas": {"Mavi": 30, "Manel": 25, "Jedson": 25, "Judson": 20}}, {"id": "rat_igual_4", "nome": "Rateio Igualitário 4 Partes (25% cada)", "cotas": {"Mavi": 25, "Manel": 25, "Jedson": 25, "Judson": 25}}], "pendenciasObra": [], "listaComprasObra": [], "sobrasObra": [], "prodCategorias": ["Construção Básica", "Hidráulica", "Elétrica", "Tintas & Acabamentos", "Madeira & Cobertura", "Ferramentas & EPI"], "servUnidades": ["Hora", "Diária", "Metro Linear", "Metro Quadrado (m²)", "Empreita / Fechado", "Mensal"], "servicosCatalogo": [], "sanguesLista": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]};
 
 const STORAGE_KEY = 'mirante_amay_master_db';
 const SESSION_KEY = 'mirante_amay_session';
@@ -52,7 +50,13 @@ const DEFAULT_RATEIO_REGRAS = [
   { id: 'rat_igual_4', nome: 'Rateio Igualitário 4 Partes (25% cada)', cotas: { Mavi: 25, Manel: 25, Jedson: 25, Judson: 25 } }
 ];
 
-/* ===== SESSÃO VIA COOKIE ===== */
+function getCurrentPageFile() {
+  const seg = (window.location.pathname.split('/').pop() || 'index.html').trim();
+  if (!seg) return 'index.html';
+  return seg.includes('.') ? seg : `${seg}.html`;
+}
+
+/* ===== SESSÃO VIA COOKIE & LOCALSTORAGE ===== */
 function setAuthCookie(payloadObj, days = 180) {
   try {
     const val = encodeURIComponent(JSON.stringify(payloadObj));
@@ -66,6 +70,10 @@ function setAuthCookie(payloadObj, days = 180) {
 
 function getAuthCookie() {
   try {
+    const ls = localStorage.getItem(SESSION_KEY);
+    if (ls) return JSON.parse(ls);
+  } catch {}
+  try {
     const cookies = document.cookie ? document.cookie.split('; ') : [];
     for (const c of cookies) {
       if (c.startsWith(COOKIE_SESSION_NAME + '=')) {
@@ -73,8 +81,10 @@ function getAuthCookie() {
       }
     }
   } catch {}
-  try { const ls = localStorage.getItem(SESSION_KEY); if (ls) return JSON.parse(ls); } catch {}
-  try { const ss = sessionStorage.getItem(SESSION_KEY); if (ss) return JSON.parse(ss); } catch {}
+  try {
+    const ss = sessionStorage.getItem(SESSION_KEY);
+    if (ss) return JSON.parse(ss);
+  } catch {}
   return null;
 }
 
@@ -109,7 +119,6 @@ function loadDB() {
     db.portalGroups.splice(1, 0, DEFAULT_PORTAL_GROUPS[1]);
   }
 
-  // Usuários e Matriz de Poderes
   db.usuarios = (db.usuarios && db.usuarios.length) ? db.usuarios : [
     { id: 1, nome: 'Mavi (Administrador)', login: 'mavi', senha: '8892', role: 'admin' },
     { id: 2, nome: 'Família / Visualização', login: 'familia', senha: '1234', role: 'viewer' }
@@ -117,7 +126,6 @@ function loadDB() {
   const adminUsr = db.usuarios.find(u => u.id === 1 && u.login === 'admin' && u.senha === 'amay2026');
   if (adminUsr) { adminUsr.login = 'mavi'; adminUsr.senha = '8892'; }
 
-  // Garante o cadastro do Arquiteto Sidney (acesso somente à obra e ideias)
   if (!db.usuarios.some(u => (u.login || '').toLowerCase() === 'sidney')) {
     db.usuarios.push({
       id: 3,
@@ -130,22 +138,13 @@ function loadDB() {
     });
   }
 
-  // Normaliza poderes de todos os usuários
   const todasPaginas = PORTAL_MODULES.map(m => m.file);
   db.usuarios = db.usuarios.map(u => {
     if (u.role === 'admin') {
-      return {
-        ...u,
-        allowedPages: todasPaginas,
-        poderes: { criar: true, editar: true, excluir: true, financeiro: true }
-      };
+      return { ...u, allowedPages: todasPaginas, poderes: { criar: true, editar: true, excluir: true, financeiro: true } };
     }
     if (u.role === 'viewer') {
-      return {
-        ...u,
-        allowedPages: u.allowedPages || todasPaginas.filter(f => f !== 'cadastros.html'),
-        poderes: u.poderes || { criar: false, editar: false, excluir: false, financeiro: true }
-      };
+      return { ...u, allowedPages: u.allowedPages || todasPaginas.filter(f => f !== 'cadastros.html'), poderes: u.poderes || { criar: false, editar: false, excluir: false, financeiro: true } };
     }
     return {
       ...u,
@@ -154,15 +153,11 @@ function loadDB() {
     };
   });
 
-  // Estruturas existentes e novas
   db.rateioSocios = db.rateioSocios || ['Mavi', 'Jedson', 'Judson', 'Manel', 'Gleydson'];
   db.rateioRegras = (db.rateioRegras && db.rateioRegras.length) ? db.rateioRegras : JSON.parse(JSON.stringify(DEFAULT_RATEIO_REGRAS));
   db.etapas = (db.etapas || []).map(e => ({
-    nome: e.nome,
-    orcamento: Number(e.orcamento) || 0,
-    pct: Number(e.pct) || 0,
-    rateioId: e.rateioId || 'rat_mavi_100',
-    checklist: e.checklist || []
+    nome: e.nome, orcamento: Number(e.orcamento) || 0, pct: Number(e.pct) || 0,
+    rateioId: e.rateioId || 'rat_mavi_100', checklist: e.checklist || []
   }));
   db.galeriaEtapas = db.galeriaEtapas || [];
   db.cronologiaPosts = db.cronologiaPosts || [];
@@ -174,39 +169,24 @@ function loadDB() {
   db.orcamentosItens = db.orcamentosItens || [];
   db.auditLog = db.auditLog || [];
   db.projetoArquitetonico = db.projetoArquitetonico || {
-    nome: 'Sidney',
-    dados: 'Arquiteto responsável pelo projeto residencial • Mirante Amay',
+    nome: 'Sidney', dados: 'Arquiteto responsável pelo projeto residencial • Mirante Amay',
     escopo: 'Projeto arquitetônico da residência no platô (tijolos ecológicos e telhas sanduíche).',
-    valorTotal: 0,
-    valorPago: 0,
-    statusPgto: 'A combinar',
-    imagem: 'icon-512.png'
+    valorTotal: 0, valorPago: 0, statusPgto: 'A combinar', imagem: 'icon-512.png'
   };
 
   db.fornecedores = (db.fornecedores || []).map(f => ({ ...f, conversas: f.conversas || [] }));
   db.fornGrupos = db.fornGrupos || ['Construção Civil', 'Pomar & Agrofloresta', 'Recursos Hídricos / Pipa', 'Frota & Oficina', 'Energia Solar & Elétrica', 'Outros Serviços'];
   db.prodCategorias = db.prodCategorias || ['Construção Básica', 'Hidráulica', 'Elétrica', 'Tintas & Acabamentos', 'Madeira & Cobertura', 'Ferramentas & EPI'];
   db.produtos = (db.produtos || []).map(p => ({
-    id: p.id || Date.now() + Math.random(),
-    nome: p.nome,
-    marca: p.marca || '',
-    categoria: p.categoria || 'Construção Básica',
-    un: p.un || 'Unidade',
-    qtdPadrao: Number(p.qtdPadrao) || 1,
-    preco: Number(p.preco) || 0,
-    foto: p.foto || '',
-    origem: p.origem || 'Catálogo',
-    historico: p.historico || []
+    id: p.id || Date.now() + Math.random(), nome: p.nome, marca: p.marca || '',
+    categoria: p.categoria || 'Construção Básica', un: p.un || 'Unidade',
+    qtdPadrao: Number(p.qtdPadrao) || 1, preco: Number(p.preco) || 0,
+    foto: p.foto || '', origem: p.origem || 'Catálogo', historico: p.historico || []
   }));
-
   db.servUnidades = db.servUnidades || ['Hora', 'Diária', 'Metro Linear', 'Metro Quadrado (m²)', 'Empreita / Fechado', 'Mensal'];
   db.servicosCatalogo = (db.servicosCatalogo || []).map(s => ({
-    id: s.id || Date.now() + Math.random(),
-    nome: s.nome,
-    unidade: s.unidade || 'Diária',
-    prestador: s.prestador || '',
-    valorRef: Number(s.valorRef) || 0,
-    historico: s.historico || []
+    id: s.id || Date.now() + Math.random(), nome: s.nome, unidade: s.unidade || 'Diária',
+    prestador: s.prestador || '', valorRef: Number(s.valorRef) || 0, historico: s.historico || []
   }));
 
   db.carros = db.carros || [];
@@ -237,13 +217,11 @@ function loadDB() {
   db.vacinas = db.vacinas || {};
   db.financas = db.financas || [];
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
   return db;
 }
 
-/* ============================================================================
-   MOTOR DE AUDITORIA CENTRAL (CARIMBO DE ORIGEM + TABELA DE REGISTROS)
-   ============================================================================ */
+/* ===== MOTOR DE AUDITORIA CENTRAL ===== */
 const TABELAS_RASTREADAS = [
   'compras', 'rdo', 'etapas', 'galeriaEtapas', 'cronologiaPosts',
   'plantas', 'agua', 'trabalhadores', 'pagamentosTrab', 'casa',
@@ -254,16 +232,13 @@ const TABELAS_RASTREADAS = [
 function getCarimboUsuarioAtual() {
   if (currentUser) return `${currentUser.nome} (${currentUser.login})`;
   const auth = getAuthCookie();
-  if (auth) return `${auth.login}`;
+  if (auth && auth.login) return `${auth.login}`;
   return 'Sistema';
 }
 
 function getCarimboDataHora() {
   const d = new Date();
-  return {
-    texto: `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR')}`,
-    iso: d.toISOString()
-  };
+  return { texto: `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR')}`, iso: d.toISOString() };
 }
 
 function identificarRegistroAuditoria(item) {
@@ -275,17 +250,12 @@ function compararCamposAuditoria(antigo, novo) {
   const mudancas = [];
   const ignorar = new Set(['criadoPor', 'criadoEm', 'criadoEmIso', 'fotos', 'notaFotos', 'notaFoto', 'imagem', 'src', 'img', 'foto', 'fotoCapa', 'historico', 'conversas']);
   const chaves = new Set([...Object.keys(antigo || {}), ...Object.keys(novo || {})]);
-
   chaves.forEach(k => {
     if (ignorar.has(k)) return;
-    const vAnt = antigo[k];
-    const vNov = novo[k];
+    const vAnt = antigo[k], vNov = novo[k];
     if (typeof vAnt === 'object' || typeof vNov === 'object') return;
-    if (String(vAnt ?? '') !== String(vNov ?? '')) {
-      mudancas.push(`${k}: "${vAnt ?? 'vazio'}" → "${vNov ?? 'vazio'}"`);
-    }
+    if (String(vAnt ?? '') !== String(vNov ?? '')) mudancas.push(`${k}: "${vAnt ?? 'vazio'}" → "${vNov ?? 'vazio'}"`);
   });
-
   if (mudancas.length) return mudancas.join(' | ');
   if (JSON.stringify(antigo) !== JSON.stringify(novo)) return 'Anexo, foto, checklist ou sub-item modificado';
   return '';
@@ -297,24 +267,15 @@ function registrarAuditoriaGlobal(dbNovo) {
   const agora = getCarimboDataHora();
 
   let dbAnt = {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) dbAnt = JSON.parse(raw);
-  } catch {}
-
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) dbAnt = JSON.parse(raw); } catch {}
   if (!Array.isArray(dbNovo.auditLog)) dbNovo.auditLog = [];
 
   TABELAS_RASTREADAS.forEach(tabela => {
     const listaNova = dbNovo[tabela];
     if (!Array.isArray(listaNova)) return;
-
     const listaAnt = Array.isArray(dbAnt[tabela]) ? dbAnt[tabela] : [];
     const mapaAnt = new Map();
-    listaAnt.forEach((it, i) => {
-      const k = it && it.id !== undefined ? String(it.id) : `idx_${i}`;
-      mapaAnt.set(k, it);
-    });
-
+    listaAnt.forEach((it, i) => mapaAnt.set(it && it.id !== undefined ? String(it.id) : `idx_${i}`, it));
     const chavesAtuais = new Set();
 
     listaNova.forEach((item, i) => {
@@ -329,26 +290,16 @@ function registrarAuditoriaGlobal(dbNovo) {
       if (!itemAnt) {
         dbNovo.auditLog.unshift({
           id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          dataHora: agora.texto,
-          iso: agora.iso,
-          usuario,
-          acao: 'CRIOU',
-          modulo: tabela,
-          item: identificarRegistroAuditoria(item),
-          detalhe: `Novo registro incluído (${usuario})`
+          dataHora: agora.texto, iso: agora.iso, usuario, acao: 'CRIOU',
+          modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: `Novo registro incluído (${usuario})`
         });
       } else {
         const diff = compararCamposAuditoria(itemAnt, item);
         if (diff) {
           dbNovo.auditLog.unshift({
             id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            dataHora: agora.texto,
-            iso: agora.iso,
-            usuario,
-            acao: 'ALTEROU',
-            modulo: tabela,
-            item: identificarRegistroAuditoria(item),
-            detalhe: diff
+            dataHora: agora.texto, iso: agora.iso, usuario, acao: 'ALTEROU',
+            modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: diff
           });
         }
       }
@@ -358,29 +309,19 @@ function registrarAuditoriaGlobal(dbNovo) {
       if (!itemAnt || typeof itemAnt !== 'object') return;
       const k = itemAnt.id !== undefined ? String(itemAnt.id) : `idx_${i}`;
       if (!chavesAtuais.has(k)) {
-        const resumoApagado = Object.entries(itemAnt)
+        const resumo = Object.entries(itemAnt)
           .filter(([chave, val]) => typeof val !== 'object' && !['src', 'img', 'imagem', 'foto', 'notaFoto'].includes(chave))
-          .slice(0, 5)
-          .map(([chave, val]) => `${chave}: ${val}`)
-          .join(' • ');
-
+          .slice(0, 5).map(([chave, val]) => `${chave}: ${val}`).join(' • ');
         dbNovo.auditLog.unshift({
           id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          dataHora: agora.texto,
-          iso: agora.iso,
-          usuario,
-          acao: 'EXCLUIU',
-          modulo: tabela,
-          item: identificarRegistroAuditoria(itemAnt),
-          detalhe: `Registro removido (${resumoApagado})`
+          dataHora: agora.texto, iso: agora.iso, usuario, acao: 'EXCLUIU',
+          modulo: tabela, item: identificarRegistroAuditoria(itemAnt), detalhe: `Registro removido (${resumo})`
         });
       }
     });
   });
 
-  if (dbNovo.auditLog.length > 1500) {
-    dbNovo.auditLog = dbNovo.auditLog.slice(0, 1500);
-  }
+  if (dbNovo.auditLog.length > 1500) dbNovo.auditLog = dbNovo.auditLog.slice(0, 1500);
   return dbNovo;
 }
 
@@ -413,8 +354,10 @@ function saveDB(db) {
 
 /* ===== RENDERIZAÇÃO UNIFICADA DO CABEÇALHO & MENUS ===== */
 function renderUnifiedChrome() {
-  const currentFile = window.location.pathname.split('/').pop() || 'index.html';
-  const allowed = currentUser && Array.isArray(currentUser.allowedPages) ? currentUser.allowedPages : [];
+  const currentFile = getCurrentPageFile();
+  const allowed = currentUser
+    ? (isAdmin() ? PORTAL_MODULES.map(m => m.file) : (Array.isArray(currentUser.allowedPages) ? currentUser.allowedPages : []))
+    : [];
   const modsVisiveis = PORTAL_MODULES.filter(m => allowed.includes(m.file) && m.file !== 'cadastros.html');
 
   const headerEl = document.querySelector('header');
@@ -454,7 +397,7 @@ function renderUnifiedChrome() {
     `;
   }
 
-  let bottomEl = document.querySelector('nav.bottom-nav');
+  const bottomEl = document.querySelector('nav.bottom-nav');
   if (bottomEl) {
     bottomEl.innerHTML = modsVisiveis.map(m => `
       <a class="b-nav-item ${currentFile === m.file ? 'active' : ''}" href="${m.file}">${m.icon}<span>${m.label}</span></a>
@@ -478,7 +421,10 @@ function checkAuthSession(requireAuth = false, requireAdmin = false) {
   if (parsed) {
     try {
       const db = loadDB();
-      const found = db.usuarios.find(u => u.id === parsed.id && u.login.toLowerCase() === String(parsed.login || '').toLowerCase());
+      const found = db.usuarios.find(u =>
+        (parsed.id && u.id === parsed.id) ||
+        (parsed.login && u.login.toLowerCase() === String(parsed.login).toLowerCase())
+      );
       if (found) {
         currentUser = found;
         setAuthCookie({ id: found.id, login: found.login }, 180);
@@ -489,19 +435,16 @@ function checkAuthSession(requireAuth = false, requireAdmin = false) {
   renderUnifiedChrome();
   applyBrandIdentity();
 
-  const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+  const currentFile = getCurrentPageFile();
 
   if (requireAuth && !currentUser) {
     window.location.href = 'index.html';
     return false;
   }
 
-  if (currentUser && Array.isArray(currentUser.allowedPages) && currentUser.allowedPages.length) {
-    if (currentFile !== 'index.html' && !currentUser.allowedPages.includes(currentFile)) {
-      window.location.replace(currentUser.allowedPages[0]);
-      return false;
-    }
-    if (currentFile === 'index.html' && !currentUser.allowedPages.includes('index.html')) {
+  // Apenas usuários não-admin sofrem restrição de páginas específicas
+  if (currentUser && !isAdmin() && Array.isArray(currentUser.allowedPages) && currentUser.allowedPages.length) {
+    if (!currentUser.allowedPages.includes(currentFile)) {
       window.location.replace(currentUser.allowedPages[0]);
       return false;
     }
@@ -526,7 +469,6 @@ function checkAuthSession(requireAuth = false, requireAdmin = false) {
     if (btnLogin) btnLogin.classList.remove('hidden');
     if (btnLogout) btnLogout.classList.add('hidden');
   } else {
-    // Usuários custom (como Sidney) entram em admin-mode na página permitida, mas obedecem aos poderes finos
     body.classList.add(canWrite() ? 'admin-mode' : 'viewer-mode');
     const pwr = currentUser.poderes || {};
     if (!pwr.criar) body.classList.add('no-create');
@@ -550,7 +492,7 @@ function abrirModalLogin(targetHref = null) {
   const err = document.getElementById('login-erro-msg');
   if (err) err.classList.add('hidden');
   const modal = document.getElementById('modal-login');
-  if (!modal) return;
+  if (!modal) { window.location.href = 'index.html'; return; }
   document.getElementById('login-user-input').value = '';
   document.getElementById('login-pass-input').value = '';
   modal.classList.remove('hidden');
@@ -574,7 +516,7 @@ function autenticarUsuario() {
   setAuthCookie({ id: user.id, login: user.login }, keepDays);
   document.getElementById('modal-login').classList.add('hidden');
 
-  if (Array.isArray(user.allowedPages) && !user.allowedPages.includes('index.html') && user.allowedPages.length) {
+  if (!isAdmin() && Array.isArray(user.allowedPages) && !user.allowedPages.includes('index.html') && user.allowedPages.length) {
     window.location.href = user.allowedPages[0];
     return;
   }
