@@ -67,6 +67,17 @@
     .obra-photo-card img { width: 100%; height: 165px; object-fit: cover; display: block; cursor: zoom-in; }
     .obra-photo-meta { padding: 10px 12px; font-size: 0.8rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 
+    /* Cards de PDFs do Projeto Arquitetônico */
+    .pdf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .pdf-card {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--danger);
+      border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .pdf-tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--bg-soft); color: var(--primary);
+    }
+
     .lightbox-stage { position: relative; display: flex; align-items: center; justify-content: center; background: #140e0a; border-radius: 12px; overflow: hidden; min-height: 260px; }
     .lightbox-stage img { width: 100%; max-height: 75vh; object-fit: contain; display: block; }
     .lightbox-nav-btn {
@@ -92,7 +103,7 @@
   <div class="page-top-bar">
     <div>
       <h2>🏗️ Engenharia &amp; Obras</h2>
-      <p>Projeto arquitetônico, etapas, Diário de Obra (RDO), compras, comparativo de orçamentos e galeria</p>
+      <p>Projeto arquitetônico, PDFs técnicos, galeria Drone &amp; IA, etapas, RDO, compras e orçamentos</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
       <button class="btn-new-toggle" onclick="atalhoCompraNaEtapa()">+ Lançar Produto / Serviço</button>
@@ -111,24 +122,26 @@
     <button class="sub-tab-btn" onclick="switchObraTab('galeria', this)">📷 Galeria &amp; GPS</button>
   </div>
 
-  <!-- ABA 0: PROJETO ARQUITETÔNICO & DADOS DO ARQUITETO (SIDNEY) -->
+  <!-- ABA 0: PROJETO ARQUITETÔNICO (FICHA + PDFs + LINHA DO TEMPO DRONE / IA / PLANTAS) -->
   <div id="tab-arquitetura" class="obra-tab-panel">
+
+    <!-- 1. Ficha Técnica, Prancha Capa & Honorários -->
     <div class="card" style="margin-bottom:20px;">
       <div class="card-header">
         <div>
           <h2>📐 Projeto Arquitetônico • Casa no Platô</h2>
-          <small style="color:var(--muted);">Prancha técnica, dados do arquiteto responsável e honorários acordados</small>
+          <small style="color:var(--muted);">Prancha principal, dados do arquiteto responsável e honorários acordados</small>
         </div>
-        <button type="button" class="btn-outline-corten admin-only" onclick="abrirModalEditarArquiteto()">✏️ Editar Projeto &amp; Valores</button>
+        <button type="button" class="btn-outline-corten admin-only" onclick="abrirModalEditarArquiteto()">✏️ Editar Ficha &amp; Valores</button>
       </div>
 
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:18px; align-items:start;">
         <div style="background:#140e0a; border-radius:14px; overflow:hidden; border:1px solid var(--border);">
           <img id="arq-projeto-img" src="icon-512.png" alt="Projeto Arquitetônico Mirante Amay"
                style="width:100%; max-height:360px; object-fit:contain; display:block; cursor:zoom-in;"
-               onclick="abrirFotoModal(this.src, 'Projeto Arquitetônico • Mirante Amay', document.getElementById('arq-escopo').innerText)">
+               onclick="abrirFotoModal(this.src, 'Prancha Principal • Mirante Amay', document.getElementById('arq-escopo').innerText)">
           <div style="padding:8px 12px; background:rgba(20,14,10,0.88); color:#fff; font-size:0.75rem; display:flex; justify-content:space-between;">
-            <span>Planta / Perspectiva Arquitetônica</span>
+            <span>Prancha / Capa do Projeto</span>
             <span style="opacity:0.85;">🔍 Clique para ampliar</span>
           </div>
         </div>
@@ -160,6 +173,73 @@
         </div>
       </div>
     </div>
+
+    <!-- 2. Documentos & Pranchas em PDF -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div>
+          <h2>📄 Documentos &amp; Pranchas em PDF</h2>
+          <small style="color:var(--muted);">Plantas baixas, cortes, fachadas, projetos complementares e memoriais em PDF</small>
+        </div>
+        <button type="button" class="btn-outline-corten perm-create" onclick="abrirModalNovoPDFArq()">+ Anexar PDF / Link</button>
+      </div>
+      <div id="lista-arq-pdfs"></div>
+    </div>
+
+    <!-- 3. Linha do Tempo Visual: Drone, Renders IA & Evolução Arquitetônica -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>🛸 Linha do Tempo Visual • Drone, Renders IA &amp; Pranchas</h2>
+          <small style="color:var(--muted);">Cronologia das imagens aéreas de drone, estudos gerados por IA e perspectivas do projeto</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filtro-arq-gal-cat" style="max-width:210px;" onchange="renderGaleriaArquitetura(loadDB())">
+            <option value="TODAS">Todas Categorias</option>
+            <option value="🛸 Drone / Aérea">🛸 Drone / Aérea</option>
+            <option value="🤖 Render IA / 3D">🤖 Render IA / 3D</option>
+            <option value="📐 Planta / Prancha">📐 Planta / Prancha</option>
+            <option value="🧱 Detalhe Executivo">🧱 Detalhe Executivo</option>
+          </select>
+          <button type="button" class="btn-new-toggle perm-create" style="padding:8px 14px; font-size:0.82rem;" onclick="toggleFormBox('box-form-arq-fotos')">+ Adicionar Imagens</button>
+        </div>
+      </div>
+
+      <!-- Formulário Expansível para Subir Imagens (Drone, IA, Pranchas) em Lote -->
+      <div id="box-form-arq-fotos" class="hidden perm-create" style="background:var(--bg); border:1px solid var(--corten); border-radius:14px; padding:16px; margin-bottom:18px;">
+        <div class="card-header" style="margin-bottom:10px; padding-bottom:8px;">
+          <strong style="color:var(--primary);">📸 Publicar Imagens na Cronologia do Projeto</strong>
+          <button type="button" class="action-btn del-link" onclick="toggleFormBox('box-form-arq-fotos', false)">Fechar ✕</button>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>Categoria da Imagem</label>
+            <select id="arq-gal-cat">
+              <option value="🛸 Drone / Aérea">🛸 Drone / Aérea</option>
+              <option value="🤖 Render IA / 3D">🤖 Render IA / 3D</option>
+              <option value="📐 Planta / Prancha">📐 Planta / Prancha</option>
+              <option value="🧱 Detalhe Executivo">🧱 Detalhe Executivo</option>
+            </select>
+          </div>
+          <div>
+            <label>Data do Registro</label>
+            <input type="date" id="arq-gal-data">
+          </div>
+          <div>
+            <label>Título / Legenda Geral</label>
+            <input type="text" id="arq-gal-legenda" placeholder="Ex: Vista aérea do platô com implantação da casa">
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Selecionar Imagens (múltiplas ou cole com Ctrl+V)</label>
+          <input type="file" id="arq-gal-files" accept="image/*" multiple onchange="prepararPreviewLoteArq(event)">
+        </div>
+        <div id="arq-gal-preview" class="hidden" style="margin-bottom:12px;"></div>
+        <button type="button" class="btn-primary" onclick="salvarImagensArquitetura()">+ Publicar na Linha do Tempo</button>
+      </div>
+
+      <div id="timeline-arq-galeria"></div>
+    </div>
   </div>
 
   <!-- ABA 1: ETAPAS, RATEIO & CHECKLIST DE QUALIDADE (FVS) -->
@@ -171,10 +251,7 @@
           <label>Nome da Etapa ou Frente</label>
           <input type="hidden" id="etapa-edit-idx"><input type="text" id="nova-etapa-nome" placeholder="Ex.: Cercagem / Limpeza & Retro / Cisterna / Casa">
         </div>
-        <div>
-          <label>Orçamento Previsto (R$)</label>
-          <input type="number" id="nova-etapa-orc" step="0.01" placeholder="0,00">
-        </div>
+        <div><label>Orçamento Previsto (R$)</label><input type="number" id="nova-etapa-orc" step="0.01" placeholder="0,00"></div>
         <div>
           <label>Regra de Rateio / Gasto Compartilhado</label>
           <div class="select-add-wrap">
@@ -182,10 +259,7 @@
             <button type="button" class="btn-select-add admin-only" title="Gerenciar regras em Cadastros" onclick="window.location.href='cadastros.html'">+</button>
           </div>
         </div>
-        <div>
-          <label>Avanço Inicial (%)</label>
-          <input type="number" id="nova-etapa-pct" min="0" max="100" value="0">
-        </div>
+        <div><label>Avanço Inicial (%)</label><input type="number" id="nova-etapa-pct" min="0" max="100" value="0"></div>
       </div>
       <button class="btn-primary" id="btn-salvar-etapa" onclick="adicionarEtapa()">+ Adicionar Etapa</button>
     </div>
@@ -283,10 +357,7 @@
           <label>Etapa / Frente de Obra</label>
           <div class="select-add-wrap"><select id="comp-etapa" onchange="syncRateioFromEtapa()"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('comp-etapa')">+</button></div>
         </div>
-        <div>
-          <label>Regra de Rateio</label>
-          <div class="select-add-wrap"><select id="comp-rateio"></select></div>
-        </div>
+        <div><label>Regra de Rateio</label><div class="select-add-wrap"><select id="comp-rateio"></select></div></div>
       </div>
       <div class="form-grid">
         <div>
@@ -332,7 +403,7 @@
     </div>
   </div>
 
-  <!-- ABA 4: MAPA COMPARATIVO DE ORÇAMENTOS (CATÁLOGO COMPRADOS + FUTUROS) & SOBRAS -->
+  <!-- ABA 4: MAPA COMPARATIVO DE ORÇAMENTOS & SOBRAS -->
   <div id="tab-cotacoes" class="obra-tab-panel hidden">
     <div class="card" style="margin-bottom:20px;">
       <div class="card-header">
@@ -357,7 +428,6 @@
       <div id="lista-comparativos-produtos" style="display:flex; flex-direction:column; gap:14px;"></div>
     </div>
 
-    <!-- Controle de Sobras -->
     <div class="row">
       <div class="card perm-create">
         <div class="card-header"><h2>♻️ Registrar Sobra no Canteiro</h2></div>
@@ -440,6 +510,45 @@
   </div>
 </div>
 
+<!-- MODAL ANEXAR PDF DO PROJETO ARQUITETÔNICO -->
+<div id="modal-novo-pdf-arq" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2>📄 Anexar PDF / Prancha do Projeto</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-novo-pdf-arq').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Título do Documento</label>
+        <input type="text" id="pdf-arq-titulo" placeholder="Ex: Prancha 01 - Planta Baixa e Cortes">
+      </div>
+      <div>
+        <label>Data / Revisão</label>
+        <input type="date" id="pdf-arq-data">
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Disciplina / Tipo</label>
+      <select id="pdf-arq-tipo">
+        <option value="Arquitetônico">📐 Arquitetônico</option>
+        <option value="Estrutural / Fundação">🏗️ Estrutural / Fundação</option>
+        <option value="Hidrossanitário">💧 Hidrossanitário</option>
+        <option value="Elétrico / Solar">⚡ Elétrico / Solar</option>
+        <option value="Memorial / ART">📋 Memorial / ART</option>
+      </select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Arquivo PDF (recomendado até 1,5 MB para sincronização rápida)</label>
+      <input type="file" id="pdf-arq-file" accept="application/pdf,.pdf">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Ou Link Externo do PDF (Google Drive, Dropbox, OneDrive - opcional)</label>
+      <input type="url" id="pdf-arq-url" placeholder="https://drive.google.com/...">
+    </div>
+    <button type="button" class="btn-primary" onclick="salvarPDFArquitetura()">Salvar Documento PDF</button>
+  </div>
+</div>
+
 <!-- MODAL EDITAR PROJETO ARQUITETÔNICO (SIDNEY) -->
 <div id="modal-editar-arquiteto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card" style="max-width:560px;">
@@ -455,7 +564,7 @@
       <div><label>Valor Já Pago (R$)</label><input type="number" step="0.01" id="edit-arq-pago"></div>
     </div>
     <div style="margin-bottom:10px;"><label>Condição / Status do Pagamento</label><input type="text" id="edit-arq-status" placeholder="Ex: 50% entrada + 50% na entrega"></div>
-    <div style="margin-bottom:12px;"><label>Imagem do Projeto (Planta / 3D — ou Ctrl+V)</label><input type="file" id="edit-arq-file" accept="image/*"></div>
+    <div style="margin-bottom:12px;"><label>Prancha Capa do Projeto (ou Ctrl+V)</label><input type="file" id="edit-arq-file" accept="image/*"></div>
     <button type="button" class="btn-primary" onclick="salvarProjetoArquitetonico()">Salvar Dados do Projeto</button>
   </div>
 </div>
@@ -511,7 +620,6 @@
       </div>
     </div>
     <div class="kpi-grid" id="modal-etapa-kpis"></div>
-    <div class="etapa-charts-grid" id="modal-etapa-charts"></div>
     <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px;">
       <div class="drawer-title"><span id="modal-etapa-compras-title">🧱 Materiais &amp; Serviços</span></div>
       <div class="table-wrap" id="modal-etapa-compras-tabela"></div>
@@ -565,8 +673,7 @@
 <script src="app.js"></script>
 <script>
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null;
-  const expandedTimelineKeys = new Set();
-  let lightboxItems = [], lightboxIndex = 0, galBatchItems = [];
+  let lightboxItems = [], lightboxIndex = 0, galBatchItems = [], arqBatchItems = [];
 
   function switchObraTab(tabName, btn) {
     document.querySelectorAll('.obra-tab-panel').forEach(p => p.classList.add('hidden'));
@@ -575,7 +682,7 @@
     if (btn) btn.classList.add('active');
   }
 
-  /* ===== PROJETO ARQUITETÔNICO (SIDNEY) ===== */
+  /* ===== PROJETO ARQUITETÔNICO (FICHA + PDFs + LINHA DO TEMPO DRONE & IA) ===== */
   function renderProjetoArquitetonico(db) {
     const arq = db.projetoArquitetonico || {};
     document.getElementById('arq-nome').innerText = arq.nome || 'Sidney';
@@ -587,6 +694,212 @@
     if (arq.imagem) document.getElementById('arq-projeto-img').src = arq.imagem;
     document.getElementById('arq-auditoria-stamp').innerHTML = arq.atualizadoPor
       ? `<span style="font-size:0.72rem; color:var(--muted);">🕵️ Atualizado por <strong>${arq.atualizadoPor}</strong> em ${arq.atualizadoEm}</span>` : '';
+
+    renderPDFsArquitetura(db);
+    renderGaleriaArquitetura(db);
+  }
+
+  function renderPDFsArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const pdfs = Array.isArray(arq.pdfs) ? arq.pdfs : [];
+    const el = document.getElementById('lista-arq-pdfs');
+    if (!pdfs.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum arquivo PDF ou prancha anexada ainda. Clique em <strong>+ Anexar PDF / Link</strong> acima.</div>';
+      return;
+    }
+    el.innerHTML = `<div class="pdf-grid">${pdfs.map((p, idx) => {
+      const href = p.dataUrl || p.url || '#';
+      return `
+        <div class="pdf-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <span class="pdf-tag">${p.tipo || 'PDF'}</span>
+              <small style="color:var(--muted); font-size:0.73rem;">${p.data ? formatDate(p.data) : ''}</small>
+            </div>
+            <strong style="display:block; font-size:0.9rem; color:var(--primary);">📄 ${p.titulo}</strong>
+            ${p.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${p.criadoPor}</small>` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--bg-soft);">
+            <div style="display:flex; gap:10px;">
+              <a href="${href}" target="_blank" rel="noopener" style="color:var(--water); font-weight:700; font-size:0.8rem; text-decoration:none;">Abrir PDF ↗</a>
+              ${p.dataUrl ? `<a href="${p.dataUrl}" download="${(p.titulo || 'projeto').replace(/\s+/g, '_')}.pdf" style="color:var(--corten); font-weight:700; font-size:0.8rem; text-decoration:none;">Baixar ⬇</a>` : ''}
+            </div>
+            <button type="button" class="action-btn del-link" onclick="removerPDFArquitetura(${idx})">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('')}</div>`;
+  }
+
+  function abrirModalNovoPDFArq() {
+    document.getElementById('pdf-arq-titulo').value = '';
+    document.getElementById('pdf-arq-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pdf-arq-file').value = '';
+    document.getElementById('pdf-arq-url').value = '';
+    document.getElementById('modal-novo-pdf-arq').classList.remove('hidden');
+  }
+
+  function salvarPDFArquitetura() {
+    const titulo = document.getElementById('pdf-arq-titulo').value.trim();
+    const data = document.getElementById('pdf-arq-data').value;
+    const tipo = document.getElementById('pdf-arq-tipo').value;
+    const url = document.getElementById('pdf-arq-url').value.trim();
+    const file = document.getElementById('pdf-arq-file').files[0];
+
+    if (!titulo) return alert('Informe o título do documento PDF.');
+    if (!file && !url) return alert('Selecione um arquivo PDF ou cole o link externo dele.');
+
+    const concluir = (dataUrl) => {
+      const db = loadDB();
+      db.projetoArquitetonico = db.projetoArquitetonico || {};
+      if (!Array.isArray(db.projetoArquitetonico.pdfs)) db.projetoArquitetonico.pdfs = [];
+      db.projetoArquitetonico.pdfs.unshift({
+        id: 'pdf_' + Date.now(),
+        titulo,
+        data,
+        tipo,
+        url,
+        dataUrl: dataUrl || '',
+        criadoPor: getCarimboUsuarioAtual(),
+        criadoEm: getCarimboDataHora().texto
+      });
+      if (saveDB(db)) {
+        document.getElementById('modal-novo-pdf-arq').classList.add('hidden');
+        renderPDFsArquitetura(db);
+      }
+    };
+
+    if (file) {
+      if (file.size > 2.2 * 1024 * 1024) {
+        alert('Este PDF tem mais de 2,2 MB. Para não lotar o navegador/nuvem, suba-o no Google Drive e cole o link no campo abaixo.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => concluir(ev.target.result);
+      reader.readAsDataURL(file);
+    } else {
+      concluir('');
+    }
+  }
+
+  function removerPDFArquitetura(idx) {
+    if (!confirm('Remover este PDF do projeto?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.pdfs.splice(idx, 1);
+    if (saveDB(db)) renderPDFsArquitetura(db);
+  }
+
+  async function prepararPreviewLoteArq(ev) {
+    const files = Array.from(ev.target.files || []);
+    const box = document.getElementById('arq-gal-preview');
+    if (!files.length) { arqBatchItems = []; box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    arqBatchItems = [];
+    for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1400, 0.82), obs: '' });
+    box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">${arqBatchItems.map((it, i) => `<div><img src="${it.src}" style="width:100%; height:90px; object-fit:cover; border-radius:8px;"><input type="text" placeholder="Legenda foto #${i + 1}" oninput="arqBatchItems[${i}].obs=this.value" style="margin-top:4px; padding:4px 6px; font-size:0.76rem;"></div>`).join('')}</div>`;
+  }
+
+  async function salvarImagensArquitetura() {
+    const categoria = document.getElementById('arq-gal-cat').value;
+    const data = document.getElementById('arq-gal-data').value || new Date().toISOString().slice(0, 10);
+    const legGeral = document.getElementById('arq-gal-legenda').value.trim();
+
+    if (!arqBatchItems.length) {
+      const files = Array.from(document.getElementById('arq-gal-files').files || []);
+      if (!files.length) return alert('Selecione ou cole (Ctrl+V) pelo menos uma imagem.');
+      for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1400, 0.82), obs: '' });
+    }
+
+    const db = loadDB();
+    db.projetoArquitetonico = db.projetoArquitetonico || {};
+    if (!Array.isArray(db.projetoArquitetonico.galeria)) db.projetoArquitetonico.galeria = [];
+
+    const autor = getCarimboUsuarioAtual();
+    const hora = getCarimboDataHora().texto;
+
+    [...arqBatchItems].reverse().forEach((it, idx) => {
+      db.projetoArquitetonico.galeria.unshift({
+        id: 'arqimg_' + Date.now() + '_' + idx,
+        categoria,
+        data,
+        legenda: it.obs.trim() || legGeral || categoria,
+        src: it.src,
+        criadoPor: autor,
+        criadoEm: hora
+      });
+    });
+
+    if (saveDB(db)) {
+      arqBatchItems = [];
+      document.getElementById('arq-gal-legenda').value = '';
+      document.getElementById('arq-gal-files').value = '';
+      document.getElementById('arq-gal-preview').classList.add('hidden');
+      toggleFormBox('box-form-arq-fotos', false);
+      renderGaleriaArquitetura(db);
+    }
+  }
+
+  function renderGaleriaArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const filtroCat = document.getElementById('filtro-arq-gal-cat')?.value || 'TODAS';
+    const todas = (Array.isArray(arq.galeria) ? arq.galeria : [])
+      .filter(g => filtroCat === 'TODAS' || g.categoria === filtroCat)
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    const el = document.getElementById('timeline-arq-galeria');
+    if (!todas.length) {
+      el.innerHTML = '<div class="empty-state">Nenhuma imagem de drone, render de IA ou prancha publicada nesta categoria ainda. Clique em <strong>+ Adicionar Imagens</strong>.</div>';
+      return;
+    }
+
+    // Agrupa por Data + Categoria em formato Linha do Tempo (igual ao Diário de Obra)
+    const grupos = new Map();
+    todas.forEach(item => {
+      const k = `${item.data || '0000-00-00'}__${item.categoria || 'Geral'}`;
+      if (!grupos.has(k)) grupos.set(k, { data: item.data, categoria: item.categoria, fotos: [] });
+      grupos.get(k).fotos.push(item);
+    });
+
+    const lightboxFlat = todas.map(x => ({
+      src: x.src,
+      titulo: `${x.categoria} • ${formatDate(x.data)}`,
+      legenda: `${x.legenda || ''}${x.criadoPor ? ` (Por ${x.criadoPor})` : ''}`
+    }));
+
+    el.innerHTML = `<div class="rdo-timeline">${Array.from(grupos.values()).map(grp => `
+      <div class="rdo-card" style="cursor:default;">
+        <div class="rdo-head">
+          <div>
+            <strong style="color:var(--primary); font-size:0.95rem;">${grp.categoria}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(grp.data)} • 📷 ${grp.fotos.length} imagem(ns)</div>
+          </div>
+        </div>
+        <div class="obra-gallery-grid">
+          ${grp.fotos.map(f => {
+            const globalIdx = todas.findIndex(t => t.id === f.id);
+            return `
+              <div class="obra-photo-card">
+                <img src="${f.src}" onclick="abrirLightboxLista(${JSON.stringify(lightboxFlat).replace(/"/g, '&quot;')}, ${globalIdx})">
+                <div class="obra-photo-meta">
+                  <div>
+                    <strong style="display:block; color:var(--primary); font-size:0.83rem; white-space:pre-line;">${f.legenda || ''}</strong>
+                    ${f.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${f.criadoPor}</small>` : ''}
+                  </div>
+                  <button type="button" class="action-btn del-link" style="margin-top:6px; align-self:flex-start;" onclick="removerImagemArquitetura('${f.id}')">Excluir</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function removerImagemArquitetura(imgId) {
+    if (!confirm('Excluir esta imagem do projeto?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.galeria = (db.projetoArquitetonico.galeria || []).filter(g => g.id !== imgId);
+    if (saveDB(db)) renderGaleriaArquitetura(db);
   }
 
   function abrirModalEditarArquiteto() {
@@ -607,6 +920,7 @@
     const db = loadDB();
     const atual = db.projetoArquitetonico || {};
     db.projetoArquitetonico = {
+      ...atual,
       nome: document.getElementById('edit-arq-nome').value.trim() || 'Sidney',
       dados: document.getElementById('edit-arq-dados').value.trim(),
       escopo: document.getElementById('edit-arq-escopo').value.trim(),
@@ -648,6 +962,15 @@
 
   function abrirFotoModal(src, titulo, legenda = '') { abrirLightboxLista([{ src, titulo, legenda }], 0); }
 
+  document.addEventListener('keydown', (ev) => {
+    const modalFoto = document.getElementById('modal-foto');
+    if (modalFoto && !modalFoto.classList.contains('hidden')) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); navegarLightbox(1); }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); navegarLightbox(-1); }
+      if (ev.key === 'Escape') { modalFoto.classList.add('hidden'); }
+    }
+  });
+
   function getChronologicalPhotoListForEtapa(db, etapaNome = null) {
     const items = [];
     (db.rdo || []).filter(r => !etapaNome || r.frente === etapaNome).forEach(r => {
@@ -659,7 +982,7 @@
     return items.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
   }
 
-  /* ===== ETAPAS & FVS ===== */
+  /* ===== ETAPAS, RDO, COMPRAS, ORÇAMENTOS, PENDÊNCIAS & GALERIA ===== */
   function calcularResumoFinanceiroLista(lista) {
     let pago = 0, aPagar = 0, desconto = 0, qtdPendentes = 0;
     (lista || []).forEach(c => {
@@ -1015,7 +1338,6 @@
       db.compras.unshift({ id: Date.now(), tipoItem, data, etapa, rateioId, forn, item, qtd: `${qtdNum}`, qtdNum, unit, frete, desconto, status, pago: status === 'Pago', valor, marca, notaFotos: novasFotos, notaFoto: novasFotos[0] || '' });
     }
 
-    // Alimenta automaticamente o catálogo único de produtos
     if (tipoItem === 'PRODUTO') {
       let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === item.toLowerCase());
       if (!prod) {
@@ -1112,7 +1434,7 @@
     if (saveDB(db)) renderAllObras();
   }
 
-  /* ===== MAPA COMPARATIVO DE ORÇAMENTOS (PRODUTOS COMPRADOS + FUTUROS) ===== */
+  /* ===== MAPA COMPARATIVO DE ORÇAMENTOS ===== */
   function abrirModalProdutoFuturo() {
     document.getElementById('cat-prod-nome').value = '';
     document.getElementById('cat-prod-un').value = 'Unidade';
@@ -1125,20 +1447,13 @@
     if (!nome) return alert('Informe o nome do produto.');
     const db = loadDB();
     db.produtos.unshift({
-      id: Date.now(),
-      nome,
-      marca: '',
+      id: Date.now(), nome, marca: '',
       categoria: document.getElementById('cat-prod-cat').value.trim() || 'Construção Básica',
       un: document.getElementById('cat-prod-un').value.trim() || 'Unidade',
       qtdPadrao: parseFloat(document.getElementById('cat-prod-qtd').value) || 1,
-      preco: 0,
-      origem: 'A Comprar (Orçamento)',
-      historico: []
+      preco: 0, origem: 'A Comprar (Orçamento)', historico: []
     });
-    if (saveDB(db)) {
-      document.getElementById('modal-produto-futuro').classList.add('hidden');
-      renderComparativoOrcamentos();
-    }
+    if (saveDB(db)) { document.getElementById('modal-produto-futuro').classList.add('hidden'); renderComparativoOrcamentos(); }
   }
 
   function abrirModalNovaCotacaoEmpresa(prodIdPre = '') {
@@ -1166,20 +1481,11 @@
 
     const db = loadDB();
     db.orcamentosItens.push({
-      id: 'cot_' + Date.now(),
-      produtoId: String(produtoId),
-      empresa,
-      data: document.getElementById('cot-data').value,
-      precoUnit,
-      qtd,
-      frete,
-      total: (precoUnit * qtd) + frete,
-      obs: document.getElementById('cot-obs').value.trim()
+      id: 'cot_' + Date.now(), produtoId: String(produtoId), empresa,
+      data: document.getElementById('cot-data').value, precoUnit, qtd, frete,
+      total: (precoUnit * qtd) + frete, obs: document.getElementById('cot-obs').value.trim()
     });
-    if (saveDB(db)) {
-      document.getElementById('modal-lancar-cotacao').classList.add('hidden');
-      renderComparativoOrcamentos();
-    }
+    if (saveDB(db)) { document.getElementById('modal-lancar-cotacao').classList.add('hidden'); renderComparativoOrcamentos(); }
   }
 
   function excluirCotacaoEmpresa(cotId) {
@@ -1204,10 +1510,7 @@
     const container = document.getElementById('lista-comparativos-produtos');
     let economiaTotal = 0;
 
-    if (!filtrados.length) {
-      container.innerHTML = '<div class="empty-state">Nenhum produto cadastrado no catálogo ainda.</div>';
-      return;
-    }
+    if (!filtrados.length) { container.innerHTML = '<div class="empty-state">Nenhum produto cadastrado no catálogo.</div>'; return; }
 
     container.innerHTML = filtrados.map(prod => {
       const cotacoesProd = cots.filter(c => String(c.produtoId) === String(prod.id)).sort((a, b) => a.total - b.total);
@@ -1482,7 +1785,7 @@
 
   if (checkAuthSession(true, false)) {
     const today = new Date().toISOString().slice(0, 10);
-    ['rdo-data', 'comp-data', 'gal-data'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+    ['rdo-data', 'comp-data', 'gal-data', 'arq-gal-data'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
     renderAllObras();
   }
 </script>
