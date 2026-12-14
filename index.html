@@ -32,7 +32,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       box-shadow: 0 10px 26px rgba(20, 14, 10, 0.18);
-      min-width: 175px;
+      min-width: 185px;
       padding: 6px;
       z-index: 120;
       display: flex;
@@ -63,6 +63,102 @@
     .admin-dropdown-menu button:hover {
       background: var(--corten-soft, rgba(184, 93, 56, 0.12));
       color: var(--corten);
+    }
+
+    /* Carrossel de Imagens com Título e Descrição (Página Inicial sem Login) */
+    .public-carousel-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #140e0a;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(34, 24, 18, 0.08);
+    }
+    .public-carousel-track {
+      position: relative;
+      height: 460px;
+    }
+    @media (max-width: 767px) {
+      .public-carousel-track { height: 310px; }
+    }
+    .public-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+    .public-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .public-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .public-slide-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 36px 22px 20px;
+      background: linear-gradient(to top, rgba(20, 14, 10, 0.88) 0%, rgba(20, 14, 10, 0.45) 65%, transparent 100%);
+      color: #fff;
+    }
+    .public-slide-caption strong {
+      display: block;
+      font-size: 1.12rem;
+      margin-bottom: 4px;
+    }
+    .public-slide-caption span {
+      display: block;
+      font-size: 0.86rem;
+      opacity: 0.92;
+      max-width: 720px;
+      line-height: 1.4;
+    }
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(20, 14, 10, 0.55);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .carousel-arrow:hover { background: var(--corten); }
+    .carousel-arrow.prev { left: 14px; }
+    .carousel-arrow.next { right: 14px; }
+    .carousel-dots {
+      position: absolute;
+      bottom: 16px;
+      right: 18px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .carousel-dot.active {
+      width: 22px;
+      background: #fff;
     }
 
     /* Feed Cronológico (Somente Logado) */
@@ -220,660 +316,4 @@
 <body class="guest-mode">
 
 <header>
-  <a class="brand-bar" href="index.html">
-    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
-    <div class="brand-text">
-      <h1>MIRANTE AMAY</h1>
-      <span>Refúgio • Serra João do Vale • RN</span>
-    </div>
-  </a>
-
-  <nav class="header-nav auth-only">
-    <a class="header-link active" href="index.html">Início</a>
-    <a class="header-link" href="obras.html">Obras</a>
-    <a class="header-link" href="pomar.html">Pomar</a>
-    <a class="header-link" href="agua.html">Água</a>
-    <a class="header-link" href="equipe.html">Equipe</a>
-    <a class="header-link" href="imoveis.html">Imóveis</a>
-    <a class="header-link" href="frota.html">Frota</a>
-    <a class="header-link" href="saude.html">Saúde</a>
-    <a class="header-link" href="financeiro.html">Financeiro</a>
-  </nav>
-
-  <div class="header-actions">
-    <span id="session-badge" class="user-pill hidden"></span>
-
-    <div class="admin-dropdown auth-only admin-only">
-      <button type="button" class="btn-top" onclick="toggleAdminMenu(event)">⚙️ Gestão ▾</button>
-      <div id="admin-dropdown-menu" class="admin-dropdown-menu hidden">
-        <a href="cadastros.html">⚙️ Cadastros Base</a>
-        <a href="cadastros.html#tab-identidade">🖼️ Fotos do Carrossel</a>
-        <button type="button" onclick="exportBackup()">⬇ Exportar Backup</button>
-        <button type="button" onclick="triggerGlobalRestore()">⬆ Restaurar Backup</button>
-      </div>
-    </div>
-
-    <!-- Único botão de Entrar da página -->
-    <button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button>
-    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
-  </div>
-</header>
-
-<section class="hero-full">
-  <div class="hero-slides" id="hero-slides"></div>
-  <div class="hero-overlay"></div>
-  <div class="hero-inner">
-    <div class="hero-logo-pill">
-      <img src="logo.png" alt="Mirante Amay • Refúgio • Serra João do Vale • RN">
-    </div>
-    <div><span class="hero-tag">Chã do Cajueiro • Serra João do Vale • RN</span></div>
-    <h2 class="hero-title">Silêncio, Horizonte &amp; Natureza na Serra</h2>
-    <p class="hero-lead">
-      Um refúgio reservado na borda da Serra João do Vale, onde o clima ameno, o verde nativo e a vista aberta convidam à pausa.
-    </p>
-    <div class="hero-actions">
-      <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
-    </div>
-  </div>
-</section>
-
-<div class="container">
-
-  <!-- 1. RESUMO OPERACIONAL (SOMENTE LOGADO) -->
-  <div class="auth-only" id="restricted-kpis">
-    <div class="kpi-grid" id="home-kpis"></div>
-  </div>
-
-  <!-- 2. CLIMA (PÚBLICO E LOGADO) + RADAR DE PENDÊNCIAS (SOMENTE LOGADO) -->
-  <div class="smart-radar-grid" id="clima-radar-wrapper">
-    <div class="weather-card" id="home-weather-widget">
-      <div>
-        <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; opacity:0.85;">🌦️ Clima &amp; Previsão • Serra João do Vale</span>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-          <div>
-            <strong id="wx-temp-now" style="font-size:1.85rem; line-height:1.1;">--°C</strong>
-            <div id="wx-desc-now" style="font-size:0.82rem; opacity:0.9;">Carregando estação meteorológica...</div>
-          </div>
-          <div style="text-align:right; font-size:0.78rem; opacity:0.9;">
-            <div id="wx-rain-prob">Chuva hoje: --%</div>
-            <div id="wx-wind-now">Vento: -- km/h</div>
-          </div>
-        </div>
-      </div>
-      <div class="weather-days" id="wx-days-grid"></div>
-    </div>
-
-    <div class="alerts-card auth-only">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong style="font-size:0.94rem; color:var(--primary);">🔔 Radar de Pendências</strong>
-        <button type="button" class="action-btn" style="color:var(--corten); padding:0; font-size:0.76rem;" onclick="abrirBuscaGlobal()">🔍 Buscar (Ctrl+K)</button>
-      </div>
-      <div id="home-smart-alerts"></div>
-      <div class="storage-meter" id="home-storage-meter"></div>
-    </div>
-  </div>
-
-  <!-- 3. BLOCOS INSTITUCIONAIS (SOMENTE SEM LOGIN) -->
-  <div class="about-strip guest-only">
-    <div class="about-box">
-      <h3>🌄 Mirante Natural</h3>
-      <p>Localizado na Chã do Cajueiro, na borda da Serra João do Vale, com vista aberta para os vales e clima serrano durante todo o ano.</p>
-    </div>
-    <div class="about-box">
-      <h3>🌿 Preservação &amp; Pomar</h3>
-      <p>Cultivo agroflorestal integrado à mata nativa, com pomar diversificado, captação de água da chuva e manejo sustentável.</p>
-    </div>
-    <div class="about-box">
-      <h3>📍 Localização &amp; Contato</h3>
-      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
-    </div>
-  </div>
-
-  <!-- 4. LINHA DO TEMPO VISUAL (SOMENTE LOGADO) -->
-  <section class="auth-only" id="galeria-serra" style="margin-top:24px;">
-    <div class="section-head">
-      <div>
-        <h2>Linha do Tempo • Mirante Amay</h2>
-        <p>Memória visual cronológica da evolução na Serra João do Vale</p>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.8rem;" onclick="abrirModalPostFoto()">+ Postar Fotos na Cronologia</button>
-      </div>
-    </div>
-
-    <div class="fb-timeline-bar">
-      <div class="fb-filter-chips" id="fb-year-filters"></div>
-      <span id="fb-total-counter" style="font-size:0.78rem; color:var(--muted); font-weight:600;"></span>
-    </div>
-
-    <div class="fb-feed-list" id="fb-timeline-feed"></div>
-  </section>
-
-  <footer class="site-footer">
-    <div>
-      <strong>Mirante Amay • Refúgio na Serra João do Vale • RN</strong>
-      <span>Chã do Cajueiro • Serra João do Vale • Rio Grande do Norte</span>
-    </div>
-    <div class="footer-links">
-      <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
-      <a href="mailto:contato@miranteamay.com.br">✉️ contato@miranteamay.com.br</a>
-    </div>
-  </footer>
-</div>
-
-<!-- Modal Visualizador de Fotos com Navegação -->
-<div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:960px; padding:14px;">
-    <div class="card-header" style="margin-bottom:10px;">
-      <div>
-        <h2 id="modal-foto-titulo">Registro Fotográfico</h2>
-        <small id="modal-foto-sub" style="color:var(--muted);"></small>
-      </div>
-      <button class="action-btn del-link" onclick="document.getElementById('modal-foto').classList.add('hidden')">Fechar ✕</button>
-    </div>
-    <img id="modal-foto-img" src="" alt="Mirante Amay" style="width:100%; max-height:74vh; object-fit:contain; background:#140e0a; border-radius:12px; display:block;">
-    <div class="modal-nav-row">
-      <button type="button" class="btn-top" onclick="navegarModalFoto(-1)">❮ Anterior</button>
-      <span id="modal-foto-pos" style="font-size:0.8rem; color:var(--muted); font-weight:600;">1 / 1</span>
-      <button type="button" class="btn-top" onclick="navegarModalFoto(1)">Próxima ❯</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal Adicionar Publicação / Fotos na Cronologia -->
-<div id="modal-post-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:560px;">
-    <div class="card-header">
-      <h2>📸 Nova Publicação na Linha do Tempo</h2>
-      <button class="action-btn del-link" onclick="document.getElementById('modal-post-foto').classList.add('hidden')">Fechar ✕</button>
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Data do Registro</label>
-      <input type="date" id="post-foto-data">
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Título / Marco</label>
-      <input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxorrada da cisterna">
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Etapa ou Área (opcional)</label>
-      <input type="text" id="post-foto-etapa" placeholder="Ex: Cisterna 54.000L, Pomar, Casa no Platô...">
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Relato / Legenda</label>
-      <textarea id="post-foto-desc" rows="3" placeholder="Descreva o que foi feito neste dia para lembrar no futuro..."></textarea>
-    </div>
-    <div style="margin-bottom:12px;">
-      <label>Selecionar Fotos (pode escolher várias de uma vez)</label>
-      <input type="file" id="post-foto-files" accept="image/*" multiple>
-      <small style="color:var(--muted); display:block; margin-top:4px;">As imagens são otimizadas automaticamente para não pesar no armazenamento local.</small>
-    </div>
-    <button type="button" class="btn-primary" id="btn-salvar-post-foto" onclick="salvarPostCronologia()">Publicar na Cronologia</button>
-  </div>
-</div>
-
-<!-- Modal Login -->
-<div id="modal-login" class="modal-backdrop hidden" onclick="if(event.target===this){pendingRedirectUrl=null;this.classList.add('hidden');}">
-  <div class="modal-card login-box">
-    <div class="card-header">
-      <h2>🔐 Acesso Restrito</h2>
-      <button class="action-btn del-link" onclick="pendingRedirectUrl=null;document.getElementById('modal-login').classList.add('hidden')">Fechar ✕</button>
-    </div>
-    <div style="text-align:center; margin-bottom:12px;">
-      <img class="login-logo-img" src="logo.png" alt="Mirante Amay" style="max-height:76px; background:var(--logo-bg); padding:8px 16px; border-radius:12px; border:1px solid var(--border);">
-    </div>
-    <div id="login-target-hint" class="hidden" style="background:var(--corten-soft); color:var(--corten); font-size:0.78rem; font-weight:600; padding:7px 10px; border-radius:8px; margin-bottom:10px; text-align:center;"></div>
-    <div style="margin-bottom:10px;">
-      <label>Usuário</label>
-      <input type="text" id="login-user-input" placeholder="Digite seu login" onkeydown="if(event.key==='Enter')autenticarUsuario()">
-    </div>
-    <div style="margin-bottom:12px;">
-      <label>Senha</label>
-      <input type="password" id="login-pass-input" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')autenticarUsuario()">
-    </div>
-    <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text); margin-bottom:10px; cursor:pointer;">
-      <input type="checkbox" id="login-keep-logged" checked style="width:auto; accent-color:var(--corten);">
-      <span>Manter conectado neste navegador (Cookie)</span>
-    </label>
-    <div id="login-erro-msg" style="color:var(--danger); font-size:0.8rem; font-weight:600; margin-bottom:8px;" class="hidden"></div>
-    <button class="btn-primary" onclick="autenticarUsuario()">Entrar</button>
-  </div>
-</div>
-
-<nav class="bottom-nav auth-only">
-  <a class="b-nav-item active" href="index.html">🏡<span>Início</span></a>
-  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
-  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
-  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
-  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
-  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
-  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
-  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
-  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
-</nav>
-
-<script src="app.js"></script>
-<script>
-  let heroIdx = 0;
-  let heroTimer = null;
-  let filtroAnoCronologia = 'TODOS';
-  let modalFotosLista = [];
-  let modalFotoAtualIdx = 0;
-
-  function toggleAdminMenu(e) {
-    e.stopPropagation();
-    const menu = document.getElementById('admin-dropdown-menu');
-    if (menu) menu.classList.toggle('hidden');
-  }
-  document.addEventListener('click', () => {
-    const menu = document.getElementById('admin-dropdown-menu');
-    if (menu) menu.classList.add('hidden');
-  });
-
-  function renderHeroSlides(db) {
-    const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
-    const heroEl = document.getElementById('hero-slides');
-    if (!heroEl) return;
-    heroEl.innerHTML = slides.map((s, i) => `
-      <div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.src}')"></div>
-    `).join('');
-    if (heroTimer) clearInterval(heroTimer);
-    if (slides.length > 1) {
-      heroTimer = setInterval(() => {
-        const els = document.querySelectorAll('.hero-slide');
-        if (!els.length) return;
-        heroIdx = (heroIdx + 1) % els.length;
-        els.forEach((el, i) => el.classList.toggle('active', i === heroIdx));
-      }, 6000);
-    }
-  }
-
-  function getAllTimelinePosts(db) {
-    const posts = [];
-    if (Array.isArray(db.cronologiaPosts)) {
-      db.cronologiaPosts.forEach(p => {
-        posts.push({
-          id: p.id,
-          origem: 'cronologia',
-          data: p.data || '2026-01-01',
-          titulo: p.titulo || 'Registro Mirante Amay',
-          etapa: p.etapa || 'Serra João do Vale',
-          desc: p.desc || '',
-          fotos: Array.isArray(p.fotos) ? p.fotos : (p.src ? [p.src] : [])
-        });
-      });
-    }
-    if (Array.isArray(db.galeriaEtapas) && db.galeriaEtapas.length) {
-      const grupos = {};
-      db.galeriaEtapas.forEach(f => {
-        const dt = f.data || '2026-01-01';
-        const et = f.etapa || 'Obras';
-        const key = `${dt}__${et}`;
-        if (!grupos[key]) {
-          grupos[key] = {
-            id: `etapa_${key}`,
-            origem: 'obras',
-            data: dt,
-            titulo: et,
-            etapa: 'Diário de Obra',
-            desc: f.legenda || f.descricao || '',
-            fotos: []
-          };
-        }
-        if (f.src || f.img) grupos[key].fotos.push(f.src || f.img);
-      });
-      Object.values(grupos).forEach(g => { if (g.fotos.length) posts.push(g); });
-    }
-    if (!posts.length) {
-      const base = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
-      base.forEach((s, idx) => {
-        posts.push({
-          id: `base_${idx}`,
-          origem: 'capa',
-          data: s.data || '2026-12-01',
-          titulo: s.titulo || 'Mirante Amay',
-          etapa: 'Horizonte & Natureza',
-          desc: s.subtitulo || '',
-          fotos: [s.src]
-        });
-      });
-    }
-    return posts.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-  }
-
-  function formatarDataBR(iso) {
-    if (!iso) return '';
-    const parts = iso.split('-');
-    if (parts.length !== 3) return iso;
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-
-  function renderFacebookTimeline(db) {
-    const allPosts = getAllTimelinePosts(db);
-    const anos = [...new Set(allPosts.map(p => (p.data || '').slice(0, 4)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
-
-    const filterEl = document.getElementById('fb-year-filters');
-    if (filterEl) {
-      const chips = ['TODOS', ...anos];
-      filterEl.innerHTML = chips.map(ano => `
-        <button type="button" class="fb-chip ${filtroAnoCronologia === ano ? 'active' : ''}" onclick="setFiltroAnoCronologia('${ano}')">
-          ${ano === 'TODOS' ? 'Todas as datas' : ano}
-        </button>
-      `).join('');
-    }
-
-    const filtrados = filtroAnoCronologia === 'TODOS'
-      ? allPosts
-      : allPosts.filter(p => (p.data || '').startsWith(filtroAnoCronologia));
-
-    const totalFotos = filtrados.reduce((acc, p) => acc + p.fotos.length, 0);
-    const counterEl = document.getElementById('fb-total-counter');
-    if (counterEl) counterEl.innerText = `${filtrados.length} marcos • ${totalFotos} fotos`;
-
-    const feedEl = document.getElementById('fb-timeline-feed');
-    if (!feedEl) return;
-
-    if (!filtrados.length) {
-      feedEl.innerHTML = `<div class="card" style="text-align:center; padding:24px; color:var(--muted);">Nenhum registro fotográfico encontrado para este filtro.</div>`;
-      return;
-    }
-
-    feedEl.innerHTML = filtrados.map(post => {
-      const qtd = post.fotos.length;
-      const gridClass = qtd === 1 ? 'count-1' : (qtd === 2 ? 'count-2' : (qtd === 3 ? 'count-3' : 'count-multi'));
-      const visiveis = post.fotos.slice(0, 4);
-      const extras = qtd - 4;
-      const canDelete = isLoggedIn() && post.origem === 'cronologia';
-
-      const fotosHtml = visiveis.map((src, fIdx) => {
-        const isLastWithMore = fIdx === 3 && extras > 0;
-        return `
-          <div class="fb-photo-cell" onclick="abrirGaleriaPost('${post.id}', ${fIdx})">
-            <img src="${src}" alt="${post.titulo}" loading="lazy">
-            ${isLastWithMore ? `<div class="fb-more-overlay">+${extras}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <article class="fb-post-card">
-          <div class="fb-post-head">
-            <div class="fb-post-author">
-              <div class="fb-post-avatar"><img src="icon-192.png" alt="Mirante Amay"></div>
-              <div class="fb-post-meta">
-                <strong>${post.titulo}</strong>
-                <span>📅 ${formatarDataBR(post.data)} • 📍 ${post.etapa}</span>
-              </div>
-            </div>
-            ${canDelete ? `<button type="button" class="action-btn del-link" onclick="excluirPostCronologia('${post.id}')">Excluir</button>` : ''}
-          </div>
-          ${post.desc ? `<div class="fb-post-body">${post.desc}</div>` : ''}
-          <div class="fb-photo-grid ${gridClass}">${fotosHtml}</div>
-          <div class="fb-post-footer">
-            <span>${qtd} ${qtd === 1 ? 'foto registrada' : 'fotos registradas'}</span>
-            <button type="button" class="action-btn" style="color:var(--corten); padding:0;" onclick="abrirGaleriaPost('${post.id}', 0)">Ver álbum completo →</button>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  function setFiltroAnoCronologia(ano) {
-    filtroAnoCronologia = ano;
-    renderFacebookTimeline(loadDB());
-  }
-
-  function abrirGaleriaPost(postId, startIdx) {
-    const db = loadDB();
-    const post = getAllTimelinePosts(db).find(p => p.id === postId);
-    if (!post || !post.fotos.length) return;
-    modalFotosLista = post.fotos.map(src => ({
-      src,
-      titulo: post.titulo,
-      sub: `${formatarDataBR(post.data)} • ${post.etapa}${post.desc ? ' — ' + post.desc : ''}`
-    }));
-    modalFotoAtualIdx = startIdx || 0;
-    atualizarModalFoto();
-    document.getElementById('modal-foto').classList.remove('hidden');
-  }
-
-  function atualizarModalFoto() {
-    const item = modalFotosLista[modalFotoAtualIdx];
-    if (!item) return;
-    document.getElementById('modal-foto-img').src = item.src;
-    document.getElementById('modal-foto-titulo').innerText = item.titulo;
-    document.getElementById('modal-foto-sub').innerText = item.sub || '';
-    document.getElementById('modal-foto-pos').innerText = `${modalFotoAtualIdx + 1} / ${modalFotosLista.length}`;
-  }
-
-  function navegarModalFoto(delta) {
-    if (!modalFotosLista.length) return;
-    modalFotoAtualIdx = (modalFotoAtualIdx + delta + modalFotosLista.length) % modalFotosLista.length;
-    atualizarModalFoto();
-  }
-
-  document.addEventListener('keydown', e => {
-    const modal = document.getElementById('modal-foto');
-    if (!modal || modal.classList.contains('hidden')) return;
-    if (e.key === 'ArrowRight') navegarModalFoto(1);
-    if (e.key === 'ArrowLeft') navegarModalFoto(-1);
-    if (e.key === 'Escape') modal.classList.add('hidden');
-  });
-
-  function abrirModalPostFoto() {
-    document.getElementById('post-foto-data').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('post-foto-titulo').value = '';
-    document.getElementById('post-foto-etapa').value = '';
-    document.getElementById('post-foto-desc').value = '';
-    document.getElementById('post-foto-files').value = '';
-    document.getElementById('modal-post-foto').classList.remove('hidden');
-  }
-
-  function comprimirImagemBase64(file, maxW = 1280, quality = 0.78) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = reject;
-        img.src = ev.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function salvarPostCronologia() {
-    const filesInput = document.getElementById('post-foto-files');
-    const files = Array.from(filesInput.files || []);
-    if (!files.length) {
-      alert('Selecione pelo menos uma foto para publicar na cronologia.');
-      return;
-    }
-    const btn = document.getElementById('btn-salvar-post-foto');
-    btn.disabled = true;
-    btn.innerText = 'Processando fotos...';
-
-    try {
-      const fotosBase64 = [];
-      for (const f of files) {
-        const b64 = await comprimirImagemBase64(f);
-        fotosBase64.push(b64);
-      }
-      const db = loadDB();
-      if (!Array.isArray(db.cronologiaPosts)) db.cronologiaPosts = [];
-      db.cronologiaPosts.unshift({
-        id: 'post_' + Date.now(),
-        data: document.getElementById('post-foto-data').value || new Date().toISOString().slice(0, 10),
-        titulo: document.getElementById('post-foto-titulo').value.trim() || 'Registro na Serra',
-        etapa: document.getElementById('post-foto-etapa').value.trim() || 'Mirante Amay',
-        desc: document.getElementById('post-foto-desc').value.trim(),
-        fotos: fotosBase64
-      });
-      saveDB(db);
-      document.getElementById('modal-post-foto').classList.add('hidden');
-      renderHomePage();
-    } catch (err) {
-      alert('Erro ao salvar fotos: ' + (err && err.message ? err.message : 'verifique o espaço local'));
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Publicar na Cronologia';
-    }
-  }
-
-  function excluirPostCronologia(postId) {
-    if (!confirm('Deseja excluir esta publicação da linha do tempo?')) return;
-    const db = loadDB();
-    db.cronologiaPosts = (db.cronologiaPosts || []).filter(p => p.id !== postId);
-    saveDB(db);
-    renderHomePage();
-  }
-
-  function calcularTotalAPagar(db) {
-    let totalAPagar = 0;
-    const somarPendente = (item, campo = 'valor') => {
-      const bruto = Number(item[campo]) || 0;
-      const desc = Number(item.desconto) || 0;
-      const liquido = Math.max(0, bruto - desc);
-      const status = String(item.status || '').toLowerCase();
-      if (status === 'a pagar' || status === 'pendente' || status === 'aberto' || item.pago === false) {
-        totalAPagar += liquido;
-      }
-    };
-    (db.compras || []).forEach(c => somarPendente(c, 'valor'));
-    (db.pagamentosTrab || []).forEach(p => somarPendente(p, 'valor'));
-    (db.agua || []).forEach(a => somarPendente(a, 'valor'));
-    (db.casa || []).forEach(c => somarPendente(c, 'valor'));
-    (db.abastecimentos || []).forEach(ab => somarPendente(ab, 'total'));
-    return totalAPagar;
-  }
-
-  function renderHomePage() {
-    const db = loadDB();
-    renderHeroSlides(db);
-    loadSerraWeather();
-
-    const climaWrapper = document.getElementById('clima-radar-wrapper');
-
-    if (!isLoggedIn()) {
-      if (climaWrapper) climaWrapper.style.gridTemplateColumns = '1fr';
-      return;
-    }
-
-    if (climaWrapper) climaWrapper.style.gridTemplateColumns = '';
-
-    const fin = getConsolidatedFinancials(db);
-    const aPagar = calcularTotalAPagar(db);
-    const avancoMedio = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
-    const totMudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
-    const totLitros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
-
-    document.getElementById('home-kpis').innerHTML = `
-      <a class="kpi-box kpi-link" href="obras.html">
-        <span>🏗️ Avanço da Obra</span>
-        <strong>${avancoMedio}%</strong>
-        <small>${db.etapas.length} etapas • ${db.rdo.length} RDOs →</small>
-      </a>
-      <a class="kpi-box kpi-link" href="pomar.html">
-        <span>🌱 Pomar</span>
-        <strong>${totMudas} mudas</strong>
-        <small>${db.plantas.length} talhões ativos →</small>
-      </a>
-      <a class="kpi-box kpi-link" href="agua.html">
-        <span>💧 Reserva de Água</span>
-        <strong>${totLitros.toLocaleString('pt-BR')} L</strong>
-        <small>Cisterna &amp; abastecimento →</small>
-      </a>
-      <a class="kpi-box kpi-link" href="financeiro.html">
-        <span>💰 Financeiro</span>
-        <strong>${fmtBRL(fin.saldo)}</strong>
-        <small>A pagar: ${fmtBRL(aPagar)} →</small>
-      </a>
-    `;
-
-    renderSmartRadar(db);
-    renderFacebookTimeline(db);
-  }
-
-  function weatherCodeLabel(code) {
-    if (code === 0) return ['☀️', 'Céu limpo'];
-    if (code <= 3) return ['⛅', 'Parcialmente nublado'];
-    if (code <= 48) return ['🌫️', 'Neblina serrana'];
-    if (code <= 67) return ['🌧️', 'Chuva'];
-    if (code <= 82) return ['🌦️', 'Pancadas de chuva'];
-    return ['⛈️', 'Trovoadas'];
-  }
-
-  async function loadSerraWeather() {
-    try {
-      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-5.9735&longitude=-36.9942&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=America%2FFortaleza&forecast_days=5';
-      const res = await fetch(url);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data || !data.current || !data.daily) return;
-
-      const [ico, lbl] = weatherCodeLabel(data.current.weather_code);
-      document.getElementById('wx-temp-now').innerText = `${ico} ${Math.round(data.current.temperature_2m)}°C`;
-      document.getElementById('wx-desc-now').innerText = `${lbl} • Platô Serra João do Vale`;
-      document.getElementById('wx-rain-prob').innerText = `Chuva hoje: ${data.daily.precipitation_probability_max[0] || 0}% (${(data.daily.precipitation_sum[0] || 0).toFixed(1)} mm)`;
-      document.getElementById('wx-wind-now').innerText = `Vento: ${Math.round(data.current.wind_speed_10m)} km/h`;
-
-      const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-      document.getElementById('wx-days-grid').innerHTML = data.daily.time.map((dtStr, i) => {
-        const d = new Date(dtStr + 'T12:00:00');
-        const labelDia = i === 0 ? 'Hoje' : diasSem[d.getDay()];
-        const [dIco] = weatherCodeLabel(data.daily.weather_code[i]);
-        const rainMm = data.daily.precipitation_sum[i] || 0;
-        return `
-          <div class="weather-day-pill">
-            <div style="font-weight:700;">${labelDia}</div>
-            <div style="font-size:1.05rem; margin:2px 0;">${dIco}</div>
-            <div>${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°</div>
-            <div style="opacity:0.85; font-size:0.68rem;">💧 ${rainMm.toFixed(0)}mm</div>
-          </div>
-        `;
-      }).join('');
-    } catch {
-      const desc = document.getElementById('wx-desc-now');
-      if (desc) desc.innerText = 'Modo offline (sem previsão online)';
-    }
-  }
-
-  function renderSmartRadar(db) {
-    const alerts = getSmartAlerts(db);
-    const el = document.getElementById('home-smart-alerts');
-    if (el) {
-      el.innerHTML = alerts.slice(0, 4).map(a => `
-        <div class="alert-row ${a.level}">
-          <span>${a.icon} ${a.text}</span>
-          <a href="${a.href}" style="color:var(--corten); font-weight:700; text-decoration:none; white-space:nowrap;">${a.action} →</a>
-        </div>
-      `).join('');
-    }
-    const st = getStorageUsageStats();
-    const stEl = document.getElementById('home-storage-meter');
-    if (stEl) {
-      const barColor = st.pctLocal >= 80 ? 'var(--danger)' : (st.pctLocal >= 55 ? 'var(--corten)' : 'var(--forest)');
-      stEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between;">
-          <span>📦 Base &amp; Fotos: <strong>${st.mb.toFixed(2)} MB</strong></span>
-          <span>${st.pctLocal}% do cache</span>
-        </div>
-        <div class="storage-bar"><div class="storage-fill" style="width:${st.pctLocal}%; background:${barColor};"></div></div>
-      `;
-    }
-  }
-
-  checkAuthSession(false, false);
-  renderHomePage();
-</script>
-</body>
-</html>
+  <a class="brand-bar
