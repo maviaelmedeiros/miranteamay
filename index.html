@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* Navegação única por dispositivo (evita repetição desktop + mobile) */
+    /* Navegação única por dispositivo */
     @media (min-width: 768px) {
       .bottom-nav { display: none !important; }
     }
@@ -85,8 +85,9 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.5s ease;
       pointer-events: none;
+      cursor: pointer;
     }
     .public-slide.active {
       opacity: 1;
@@ -103,38 +104,38 @@
       left: 0;
       right: 0;
       bottom: 0;
-      padding: 36px 22px 20px;
-      background: linear-gradient(to top, rgba(20, 14, 10, 0.88) 0%, rgba(20, 14, 10, 0.45) 65%, transparent 100%);
+      padding: 40px 22px 20px;
+      background: linear-gradient(to top, rgba(20, 14, 10, 0.9) 0%, rgba(20, 14, 10, 0.5) 65%, transparent 100%);
       color: #fff;
     }
     .public-slide-caption strong {
       display: block;
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       margin-bottom: 4px;
     }
     .public-slide-caption span {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       opacity: 0.92;
-      max-width: 720px;
-      line-height: 1.4;
+      max-width: 740px;
+      line-height: 1.45;
     }
     .carousel-arrow {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(20, 14, 10, 0.55);
+      background: rgba(20, 14, 10, 0.62);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      width: 40px;
-      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 1.05rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 5;
+      z-index: 6;
     }
     .carousel-arrow:hover { background: var(--corten); }
     .carousel-arrow.prev { left: 14px; }
@@ -145,7 +146,7 @@
       right: 18px;
       display: flex;
       gap: 6px;
-      z-index: 5;
+      z-index: 6;
     }
     .carousel-dot {
       width: 8px;
@@ -349,7 +350,6 @@
       </div>
     </div>
 
-    <!-- Único botão de Entrar da página -->
     <button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button>
     <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
   </div>
@@ -409,24 +409,8 @@
     </div>
   </div>
 
-  <!-- 3. CARROSSEL DE IMAGENS COM TÍTULO E DESCRIÇÃO (SOMENTE SEM LOGIN) -->
-  <section class="guest-only" id="public-carousel-section" style="margin-top:24px;">
-    <div class="section-head">
-      <div>
-        <h2>Horizonte &amp; Paisagens</h2>
-        <p>Vistas naturais da Serra João do Vale a partir do Mirante Amay</p>
-      </div>
-    </div>
-    <div class="public-carousel-wrap">
-      <div class="public-carousel-track" id="public-carousel-track"></div>
-      <button type="button" class="carousel-arrow prev" aria-label="Anterior" onclick="moverCarrosselPublico(-1)">❮</button>
-      <button type="button" class="carousel-arrow next" aria-label="Próxima" onclick="moverCarrosselPublico(1)">❯</button>
-      <div class="carousel-dots" id="public-carousel-dots"></div>
-    </div>
-  </section>
-
-  <!-- 4. BLOCOS INSTITUCIONAIS (SOMENTE SEM LOGIN) -->
-  <div class="about-strip guest-only">
+  <!-- 3. BLOCOS INSTITUCIONAIS (SOMENTE SEM LOGIN) -->
+  <div class="about-strip" id="public-about-strip">
     <div class="about-box">
       <h3>🌄 Mirante Natural</h3>
       <p>Localizado na Chã do Cajueiro, na borda da Serra João do Vale, com vista aberta para os vales e clima serrano durante todo o ano.</p>
@@ -440,6 +424,22 @@
       <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" onclick="registrarCliqueMaps()" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
     </div>
   </div>
+
+  <!-- 4. CARROSSEL DE IMAGENS COM TÍTULO E DESCRIÇÃO (SOMENTE SEM LOGIN) -->
+  <section id="public-carousel-section" style="margin-top:24px;">
+    <div class="section-head">
+      <div>
+        <h2>Horizonte &amp; Paisagens</h2>
+        <p>Clique na foto para ampliar ou use as setas para navegar</p>
+      </div>
+    </div>
+    <div class="public-carousel-wrap">
+      <div class="public-carousel-track" id="public-carousel-track"></div>
+      <button type="button" class="carousel-arrow prev" aria-label="Anterior" onclick="moverCarrosselPublico(-1)">❮</button>
+      <button type="button" class="carousel-arrow next" aria-label="Próxima" onclick="moverCarrosselPublico(1)">❯</button>
+      <div class="carousel-dots" id="public-carousel-dots"></div>
+    </div>
+  </section>
 
   <!-- 5. LINHA DO TEMPO VISUAL (SOMENTE LOGADO) -->
   <section class="auth-only" id="galeria-serra" style="margin-top:24px;">
@@ -602,7 +602,7 @@
     }
   }
 
-  /* Carrossel de imagens com título e descrição (visível na página inicial sem login) */
+  /* Carrossel de imagens com título, descrição e clique para ampliar */
   function renderPublicCarousel(db) {
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
     const track = document.getElementById('public-carousel-track');
@@ -613,7 +613,7 @@
       const titulo = s.titulo || s.title || 'Mirante Amay';
       const descricao = s.subtitulo || s.descricao || s.desc || '';
       return `
-        <div class="public-slide ${i === 0 ? 'active' : ''}">
+        <div class="public-slide ${i === 0 ? 'active' : ''}" onclick="abrirModalCarrosselPublico(${i})">
           <img src="${s.src}" alt="${titulo}" loading="${i === 0 ? 'eager' : 'lazy'}">
           <div class="public-slide-caption">
             <strong>${titulo}</strong>
@@ -632,6 +632,20 @@
     if (slides.length > 1) {
       publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
     }
+  }
+
+  function abrirModalCarrosselPublico(idx) {
+    const db = loadDB();
+    const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
+    if (!slides.length) return;
+    modalFotosLista = slides.map(s => ({
+      src: s.src,
+      titulo: s.titulo || s.title || 'Mirante Amay',
+      sub: s.subtitulo || s.descricao || s.desc || 'Serra João do Vale • RN'
+    }));
+    modalFotoAtualIdx = idx || 0;
+    atualizarModalFoto();
+    document.getElementById('modal-foto').classList.remove('hidden');
   }
 
   function atualizarSlidePublico() {
@@ -921,7 +935,6 @@
     return totalAPagar;
   }
 
-  /* Contagem discreta de visitas públicas e cliques no Google Maps */
   function registrarAcessoVisitante() {
     if (isLoggedIn()) return;
     if (sessionStorage.getItem('amay_visit_counted')) return;
@@ -951,19 +964,27 @@
 
   function renderHomePage() {
     const db = loadDB();
+    const logado = isLoggedIn();
+
     renderHeroSlides(db);
     loadSerraWeather();
 
     const climaWrapper = document.getElementById('clima-radar-wrapper');
+    const aboutStrip = document.getElementById('public-about-strip');
+    const publicCarousel = document.getElementById('public-carousel-section');
 
-    if (!isLoggedIn()) {
+    if (!logado) {
       if (climaWrapper) climaWrapper.style.gridTemplateColumns = '1fr';
+      if (aboutStrip) aboutStrip.style.display = '';
+      if (publicCarousel) publicCarousel.style.display = 'block';
       renderPublicCarousel(db);
       registrarAcessoVisitante();
       return;
     }
 
     if (climaWrapper) climaWrapper.style.gridTemplateColumns = '';
+    if (aboutStrip) aboutStrip.style.display = 'none';
+    if (publicCarousel) publicCarousel.style.display = 'none';
 
     const fin = getConsolidatedFinancials(db);
     const aPagar = calcularTotalAPagar(db);
