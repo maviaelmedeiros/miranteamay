@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mirante-amay-multipage-v36';
+const CACHE_NAME = 'mirante-amay-multipage-v40';
 const ASSETS = [
   '/',
   '/index.html',
   '/obras.html',
+  '/ideias.html',
   '/pomar.html',
   '/agua.html',
   '/equipe.html',
@@ -38,9 +39,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (url.pathname.startsWith('/api/')) {
-    return;
-  }
+  if (url.pathname.startsWith('/api/')) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
