@@ -32,7 +32,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       box-shadow: 0 10px 26px rgba(20, 14, 10, 0.18);
-      min-width: 185px;
+      min-width: 195px;
       padding: 6px;
       z-index: 120;
       display: flex;
@@ -65,7 +65,7 @@
       color: var(--corten);
     }
 
-    /* Carrossel de Imagens com Título e Descrição (Página Inicial sem Login) */
+    /* Carrossel de Imagens com Título e Descrição */
     .public-carousel-wrap {
       position: relative;
       border-radius: 18px;
@@ -77,6 +77,7 @@
     .public-carousel-track {
       position: relative;
       height: 460px;
+      cursor: zoom-in;
     }
     @media (max-width: 767px) {
       .public-carousel-track { height: 310px; }
@@ -87,7 +88,7 @@
       opacity: 0;
       transition: opacity 0.5s ease;
       pointer-events: none;
-      cursor: pointer;
+      cursor: zoom-in;
     }
     .public-slide.active {
       opacity: 1;
@@ -98,6 +99,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      cursor: zoom-in;
     }
     .public-slide-caption {
       position: absolute;
@@ -107,6 +109,7 @@
       padding: 40px 22px 20px;
       background: linear-gradient(to top, rgba(20, 14, 10, 0.9) 0%, rgba(20, 14, 10, 0.5) 65%, transparent 100%);
       color: #fff;
+      cursor: zoom-in;
     }
     .public-slide-caption strong {
       display: block;
@@ -119,6 +122,20 @@
       opacity: 0.92;
       max-width: 740px;
       line-height: 1.45;
+    }
+    .public-zoom-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(20, 14, 10, 0.62);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      z-index: 6;
+      pointer-events: none;
     }
     .carousel-arrow {
       position: absolute;
@@ -135,7 +152,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 6;
+      z-index: 7;
     }
     .carousel-arrow:hover { background: var(--corten); }
     .carousel-arrow.prev { left: 14px; }
@@ -146,7 +163,7 @@
       right: 18px;
       display: flex;
       gap: 6px;
-      z-index: 6;
+      z-index: 7;
     }
     .carousel-dot {
       width: 8px;
@@ -312,6 +329,42 @@
       transform: translateY(-2px);
       border-color: var(--corten);
     }
+
+    /* Opções do Modal de Configuração da Tela Inicial */
+    .cfg-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .cfg-toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg, #f7f3ee);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .cfg-toggle-item strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--primary);
+    }
+    .cfg-toggle-item small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .cfg-toggle-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--corten);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="guest-mode">
@@ -339,6 +392,9 @@
 
   <div class="header-actions">
     <span id="session-badge" class="user-pill hidden"></span>
+
+    <!-- Botão de Configurações da Tela Inicial (somente logado) -->
+    <button type="button" class="btn-top auth-only" onclick="abrirModalConfigHome()" title="Escolher blocos visíveis na tela inicial">🎛️ Configurar Tela</button>
 
     <div class="admin-dropdown auth-only admin-only">
       <button type="button" class="btn-top" onclick="toggleAdminMenu(event)">⚙️ Gestão ▾</button>
@@ -375,12 +431,12 @@
 
 <div class="container">
 
-  <!-- 1. RESUMO OPERACIONAL (SOMENTE LOGADO) -->
+  <!-- 1. RESUMO OPERACIONAL (KPIs) -->
   <div class="auth-only" id="restricted-kpis">
     <div class="kpi-grid" id="home-kpis"></div>
   </div>
 
-  <!-- 2. CLIMA (PÚBLICO E LOGADO) + RADAR DE PENDÊNCIAS (SOMENTE LOGADO) -->
+  <!-- 2. CLIMA + RADAR DE PENDÊNCIAS -->
   <div class="smart-radar-grid" id="clima-radar-wrapper">
     <div class="weather-card" id="home-weather-widget">
       <div>
@@ -399,7 +455,7 @@
       <div class="weather-days" id="wx-days-grid"></div>
     </div>
 
-    <div class="alerts-card auth-only">
+    <div class="alerts-card auth-only" id="home-radar-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong style="font-size:0.94rem; color:var(--primary);">🔔 Radar de Pendências</strong>
         <button type="button" class="action-btn" style="color:var(--corten); padding:0; font-size:0.76rem;" onclick="abrirBuscaGlobal()">🔍 Buscar (Ctrl+K)</button>
@@ -409,7 +465,18 @@
     </div>
   </div>
 
-  <!-- 3. BLOCOS INSTITUCIONAIS (SOMENTE SEM LOGIN) -->
+  <!-- 3. PORTAIS / MÓDULOS DE GESTÃO (CONFIGURÁVEL QUANDO LOGADO) -->
+  <section class="auth-only" id="home-portals-section" style="margin-top:24px;">
+    <div class="section-head">
+      <div>
+        <h2>Portais de Gestão</h2>
+        <p>Acesso direto aos módulos do Mirante Amay</p>
+      </div>
+    </div>
+    <div class="portal-grid" id="home-portal-grid"></div>
+  </section>
+
+  <!-- 4. BLOCOS INSTITUCIONAIS (SOMENTE SEM LOGIN) -->
   <div class="about-strip" id="public-about-strip">
     <div class="about-box">
       <h3>🌄 Mirante Natural</h3>
@@ -425,23 +492,24 @@
     </div>
   </div>
 
-  <!-- 4. CARROSSEL DE IMAGENS COM TÍTULO E DESCRIÇÃO (SOMENTE SEM LOGIN) -->
+  <!-- 5. CARROSSEL DE IMAGENS COM TÍTULO E DESCRIÇÃO -->
   <section id="public-carousel-section" style="margin-top:24px;">
     <div class="section-head">
       <div>
         <h2>Horizonte &amp; Paisagens</h2>
-        <p>Clique na foto para ampliar ou use as setas para navegar</p>
+        <p>Clique na imagem para abrir em tamanho completo ou use as setas para navegar</p>
       </div>
     </div>
     <div class="public-carousel-wrap">
-      <div class="public-carousel-track" id="public-carousel-track"></div>
-      <button type="button" class="carousel-arrow prev" aria-label="Anterior" onclick="moverCarrosselPublico(-1)">❮</button>
-      <button type="button" class="carousel-arrow next" aria-label="Próxima" onclick="moverCarrosselPublico(1)">❯</button>
-      <div class="carousel-dots" id="public-carousel-dots"></div>
+      <span class="public-zoom-badge">🔍 Clique para ampliar</span>
+      <div class="public-carousel-track" id="public-carousel-track" onclick="abrirModalCarrosselPublico(publicCarouselIdx)"></div>
+      <button type="button" class="carousel-arrow prev" aria-label="Anterior" onclick="event.stopPropagation(); moverCarrosselPublico(-1)">❮</button>
+      <button type="button" class="carousel-arrow next" aria-label="Próxima" onclick="event.stopPropagation(); moverCarrosselPublico(1)">❯</button>
+      <div class="carousel-dots" id="public-carousel-dots" onclick="event.stopPropagation()"></div>
     </div>
   </section>
 
-  <!-- 5. LINHA DO TEMPO VISUAL (SOMENTE LOGADO) -->
+  <!-- 6. LINHA DO TEMPO VISUAL (SOMENTE LOGADO) -->
   <section class="auth-only" id="galeria-serra" style="margin-top:24px;">
     <div class="section-head">
       <div>
@@ -473,20 +541,76 @@
   </footer>
 </div>
 
-<!-- Modal Visualizador de Fotos com Navegação -->
-<div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:960px; padding:14px;">
-    <div class="card-header" style="margin-bottom:10px;">
+<!-- Modal Configurações da Página Inicial -->
+<div id="modal-config-home" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:500px;">
+    <div class="card-header">
+      <h2>🎛️ Exibição da Página Inicial</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-config-home').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <p style="font-size:0.83rem; color:var(--muted); margin:0;">Escolha quais blocos devem ficar visíveis quando você estiver logado no portal:</p>
+    <div class="cfg-toggle-list">
+      <label class="cfg-toggle-item">
+        <div>
+          <strong>📊 Indicadores Rápidos (KPIs)</strong>
+          <small>Cards resumidos de Obra, Pomar, Água e Financeiro</small>
+        </div>
+        <input type="checkbox" id="cfg-show-kpis">
+      </label>
+      <label class="cfg-toggle-item">
+        <div>
+          <strong>🌦️ Clima &amp; Previsão da Serra</strong>
+          <small>Temperatura atual e previsão de chuva para 5 dias</small>
+        </div>
+        <input type="checkbox" id="cfg-show-clima">
+      </label>
+      <label class="cfg-toggle-item">
+        <div>
+          <strong>🔔 Radar de Pendências</strong>
+          <small>Alertas inteligentes e uso do cache local</small>
+        </div>
+        <input type="checkbox" id="cfg-show-radar">
+      </label>
+      <label class="cfg-toggle-item">
+        <div>
+          <strong>🗂️ Portais de Gestão</strong>
+          <small>Cards visuais para Obras, Pomar, Água, Equipe, Imóveis, Frota, Saúde e Finanças</small>
+        </div>
+        <input type="checkbox" id="cfg-show-portais">
+      </label>
+      <label class="cfg-toggle-item">
+        <div>
+          <strong>🖼️ Carrossel de Paisagens</strong>
+          <small>Galeria panorâmica com título e descrição</small>
+        </div>
+        <input type="checkbox" id="cfg-show-carrossel">
+      </label>
+      <label class="cfg-toggle-item">
+        <div>
+          <strong>📷 Linha do Tempo</strong>
+          <small>Feed cronológico com fotos e registros da obra</small>
+        </div>
+        <input type="checkbox" id="cfg-show-timeline">
+      </label>
+    </div>
+    <button type="button" class="btn-primary" onclick="salvarConfigHome()">Salvar Preferências</button>
+  </div>
+</div>
+
+<!-- Modal Visualizador de Fotos em Tela Completa com Navegação -->
+<div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModalFoto()">
+  <div class="modal-card" style="max-width:94vw; width:1120px; padding:16px;">
+    <div class="card-header" style="margin-bottom:10px; gap:12px;">
       <div>
         <h2 id="modal-foto-titulo">Registro Fotográfico</h2>
-        <small id="modal-foto-sub" style="color:var(--muted);"></small>
+        <small id="modal-foto-sub" style="color:var(--muted); display:block; margin-top:2px;"></small>
       </div>
-      <button class="action-btn del-link" onclick="document.getElementById('modal-foto').classList.add('hidden')">Fechar ✕</button>
+      <button type="button" class="action-btn del-link" onclick="fecharModalFoto()">Fechar ✕</button>
     </div>
-    <img id="modal-foto-img" src="" alt="Mirante Amay" style="width:100%; max-height:74vh; object-fit:contain; background:#140e0a; border-radius:12px; display:block;">
+    <img id="modal-foto-img" src="" alt="Mirante Amay" style="width:100%; max-height:80vh; object-fit:contain; background:#140e0a; border-radius:12px; display:block;">
     <div class="modal-nav-row">
       <button type="button" class="btn-top" onclick="navegarModalFoto(-1)">❮ Anterior</button>
-      <span id="modal-foto-pos" style="font-size:0.8rem; color:var(--muted); font-weight:600;">1 / 1</span>
+      <span id="modal-foto-pos" style="font-size:0.82rem; color:var(--muted); font-weight:600;">1 / 1</span>
       <button type="button" class="btn-top" onclick="navegarModalFoto(1)">Próxima ❯</button>
     </div>
   </div>
@@ -574,6 +698,46 @@
   let modalFotosLista = [];
   let modalFotoAtualIdx = 0;
 
+  const DEFAULT_HOME_CONFIG = {
+    kpis: true,
+    clima: true,
+    radar: true,
+    portais: true,
+    carrossel: false,
+    timeline: true
+  };
+
+  function getHomeConfig(db) {
+    return Object.assign({}, DEFAULT_HOME_CONFIG, db.homeConfig || {});
+  }
+
+  function abrirModalConfigHome() {
+    const db = loadDB();
+    const cfg = getHomeConfig(db);
+    document.getElementById('cfg-show-kpis').checked = !!cfg.kpis;
+    document.getElementById('cfg-show-clima').checked = !!cfg.clima;
+    document.getElementById('cfg-show-radar').checked = !!cfg.radar;
+    document.getElementById('cfg-show-portais').checked = !!cfg.portais;
+    document.getElementById('cfg-show-carrossel').checked = !!cfg.carrossel;
+    document.getElementById('cfg-show-timeline').checked = !!cfg.timeline;
+    document.getElementById('modal-config-home').classList.remove('hidden');
+  }
+
+  function salvarConfigHome() {
+    const db = loadDB();
+    db.homeConfig = {
+      kpis: document.getElementById('cfg-show-kpis').checked,
+      clima: document.getElementById('cfg-show-clima').checked,
+      radar: document.getElementById('cfg-show-radar').checked,
+      portais: document.getElementById('cfg-show-portais').checked,
+      carrossel: document.getElementById('cfg-show-carrossel').checked,
+      timeline: document.getElementById('cfg-show-timeline').checked
+    };
+    saveDB(db);
+    document.getElementById('modal-config-home').classList.add('hidden');
+    renderHomePage();
+  }
+
   function toggleAdminMenu(e) {
     e.stopPropagation();
     const menu = document.getElementById('admin-dropdown-menu');
@@ -602,7 +766,13 @@
     }
   }
 
-  /* Carrossel de imagens com título, descrição e clique para ampliar */
+  function iniciarTimerCarrosselPublico(totalSlides) {
+    if (publicCarouselTimer) clearInterval(publicCarouselTimer);
+    if (totalSlides > 1) {
+      publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
+    }
+  }
+
   function renderPublicCarousel(db) {
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
     const track = document.getElementById('public-carousel-track');
@@ -613,9 +783,9 @@
       const titulo = s.titulo || s.title || 'Mirante Amay';
       const descricao = s.subtitulo || s.descricao || s.desc || '';
       return `
-        <div class="public-slide ${i === 0 ? 'active' : ''}" onclick="abrirModalCarrosselPublico(${i})">
-          <img src="${s.src}" alt="${titulo}" loading="${i === 0 ? 'eager' : 'lazy'}">
-          <div class="public-slide-caption">
+        <div class="public-slide ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); abrirModalCarrosselPublico(${i})">
+          <img src="${s.src}" alt="${titulo}" loading="${i === 0 ? 'eager' : 'lazy'}" onclick="event.stopPropagation(); abrirModalCarrosselPublico(${i})">
+          <div class="public-slide-caption" onclick="event.stopPropagation(); abrirModalCarrosselPublico(${i})">
             <strong>${titulo}</strong>
             ${descricao ? `<span>${descricao}</span>` : ''}
           </div>
@@ -628,24 +798,29 @@
     `).join('');
 
     publicCarouselIdx = 0;
-    if (publicCarouselTimer) clearInterval(publicCarouselTimer);
-    if (slides.length > 1) {
-      publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
-    }
+    iniciarTimerCarrosselPublico(slides.length);
   }
 
   function abrirModalCarrosselPublico(idx) {
     const db = loadDB();
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
     if (!slides.length) return;
+    if (publicCarouselTimer) clearInterval(publicCarouselTimer);
     modalFotosLista = slides.map(s => ({
       src: s.src,
       titulo: s.titulo || s.title || 'Mirante Amay',
       sub: s.subtitulo || s.descricao || s.desc || 'Serra João do Vale • RN'
     }));
-    modalFotoAtualIdx = idx || 0;
+    modalFotoAtualIdx = typeof idx === 'number' ? idx : publicCarouselIdx;
     atualizarModalFoto();
     document.getElementById('modal-foto').classList.remove('hidden');
+  }
+
+  function fecharModalFoto() {
+    document.getElementById('modal-foto').classList.add('hidden');
+    const db = loadDB();
+    const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
+    iniciarTimerCarrosselPublico(slides.length);
   }
 
   function atualizarSlidePublico() {
@@ -665,6 +840,46 @@
   function irParaSlidePublico(idx) {
     publicCarouselIdx = idx;
     atualizarSlidePublico();
+  }
+
+  function getPortalMetrics(db, target) {
+    if (target === 'obra') return [`${db.rdo.length} RDOs`, fmtBRL(db.compras.reduce((a, b) => a + b.valor, 0))];
+    if (target === 'pomar') {
+      const mudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
+      const custo = db.plantas.reduce((a, p) => a + (p.historico || []).reduce((s, h) => s + (h.custo || 0), 0), 0);
+      return [`${mudas} mudas`, fmtBRL(custo)];
+    }
+    if (target === 'agua') {
+      const litros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
+      return [`${litros.toLocaleString('pt-BR')} L`, fmtBRL(db.agua.reduce((a, b) => a + b.valor, 0))];
+    }
+    if (target === 'equipe') return [`${db.trabalhadores.length} pessoas`, fmtBRL(db.pagamentosTrab.reduce((a, b) => a + b.valor, 0))];
+    if (target === 'imoveis') return [`${db.casa.length} lançamentos`, fmtBRL(db.casa.reduce((a, b) => a + b.valor, 0))];
+    if (target === 'veiculos') return [`${db.carros.length} veículos`, fmtBRL(db.abastecimentos.reduce((a, b) => a + b.total, 0))];
+    if (target === 'saude') return [`${db.saudeRegistros.length} registros`, `${db.familia.length} pessoas`];
+    if (target === 'financas') return ['Saldo Líquido', fmtBRL(getConsolidatedFinancials(db).saldo)];
+    return ['Tabelas Base', 'Abrir →'];
+  }
+
+  function renderPortalCards(db) {
+    const gridEl = document.getElementById('home-portal-grid');
+    if (!gridEl) return;
+    const groupsToRender = (db.portalGroups || []).filter(g => g.target !== 'cadastros' || isAdmin());
+    gridEl.innerHTML = groupsToRender.map(g => {
+      const href = PAGE_ROUTES[g.target] || 'index.html';
+      const [mLeft, mRight] = getPortalMetrics(db, g.target);
+      return `
+        <a class="portal-card" href="${href}">
+          <div class="portal-thumb" style="background-image:url('${g.img}')">
+            <div class="portal-badge">${g.icon || ''} ${g.titulo}</div>
+          </div>
+          <div class="portal-content">
+            <p>${g.desc}</p>
+            <div class="portal-metric"><span>${mLeft}</span><span>${mRight}</span></div>
+          </div>
+        </a>
+      `;
+    }).join('');
   }
 
   function getAllTimelinePosts(db) {
@@ -836,7 +1051,7 @@
     if (!modal || modal.classList.contains('hidden')) return;
     if (e.key === 'ArrowRight') navegarModalFoto(1);
     if (e.key === 'ArrowLeft') navegarModalFoto(-1);
-    if (e.key === 'Escape') modal.classList.add('hidden');
+    if (e.key === 'Escape') fecharModalFoto();
   });
 
   function abrirModalPostFoto() {
@@ -970,11 +1185,20 @@
     loadSerraWeather();
 
     const climaWrapper = document.getElementById('clima-radar-wrapper');
+    const weatherCard = document.getElementById('home-weather-widget');
+    const radarCard = document.getElementById('home-radar-card');
     const aboutStrip = document.getElementById('public-about-strip');
     const publicCarousel = document.getElementById('public-carousel-section');
+    const restrictedKpis = document.getElementById('restricted-kpis');
+    const portalsSection = document.getElementById('home-portals-section');
+    const timelineSection = document.getElementById('galeria-serra');
 
     if (!logado) {
-      if (climaWrapper) climaWrapper.style.gridTemplateColumns = '1fr';
+      if (climaWrapper) {
+        climaWrapper.style.display = '';
+        climaWrapper.style.gridTemplateColumns = '1fr';
+      }
+      if (weatherCard) weatherCard.style.display = '';
       if (aboutStrip) aboutStrip.style.display = '';
       if (publicCarousel) publicCarousel.style.display = 'block';
       renderPublicCarousel(db);
@@ -982,41 +1206,64 @@
       return;
     }
 
-    if (climaWrapper) climaWrapper.style.gridTemplateColumns = '';
+    // Modo logado: aplica preferências escolhidas em "Configurar Tela"
+    const cfg = getHomeConfig(db);
+
     if (aboutStrip) aboutStrip.style.display = 'none';
-    if (publicCarousel) publicCarousel.style.display = 'none';
+    if (restrictedKpis) restrictedKpis.style.display = cfg.kpis ? '' : 'none';
+    if (portalsSection) portalsSection.style.display = cfg.portais ? '' : 'none';
+    if (timelineSection) timelineSection.style.display = cfg.timeline ? '' : 'none';
 
-    const fin = getConsolidatedFinancials(db);
-    const aPagar = calcularTotalAPagar(db);
-    const avancoMedio = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
-    const totMudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
-    const totLitros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
+    if (publicCarousel) {
+      publicCarousel.style.display = cfg.carrossel ? 'block' : 'none';
+      if (cfg.carrossel) renderPublicCarousel(db);
+    }
 
-    document.getElementById('home-kpis').innerHTML = `
-      <a class="kpi-box kpi-link" href="obras.html">
-        <span>🏗️ Avanço da Obra</span>
-        <strong>${avancoMedio}%</strong>
-        <small>${db.etapas.length} etapas • ${db.rdo.length} RDOs →</small>
-      </a>
-      <a class="kpi-box kpi-link" href="pomar.html">
-        <span>🌱 Pomar</span>
-        <strong>${totMudas} mudas</strong>
-        <small>${db.plantas.length} talhões ativos →</small>
-      </a>
-      <a class="kpi-box kpi-link" href="agua.html">
-        <span>💧 Reserva de Água</span>
-        <strong>${totLitros.toLocaleString('pt-BR')} L</strong>
-        <small>Cisterna &amp; abastecimento →</small>
-      </a>
-      <a class="kpi-box kpi-link" href="financeiro.html">
-        <span>💰 Financeiro</span>
-        <strong>${fmtBRL(fin.saldo)}</strong>
-        <small>A pagar: ${fmtBRL(aPagar)} →</small>
-      </a>
-    `;
+    if (climaWrapper) {
+      if (!cfg.clima && !cfg.radar) {
+        climaWrapper.style.display = 'none';
+      } else {
+        climaWrapper.style.display = '';
+        climaWrapper.style.gridTemplateColumns = (cfg.clima && cfg.radar) ? '' : '1fr';
+      }
+    }
+    if (weatherCard) weatherCard.style.display = cfg.clima ? '' : 'none';
+    if (radarCard) radarCard.style.display = cfg.radar ? '' : 'none';
 
-    renderSmartRadar(db);
-    renderFacebookTimeline(db);
+    if (cfg.kpis) {
+      const fin = getConsolidatedFinancials(db);
+      const aPagar = calcularTotalAPagar(db);
+      const avancoMedio = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
+      const totMudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
+      const totLitros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
+
+      document.getElementById('home-kpis').innerHTML = `
+        <a class="kpi-box kpi-link" href="obras.html">
+          <span>🏗️ Avanço da Obra</span>
+          <strong>${avancoMedio}%</strong>
+          <small>${db.etapas.length} etapas • ${db.rdo.length} RDOs →</small>
+        </a>
+        <a class="kpi-box kpi-link" href="pomar.html">
+          <span>🌱 Pomar</span>
+          <strong>${totMudas} mudas</strong>
+          <small>${db.plantas.length} talhões ativos →</small>
+        </a>
+        <a class="kpi-box kpi-link" href="agua.html">
+          <span>💧 Reserva de Água</span>
+          <strong>${totLitros.toLocaleString('pt-BR')} L</strong>
+          <small>Cisterna &amp; abastecimento →</small>
+        </a>
+        <a class="kpi-box kpi-link" href="financeiro.html">
+          <span>💰 Financeiro</span>
+          <strong>${fmtBRL(fin.saldo)}</strong>
+          <small>A pagar: ${fmtBRL(aPagar)} →</small>
+        </a>
+      `;
+    }
+
+    if (cfg.radar) renderSmartRadar(db);
+    if (cfg.portais) renderPortalCards(db);
+    if (cfg.timeline) renderFacebookTimeline(db);
   }
 
   function weatherCodeLabel(code) {
