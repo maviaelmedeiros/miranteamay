@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ideias &amp; Referências • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ideias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; }
+    .ideia-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow);
+    }
+    .ideia-media { position: relative; background: #140e0a; height: 210px; overflow: hidden; }
+    .ideia-media img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .ideia-media iframe { width: 100%; height: 100%; border: 0; }
+    .ideia-tag {
+      position: absolute; top: 10px; left: 10px; background: rgba(20, 14, 10, 0.8);
+      color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .ideia-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .ideia-body h3 { margin: 0; font-size: 1rem; color: var(--primary); }
+    .ideia-body p { margin: 0; font-size: 0.84rem; color: var(--text); flex: 1; }
+    .ideia-footer {
+      padding: 10px 16px; border-top: 1px solid var(--border); display: flex;
+      justify-content: space-between; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body class="guest-mode">
+
+<header></header>
+
+<div class="container">
+  <div class="page-top-bar">
+    <div>
+      <h2>💡 Banco de Ideias &amp; Referências</h2>
+      <p>Inspirações visuais, vídeos e links de referência para o projeto e acabamento</p>
+    </div>
+    <button type="button" class="btn-new-toggle perm-create" onclick="abrirModalIdeia()">+ Nova Ideia</button>
+  </div>
+
+  <div style="display:flex; gap:8px; flex-wrap:wrap;" id="ideias-filtros"></div>
+  <div class="ideias-grid" id="ideias-grid"></div>
+</div>
+
+<!-- Modal Nova / Editar Ideia -->
+<div id="modal-ideia" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:560px;">
+    <div class="card-header">
+      <h2 id="modal-ideia-titulo">💡 Salvar Ideia / Referência</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-ideia').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="ideia-id">
+    <div class="form-grid">
+      <div>
+        <label>Título da Ideia</label>
+        <input type="text" id="ideia-titulo" placeholder="Ex: Pergolado com telha sanduíche e madeira">
+      </div>
+      <div>
+        <label>Ambiente / Área</label>
+        <input type="text" id="ideia-categoria" list="lista-cat-ideias" placeholder="Ex: Casa no Platô">
+        <datalist id="lista-cat-ideias">
+          <option value="Casa no Platô">
+          <option value="Cozinha & Gourmet">
+          <option value="Banheiro & Hidráulica">
+          <option value="Cisterna & Água">
+          <option value="Pomar & Paisagismo">
+          <option value="Elétrica & Solar">
+        </datalist>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Descrição / O que aproveitar</label>
+      <textarea id="ideia-desc" rows="3" placeholder="Detalhes construtivos, medidas ou materiais..."></textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Link da Fonte (Site, Instagram, Pinterest, Produto)</label>
+      <input type="url" id="ideia-link" placeholder="https://...">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Link de Vídeo (YouTube, Reels - opcional)</label>
+      <input type="url" id="ideia-video" placeholder="https://www.youtube.com/watch?v=...">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Imagem de Referência (ou cole com Ctrl+V)</label>
+      <input type="file" id="ideia-file" accept="image/*">
+    </div>
+    <button type="button" class="btn-primary" onclick="salvarIdeia()">Salvar Ideia</button>
+  </div>
+</div>
+
+<!-- Modal Zoom Imagem -->
+<div id="modal-zoom-ideia" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:92vw; width:980px; padding:14px;">
+    <div class="card-header" style="margin-bottom:8px;">
+      <h2 id="zoom-ideia-titulo">Referência</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-zoom-ideia').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <img id="zoom-ideia-img" src="" style="width:100%; max-height:80vh; object-fit:contain; background:#140e0a; border-radius:12px; display:block;">
+  </div>
+</div>
+
+<nav class="bottom-nav auth-only"></nav>
+
+<script src="app.js"></script>
+<script>
+  let catIdeiaAtiva = 'TODAS';
+
+  function extrairYoutubeEmbed(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    return m ? `https://www.youtube.com/embed/${m[1]}` : null;
+  }
+
+  function renderIdeias() {
+    const db = loadDB();
+    const lista = Array.isArray(db.ideias) ? db.ideias : [];
+    const cats = ['TODAS', ...new Set(lista.map(i => i.categoria).filter(Boolean))];
+
+    document.getElementById('ideias-filtros').innerHTML = cats.map(c => `
+      <button type="button" class="sub-tab-btn ${catIdeiaAtiva === c ? 'active' : ''}" onclick="catIdeiaAtiva='${c}'; renderIdeias()">
+        ${c === 'TODAS' ? 'Todas as Áreas' : c}
+      </button>
+    `).join('');
+
+    const filtradas = catIdeiaAtiva === 'TODAS' ? lista : lista.filter(i => i.categoria === catIdeiaAtiva);
+    const grid = document.getElementById('ideias-grid');
+
+    if (!filtradas.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhuma ideia cadastrada nesta área ainda.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtradas.map(item => {
+      const ytEmbed = extrairYoutubeEmbed(item.video);
+      let mediaHtml = `<img src="${item.imagem || 'icon-512.png'}" alt="${item.titulo}" onclick="ampliarIdeia('${item.id}')">`;
+      if (ytEmbed && !item.imagem) mediaHtml = `<iframe src="${ytEmbed}" allowfullscreen loading="lazy"></iframe>`;
+      return `
+        <article class="ideia-card">
+          <div class="ideia-media">
+            <span class="ideia-tag">${item.categoria || 'Geral'}</span>
+            ${mediaHtml}
+          </div>
+          <div class="ideia-body">
+            <h3>${item.titulo}</h3>
+            <p>${item.desc || ''}</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; font-size:0.8rem; text-decoration:none;">🔗 Fonte Original →</a>` : ''}
+              ${item.video ? `<a href="${item.video}" target="_blank" rel="noopener" style="color:var(--water); font-weight:700; font-size:0.8rem; text-decoration:none;">▶️ Vídeo →</a>` : ''}
+            </div>
+          </div>
+          <div class="ideia-footer">
+            <span>${item.criadoPor ? `👤 ${item.criadoPor}` : (item.data || '')}</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="action-btn edit-link" onclick="abrirModalIdeia('${item.id}')">✏️ Editar</button>
+              <button type="button" class="action-btn del-link" onclick="excluirIdeia('${item.id}')">✕</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function ampliarIdeia(id) {
+    const item = (loadDB().ideias || []).find(i => i.id === id);
+    if (!item || !item.imagem) return;
+    document.getElementById('zoom-ideia-titulo').innerText = item.titulo;
+    document.getElementById('zoom-ideia-img').src = item.imagem;
+    document.getElementById('modal-zoom-ideia').classList.remove('hidden');
+  }
+
+  function abrirModalIdeia(id = '') {
+    const item = (loadDB().ideias || []).find(i => i.id === id);
+    document.getElementById('ideia-id').value = item ? item.id : '';
+    document.getElementById('ideia-titulo').value = item ? item.titulo : '';
+    document.getElementById('ideia-categoria').value = item ? item.categoria : 'Casa no Platô';
+    document.getElementById('ideia-desc').value = item ? item.desc : '';
+    document.getElementById('ideia-link').value = item ? item.link : '';
+    document.getElementById('ideia-video').value = item ? item.video : '';
+    document.getElementById('ideia-file').value = '';
+    document.getElementById('modal-ideia').classList.remove('hidden');
+  }
+
+  async function salvarIdeia() {
+    const id = document.getElementById('ideia-id').value;
+    const titulo = document.getElementById('ideia-titulo').value.trim();
+    if (!titulo) return alert('Informe o título da ideia.');
+    const file = document.getElementById('ideia-file').files[0];
+    const novaImg = file ? await compressImageFile(file, 1080, 0.8) : '';
+
+    const db = loadDB();
+    const existente = (db.ideias || []).find(i => i.id === id);
+    const registro = {
+      id: id || 'ideia_' + Date.now(),
+      data: existente ? existente.data : new Date().toLocaleDateString('pt-BR'),
+      titulo,
+      categoria: document.getElementById('ideia-categoria').value.trim() || 'Geral',
+      desc: document.getElementById('ideia-desc').value.trim(),
+      link: document.getElementById('ideia-link').value.trim(),
+      video: document.getElementById('ideia-video').value.trim(),
+      imagem: novaImg || (existente ? existente.imagem : '')
+    };
+    if (existente) Object.assign(existente, registro);
+    else db.ideias.unshift(registro);
+
+    if (saveDB(db)) {
+      document.getElementById('modal-ideia').classList.add('hidden');
+      renderIdeias();
+    }
+  }
+
+  function excluirIdeia(id) {
+    if (!confirm('Remover esta ideia?')) return;
+    const db = loadDB();
+    db.ideias = (db.ideias || []).filter(i => i.id !== id);
+    if (saveDB(db)) renderIdeias();
+  }
+
+  if (checkAuthSession(true, false)) { renderIdeias(); }
+</script>
+</body>
+</html>
