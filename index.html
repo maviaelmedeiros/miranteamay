@@ -11,405 +11,92 @@
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* Navegação única por dispositivo */
-    @media (min-width: 768px) {
-      .bottom-nav { display: none !important; }
-    }
-    @media (max-width: 767px) {
-      .header-nav { display: none !important; }
-    }
-
-    /* Dropdown discreto no topo para Cadastros / Backup / Restaurar */
-    .admin-dropdown {
-      position: relative;
-      display: inline-block;
-    }
-    .admin-dropdown-menu {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 6px);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 10px 26px rgba(20, 14, 10, 0.18);
-      min-width: 195px;
-      padding: 6px;
-      z-index: 120;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .admin-dropdown-menu.hidden {
-      display: none !important;
-    }
-    .admin-dropdown-menu a,
-    .admin-dropdown-menu button {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      color: var(--primary);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .admin-dropdown-menu a:hover,
-    .admin-dropdown-menu button:hover {
-      background: var(--corten-soft, rgba(184, 93, 56, 0.12));
-      color: var(--corten);
-    }
-
-    /* Carrossel de Imagens com Título e Descrição */
+    /* Carrossel de Paisagens (Vitrine Pública e Opcional Logado) */
     .public-carousel-wrap {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #140e0a;
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(34, 24, 18, 0.08);
+      position: relative; border-radius: 18px; overflow: hidden;
+      background: #140e0a; border: 1px solid var(--border); box-shadow: var(--shadow);
     }
-    .public-carousel-track {
-      position: relative;
-      height: 460px;
-      cursor: zoom-in;
-    }
-    @media (max-width: 767px) {
-      .public-carousel-track { height: 310px; }
-    }
+    .public-carousel-track { position: relative; height: 460px; cursor: zoom-in; }
+    @media (max-width: 767px) { .public-carousel-track { height: 300px; } }
     .public-slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      pointer-events: none;
-      cursor: zoom-in;
+      position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease;
+      pointer-events: none; cursor: zoom-in;
     }
-    .public-slide.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .public-slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      cursor: zoom-in;
-    }
+    .public-slide.active { opacity: 1; pointer-events: auto; }
+    .public-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .public-slide-caption {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 40px 22px 20px;
-      background: linear-gradient(to top, rgba(20, 14, 10, 0.9) 0%, rgba(20, 14, 10, 0.5) 65%, transparent 100%);
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 38px 22px 18px;
+      background: linear-gradient(to top, rgba(20, 14, 10, 0.9) 0%, rgba(20, 14, 10, 0.45) 65%, transparent 100%);
       color: #fff;
-      cursor: zoom-in;
     }
-    .public-slide-caption strong {
-      display: block;
-      font-size: 1.15rem;
-      margin-bottom: 4px;
-    }
-    .public-slide-caption span {
-      display: block;
-      font-size: 0.88rem;
-      opacity: 0.92;
-      max-width: 740px;
-      line-height: 1.45;
-    }
+    .public-slide-caption strong { display: block; font-size: 1.12rem; margin-bottom: 4px; }
+    .public-slide-caption span { display: block; font-size: 0.87rem; opacity: 0.92; max-width: 740px; }
     .public-zoom-badge {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      background: rgba(20, 14, 10, 0.62);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      z-index: 6;
-      pointer-events: none;
+      position: absolute; top: 14px; right: 14px; background: rgba(20, 14, 10, 0.65);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 5px 11px;
+      border-radius: 999px; font-size: 0.74rem; font-weight: 600; z-index: 6; pointer-events: none;
     }
     .carousel-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(20, 14, 10, 0.62);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 7;
+      position: absolute; top: 50%; transform: translateY(-50%); background: rgba(20, 14, 10, 0.62);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); width: 42px; height: 42px;
+      border-radius: 50%; cursor: pointer; font-size: 1.05rem; display: flex;
+      align-items: center; justify-content: center; z-index: 7;
     }
     .carousel-arrow:hover { background: var(--corten); }
     .carousel-arrow.prev { left: 14px; }
     .carousel-arrow.next { right: 14px; }
-    .carousel-dots {
-      position: absolute;
-      bottom: 16px;
-      right: 18px;
-      display: flex;
-      gap: 6px;
-      z-index: 7;
-    }
-    .carousel-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.45);
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
-    .carousel-dot.active {
-      width: 22px;
-      background: #fff;
-    }
+    .carousel-dots { position: absolute; bottom: 16px; right: 18px; display: flex; gap: 6px; z-index: 7; }
+    .carousel-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.45); border: none; padding: 0; cursor: pointer; }
+    .carousel-dot.active { width: 22px; background: #fff; }
 
-    /* Feed Cronológico (Somente Logado) */
-    .fb-timeline-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .fb-filter-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    /* Feed Cronológico */
+    .fb-timeline-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .fb-filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .fb-chip {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .fb-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .fb-feed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-    .fb-post-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 4px 14px rgba(34, 24, 18, 0.05);
-    }
-    .fb-post-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px 10px;
-      gap: 10px;
-    }
-    .fb-post-author {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .fb-post-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .fb-post-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .fb-post-meta strong {
-      display: block;
-      font-size: 0.92rem;
-      color: var(--primary);
-      line-height: 1.2;
-    }
-    .fb-post-meta span {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .fb-post-body {
-      padding: 0 16px 12px;
-      font-size: 0.88rem;
-      color: var(--text);
-      line-height: 1.45;
-    }
-    .fb-photo-grid {
-      display: grid;
-      gap: 3px;
-      background: #1a120d;
-    }
+    .fb-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .fb-feed-list { display: flex; flex-direction: column; gap: 18px; max-width: 820px; margin: 0 auto; }
+    .fb-post-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+    .fb-post-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; gap: 10px; }
+    .fb-post-author { display: flex; align-items: center; gap: 10px; }
+    .fb-post-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); overflow: hidden; flex-shrink: 0; }
+    .fb-post-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .fb-post-meta strong { display: block; font-size: 0.92rem; color: var(--primary); line-height: 1.2; }
+    .fb-post-meta span { font-size: 0.74rem; color: var(--muted); }
+    .fb-post-body { padding: 0 16px 12px; font-size: 0.88rem; color: var(--text); }
+    .fb-photo-grid { display: grid; gap: 3px; background: #1a120d; }
     .fb-photo-grid.count-1 { grid-template-columns: 1fr; }
     .fb-photo-grid.count-2 { grid-template-columns: 1fr 1fr; }
     .fb-photo-grid.count-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 180px 180px; }
     .fb-photo-grid.count-3 .fb-photo-cell:first-child { grid-row: span 2; height: 363px; }
     .fb-photo-grid.count-multi { grid-template-columns: repeat(2, 1fr); }
-    .fb-photo-cell {
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-      height: 280px;
-    }
+    .fb-photo-cell { position: relative; overflow: hidden; cursor: pointer; height: 280px; }
     .fb-photo-grid.count-1 .fb-photo-cell { height: auto; max-height: 520px; }
     .fb-photo-grid.count-3 .fb-photo-cell { height: 180px; }
-    .fb-photo-cell img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-    .fb-photo-cell:hover img { transform: scale(1.02); }
+    .fb-photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fb-more-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(20, 14, 10, 0.62);
-      color: #fff;
-      font-size: 1.5rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; inset: 0; background: rgba(20, 14, 10, 0.62); color: #fff;
+      font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
-    .fb-post-footer {
-      padding: 10px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .modal-nav-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .kpi-link {
-      text-decoration: none;
-      color: inherit;
-      display: block;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .kpi-link:hover {
-      transform: translateY(-2px);
-      border-color: var(--corten);
-    }
+    .fb-post-footer { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); }
 
-    /* Opções do Modal de Configuração da Tela Inicial */
-    .cfg-toggle-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 12px 0 16px;
-    }
+    /* Modal Configuração de Tela */
+    .cfg-section-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--corten); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .cfg-toggle-list { display: flex; flex-direction: column; gap: 8px; }
     .cfg-toggle-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      background: var(--bg, #f7f3ee);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
     }
-    .cfg-toggle-item strong {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--primary);
-    }
-    .cfg-toggle-item small {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .cfg-toggle-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--corten);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
+    .cfg-toggle-item strong { display: block; font-size: 0.85rem; color: var(--primary); }
+    .cfg-toggle-item small { display: block; font-size: 0.73rem; color: var(--muted); }
+    .cfg-toggle-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--corten); flex-shrink: 0; }
   </style>
 </head>
 <body class="guest-mode">
 
-<header>
-  <a class="brand-bar" href="index.html">
-    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
-    <div class="brand-text">
-      <h1>MIRANTE AMAY</h1>
-      <span>Refúgio • Serra João do Vale • RN</span>
-    </div>
-  </a>
-
-  <nav class="header-nav auth-only">
-    <a class="header-link active" href="index.html">Início</a>
-    <a class="header-link" href="obras.html">Obras</a>
-    <a class="header-link" href="pomar.html">Pomar</a>
-    <a class="header-link" href="agua.html">Água</a>
-    <a class="header-link" href="equipe.html">Equipe</a>
-    <a class="header-link" href="imoveis.html">Imóveis</a>
-    <a class="header-link" href="frota.html">Frota</a>
-    <a class="header-link" href="saude.html">Saúde</a>
-    <a class="header-link" href="financeiro.html">Financeiro</a>
-  </nav>
-
-  <div class="header-actions">
-    <span id="session-badge" class="user-pill hidden"></span>
-
-    <!-- Botão de Configurações da Tela Inicial (somente logado) -->
-    <button type="button" class="btn-top auth-only" onclick="abrirModalConfigHome()" title="Escolher blocos visíveis na tela inicial">🎛️ Configurar Tela</button>
-
-    <div class="admin-dropdown auth-only admin-only">
-      <button type="button" class="btn-top" onclick="toggleAdminMenu(event)">⚙️ Gestão ▾</button>
-      <div id="admin-dropdown-menu" class="admin-dropdown-menu hidden">
-        <a href="cadastros.html">⚙️ Cadastros Base</a>
-        <a href="cadastros.html#tab-identidade">🖼️ Fotos do Carrossel</a>
-        <button type="button" onclick="exportBackup()">⬇ Exportar Backup</button>
-        <button type="button" onclick="triggerGlobalRestore()">⬆ Restaurar Backup</button>
-      </div>
-    </div>
-
-    <button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button>
-    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
-  </div>
-</header>
+<header></header>
 
 <section class="hero-full">
   <div class="hero-slides" id="hero-slides"></div>
@@ -424,7 +111,7 @@
       Um refúgio reservado na borda da Serra João do Vale, onde o clima ameno, o verde nativo e a vista aberta convidam à pausa.
     </p>
     <div class="hero-actions">
-      <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" onclick="registrarCliqueMaps()">📍 Google Maps</a>
+      <a class="btn-hero-main" href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
     </div>
   </div>
 </section>
@@ -465,18 +152,18 @@
     </div>
   </div>
 
-  <!-- 3. PORTAIS / MÓDULOS DE GESTÃO (CONFIGURÁVEL QUANDO LOGADO) -->
+  <!-- 3. PORTAIS DE GESTÃO -->
   <section class="auth-only" id="home-portals-section" style="margin-top:24px;">
     <div class="section-head">
       <div>
         <h2>Portais de Gestão</h2>
-        <p>Acesso direto aos módulos do Mirante Amay</p>
+        <p>Acesso direto aos módulos autorizados para o seu perfil</p>
       </div>
     </div>
     <div class="portal-grid" id="home-portal-grid"></div>
   </section>
 
-  <!-- 4. BLOCOS INSTITUCIONAIS (SOMENTE SEM LOGIN) -->
+  <!-- 4. BLOCOS INSTITUCIONAIS (VITRINE PÚBLICA) -->
   <div class="about-strip" id="public-about-strip">
     <div class="about-box">
       <h3>🌄 Mirante Natural</h3>
@@ -488,11 +175,11 @@
     </div>
     <div class="about-box">
       <h3>📍 Localização &amp; Contato</h3>
-      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" onclick="registrarCliqueMaps()" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
+      <p>Acesse a rota no <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; text-decoration:none;">Google Maps</a> ou fale pelo e-mail <a href="mailto:contato@miranteamay.com.br" style="color:var(--corten); font-weight:700; text-decoration:none;">contato@miranteamay.com.br</a>.</p>
     </div>
   </div>
 
-  <!-- 5. CARROSSEL DE IMAGENS COM TÍTULO E DESCRIÇÃO -->
+  <!-- 5. CARROSSEL DE PAISAGENS -->
   <section id="public-carousel-section" style="margin-top:24px;">
     <div class="section-head">
       <div>
@@ -509,16 +196,14 @@
     </div>
   </section>
 
-  <!-- 6. LINHA DO TEMPO VISUAL (SOMENTE LOGADO) -->
+  <!-- 6. LINHA DO TEMPO CRONOLÓGICA -->
   <section class="auth-only" id="galeria-serra" style="margin-top:24px;">
     <div class="section-head">
       <div>
         <h2>Linha do Tempo • Mirante Amay</h2>
         <p>Memória visual cronológica da evolução na Serra João do Vale</p>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.8rem;" onclick="abrirModalPostFoto()">+ Postar Fotos na Cronologia</button>
-      </div>
+      <button type="button" class="btn-primary perm-create" style="width:auto; padding:8px 14px; font-size:0.8rem;" onclick="abrirModalPostFoto()">+ Postar Fotos na Cronologia</button>
     </div>
 
     <div class="fb-timeline-bar">
@@ -535,7 +220,7 @@
       <span>Chã do Cajueiro • Serra João do Vale • Rio Grande do Norte</span>
     </div>
     <div class="footer-links">
-      <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener" onclick="registrarCliqueMaps()">📍 Google Maps</a>
+      <a href="https://maps.app.goo.gl/qFYfShAm3Lx3kMvW6" target="_blank" rel="noopener">📍 Google Maps</a>
       <a href="mailto:contato@miranteamay.com.br">✉️ contato@miranteamay.com.br</a>
     </div>
   </footer>
@@ -543,61 +228,62 @@
 
 <!-- Modal Configurações da Página Inicial -->
 <div id="modal-config-home" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:500px;">
+  <div class="modal-card" style="max-width:520px;">
     <div class="card-header">
       <h2>🎛️ Exibição da Página Inicial</h2>
       <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-config-home').classList.add('hidden')">Fechar ✕</button>
     </div>
-    <p style="font-size:0.83rem; color:var(--muted); margin:0;">Escolha quais blocos devem ficar visíveis quando você estiver logado no portal:</p>
+    <p style="font-size:0.82rem; color:var(--muted); margin:0;">Defina o que aparece para visitantes (sem login) e para usuários logados:</p>
+
+    <div class="cfg-section-title">🌐 Modo Visitante (Sem Login)</div>
     <div class="cfg-toggle-list">
       <label class="cfg-toggle-item">
-        <div>
-          <strong>📊 Indicadores Rápidos (KPIs)</strong>
-          <small>Cards resumidos de Obra, Pomar, Água e Financeiro</small>
-        </div>
-        <input type="checkbox" id="cfg-show-kpis">
+        <div><strong>🌦️ Clima &amp; Previsão da Serra</strong><small>Temperatura atual e previsão de 5 dias</small></div>
+        <input type="checkbox" id="cfg-pub-clima">
       </label>
       <label class="cfg-toggle-item">
-        <div>
-          <strong>🌦️ Clima &amp; Previsão da Serra</strong>
-          <small>Temperatura atual e previsão de chuva para 5 dias</small>
-        </div>
-        <input type="checkbox" id="cfg-show-clima">
+        <div><strong>🏞️ Blocos Institucionais</strong><small>Mirante Natural, Preservação &amp; Pomar, Contato</small></div>
+        <input type="checkbox" id="cfg-pub-about">
       </label>
       <label class="cfg-toggle-item">
-        <div>
-          <strong>🔔 Radar de Pendências</strong>
-          <small>Alertas inteligentes e uso do cache local</small>
-        </div>
-        <input type="checkbox" id="cfg-show-radar">
-      </label>
-      <label class="cfg-toggle-item">
-        <div>
-          <strong>🗂️ Portais de Gestão</strong>
-          <small>Cards visuais para Obras, Pomar, Água, Equipe, Imóveis, Frota, Saúde e Finanças</small>
-        </div>
-        <input type="checkbox" id="cfg-show-portais">
-      </label>
-      <label class="cfg-toggle-item">
-        <div>
-          <strong>🖼️ Carrossel de Paisagens</strong>
-          <small>Galeria panorâmica com título e descrição</small>
-        </div>
-        <input type="checkbox" id="cfg-show-carrossel">
-      </label>
-      <label class="cfg-toggle-item">
-        <div>
-          <strong>📷 Linha do Tempo</strong>
-          <small>Feed cronológico com fotos e registros da obra</small>
-        </div>
-        <input type="checkbox" id="cfg-show-timeline">
+        <div><strong>🖼️ Carrossel de Paisagens</strong><small>Galeria panorâmica com título, descrição e zoom</small></div>
+        <input type="checkbox" id="cfg-pub-carrossel">
       </label>
     </div>
+
+    <div class="cfg-section-title">🔐 Modo Logado</div>
+    <div class="cfg-toggle-list" style="margin-bottom:16px;">
+      <label class="cfg-toggle-item">
+        <div><strong>📊 Indicadores Rápidos (KPIs)</strong><small>Cards resumidos de Obra, Pomar, Água e Financeiro</small></div>
+        <input type="checkbox" id="cfg-auth-kpis">
+      </label>
+      <label class="cfg-toggle-item">
+        <div><strong>🌦️ Clima &amp; Previsão da Serra</strong><small>Temperatura atual e previsão de chuva</small></div>
+        <input type="checkbox" id="cfg-auth-clima">
+      </label>
+      <label class="cfg-toggle-item">
+        <div><strong>🔔 Radar de Pendências</strong><small>Alertas inteligentes e uso do cache local</small></div>
+        <input type="checkbox" id="cfg-auth-radar">
+      </label>
+      <label class="cfg-toggle-item">
+        <div><strong>🗂️ Portais de Gestão</strong><small>Cards visuais dos módulos do sistema</small></div>
+        <input type="checkbox" id="cfg-auth-portais">
+      </label>
+      <label class="cfg-toggle-item">
+        <div><strong>🖼️ Carrossel de Paisagens</strong><small>Galeria panorâmica com título e descrição</small></div>
+        <input type="checkbox" id="cfg-auth-carrossel">
+      </label>
+      <label class="cfg-toggle-item">
+        <div><strong>📷 Linha do Tempo</strong><small>Feed cronológico com fotos e registros da obra</small></div>
+        <input type="checkbox" id="cfg-auth-timeline">
+      </label>
+    </div>
+
     <button type="button" class="btn-primary" onclick="salvarConfigHome()">Salvar Preferências</button>
   </div>
 </div>
 
-<!-- Modal Visualizador de Fotos em Tela Completa com Navegação -->
+<!-- Modal Visualizador de Fotos em Tela Completa -->
 <div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModalFoto()">
   <div class="modal-card" style="max-width:94vw; width:1120px; padding:16px;">
     <div class="card-header" style="margin-bottom:10px; gap:12px;">
@@ -608,42 +294,26 @@
       <button type="button" class="action-btn del-link" onclick="fecharModalFoto()">Fechar ✕</button>
     </div>
     <img id="modal-foto-img" src="" alt="Mirante Amay" style="width:100%; max-height:80vh; object-fit:contain; background:#140e0a; border-radius:12px; display:block;">
-    <div class="modal-nav-row">
-      <button type="button" class="btn-top" onclick="navegarModalFoto(-1)">❮ Anterior</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px;">
+      <button type="button" class="btn-top" style="background:var(--primary);" onclick="navegarModalFoto(-1)">❮ Anterior</button>
       <span id="modal-foto-pos" style="font-size:0.82rem; color:var(--muted); font-weight:600;">1 / 1</span>
-      <button type="button" class="btn-top" onclick="navegarModalFoto(1)">Próxima ❯</button>
+      <button type="button" class="btn-top" style="background:var(--primary);" onclick="navegarModalFoto(1)">Próxima ❯</button>
     </div>
   </div>
 </div>
 
-<!-- Modal Adicionar Publicação / Fotos na Cronologia -->
+<!-- Modal Postar Fotos na Cronologia -->
 <div id="modal-post-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card" style="max-width:560px;">
     <div class="card-header">
       <h2>📸 Nova Publicação na Linha do Tempo</h2>
       <button class="action-btn del-link" onclick="document.getElementById('modal-post-foto').classList.add('hidden')">Fechar ✕</button>
     </div>
-    <div style="margin-bottom:10px;">
-      <label>Data do Registro</label>
-      <input type="date" id="post-foto-data">
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Título / Marco</label>
-      <input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxorrada da cisterna">
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Etapa ou Área (opcional)</label>
-      <input type="text" id="post-foto-etapa" placeholder="Ex: Cisterna 54.000L, Pomar, Casa no Platô...">
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Relato / Legenda</label>
-      <textarea id="post-foto-desc" rows="3" placeholder="Descreva o que foi feito neste dia para lembrar no futuro..."></textarea>
-    </div>
-    <div style="margin-bottom:12px;">
-      <label>Selecionar Fotos (pode escolher várias de uma vez)</label>
-      <input type="file" id="post-foto-files" accept="image/*" multiple>
-      <small style="color:var(--muted); display:block; margin-top:4px;">As imagens são otimizadas automaticamente para não pesar no armazenamento local.</small>
-    </div>
+    <div style="margin-bottom:10px;"><label>Data do Registro</label><input type="date" id="post-foto-data"></div>
+    <div style="margin-bottom:10px;"><label>Título / Marco</label><input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxorrada da cisterna"></div>
+    <div style="margin-bottom:10px;"><label>Etapa ou Área</label><input type="text" id="post-foto-etapa" placeholder="Ex: Cisterna 54.000L, Pomar, Casa no Platô..."></div>
+    <div style="margin-bottom:10px;"><label>Relato / Legenda</label><textarea id="post-foto-desc" rows="3"></textarea></div>
+    <div style="margin-bottom:12px;"><label>Selecionar Fotos</label><input type="file" id="post-foto-files" accept="image/*" multiple></div>
     <button type="button" class="btn-primary" id="btn-salvar-post-foto" onclick="salvarPostCronologia()">Publicar na Cronologia</button>
   </div>
 </div>
@@ -658,15 +328,8 @@
     <div style="text-align:center; margin-bottom:12px;">
       <img class="login-logo-img" src="logo.png" alt="Mirante Amay" style="max-height:76px; background:var(--logo-bg); padding:8px 16px; border-radius:12px; border:1px solid var(--border);">
     </div>
-    <div id="login-target-hint" class="hidden" style="background:var(--corten-soft); color:var(--corten); font-size:0.78rem; font-weight:600; padding:7px 10px; border-radius:8px; margin-bottom:10px; text-align:center;"></div>
-    <div style="margin-bottom:10px;">
-      <label>Usuário</label>
-      <input type="text" id="login-user-input" placeholder="Digite seu login" onkeydown="if(event.key==='Enter')autenticarUsuario()">
-    </div>
-    <div style="margin-bottom:12px;">
-      <label>Senha</label>
-      <input type="password" id="login-pass-input" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')autenticarUsuario()">
-    </div>
+    <div style="margin-bottom:10px;"><label>Usuário</label><input type="text" id="login-user-input" placeholder="Digite seu login" onkeydown="if(event.key==='Enter')autenticarUsuario()"></div>
+    <div style="margin-bottom:12px;"><label>Senha</label><input type="password" id="login-pass-input" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')autenticarUsuario()"></div>
     <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text); margin-bottom:10px; cursor:pointer;">
       <input type="checkbox" id="login-keep-logged" checked style="width:auto; accent-color:var(--corten);">
       <span>Manter conectado neste navegador (Cookie)</span>
@@ -676,85 +339,81 @@
   </div>
 </div>
 
-<nav class="bottom-nav auth-only">
-  <a class="b-nav-item active" href="index.html">🏡<span>Início</span></a>
-  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
-  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
-  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
-  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
-  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
-  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
-  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
-  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
-</nav>
+<nav class="bottom-nav auth-only"></nav>
 
 <script src="app.js"></script>
 <script>
-  let heroIdx = 0;
-  let heroTimer = null;
-  let publicCarouselIdx = 0;
-  let publicCarouselTimer = null;
+  let heroIdx = 0, heroTimer = null;
+  let publicCarouselIdx = 0, publicCarouselTimer = null;
   let filtroAnoCronologia = 'TODOS';
-  let modalFotosLista = [];
-  let modalFotoAtualIdx = 0;
+  let modalFotosLista = [], modalFotoAtualIdx = 0;
 
   const DEFAULT_HOME_CONFIG = {
-    kpis: true,
-    clima: true,
-    radar: true,
-    portais: true,
-    carrossel: false,
-    timeline: true
+    public: { clima: true, about: true, carrossel: true },
+    auth: { kpis: true, clima: true, radar: true, portais: true, carrossel: false, timeline: true }
   };
 
   function getHomeConfig(db) {
-    return Object.assign({}, DEFAULT_HOME_CONFIG, db.homeConfig || {});
+    const saved = db.homeConfig || {};
+    return {
+      public: Object.assign({}, DEFAULT_HOME_CONFIG.public, saved.public || {}),
+      auth: Object.assign({}, DEFAULT_HOME_CONFIG.auth, saved.auth || {})
+    };
+  }
+
+  function injectConfigHomeButton() {
+    const slot = document.getElementById('extra-header-slot');
+    if (!slot || document.getElementById('btn-cfg-tela')) return;
+    const btn = document.createElement('button');
+    btn.id = 'btn-cfg-tela';
+    btn.type = 'button';
+    btn.className = 'btn-top auth-only admin-only';
+    btn.innerText = '🎛️ Configurar Tela';
+    btn.onclick = abrirModalConfigHome;
+    slot.appendChild(btn);
   }
 
   function abrirModalConfigHome() {
-    const db = loadDB();
-    const cfg = getHomeConfig(db);
-    document.getElementById('cfg-show-kpis').checked = !!cfg.kpis;
-    document.getElementById('cfg-show-clima').checked = !!cfg.clima;
-    document.getElementById('cfg-show-radar').checked = !!cfg.radar;
-    document.getElementById('cfg-show-portais').checked = !!cfg.portais;
-    document.getElementById('cfg-show-carrossel').checked = !!cfg.carrossel;
-    document.getElementById('cfg-show-timeline').checked = !!cfg.timeline;
+    const cfg = getHomeConfig(loadDB());
+    document.getElementById('cfg-pub-clima').checked = !!cfg.public.clima;
+    document.getElementById('cfg-pub-about').checked = !!cfg.public.about;
+    document.getElementById('cfg-pub-carrossel').checked = !!cfg.public.carrossel;
+    document.getElementById('cfg-auth-kpis').checked = !!cfg.auth.kpis;
+    document.getElementById('cfg-auth-clima').checked = !!cfg.auth.clima;
+    document.getElementById('cfg-auth-radar').checked = !!cfg.auth.radar;
+    document.getElementById('cfg-auth-portais').checked = !!cfg.auth.portais;
+    document.getElementById('cfg-auth-carrossel').checked = !!cfg.auth.carrossel;
+    document.getElementById('cfg-auth-timeline').checked = !!cfg.auth.timeline;
     document.getElementById('modal-config-home').classList.remove('hidden');
   }
 
   function salvarConfigHome() {
     const db = loadDB();
     db.homeConfig = {
-      kpis: document.getElementById('cfg-show-kpis').checked,
-      clima: document.getElementById('cfg-show-clima').checked,
-      radar: document.getElementById('cfg-show-radar').checked,
-      portais: document.getElementById('cfg-show-portais').checked,
-      carrossel: document.getElementById('cfg-show-carrossel').checked,
-      timeline: document.getElementById('cfg-show-timeline').checked
+      public: {
+        clima: document.getElementById('cfg-pub-clima').checked,
+        about: document.getElementById('cfg-pub-about').checked,
+        carrossel: document.getElementById('cfg-pub-carrossel').checked
+      },
+      auth: {
+        kpis: document.getElementById('cfg-auth-kpis').checked,
+        clima: document.getElementById('cfg-auth-clima').checked,
+        radar: document.getElementById('cfg-auth-radar').checked,
+        portais: document.getElementById('cfg-auth-portais').checked,
+        carrossel: document.getElementById('cfg-auth-carrossel').checked,
+        timeline: document.getElementById('cfg-auth-timeline').checked
+      }
     };
     saveDB(db);
     document.getElementById('modal-config-home').classList.add('hidden');
     renderHomePage();
   }
 
-  function toggleAdminMenu(e) {
-    e.stopPropagation();
-    const menu = document.getElementById('admin-dropdown-menu');
-    if (menu) menu.classList.toggle('hidden');
-  }
-  document.addEventListener('click', () => {
-    const menu = document.getElementById('admin-dropdown-menu');
-    if (menu) menu.classList.add('hidden');
-  });
-
   function renderHeroSlides(db) {
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
     const heroEl = document.getElementById('hero-slides');
     if (!heroEl) return;
-    heroEl.innerHTML = slides.map((s, i) => `
-      <div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.src}')"></div>
-    `).join('');
+    heroEl.innerHTML = slides.map((s, i) => `<div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.src}')"></div>`).join('');
     if (heroTimer) clearInterval(heroTimer);
     if (slides.length > 1) {
       heroTimer = setInterval(() => {
@@ -766,39 +425,24 @@
     }
   }
 
-  function iniciarTimerCarrosselPublico(totalSlides) {
-    if (publicCarouselTimer) clearInterval(publicCarouselTimer);
-    if (totalSlides > 1) {
-      publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
-    }
-  }
-
   function renderPublicCarousel(db) {
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
     const track = document.getElementById('public-carousel-track');
     const dots = document.getElementById('public-carousel-dots');
     if (!track || !dots) return;
-
-    track.innerHTML = slides.map((s, i) => {
-      const titulo = s.titulo || s.title || 'Mirante Amay';
-      const descricao = s.subtitulo || s.descricao || s.desc || '';
-      return `
-        <div class="public-slide ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); abrirModalCarrosselPublico(${i})">
-          <img src="${s.src}" alt="${titulo}" loading="${i === 0 ? 'eager' : 'lazy'}" onclick="event.stopPropagation(); abrirModalCarrosselPublico(${i})">
-          <div class="public-slide-caption" onclick="event.stopPropagation(); abrirModalCarrosselPublico(${i})">
-            <strong>${titulo}</strong>
-            ${descricao ? `<span>${descricao}</span>` : ''}
-          </div>
+    track.innerHTML = slides.map((s, i) => `
+      <div class="public-slide ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); abrirModalCarrosselPublico(${i})">
+        <img src="${s.src}" alt="${s.titulo || 'Mirante Amay'}">
+        <div class="public-slide-caption">
+          <strong>${s.titulo || 'Mirante Amay'}</strong>
+          ${s.subtitulo ? `<span>${s.subtitulo}</span>` : ''}
         </div>
-      `;
-    }).join('');
-
-    dots.innerHTML = slides.map((_, i) => `
-      <button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" onclick="irParaSlidePublico(${i})" aria-label="Foto ${i + 1}"></button>
+      </div>
     `).join('');
-
+    dots.innerHTML = slides.map((_, i) => `<button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" onclick="irParaSlidePublico(${i})"></button>`).join('');
     publicCarouselIdx = 0;
-    iniciarTimerCarrosselPublico(slides.length);
+    if (publicCarouselTimer) clearInterval(publicCarouselTimer);
+    if (slides.length > 1) publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
   }
 
   function abrirModalCarrosselPublico(idx) {
@@ -806,11 +450,7 @@
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
     if (!slides.length) return;
     if (publicCarouselTimer) clearInterval(publicCarouselTimer);
-    modalFotosLista = slides.map(s => ({
-      src: s.src,
-      titulo: s.titulo || s.title || 'Mirante Amay',
-      sub: s.subtitulo || s.descricao || s.desc || 'Serra João do Vale • RN'
-    }));
+    modalFotosLista = slides.map(s => ({ src: s.src, titulo: s.titulo || 'Mirante Amay', sub: s.subtitulo || 'Serra João do Vale • RN' }));
     modalFotoAtualIdx = typeof idx === 'number' ? idx : publicCarouselIdx;
     atualizarModalFoto();
     document.getElementById('modal-foto').classList.remove('hidden');
@@ -820,39 +460,25 @@
     document.getElementById('modal-foto').classList.add('hidden');
     const db = loadDB();
     const slides = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
-    iniciarTimerCarrosselPublico(slides.length);
-  }
-
-  function atualizarSlidePublico() {
-    const slides = document.querySelectorAll('.public-slide');
-    const dots = document.querySelectorAll('.carousel-dot');
-    slides.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
-    dots.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
+    if (slides.length > 1) publicCarouselTimer = setInterval(() => moverCarrosselPublico(1), 5500);
   }
 
   function moverCarrosselPublico(delta) {
     const slides = document.querySelectorAll('.public-slide');
+    const dots = document.querySelectorAll('.carousel-dot');
     if (!slides.length) return;
     publicCarouselIdx = (publicCarouselIdx + delta + slides.length) % slides.length;
-    atualizarSlidePublico();
+    slides.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
+    dots.forEach((el, i) => el.classList.toggle('active', i === publicCarouselIdx));
   }
 
-  function irParaSlidePublico(idx) {
-    publicCarouselIdx = idx;
-    atualizarSlidePublico();
-  }
+  function irParaSlidePublico(idx) { publicCarouselIdx = idx; moverCarrosselPublico(0); }
 
   function getPortalMetrics(db, target) {
     if (target === 'obra') return [`${db.rdo.length} RDOs`, fmtBRL(db.compras.reduce((a, b) => a + b.valor, 0))];
-    if (target === 'pomar') {
-      const mudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
-      const custo = db.plantas.reduce((a, p) => a + (p.historico || []).reduce((s, h) => s + (h.custo || 0), 0), 0);
-      return [`${mudas} mudas`, fmtBRL(custo)];
-    }
-    if (target === 'agua') {
-      const litros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
-      return [`${litros.toLocaleString('pt-BR')} L`, fmtBRL(db.agua.reduce((a, b) => a + b.valor, 0))];
-    }
+    if (target === 'ideias') return [`${(db.ideias || []).length} ideias`, 'Referências →'];
+    if (target === 'pomar') return [`${db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0)} mudas`, `${db.plantas.length} talhões`];
+    if (target === 'agua') return [`${db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0).toLocaleString('pt-BR')} L`, fmtBRL(db.agua.reduce((a, b) => a + b.valor, 0))];
     if (target === 'equipe') return [`${db.trabalhadores.length} pessoas`, fmtBRL(db.pagamentosTrab.reduce((a, b) => a + b.valor, 0))];
     if (target === 'imoveis') return [`${db.casa.length} lançamentos`, fmtBRL(db.casa.reduce((a, b) => a + b.valor, 0))];
     if (target === 'veiculos') return [`${db.carros.length} veículos`, fmtBRL(db.abastecimentos.reduce((a, b) => a + b.total, 0))];
@@ -864,19 +490,15 @@
   function renderPortalCards(db) {
     const gridEl = document.getElementById('home-portal-grid');
     if (!gridEl) return;
-    const groupsToRender = (db.portalGroups || []).filter(g => g.target !== 'cadastros' || isAdmin());
-    gridEl.innerHTML = groupsToRender.map(g => {
+    const allowed = currentUser && Array.isArray(currentUser.allowedPages) ? currentUser.allowedPages : [];
+    const groups = (db.portalGroups || []).filter(g => allowed.includes(PAGE_ROUTES[g.target]));
+    gridEl.innerHTML = groups.map(g => {
       const href = PAGE_ROUTES[g.target] || 'index.html';
       const [mLeft, mRight] = getPortalMetrics(db, g.target);
       return `
         <a class="portal-card" href="${href}">
-          <div class="portal-thumb" style="background-image:url('${g.img}')">
-            <div class="portal-badge">${g.icon || ''} ${g.titulo}</div>
-          </div>
-          <div class="portal-content">
-            <p>${g.desc}</p>
-            <div class="portal-metric"><span>${mLeft}</span><span>${mRight}</span></div>
-          </div>
+          <div class="portal-thumb" style="background-image:url('${g.img}')"><div class="portal-badge">${g.icon || ''} ${g.titulo}</div></div>
+          <div class="portal-content"><p>${g.desc}</p><div class="portal-metric"><span>${mLeft}</span><span>${mRight}</span></div></div>
         </a>
       `;
     }).join('');
@@ -884,111 +506,34 @@
 
   function getAllTimelinePosts(db) {
     const posts = [];
-    if (Array.isArray(db.cronologiaPosts)) {
-      db.cronologiaPosts.forEach(p => {
-        posts.push({
-          id: p.id,
-          origem: 'cronologia',
-          data: p.data || '2026-01-01',
-          titulo: p.titulo || 'Registro Mirante Amay',
-          etapa: p.etapa || 'Serra João do Vale',
-          desc: p.desc || '',
-          fotos: Array.isArray(p.fotos) ? p.fotos : (p.src ? [p.src] : [])
-        });
-      });
-    }
-    if (Array.isArray(db.galeriaEtapas) && db.galeriaEtapas.length) {
-      const grupos = {};
-      db.galeriaEtapas.forEach(f => {
-        const dt = f.data || '2026-01-01';
-        const et = f.etapa || 'Obras';
-        const key = `${dt}__${et}`;
-        if (!grupos[key]) {
-          grupos[key] = {
-            id: `etapa_${key}`,
-            origem: 'obras',
-            data: dt,
-            titulo: et,
-            etapa: 'Diário de Obra',
-            desc: f.legenda || f.descricao || '',
-            fotos: []
-          };
-        }
-        if (f.src || f.img) grupos[key].fotos.push(f.src || f.img);
-      });
-      Object.values(grupos).forEach(g => { if (g.fotos.length) posts.push(g); });
-    }
-    if (!posts.length) {
-      const base = (db.galleryCarousel && db.galleryCarousel.length) ? db.galleryCarousel : DEFAULT_CAROUSEL;
-      base.forEach((s, idx) => {
-        posts.push({
-          id: `base_${idx}`,
-          origem: 'capa',
-          data: s.data || '2026-12-01',
-          titulo: s.titulo || 'Mirante Amay',
-          etapa: 'Horizonte & Natureza',
-          desc: s.subtitulo || '',
-          fotos: [s.src]
-        });
-      });
-    }
+    (db.cronologiaPosts || []).forEach(p => posts.push({ id: p.id, origem: 'cronologia', data: p.data || '2026-01-01', titulo: p.titulo, etapa: p.etapa, desc: p.desc, fotos: p.fotos || [], criadoPor: p.criadoPor, criadoEm: p.criadoEm }));
+    const grupos = {};
+    (db.galeriaEtapas || []).forEach(f => {
+      const key = `${f.data || '2026-01-01'}__${f.etapa || 'Obras'}`;
+      if (!grupos[key]) grupos[key] = { id: `et_${key}`, origem: 'obras', data: f.data || '2026-01-01', titulo: f.etapa || 'Obras', etapa: 'Diário de Obra', desc: f.legenda || '', fotos: [], criadoPor: f.criadoPor, criadoEm: f.criadoEm };
+      if (f.src) grupos[key].fotos.push(f.src);
+    });
+    Object.values(grupos).forEach(g => { if (g.fotos.length) posts.push(g); });
     return posts.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-  }
-
-  function formatarDataBR(iso) {
-    if (!iso) return '';
-    const parts = iso.split('-');
-    if (parts.length !== 3) return iso;
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
   function renderFacebookTimeline(db) {
     const allPosts = getAllTimelinePosts(db);
     const anos = [...new Set(allPosts.map(p => (p.data || '').slice(0, 4)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+    document.getElementById('fb-year-filters').innerHTML = ['TODOS', ...anos].map(ano => `
+      <button type="button" class="fb-chip ${filtroAnoCronologia === ano ? 'active' : ''}" onclick="filtroAnoCronologia='${ano}'; renderFacebookTimeline(loadDB())">${ano === 'TODOS' ? 'Todas as datas' : ano}</button>
+    `).join('');
 
-    const filterEl = document.getElementById('fb-year-filters');
-    if (filterEl) {
-      const chips = ['TODOS', ...anos];
-      filterEl.innerHTML = chips.map(ano => `
-        <button type="button" class="fb-chip ${filtroAnoCronologia === ano ? 'active' : ''}" onclick="setFiltroAnoCronologia('${ano}')">
-          ${ano === 'TODOS' ? 'Todas as datas' : ano}
-        </button>
-      `).join('');
-    }
-
-    const filtrados = filtroAnoCronologia === 'TODOS'
-      ? allPosts
-      : allPosts.filter(p => (p.data || '').startsWith(filtroAnoCronologia));
-
-    const totalFotos = filtrados.reduce((acc, p) => acc + p.fotos.length, 0);
-    const counterEl = document.getElementById('fb-total-counter');
-    if (counterEl) counterEl.innerText = `${filtrados.length} marcos • ${totalFotos} fotos`;
-
+    const filtrados = filtroAnoCronologia === 'TODOS' ? allPosts : allPosts.filter(p => (p.data || '').startsWith(filtroAnoCronologia));
+    document.getElementById('fb-total-counter').innerText = `${filtrados.length} marcos • ${filtrados.reduce((s, p) => s + p.fotos.length, 0)} fotos`;
     const feedEl = document.getElementById('fb-timeline-feed');
-    if (!feedEl) return;
-
-    if (!filtrados.length) {
-      feedEl.innerHTML = `<div class="card" style="text-align:center; padding:24px; color:var(--muted);">Nenhum registro fotográfico encontrado para este filtro.</div>`;
-      return;
-    }
+    if (!filtrados.length) { feedEl.innerHTML = `<div class="empty-state">Nenhum registro fotográfico encontrado.</div>`; return; }
 
     feedEl.innerHTML = filtrados.map(post => {
       const qtd = post.fotos.length;
       const gridClass = qtd === 1 ? 'count-1' : (qtd === 2 ? 'count-2' : (qtd === 3 ? 'count-3' : 'count-multi'));
       const visiveis = post.fotos.slice(0, 4);
       const extras = qtd - 4;
-      const canDelete = isLoggedIn() && post.origem === 'cronologia';
-
-      const fotosHtml = visiveis.map((src, fIdx) => {
-        const isLastWithMore = fIdx === 3 && extras > 0;
-        return `
-          <div class="fb-photo-cell" onclick="abrirGaleriaPost('${post.id}', ${fIdx})">
-            <img src="${src}" alt="${post.titulo}" loading="lazy">
-            ${isLastWithMore ? `<div class="fb-more-overlay">+${extras}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-
       return `
         <article class="fb-post-card">
           <div class="fb-post-head">
@@ -996,36 +541,33 @@
               <div class="fb-post-avatar"><img src="icon-192.png" alt="Mirante Amay"></div>
               <div class="fb-post-meta">
                 <strong>${post.titulo}</strong>
-                <span>📅 ${formatarDataBR(post.data)} • 📍 ${post.etapa}</span>
+                <span>📅 ${formatDate(post.data)} • 📍 ${post.etapa}${post.criadoPor ? ` • 👤 ${post.criadoPor} (${post.criadoEm})` : ''}</span>
               </div>
             </div>
-            ${canDelete ? `<button type="button" class="action-btn del-link" onclick="excluirPostCronologia('${post.id}')">Excluir</button>` : ''}
+            ${post.origem === 'cronologia' && canDelete() ? `<button type="button" class="action-btn del-link" onclick="excluirPostCronologia('${post.id}')">Excluir</button>` : ''}
           </div>
           ${post.desc ? `<div class="fb-post-body">${post.desc}</div>` : ''}
-          <div class="fb-photo-grid ${gridClass}">${fotosHtml}</div>
+          <div class="fb-photo-grid ${gridClass}">
+            ${visiveis.map((src, fIdx) => `
+              <div class="fb-photo-cell" onclick="abrirGaleriaPost('${post.id}', ${fIdx})">
+                <img src="${src}" loading="lazy">
+                ${fIdx === 3 && extras > 0 ? `<div class="fb-more-overlay">+${extras}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
           <div class="fb-post-footer">
-            <span>${qtd} ${qtd === 1 ? 'foto registrada' : 'fotos registradas'}</span>
-            <button type="button" class="action-btn" style="color:var(--corten); padding:0;" onclick="abrirGaleriaPost('${post.id}', 0)">Ver álbum completo →</button>
+            <span>${qtd} ${qtd === 1 ? 'foto' : 'fotos'}</span>
+            <button type="button" class="action-btn" style="color:var(--corten); padding:0;" onclick="abrirGaleriaPost('${post.id}', 0)">Ver álbum →</button>
           </div>
         </article>
       `;
     }).join('');
   }
 
-  function setFiltroAnoCronologia(ano) {
-    filtroAnoCronologia = ano;
-    renderFacebookTimeline(loadDB());
-  }
-
   function abrirGaleriaPost(postId, startIdx) {
-    const db = loadDB();
-    const post = getAllTimelinePosts(db).find(p => p.id === postId);
+    const post = getAllTimelinePosts(loadDB()).find(p => p.id === postId);
     if (!post || !post.fotos.length) return;
-    modalFotosLista = post.fotos.map(src => ({
-      src,
-      titulo: post.titulo,
-      sub: `${formatarDataBR(post.data)} • ${post.etapa}${post.desc ? ' — ' + post.desc : ''}`
-    }));
+    modalFotosLista = post.fotos.map(src => ({ src, titulo: post.titulo, sub: `${formatDate(post.data)} • ${post.etapa}` }));
     modalFotoAtualIdx = startIdx || 0;
     atualizarModalFoto();
     document.getElementById('modal-foto').classList.remove('hidden');
@@ -1046,140 +588,40 @@
     atualizarModalFoto();
   }
 
-  document.addEventListener('keydown', e => {
-    const modal = document.getElementById('modal-foto');
-    if (!modal || modal.classList.contains('hidden')) return;
-    if (e.key === 'ArrowRight') navegarModalFoto(1);
-    if (e.key === 'ArrowLeft') navegarModalFoto(-1);
-    if (e.key === 'Escape') fecharModalFoto();
-  });
-
   function abrirModalPostFoto() {
     document.getElementById('post-foto-data').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('post-foto-titulo').value = '';
-    document.getElementById('post-foto-etapa').value = '';
-    document.getElementById('post-foto-desc').value = '';
-    document.getElementById('post-foto-files').value = '';
+    ['post-foto-titulo', 'post-foto-etapa', 'post-foto-desc', 'post-foto-files'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('modal-post-foto').classList.remove('hidden');
   }
 
-  function comprimirImagemBase64(file, maxW = 1280, quality = 0.78) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = reject;
-        img.src = ev.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
   async function salvarPostCronologia() {
-    const filesInput = document.getElementById('post-foto-files');
-    const files = Array.from(filesInput.files || []);
-    if (!files.length) {
-      alert('Selecione pelo menos uma foto para publicar na cronologia.');
-      return;
-    }
-    const btn = document.getElementById('btn-salvar-post-foto');
-    btn.disabled = true;
-    btn.innerText = 'Processando fotos...';
-
-    try {
-      const fotosBase64 = [];
-      for (const f of files) {
-        const b64 = await comprimirImagemBase64(f);
-        fotosBase64.push(b64);
-      }
-      const db = loadDB();
-      if (!Array.isArray(db.cronologiaPosts)) db.cronologiaPosts = [];
-      db.cronologiaPosts.unshift({
-        id: 'post_' + Date.now(),
-        data: document.getElementById('post-foto-data').value || new Date().toISOString().slice(0, 10),
-        titulo: document.getElementById('post-foto-titulo').value.trim() || 'Registro na Serra',
-        etapa: document.getElementById('post-foto-etapa').value.trim() || 'Mirante Amay',
-        desc: document.getElementById('post-foto-desc').value.trim(),
-        fotos: fotosBase64
-      });
-      saveDB(db);
-      document.getElementById('modal-post-foto').classList.add('hidden');
-      renderHomePage();
-    } catch (err) {
-      alert('Erro ao salvar fotos: ' + (err && err.message ? err.message : 'verifique o espaço local'));
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Publicar na Cronologia';
-    }
+    const files = Array.from(document.getElementById('post-foto-files').files || []);
+    if (!files.length) return alert('Selecione pelo menos uma foto.');
+    const fotos = [];
+    for (const f of files) fotos.push(await compressImageFile(f, 1280, 0.78));
+    const db = loadDB();
+    db.cronologiaPosts.unshift({
+      id: 'post_' + Date.now(),
+      data: document.getElementById('post-foto-data').value,
+      titulo: document.getElementById('post-foto-titulo').value.trim() || 'Registro na Serra',
+      etapa: document.getElementById('post-foto-etapa').value.trim() || 'Mirante Amay',
+      desc: document.getElementById('post-foto-desc').value.trim(),
+      fotos
+    });
+    if (saveDB(db)) { document.getElementById('modal-post-foto').classList.add('hidden'); renderHomePage(); }
   }
 
   function excluirPostCronologia(postId) {
-    if (!confirm('Deseja excluir esta publicação da linha do tempo?')) return;
+    if (!confirm('Excluir publicação?')) return;
     const db = loadDB();
     db.cronologiaPosts = (db.cronologiaPosts || []).filter(p => p.id !== postId);
-    saveDB(db);
-    renderHomePage();
-  }
-
-  function calcularTotalAPagar(db) {
-    let totalAPagar = 0;
-    const somarPendente = (item, campo = 'valor') => {
-      const bruto = Number(item[campo]) || 0;
-      const desc = Number(item.desconto) || 0;
-      const liquido = Math.max(0, bruto - desc);
-      const status = String(item.status || '').toLowerCase();
-      if (status === 'a pagar' || status === 'pendente' || status === 'aberto' || item.pago === false) {
-        totalAPagar += liquido;
-      }
-    };
-    (db.compras || []).forEach(c => somarPendente(c, 'valor'));
-    (db.pagamentosTrab || []).forEach(p => somarPendente(p, 'valor'));
-    (db.agua || []).forEach(a => somarPendente(a, 'valor'));
-    (db.casa || []).forEach(c => somarPendente(c, 'valor'));
-    (db.abastecimentos || []).forEach(ab => somarPendente(ab, 'total'));
-    return totalAPagar;
-  }
-
-  function registrarAcessoVisitante() {
-    if (isLoggedIn()) return;
-    if (sessionStorage.getItem('amay_visit_counted')) return;
-    sessionStorage.setItem('amay_visit_counted', '1');
-    try {
-      fetch('/api/analytics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tipo: 'visita_publica',
-          data: new Date().toISOString().slice(0, 10),
-          origem: document.referrer || 'direto'
-        })
-      }).catch(() => {});
-    } catch {}
-  }
-
-  function registrarCliqueMaps() {
-    if (isLoggedIn()) return;
-    try {
-      navigator.sendBeacon?.('/api/analytics', JSON.stringify({
-        tipo: 'clique_maps',
-        data: new Date().toISOString().slice(0, 10)
-      }));
-    } catch {}
+    if (saveDB(db)) renderHomePage();
   }
 
   function renderHomePage() {
     const db = loadDB();
     const logado = isLoggedIn();
+    const cfg = getHomeConfig(db);
 
     renderHeroSlides(db);
     loadSerraWeather();
@@ -1194,148 +636,75 @@
     const timelineSection = document.getElementById('galeria-serra');
 
     if (!logado) {
-      if (climaWrapper) {
-        climaWrapper.style.display = '';
-        climaWrapper.style.gridTemplateColumns = '1fr';
+      if (climaWrapper) { climaWrapper.style.display = cfg.public.clima ? '' : 'none'; climaWrapper.style.gridTemplateColumns = '1fr'; }
+      if (weatherCard) weatherCard.style.display = cfg.public.clima ? '' : 'none';
+      if (aboutStrip) aboutStrip.style.display = cfg.public.about ? '' : 'none';
+      if (publicCarousel) {
+        publicCarousel.style.display = cfg.public.carrossel ? 'block' : 'none';
+        if (cfg.public.carrossel) renderPublicCarousel(db);
       }
-      if (weatherCard) weatherCard.style.display = '';
-      if (aboutStrip) aboutStrip.style.display = '';
-      if (publicCarousel) publicCarousel.style.display = 'block';
-      renderPublicCarousel(db);
-      registrarAcessoVisitante();
       return;
     }
 
-    // Modo logado: aplica preferências escolhidas em "Configurar Tela"
-    const cfg = getHomeConfig(db);
-
     if (aboutStrip) aboutStrip.style.display = 'none';
-    if (restrictedKpis) restrictedKpis.style.display = cfg.kpis ? '' : 'none';
-    if (portalsSection) portalsSection.style.display = cfg.portais ? '' : 'none';
-    if (timelineSection) timelineSection.style.display = cfg.timeline ? '' : 'none';
-
+    if (restrictedKpis) restrictedKpis.style.display = cfg.auth.kpis ? '' : 'none';
+    if (portalsSection) portalsSection.style.display = cfg.auth.portais ? '' : 'none';
+    if (timelineSection) timelineSection.style.display = cfg.auth.timeline ? '' : 'none';
     if (publicCarousel) {
-      publicCarousel.style.display = cfg.carrossel ? 'block' : 'none';
-      if (cfg.carrossel) renderPublicCarousel(db);
+      publicCarousel.style.display = cfg.auth.carrossel ? 'block' : 'none';
+      if (cfg.auth.carrossel) renderPublicCarousel(db);
     }
-
     if (climaWrapper) {
-      if (!cfg.clima && !cfg.radar) {
-        climaWrapper.style.display = 'none';
-      } else {
-        climaWrapper.style.display = '';
-        climaWrapper.style.gridTemplateColumns = (cfg.clima && cfg.radar) ? '' : '1fr';
-      }
+      climaWrapper.style.display = (!cfg.auth.clima && !cfg.auth.radar) ? 'none' : '';
+      climaWrapper.style.gridTemplateColumns = (cfg.auth.clima && cfg.auth.radar) ? '' : '1fr';
     }
-    if (weatherCard) weatherCard.style.display = cfg.clima ? '' : 'none';
-    if (radarCard) radarCard.style.display = cfg.radar ? '' : 'none';
+    if (weatherCard) weatherCard.style.display = cfg.auth.clima ? '' : 'none';
+    if (radarCard) radarCard.style.display = cfg.auth.radar ? '' : 'none';
 
-    if (cfg.kpis) {
+    if (cfg.auth.kpis) {
       const fin = getConsolidatedFinancials(db);
-      const aPagar = calcularTotalAPagar(db);
-      const avancoMedio = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
-      const totMudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
-      const totLitros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
-
+      const avanco = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
+      const mudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
+      const litros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
       document.getElementById('home-kpis').innerHTML = `
-        <a class="kpi-box kpi-link" href="obras.html">
-          <span>🏗️ Avanço da Obra</span>
-          <strong>${avancoMedio}%</strong>
-          <small>${db.etapas.length} etapas • ${db.rdo.length} RDOs →</small>
-        </a>
-        <a class="kpi-box kpi-link" href="pomar.html">
-          <span>🌱 Pomar</span>
-          <strong>${totMudas} mudas</strong>
-          <small>${db.plantas.length} talhões ativos →</small>
-        </a>
-        <a class="kpi-box kpi-link" href="agua.html">
-          <span>💧 Reserva de Água</span>
-          <strong>${totLitros.toLocaleString('pt-BR')} L</strong>
-          <small>Cisterna &amp; abastecimento →</small>
-        </a>
-        <a class="kpi-box kpi-link" href="financeiro.html">
-          <span>💰 Financeiro</span>
-          <strong>${fmtBRL(fin.saldo)}</strong>
-          <small>A pagar: ${fmtBRL(aPagar)} →</small>
-        </a>
+        <a class="kpi-box kpi-link" href="obras.html"><span>🏗️ Avanço da Obra</span><strong>${avanco}%</strong><small>${db.etapas.length} etapas • ${db.rdo.length} RDOs →</small></a>
+        <a class="kpi-box kpi-link" href="pomar.html"><span>🌱 Pomar</span><strong>${mudas} mudas</strong><small>${db.plantas.length} talhões ativos →</small></a>
+        <a class="kpi-box kpi-link" href="agua.html"><span>💧 Reserva de Água</span><strong>${litros.toLocaleString('pt-BR')} L</strong><small>Cisterna &amp; adutora →</small></a>
+        <a class="kpi-box kpi-link" href="financeiro.html"><span>💰 Financeiro</span><strong>${fmtBRL(fin.saldo)}</strong><small>Saídas: ${fmtBRL(fin.totalSaidas)} →</small></a>
       `;
     }
-
-    if (cfg.radar) renderSmartRadar(db);
-    if (cfg.portais) renderPortalCards(db);
-    if (cfg.timeline) renderFacebookTimeline(db);
-  }
-
-  function weatherCodeLabel(code) {
-    if (code === 0) return ['☀️', 'Céu limpo'];
-    if (code <= 3) return ['⛅', 'Parcialmente nublado'];
-    if (code <= 48) return ['🌫️', 'Neblina serrana'];
-    if (code <= 67) return ['🌧️', 'Chuva'];
-    if (code <= 82) return ['🌦️', 'Pancadas de chuva'];
-    return ['⛈️', 'Trovoadas'];
+    if (cfg.auth.radar) {
+      const alerts = getSmartAlerts(db);
+      document.getElementById('home-smart-alerts').innerHTML = alerts.slice(0, 4).map(a => `<div class="alert-row ${a.level}"><span>${a.icon} ${a.text}</span><a href="${a.href}" style="color:var(--corten); font-weight:700; text-decoration:none;">${a.action} →</a></div>`).join('');
+      const st = getStorageUsageStats();
+      document.getElementById('home-storage-meter').innerHTML = `<div style="display:flex; justify-content:space-between;"><span>📦 Base &amp; Fotos: <strong>${st.mb.toFixed(2)} MB</strong></span><span>${st.pctLocal}% do cache</span></div><div class="storage-bar"><div class="storage-fill" style="width:${st.pctLocal}%;"></div></div>`;
+    }
+    if (cfg.auth.portais) renderPortalCards(db);
+    if (cfg.auth.timeline) renderFacebookTimeline(db);
   }
 
   async function loadSerraWeather() {
     try {
-      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-5.9735&longitude=-36.9942&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=America%2FFortaleza&forecast_days=5';
-      const res = await fetch(url);
-      if (!res.ok) return;
+      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-5.9735&longitude=-36.9942&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=America%2FFortaleza&forecast_days=5');
       const data = await res.json();
-      if (!data || !data.current || !data.daily) return;
-
-      const [ico, lbl] = weatherCodeLabel(data.current.weather_code);
-      document.getElementById('wx-temp-now').innerText = `${ico} ${Math.round(data.current.temperature_2m)}°C`;
-      document.getElementById('wx-desc-now').innerText = `${lbl} • Platô Serra João do Vale`;
-      document.getElementById('wx-rain-prob').innerText = `Chuva hoje: ${data.daily.precipitation_probability_max[0] || 0}% (${(data.daily.precipitation_sum[0] || 0).toFixed(1)} mm)`;
+      if (!data || !data.current) return;
+      document.getElementById('wx-temp-now').innerText = `${Math.round(data.current.temperature_2m)}°C`;
+      document.getElementById('wx-desc-now').innerText = `Platô Serra João do Vale`;
+      document.getElementById('wx-rain-prob').innerText = `Chuva hoje: ${data.daily.precipitation_probability_max[0] || 0}%`;
       document.getElementById('wx-wind-now').innerText = `Vento: ${Math.round(data.current.wind_speed_10m)} km/h`;
-
-      const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-      document.getElementById('wx-days-grid').innerHTML = data.daily.time.map((dtStr, i) => {
-        const d = new Date(dtStr + 'T12:00:00');
-        const labelDia = i === 0 ? 'Hoje' : diasSem[d.getDay()];
-        const [dIco] = weatherCodeLabel(data.daily.weather_code[i]);
-        const rainMm = data.daily.precipitation_sum[i] || 0;
-        return `
-          <div class="weather-day-pill">
-            <div style="font-weight:700;">${labelDia}</div>
-            <div style="font-size:1.05rem; margin:2px 0;">${dIco}</div>
-            <div>${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°</div>
-            <div style="opacity:0.85; font-size:0.68rem;">💧 ${rainMm.toFixed(0)}mm</div>
-          </div>
-        `;
-      }).join('');
-    } catch {
-      const desc = document.getElementById('wx-desc-now');
-      if (desc) desc.innerText = 'Modo offline (sem previsão online)';
-    }
-  }
-
-  function renderSmartRadar(db) {
-    const alerts = getSmartAlerts(db);
-    const el = document.getElementById('home-smart-alerts');
-    if (el) {
-      el.innerHTML = alerts.slice(0, 4).map(a => `
-        <div class="alert-row ${a.level}">
-          <span>${a.icon} ${a.text}</span>
-          <a href="${a.href}" style="color:var(--corten); font-weight:700; text-decoration:none; white-space:nowrap;">${a.action} →</a>
+      const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      document.getElementById('wx-days-grid').innerHTML = data.daily.time.map((dt, i) => `
+        <div class="weather-day-pill">
+          <div style="font-weight:700;">${i === 0 ? 'Hoje' : dias[new Date(dt + 'T12:00:00').getDay()]}</div>
+          <div>${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°</div>
+          <div style="opacity:0.85; font-size:0.68rem;">💧 ${(data.daily.precipitation_sum[i] || 0).toFixed(0)}mm</div>
         </div>
       `).join('');
-    }
-    const st = getStorageUsageStats();
-    const stEl = document.getElementById('home-storage-meter');
-    if (stEl) {
-      const barColor = st.pctLocal >= 80 ? 'var(--danger)' : (st.pctLocal >= 55 ? 'var(--corten)' : 'var(--forest)');
-      stEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between;">
-          <span>📦 Base &amp; Fotos: <strong>${st.mb.toFixed(2)} MB</strong></span>
-          <span>${st.pctLocal}% do cache</span>
-        </div>
-        <div class="storage-bar"><div class="storage-fill" style="width:${st.pctLocal}%; background:${barColor};"></div></div>
-      `;
-    }
+    } catch {}
   }
 
   checkAuthSession(false, false);
+  injectConfigHomeButton();
   renderHomePage();
 </script>
 </body>
