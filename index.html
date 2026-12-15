@@ -10,6 +10,8 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     /* Carrossel de Paisagens (Vitrine Pública e Opcional Logado) */
     .public-carousel-wrap {
@@ -48,6 +50,34 @@
     .carousel-dots { position: absolute; bottom: 16px; right: 18px; display: flex; gap: 6px; z-index: 7; }
     .carousel-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.45); border: none; padding: 0; cursor: pointer; }
     .carousel-dot.active { width: 22px; background: #fff; }
+
+    /* Mapa Demarcação SIGEF */
+    .sigef-map-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    .sigef-map-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg);
+    }
+    .sigef-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .sigef-badge {
+      background: var(--surface); border: 1px solid var(--border); color: var(--primary);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+    .sigef-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #sigef-leaflet-map { width: 100%; height: 440px; z-index: 1; background: #140e0a; }
+    #sigef-mymaps-frame { width: 100%; height: 460px; border: 0; display: block; }
+    @media (max-width: 767px) {
+      #sigef-leaflet-map, #sigef-mymaps-frame { height: 340px; }
+    }
+    .sigef-marker-dot {
+      width: 11px; height: 11px; border-radius: 50%; background: #ffbe0b;
+      border: 2px solid #221812; box-shadow: 0 0 0 2px rgba(255,255,255,0.75);
+    }
+    .sigef-marker-dot.marco-m {
+      width: 15px; height: 15px; background: #e63946; border: 2px solid #fff;
+    }
 
     /* Feed Cronológico */
     .fb-timeline-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
@@ -191,7 +221,34 @@
     <div class="portal-grid" id="home-portal-grid"></div>
   </section>
 
-  <!-- 4. BLOCOS INSTITUCIONAIS (VITRINE PÚBLICA) -->
+  <!-- 4. MAPA & DEMARCAÇÃO OFICIAL SIGEF/INCRA (MODO LOGADO) -->
+  <section class="auth-only" id="home-sigef-map-section" style="margin-top:24px;">
+    <div class="section-head">
+      <div>
+        <h2>🗺️ Demarcação da Terra • Poligonal SIGEF/INCRA</h2>
+        <p>Matrícula 4169 • Jucurutu-RN • Clique nos 26 marcos para ver altitude e confrontantes</p>
+      </div>
+    </div>
+    <div class="sigef-map-card">
+      <div class="sigef-map-toolbar">
+        <div class="sigef-badges">
+          <span class="sigef-badge">📐 Área: 8,9944 ha</span>
+          <span class="sigef-badge">📏 Perímetro: 1.627,58 m</span>
+          <span class="sigef-badge">📍 26 Vértices (SIRGAS 2000)</span>
+        </div>
+        <div class="sigef-actions">
+          <button type="button" class="btn-outline-corten" id="btn-sigef-modo-nativo" style="padding:5px 10px; font-size:0.75rem;" onclick="alternarModoMapaSigef('nativo')">🛰️ Satélite SIGEF</button>
+          <button type="button" class="btn-outline-corten" id="btn-sigef-centralizar" style="padding:5px 10px; font-size:0.75rem;" onclick="centralizarMapaSigef()">🎯 Centralizar</button>
+          <button type="button" class="btn-outline-corten hidden" id="btn-sigef-modo-mymaps" style="padding:5px 10px; font-size:0.75rem;" onclick="alternarModoMapaSigef('mymaps')">🗺️ Google My Maps</button>
+          <button type="button" class="btn-outline-corten perm-edit" style="padding:5px 10px; font-size:0.75rem;" onclick="configurarLinkMyMaps()">⚙️ Link My Maps</button>
+        </div>
+      </div>
+      <div id="sigef-leaflet-map"></div>
+      <iframe id="sigef-mymaps-frame" class="hidden" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+
+  <!-- 5. BLOCOS INSTITUCIONAIS (VITRINE PÚBLICA) -->
   <div class="about-strip" id="public-about-strip">
     <div class="about-box">
       <h3>🌄 Mirante Natural</h3>
@@ -207,7 +264,7 @@
     </div>
   </div>
 
-  <!-- 5. CARROSSEL DE PAISAGENS -->
+  <!-- 6. CARROSSEL DE PAISAGENS -->
   <section id="public-carousel-section" style="margin-top:24px;">
     <div class="section-head">
       <div>
@@ -224,7 +281,7 @@
     </div>
   </section>
 
-  <!-- 6. LINHA DO TEMPO CRONOLÓGICA -->
+  <!-- 7. LINHA DO TEMPO CRONOLÓGICA -->
   <section class="auth-only" id="galeria-serra" style="margin-top:24px;">
     <div class="section-head">
       <div>
@@ -296,6 +353,10 @@
       <label class="cfg-toggle-item">
         <div><strong>🗂️ Portais de Gestão</strong><small>Cards visuais dos módulos do sistema</small></div>
         <input type="checkbox" id="cfg-auth-portais">
+      </label>
+      <label class="cfg-toggle-item">
+        <div><strong>🗺️ Mapa &amp; Demarcação SIGEF</strong><small>Poligonal oficial de 8,9944 ha e os 26 vértices</small></div>
+        <input type="checkbox" id="cfg-auth-mapa">
       </label>
       <label class="cfg-toggle-item">
         <div><strong>🖼️ Carrossel de Paisagens</strong><small>Galeria panorâmica com título e descrição</small></div>
@@ -371,7 +432,7 @@
     </div>
     <div class="form-grid">
       <div><label>Título do Local / Marco</label><input type="text" id="post-foto-titulo" placeholder="Ex: Platô da Casa Principal / Cisterna"></div>
-      <div><label>Área / Categoria</label><input type="text" id="post-foto-etapa" placeholder="Ex: Obras, Pomar, Terraplanagem..."></div>
+      <div><label>Tema / Categoria</label><input type="text" id="post-foto-etapa" placeholder="Ex: Demarcação da Terra, Obras, Pomar..."></div>
     </div>
     <div class="form-grid">
       <div><label>Data Padrão das Fotos</label><input type="date" id="post-foto-data"></div>
@@ -391,7 +452,7 @@
   </div>
 </div>
 
-<!-- Modal Editar Álbum da Linha do Tempo (Com Datas e Fases Individuais por Foto) -->
+<!-- Modal Editar Álbum da Linha do Tempo -->
 <div id="modal-editar-album" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card" style="max-width:780px; width:96vw; max-height:92vh; overflow-y:auto;">
     <div class="card-header">
@@ -404,12 +465,12 @@
 
     <div class="form-grid">
       <div>
-        <label id="edit-album-titulo-label">Local / Etapa do Álbum</label>
+        <label id="edit-album-titulo-label">Local / Marco do Álbum</label>
         <input type="text" id="edit-album-titulo" list="dl-etapas-album">
         <datalist id="dl-etapas-album"></datalist>
       </div>
       <div id="edit-album-area-wrap">
-        <label>Área / Categoria</label>
+        <label>Tema / Categoria</label>
         <input type="text" id="edit-album-etapa">
       </div>
     </div>
@@ -488,9 +549,152 @@
   let modalFotosLista = [], modalFotoAtualIdx = 0, modalAlbumPostIdAtual = null;
   let albumEmEdicaoState = null;
 
+  /* ===== DADOS GEORREFERENCIADOS SIGEF/INCRA (26 VÉRTICES - MATRÍCULA 4169) ===== */
+  const SIGEF_VERTICES = [
+    { code: 'VFTD-M-0176', lat: -5.9953228, lon: -37.1265797, alt: '716,03 m', viz: 'Alzira Simão da Silva' },
+    { code: 'VFTD-M-0175', lat: -5.9957386, lon: -37.1253603, alt: '715,70 m', viz: 'Edileuza Maria Delmiro' },
+    { code: 'VFTD-P-0435', lat: -5.9959342, lon: -37.1257497, alt: '716,49 m', viz: 'Edileuza Maria Delmiro' },
+    { code: 'VFTD-P-0434', lat: -5.9964356, lon: -37.1263725, alt: '715,49 m', viz: 'Edileuza Maria Delmiro' },
+    { code: 'VFTD-P-0433', lat: -5.9964969, lon: -37.1263525, alt: '715,21 m', viz: 'Antônia Paulina da Silva Teixeira' },
+    { code: 'VFTD-P-0432', lat: -5.9965819, lon: -37.1264939, alt: '714,91 m', viz: 'Antônia Paulina da Silva Teixeira' },
+    { code: 'VFTD-P-0431', lat: -5.9968447, lon: -37.1266019, alt: '713,85 m', viz: 'Antônia Paulina da Silva Teixeira' },
+    { code: 'VFTD-P-0430', lat: -5.9969925, lon: -37.1267189, alt: '710,37 m', viz: 'Antônia Paulina da Silva Teixeira' },
+    { code: 'VFTD-P-0429', lat: -5.9974636, lon: -37.1261164, alt: '711,52 m', viz: 'Antônia Paulina da Silva Teixeira' },
+    { code: 'VFTD-P-0428', lat: -5.9975172, lon: -37.1259911, alt: '711,28 m', viz: 'Antônia Paulina da Silva Teixeira' },
+    { code: 'VFTD-P-0427', lat: -5.9969733, lon: -37.1256417, alt: '713,29 m', viz: 'João Atanázio da Silva Filho' },
+    { code: 'VFTD-P-0426', lat: -5.9979972, lon: -37.1255408, alt: '688,62 m', viz: 'João Atanázio da Silva Filho' },
+    { code: 'VFTD-P-0425', lat: -5.9982811, lon: -37.1255861, alt: '682,15 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0424', lat: -5.9982664, lon: -37.1258411, alt: '684,80 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0423', lat: -5.9984064, lon: -37.1258881, alt: '683,54 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0422', lat: -5.9988408, lon: -37.1259875, alt: '673,51 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0421', lat: -5.9986808, lon: -37.1264619, alt: '672,13 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0420', lat: -5.9989603, lon: -37.1266908, alt: '655,91 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0419', lat: -5.9989261, lon: -37.1270108, alt: '651,45 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0418', lat: -5.9988483, lon: -37.1274256, alt: '644,81 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-M-0179', lat: -5.9989286, lon: -37.1274742, alt: '641,03 m', viz: 'Nelson Rodrigues Filho' },
+    { code: 'VFTD-M-0178', lat: -5.9980606, lon: -37.1291967, alt: '642,92 m', viz: 'Enilda Silvestre de Oliveira Neris' },
+    { code: 'VFTD-M-0177', lat: -5.9962378, lon: -37.1278861, alt: '713,28 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0417', lat: -5.9962589, lon: -37.1275222, alt: '713,08 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0416', lat: -5.9962850, lon: -37.1273381, alt: '712,94 m', viz: 'Antônio Justino Filho' },
+    { code: 'VFTD-P-0415', lat: -5.9963311, lon: -37.1271661, alt: '713,46 m', viz: 'Antônio Justino Filho' }
+  ];
+
+  let sigefMapInstance = null;
+  let sigefPolygonLayer = null;
+
+  function initSigefMap(db) {
+    const mapDiv = document.getElementById('sigef-leaflet-map');
+    const iframeEl = document.getElementById('sigef-mymaps-frame');
+    const btnMyMaps = document.getElementById('btn-sigef-modo-mymaps');
+    if (!mapDiv) return;
+
+    const myMapsUrl = db.myMapsEmbedUrl || '';
+    if (btnMyMaps) btnMyMaps.classList.toggle('hidden', !myMapsUrl);
+
+    if (!sigefMapInstance && typeof L !== 'undefined') {
+      sigefMapInstance = L.map('sigef-leaflet-map', { scrollWheelZoom: false });
+
+      const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Satélite Esri • SIGEF/INCRA',
+        maxZoom: 19
+      });
+      const mapaRua = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: 'OpenStreetMap • SIGEF/INCRA',
+        maxZoom: 19
+      });
+
+      satelite.addTo(sigefMapInstance);
+      L.control.layers({ '🛰️ Satélite': satelite, '🗺️ Mapa': mapaRua }).addTo(sigefMapInstance);
+
+      const latLngs = SIGEF_VERTICES.map(v => [v.lat, v.lon]);
+      sigefPolygonLayer = L.polygon(latLngs, {
+        color: '#ffbe0b',
+        weight: 3,
+        fillColor: '#2d6a4f',
+        fillOpacity: 0.25
+      }).addTo(sigefMapInstance);
+
+      sigefPolygonLayer.bindPopup('<strong>Mirante Amay • Poligonal SIGEF</strong><br>Área: 8,9944 ha • Perímetro: 1.627,58 m<br>Matrícula 4169 • Jucurutu-RN');
+
+      SIGEF_VERTICES.forEach(v => {
+        const isMarcoM = v.code.includes('-M-');
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="sigef-marker-dot ${isMarcoM ? 'marco-m' : ''}"></div>`,
+          iconSize: isMarcoM ? [15, 15] : [11, 11],
+          iconAnchor: isMarcoM ? [7, 7] : [5, 5]
+        });
+        L.marker([v.lat, v.lon], { icon })
+          .addTo(sigefMapInstance)
+          .bindPopup(`<strong>${v.code}</strong><br>Altitude: ${v.alt}<br>Confrontante: ${v.viz}<br><small>${v.lat.toFixed(6)}, ${v.lon.toFixed(6)}</small>`);
+      });
+
+      sigefMapInstance.fitBounds(sigefPolygonLayer.getBounds(), { padding: [28, 28] });
+    } else if (sigefMapInstance) {
+      setTimeout(() => {
+        sigefMapInstance.invalidateSize();
+        if (sigefPolygonLayer) sigefMapInstance.fitBounds(sigefPolygonLayer.getBounds(), { padding: [28, 28] });
+      }, 150);
+    }
+
+    if (myMapsUrl && iframeEl && !iframeEl.src) {
+      iframeEl.src = myMapsUrl;
+    }
+  }
+
+  function centralizarMapaSigef() {
+    if (sigefMapInstance && sigefPolygonLayer) {
+      sigefMapInstance.invalidateSize();
+      sigefMapInstance.fitBounds(sigefPolygonLayer.getBounds(), { padding: [28, 28] });
+    }
+  }
+
+  function alternarModoMapaSigef(modo) {
+    const mapDiv = document.getElementById('sigef-leaflet-map');
+    const iframeEl = document.getElementById('sigef-mymaps-frame');
+    const btnCenter = document.getElementById('btn-sigef-centralizar');
+    if (modo === 'mymaps' && iframeEl && iframeEl.src) {
+      mapDiv.classList.add('hidden');
+      if (btnCenter) btnCenter.classList.add('hidden');
+      iframeEl.classList.remove('hidden');
+    } else {
+      iframeEl.classList.add('hidden');
+      mapDiv.classList.remove('hidden');
+      if (btnCenter) btnCenter.classList.remove('hidden');
+      centralizarMapaSigef();
+    }
+  }
+
+  function configurarLinkMyMaps() {
+    const db = loadDB();
+    const atual = db.myMapsEmbedUrl || '';
+    const entrada = prompt(
+      'Cole o link de incorporação (src do iframe) do seu Google My Maps\n(Ex: https://www.google.com/maps/d/embed?mid=...)\nDeixe em branco para usar apenas o Satélite SIGEF nativo:',
+      atual
+    );
+    if (entrada === null) return;
+    let urlLimpa = entrada.trim();
+    const matchSrc = urlLimpa.match(/src=["']([^"']+)["']/i);
+    if (matchSrc) urlLimpa = matchSrc[1];
+    db.myMapsEmbedUrl = urlLimpa;
+    if (saveDB(db)) {
+      const iframeEl = document.getElementById('sigef-mymaps-frame');
+      const btnMyMaps = document.getElementById('btn-sigef-modo-mymaps');
+      if (urlLimpa) {
+        iframeEl.src = urlLimpa;
+        btnMyMaps.classList.remove('hidden');
+        alternarModoMapaSigef('mymaps');
+      } else {
+        iframeEl.src = '';
+        btnMyMaps.classList.add('hidden');
+        alternarModoMapaSigef('nativo');
+      }
+    }
+  }
+
   const DEFAULT_HOME_CONFIG = {
     public: { clima: true, about: true, carrossel: true },
-    auth: { kpis: true, clima: true, radar: true, portais: true, carrossel: false, timeline: true }
+    auth: { kpis: true, clima: true, radar: true, portais: true, mapa: true, carrossel: false, timeline: true }
   };
 
   function getHomeConfig(db) {
@@ -522,6 +726,7 @@
     document.getElementById('cfg-auth-clima').checked = !!cfg.auth.clima;
     document.getElementById('cfg-auth-radar').checked = !!cfg.auth.radar;
     document.getElementById('cfg-auth-portais').checked = !!cfg.auth.portais;
+    document.getElementById('cfg-auth-mapa').checked = !!cfg.auth.mapa;
     document.getElementById('cfg-auth-carrossel').checked = !!cfg.auth.carrossel;
     document.getElementById('cfg-auth-timeline').checked = !!cfg.auth.timeline;
     document.getElementById('modal-config-home').classList.remove('hidden');
@@ -540,6 +745,7 @@
         clima: document.getElementById('cfg-auth-clima').checked,
         radar: document.getElementById('cfg-auth-radar').checked,
         portais: document.getElementById('cfg-auth-portais').checked,
+        mapa: document.getElementById('cfg-auth-mapa').checked,
         carrossel: document.getElementById('cfg-auth-carrossel').checked,
         timeline: document.getElementById('cfg-auth-timeline').checked
       }
@@ -661,7 +867,6 @@
   function getAllTimelinePosts(db) {
     const posts = [];
 
-    // 1. Álbuns criados diretamente na Linha do Tempo (cada foto pode ter data, fase e legenda próprias)
     (db.cronologiaPosts || []).forEach(p => {
       const baseData = p.data || '2026-01-01';
       const baseDesc = p.desc || '';
@@ -691,7 +896,6 @@
       });
     });
 
-    // 2. Álbuns agrupados por Local / Etapa da Obra (reunindo todas as datas diferentes daquele local)
     const grupos = {};
     (db.galeriaEtapas || []).forEach((f, idx) => {
       const etapaStr = (f.etapa || 'Obras').trim();
@@ -887,7 +1091,7 @@
     atualizarModalFoto();
   }
 
-  /* ===== EDIÇÃO DE ÁLBUM DA LINHA DO TEMPO (COM DATAS & ANTES/DEPOIS POR FOTO) ===== */
+  /* ===== EDIÇÃO DE ÁLBUM DA LINHA DO TEMPO ===== */
   function abrirModalEditarAlbum(postId) {
     if (!canWrite()) return alert('Sem permissão para editar álbuns.');
     const db = loadDB();
@@ -1109,6 +1313,7 @@
     const publicCarousel = document.getElementById('public-carousel-section');
     const restrictedKpis = document.getElementById('restricted-kpis');
     const portalsSection = document.getElementById('home-portals-section');
+    const sigefMapSection = document.getElementById('home-sigef-map-section');
     const timelineSection = document.getElementById('galeria-serra');
 
     if (!logado) {
@@ -1125,6 +1330,7 @@
     if (aboutStrip) aboutStrip.style.display = 'none';
     if (restrictedKpis) restrictedKpis.style.display = cfg.auth.kpis ? '' : 'none';
     if (portalsSection) portalsSection.style.display = cfg.auth.portais ? '' : 'none';
+    if (sigefMapSection) sigefMapSection.style.display = cfg.auth.mapa ? '' : 'none';
     if (timelineSection) timelineSection.style.display = cfg.auth.timeline ? '' : 'none';
     if (publicCarousel) {
       publicCarousel.style.display = cfg.auth.carrossel ? 'block' : 'none';
@@ -1156,6 +1362,7 @@
       document.getElementById('home-storage-meter').innerHTML = `<div style="display:flex; justify-content:space-between;"><span>📦 Base &amp; Fotos: <strong>${st.mb.toFixed(2)} MB</strong></span><span>${st.pctLocal}% do cache</span></div><div class="storage-bar"><div class="storage-fill" style="width:${st.pctLocal}%;"></div></div>`;
     }
     if (cfg.auth.portais) renderPortalCards(db);
+    if (cfg.auth.mapa) initSigefMap(db);
     if (cfg.auth.timeline) renderFacebookTimeline(db);
   }
 
