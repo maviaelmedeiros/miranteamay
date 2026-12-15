@@ -1,15 +1,14 @@
 {
-  "name": "miranteamay",
-  "main": "worker.js",
-  "compatibility_date": "2026-01-01",
-  "assets": {
-    "directory": "./",
-    "binding": "ASSETS"
-  },
   "kv_namespaces": [
     {
       "binding": "MIRANTE_KV",
       "id": "66d6c2a5a7d94ed28aff208ea899e0c8"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2_BUCKET",
+      "bucket_name": "mirante-amay-files"
     }
   ]
 }
