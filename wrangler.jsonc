@@ -1,4 +1,11 @@
 {
+  "name": "miranteamay",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
   "kv_namespaces": [
     {
       "binding": "MIRANTE_KV",
