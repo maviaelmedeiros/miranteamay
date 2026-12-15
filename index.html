@@ -76,21 +76,39 @@
     .fb-photo-grid.count-1 .fb-photo-cell { height: auto; max-height: 520px; }
     .fb-photo-grid.count-3 .fb-photo-cell { height: 180px; }
     .fb-photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fb-photo-pill {
+      position: absolute; left: 8px; bottom: 8px; background: rgba(20, 14, 10, 0.78);
+      color: #fff; font-size: 0.69rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2); pointer-events: none;
+    }
+    .fb-photo-pill.fase-antes { background: rgba(164, 52, 34, 0.9); }
+    .fb-photo-pill.fase-depois { background: rgba(34, 96, 56, 0.92); }
+    .fb-photo-pill.fase-durante { background: rgba(180, 95, 32, 0.9); }
     .fb-more-overlay {
       position: absolute; inset: 0; background: rgba(20, 14, 10, 0.62); color: #fff;
       font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
     .fb-post-footer { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); gap: 10px; flex-wrap: wrap; }
 
-    /* Grid de edição de fotos do álbum */
-    .album-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 8px; }
-    .album-edit-thumb { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #140e0a; height: 96px; }
-    .album-edit-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .album-edit-del {
-      position: absolute; top: 5px; right: 5px; background: rgba(180, 35, 24, 0.92); color: #fff;
-      border: none; border-radius: 999px; width: 24px; height: 24px; font-size: 0.75rem; font-weight: 800;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    /* Lista detalhada de fotos no Modal Editar Álbum */
+    .album-edit-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .album-edit-item {
+      display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px;
     }
+    @media (max-width: 600px) { .album-edit-item { grid-template-columns: 74px 1fr; } }
+    .album-edit-thumb { position: relative; border-radius: 8px; overflow: hidden; background: #140e0a; height: 78px; }
+    .album-edit-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .album-edit-fields { display: grid; grid-template-columns: 135px 125px 1fr; gap: 6px; }
+    @media (max-width: 640px) { .album-edit-fields { grid-template-columns: 1fr 1fr; } }
+    .album-edit-fields input, .album-edit-fields select { padding: 6px 8px; font-size: 0.8rem; }
+
+    /* Comparativo Antes x Depois */
+    .ba-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .ba-compare-grid { grid-template-columns: 1fr; } }
+    .ba-panel { background: #140e0a; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .ba-panel img { width: 100%; max-height: 55vh; object-fit: contain; display: block; background: #140e0a; }
+    .ba-panel-meta { padding: 10px 14px; background: var(--surface); font-size: 0.82rem; }
 
     /* Modal Configuração de Tela */
     .cfg-section-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--corten); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
@@ -211,9 +229,9 @@
     <div class="section-head">
       <div>
         <h2>Linha do Tempo • Mirante Amay</h2>
-        <p>Memória visual cronológica da evolução na Serra João do Vale</p>
+        <p>Álbuns evolutivos por local e etapa (com datas diferentes e comparativo Antes × Depois)</p>
       </div>
-      <button type="button" class="btn-primary perm-create" style="width:auto; padding:8px 14px; font-size:0.8rem;" onclick="abrirModalPostFoto()">+ Postar Fotos na Cronologia</button>
+      <button type="button" class="btn-primary perm-create" style="width:auto; padding:8px 14px; font-size:0.8rem;" onclick="abrirModalPostFoto()">+ Novo Álbum / Fotos</button>
     </div>
 
     <div class="fb-timeline-bar">
@@ -284,7 +302,7 @@
         <input type="checkbox" id="cfg-auth-carrossel">
       </label>
       <label class="cfg-toggle-item">
-        <div><strong>📷 Linha do Tempo</strong><small>Feed cronológico com fotos e registros da obra</small></div>
+        <div><strong>📷 Linha do Tempo</strong><small>Feed cronológico com álbuns evolutivos e Antes × Depois</small></div>
         <input type="checkbox" id="cfg-auth-timeline">
       </label>
     </div>
@@ -315,28 +333,70 @@
   </div>
 </div>
 
-<!-- Modal Postar Fotos na Cronologia -->
-<div id="modal-post-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:560px;">
-    <div class="card-header">
-      <h2>📸 Nova Publicação na Linha do Tempo</h2>
-      <button class="action-btn del-link" onclick="document.getElementById('modal-post-foto').classList.add('hidden')">Fechar ✕</button>
+<!-- Modal Comparativo Antes x Depois -->
+<div id="modal-antes-depois" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:95vw; width:1140px; padding:16px;">
+    <div class="card-header" style="margin-bottom:12px;">
+      <div>
+        <h2 id="ba-modal-titulo">⚖️ Comparativo Antes × Depois</h2>
+        <small id="ba-modal-sub" style="color:var(--muted);"></small>
+      </div>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-antes-depois').classList.add('hidden')">Fechar ✕</button>
     </div>
-    <div style="margin-bottom:10px;"><label>Data do Registro</label><input type="date" id="post-foto-data"></div>
-    <div style="margin-bottom:10px;"><label>Título / Marco</label><input type="text" id="post-foto-titulo" placeholder="Ex: Concretagem do piso de enxorrada da cisterna"></div>
-    <div style="margin-bottom:10px;"><label>Etapa ou Área</label><input type="text" id="post-foto-etapa" placeholder="Ex: Cisterna 54.000L, Pomar, Casa no Platô..."></div>
-    <div style="margin-bottom:10px;"><label>Relato / Legenda</label><textarea id="post-foto-desc" rows="3"></textarea></div>
-    <div style="margin-bottom:12px;"><label>Selecionar Fotos</label><input type="file" id="post-foto-files" accept="image/*" multiple></div>
-    <button type="button" class="btn-primary" id="btn-salvar-post-foto" onclick="salvarPostCronologia()">Publicar na Cronologia</button>
+    <div class="ba-compare-grid">
+      <div class="ba-panel">
+        <img id="ba-img-antes" src="" alt="Antes">
+        <div class="ba-panel-meta">
+          <strong style="color:var(--danger); display:block;" id="ba-label-antes">⏪ ANTES</strong>
+          <span id="ba-desc-antes" style="color:var(--text);"></span>
+        </div>
+      </div>
+      <div class="ba-panel">
+        <img id="ba-img-depois" src="" alt="Depois">
+        <div class="ba-panel-meta">
+          <strong style="color:var(--forest); display:block;" id="ba-label-depois">⏩ DEPOIS</strong>
+          <span id="ba-desc-depois" style="color:var(--text);"></span>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- Modal Editar Álbum da Linha do Tempo -->
+<!-- Modal Postar Fotos na Cronologia -->
+<div id="modal-post-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:580px;">
+    <div class="card-header">
+      <h2>📸 Novo Álbum na Linha do Tempo</h2>
+      <button class="action-btn del-link" onclick="document.getElementById('modal-post-foto').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label>Título do Local / Marco</label><input type="text" id="post-foto-titulo" placeholder="Ex: Platô da Casa Principal / Cisterna"></div>
+      <div><label>Área / Categoria</label><input type="text" id="post-foto-etapa" placeholder="Ex: Obras, Pomar, Terraplanagem..."></div>
+    </div>
+    <div class="form-grid">
+      <div><label>Data Padrão das Fotos</label><input type="date" id="post-foto-data"></div>
+      <div>
+        <label>Fase Padrão das Fotos</label>
+        <select id="post-foto-fase">
+          <option value="">Sem marcação de fase</option>
+          <option value="Antes">⏪ Antes</option>
+          <option value="Durante">🚧 Durante</option>
+          <option value="Depois">⏩ Depois</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;"><label>Relato / Legenda Geral</label><textarea id="post-foto-desc" rows="2"></textarea></div>
+    <div style="margin-bottom:12px;"><label>Selecionar Fotos (você poderá ajustar a data e fase de cada foto ao editar)</label><input type="file" id="post-foto-files" accept="image/*" multiple></div>
+    <button type="button" class="btn-primary" id="btn-salvar-post-foto" onclick="salvarPostCronologia()">Criar Álbum na Cronologia</button>
+  </div>
+</div>
+
+<!-- Modal Editar Álbum da Linha do Tempo (Com Datas e Fases Individuais por Foto) -->
 <div id="modal-editar-album" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:640px; max-height:90vh; overflow-y:auto;">
+  <div class="modal-card" style="max-width:780px; width:96vw; max-height:92vh; overflow-y:auto;">
     <div class="card-header">
       <div>
-        <h2>✏️ Editar Álbum</h2>
+        <h2>✏️ Editar Álbum &amp; Evolução (Antes / Depois)</h2>
         <small id="edit-album-origem-badge" style="color:var(--muted);"></small>
       </div>
       <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-editar-album').classList.add('hidden')">Fechar ✕</button>
@@ -344,39 +404,55 @@
 
     <div class="form-grid">
       <div>
-        <label>Data do Álbum</label>
-        <input type="date" id="edit-album-data">
-      </div>
-      <div>
-        <label id="edit-album-titulo-label">Título / Etapa da Obra</label>
+        <label id="edit-album-titulo-label">Local / Etapa do Álbum</label>
         <input type="text" id="edit-album-titulo" list="dl-etapas-album">
         <datalist id="dl-etapas-album"></datalist>
       </div>
-    </div>
-
-    <div id="edit-album-area-wrap" style="margin-bottom:10px;">
-      <label>Área / Local</label>
-      <input type="text" id="edit-album-etapa">
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label>Legenda / Relato do Álbum</label>
-      <textarea id="edit-album-desc" rows="3"></textarea>
+      <div id="edit-album-area-wrap">
+        <label>Área / Categoria</label>
+        <input type="text" id="edit-album-etapa">
+      </div>
     </div>
 
     <div style="margin-bottom:12px;">
-      <label>Fotos Atuais do Álbum (clique no ✕ para remover uma foto)</label>
-      <div id="edit-album-fotos-grid" class="album-edit-grid"></div>
+      <label>Descrição Geral do Álbum</label>
+      <textarea id="edit-album-desc" rows="2"></textarea>
     </div>
 
     <div style="margin-bottom:14px;">
-      <label>Adicionar Mais Fotos a Este Álbum (múltiplas ou Ctrl+V)</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <label style="margin:0;">Fotos do Álbum (cada foto pode ter sua própria Data, Fase e Legenda)</label>
+      </div>
+      <div id="edit-album-fotos-list" class="album-edit-list"></div>
+    </div>
+
+    <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
+      <strong style="display:block; font-size:0.84rem; color:var(--primary); margin-bottom:8px;">➕ Adicionar Novas Fotos a Este Álbum (ex.: foto do "Depois")</strong>
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div>
+          <label>Data das Novas Fotos</label>
+          <input type="date" id="edit-album-nova-data">
+        </div>
+        <div>
+          <label>Fase das Novas Fotos</label>
+          <select id="edit-album-nova-fase">
+            <option value="">Sem marcação</option>
+            <option value="Antes">⏪ Antes</option>
+            <option value="Durante">🚧 Durante</option>
+            <option value="Depois">⏩ Depois</option>
+          </select>
+        </div>
+        <div>
+          <label>Legenda das Novas Fotos</label>
+          <input type="text" id="edit-album-nova-legenda" placeholder="Ex: Platô finalizado após limpeza">
+        </div>
+      </div>
       <input type="file" id="edit-album-novas-fotos" accept="image/*" multiple>
     </div>
 
     <div style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;">
       <button type="button" class="action-btn del-link perm-delete" onclick="excluirAlbumCompletoEmEdicao()">🗑️ Excluir Álbum Inteiro</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:10px 20px;" onclick="salvarEdicaoAlbum()">Salvar Alterações do Álbum</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:10px 22px;" onclick="salvarEdicaoAlbum()">Salvar Alterações do Álbum</button>
     </div>
   </div>
 </div>
@@ -569,62 +645,128 @@
     }).join('');
   }
 
+  function normalizarItemFotoAlbum(item, fallbackData = '2026-01-01', fallbackLegenda = '') {
+    if (typeof item === 'string') {
+      return { src: item, data: fallbackData, fase: '', legenda: fallbackLegenda };
+    }
+    return {
+      id: item.id || null,
+      src: item.src || '',
+      data: item.data || fallbackData,
+      fase: item.fase || '',
+      legenda: item.legenda !== undefined ? item.legenda : fallbackLegenda
+    };
+  }
+
   function getAllTimelinePosts(db) {
     const posts = [];
+
+    // 1. Álbuns criados diretamente na Linha do Tempo (cada foto pode ter data, fase e legenda próprias)
     (db.cronologiaPosts || []).forEach(p => {
+      const baseData = p.data || '2026-01-01';
+      const baseDesc = p.desc || '';
+      const fotosObj = (Array.isArray(p.fotos) ? p.fotos : [])
+        .map(f => normalizarItemFotoAlbum(f, baseData, baseDesc))
+        .filter(f => f.src)
+        .sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+
+      const datasOrdenadas = fotosObj.map(f => f.data).filter(Boolean).sort();
+      const dataIni = datasOrdenadas[0] || baseData;
+      const dataFim = datasOrdenadas[datasOrdenadas.length - 1] || baseData;
+
       posts.push({
         id: String(p.id),
         rawId: p.id,
         origem: 'cronologia',
-        data: p.data || '2026-01-01',
+        data: dataFim,
+        dataInicio: dataIni,
+        dataFim: dataFim,
         titulo: p.titulo || 'Registro na Serra',
         etapa: p.etapa || 'Mirante Amay',
-        desc: p.desc || '',
-        fotos: Array.isArray(p.fotos) ? [...p.fotos] : [],
+        desc: baseDesc,
+        fotosObj,
+        fotos: fotosObj.map(f => f.src),
         criadoPor: p.criadoPor,
         criadoEm: p.criadoEm
       });
     });
 
+    // 2. Álbuns agrupados por Local / Etapa da Obra (reunindo todas as datas diferentes daquele local)
     const grupos = {};
     (db.galeriaEtapas || []).forEach((f, idx) => {
-      const dataStr = f.data || '2026-01-01';
-      const etapaStr = f.etapa || 'Obras';
-      const key = `${dataStr}__${etapaStr}`;
+      const etapaStr = (f.etapa || 'Obras').trim();
+      const key = etapaStr.toLowerCase();
       if (!grupos[key]) {
         grupos[key] = {
-          id: `et_${encodeURIComponent(key)}`,
+          id: `et_${encodeURIComponent(etapaStr)}`,
           origem: 'obras',
-          origData: dataStr,
           origEtapa: etapaStr,
-          data: dataStr,
+          data: f.data || '2026-01-01',
+          dataInicio: f.data || '2026-01-01',
+          dataFim: f.data || '2026-01-01',
           titulo: etapaStr,
-          etapa: 'Diário de Obra',
-          desc: f.legenda || '',
+          etapa: 'Evolução de Local / Obra',
+          desc: '',
+          fotosObj: [],
           fotos: [],
-          galItems: [],
           criadoPor: f.criadoPor,
           criadoEm: f.criadoEm
         };
       }
       if (f.src) {
-        grupos[key].fotos.push(f.src);
-        grupos[key].galItems.push({ id: f.id, idx, src: f.src, legenda: f.legenda || '' });
+        grupos[key].fotosObj.push({
+          id: f.id,
+          idx,
+          src: f.src,
+          data: f.data || '2026-01-01',
+          fase: f.fase || '',
+          legenda: f.legenda || ''
+        });
       }
     });
-    Object.values(grupos).forEach(g => { if (g.fotos.length) posts.push(g); });
+
+    Object.values(grupos).forEach(g => {
+      if (!g.fotosObj.length) return;
+      g.fotosObj.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+      g.fotos = g.fotosObj.map(x => x.src);
+      const datas = g.fotosObj.map(x => x.data).filter(Boolean).sort();
+      g.dataInicio = datas[0] || g.data;
+      g.dataFim = datas[datas.length - 1] || g.data;
+      g.data = g.dataFim;
+      const descUnicas = [...new Set(g.fotosObj.map(x => x.legenda).filter(Boolean))];
+      g.desc = descUnicas.slice(0, 2).join(' • ');
+      posts.push(g);
+    });
+
     return posts.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  }
+
+  function formatarPeriodoAlbum(post) {
+    if (post.dataInicio && post.dataFim && post.dataInicio !== post.dataFim) {
+      return `${formatDate(post.dataInicio)} → ${formatDate(post.dataFim)}`;
+    }
+    return formatDate(post.data);
   }
 
   function renderFacebookTimeline(db) {
     const allPosts = getAllTimelinePosts(db);
-    const anos = [...new Set(allPosts.map(p => (p.data || '').slice(0, 4)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+    const anosSet = new Set();
+    allPosts.forEach(p => {
+      (p.fotosObj || []).forEach(f => {
+        if (f.data && f.data.length >= 4) anosSet.add(f.data.slice(0, 4));
+      });
+    });
+    const anos = [...anosSet].sort((a, b) => b.localeCompare(a));
+
     document.getElementById('fb-year-filters').innerHTML = ['TODOS', ...anos].map(ano => `
       <button type="button" class="fb-chip ${filtroAnoCronologia === ano ? 'active' : ''}" onclick="filtroAnoCronologia='${ano}'; renderFacebookTimeline(loadDB())">${ano === 'TODOS' ? 'Todas as datas' : ano}</button>
     `).join('');
 
-    const filtrados = filtroAnoCronologia === 'TODOS' ? allPosts : allPosts.filter(p => (p.data || '').startsWith(filtroAnoCronologia));
-    document.getElementById('fb-total-counter').innerText = `${filtrados.length} marcos • ${filtrados.reduce((s, p) => s + p.fotos.length, 0)} fotos`;
+    const filtrados = filtroAnoCronologia === 'TODOS'
+      ? allPosts
+      : allPosts.filter(p => (p.fotosObj || []).some(f => (f.data || '').startsWith(filtroAnoCronologia)));
+
+    document.getElementById('fb-total-counter').innerText = `${filtrados.length} álbuns • ${filtrados.reduce((s, p) => s + p.fotos.length, 0)} fotos`;
     const feedEl = document.getElementById('fb-timeline-feed');
     if (!filtrados.length) { feedEl.innerHTML = `<div class="empty-state">Nenhum registro fotográfico encontrado.</div>`; return; }
 
@@ -632,11 +774,14 @@
     const podeExcluir = canDelete();
 
     feedEl.innerHTML = filtrados.map(post => {
-      const qtd = post.fotos.length;
+      const qtd = post.fotosObj.length;
       const gridClass = qtd === 1 ? 'count-1' : (qtd === 2 ? 'count-2' : (qtd === 3 ? 'count-3' : 'count-multi'));
-      const visiveis = post.fotos.slice(0, 4);
+      const visiveis = post.fotosObj.slice(0, 4);
       const extras = qtd - 4;
       const safePostId = post.id.replace(/'/g, "\\'");
+      const temAntes = post.fotosObj.some(f => (f.fase || '').toLowerCase() === 'antes');
+      const temDepois = post.fotosObj.some(f => (f.fase || '').toLowerCase() === 'depois');
+      const temAntesDepois = temAntes && temDepois;
 
       return `
         <article class="fb-post-card">
@@ -645,25 +790,32 @@
               <div class="fb-post-avatar"><img src="icon-192.png" alt="Mirante Amay"></div>
               <div class="fb-post-meta">
                 <strong>${post.titulo}</strong>
-                <span>📅 ${formatDate(post.data)} • 📍 ${post.etapa}${post.criadoPor ? ` • 👤 ${post.criadoPor} (${post.criadoEm})` : ''}</span>
+                <span>📅 ${formatarPeriodoAlbum(post)} • 📍 ${post.etapa}${post.criadoPor ? ` • 👤 ${post.criadoPor}` : ''}</span>
               </div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              ${temAntesDepois ? `<button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem; border-color:var(--forest); color:var(--forest);" onclick="abrirComparativoAntesDepois('${safePostId}')">⚖️ Antes × Depois</button>` : ''}
               ${podeEditar ? `<button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirModalEditarAlbum('${safePostId}')">✏️ Editar álbum</button>` : ''}
               ${post.origem === 'cronologia' && podeExcluir ? `<button type="button" class="action-btn del-link" onclick="excluirPostCronologia('${safePostId}')">Excluir</button>` : ''}
             </div>
           </div>
           ${post.desc ? `<div class="fb-post-body">${post.desc}</div>` : ''}
           <div class="fb-photo-grid ${gridClass}">
-            ${visiveis.map((src, fIdx) => `
-              <div class="fb-photo-cell" onclick="abrirGaleriaPost('${safePostId}', ${fIdx})">
-                <img src="${src}" loading="lazy">
-                ${fIdx === 3 && extras > 0 ? `<div class="fb-more-overlay">+${extras}</div>` : ''}
-              </div>
-            `).join('')}
+            ${visiveis.map((fObj, fIdx) => {
+              const faseLow = (fObj.fase || '').toLowerCase();
+              const faseClass = faseLow === 'antes' ? 'fase-antes' : (faseLow === 'depois' ? 'fase-depois' : (faseLow === 'durante' ? 'fase-durante' : ''));
+              const badgeTxt = [fObj.fase ? fObj.fase.toUpperCase() : '', fObj.data ? formatDate(fObj.data) : ''].filter(Boolean).join(' • ');
+              return `
+                <div class="fb-photo-cell" onclick="abrirGaleriaPost('${safePostId}', ${fIdx})">
+                  <img src="${fObj.src}" loading="lazy">
+                  ${badgeTxt ? `<span class="fb-photo-pill ${faseClass}">${badgeTxt}</span>` : ''}
+                  ${fIdx === 3 && extras > 0 ? `<div class="fb-more-overlay">+${extras}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
           <div class="fb-post-footer">
-            <span>${qtd} ${qtd === 1 ? 'foto' : 'fotos'}</span>
+            <span>${qtd} ${qtd === 1 ? 'foto' : 'fotos'} ${temAntesDepois ? '• ⚖️ Inclui Antes & Depois' : ''}</span>
             <div style="display:flex; gap:14px; align-items:center;">
               ${podeEditar ? `<button type="button" class="action-btn" style="color:var(--primary); padding:0;" onclick="abrirModalEditarAlbum('${safePostId}')">✏️ Editar álbum</button>` : ''}
               <button type="button" class="action-btn" style="color:var(--corten); padding:0;" onclick="abrirGaleriaPost('${safePostId}', 0)">Ver álbum →</button>
@@ -676,12 +828,34 @@
 
   function abrirGaleriaPost(postId, startIdx) {
     const post = getAllTimelinePosts(loadDB()).find(p => p.id === postId);
-    if (!post || !post.fotos.length) return;
+    if (!post || !post.fotosObj.length) return;
     modalAlbumPostIdAtual = postId;
-    modalFotosLista = post.fotos.map(src => ({ src, titulo: post.titulo, sub: `${formatDate(post.data)} • ${post.etapa}${post.desc ? ` — ${post.desc}` : ''}` }));
+    modalFotosLista = post.fotosObj.map(f => ({
+      src: f.src,
+      titulo: `${post.titulo}${f.fase ? ` • [${f.fase.toUpperCase()}]` : ''}`,
+      sub: `${formatDate(f.data)} • ${f.legenda || post.etapa}`
+    }));
     modalFotoAtualIdx = startIdx || 0;
     atualizarModalFoto();
     document.getElementById('modal-foto').classList.remove('hidden');
+  }
+
+  function abrirComparativoAntesDepois(postId) {
+    const post = getAllTimelinePosts(loadDB()).find(p => p.id === postId);
+    if (!post || !post.fotosObj.length) return;
+    const antes = post.fotosObj.find(f => (f.fase || '').toLowerCase() === 'antes') || post.fotosObj[0];
+    const depoisList = post.fotosObj.filter(f => (f.fase || '').toLowerCase() === 'depois');
+    const depois = depoisList[depoisList.length - 1] || post.fotosObj[post.fotosObj.length - 1];
+
+    document.getElementById('ba-modal-titulo').innerText = `⚖️ Antes × Depois • ${post.titulo}`;
+    document.getElementById('ba-modal-sub').innerText = formatarPeriodoAlbum(post);
+    document.getElementById('ba-img-antes').src = antes.src;
+    document.getElementById('ba-label-antes').innerText = `⏪ ANTES • ${formatDate(antes.data)}`;
+    document.getElementById('ba-desc-antes').innerText = antes.legenda || 'Estado inicial registrado';
+    document.getElementById('ba-img-depois').src = depois.src;
+    document.getElementById('ba-label-depois').innerText = `⏩ DEPOIS • ${formatDate(depois.data)}`;
+    document.getElementById('ba-desc-depois').innerText = depois.legenda || 'Evolução / etapa concluída';
+    document.getElementById('modal-antes-depois').classList.remove('hidden');
   }
 
   function atualizarModalFoto() {
@@ -713,7 +887,7 @@
     atualizarModalFoto();
   }
 
-  /* ===== EDIÇÃO DE ÁLBUM DA LINHA DO TEMPO ===== */
+  /* ===== EDIÇÃO DE ÁLBUM DA LINHA DO TEMPO (COM DATAS & ANTES/DEPOIS POR FOTO) ===== */
   function abrirModalEditarAlbum(postId) {
     if (!canWrite()) return alert('Sem permissão para editar álbuns.');
     const db = loadDB();
@@ -729,15 +903,19 @@
 
     const isObra = post.origem === 'obras';
     document.getElementById('edit-album-origem-badge').innerText = isObra
-      ? 'Origem: Diário de Obra / Galeria de Etapas'
-      : 'Origem: Publicação Direta da Linha do Tempo';
-    document.getElementById('edit-album-titulo-label').innerText = isObra ? 'Etapa / Frente da Obra' : 'Título / Marco';
+      ? 'Origem: Diário de Obra / Galeria de Etapas (agrupado por local)'
+      : 'Origem: Álbum da Linha do Tempo';
+    document.getElementById('edit-album-titulo-label').innerText = isObra ? 'Local / Etapa da Obra' : 'Título do Álbum / Local';
     document.getElementById('edit-album-area-wrap').style.display = isObra ? 'none' : 'block';
 
-    document.getElementById('edit-album-data').value = post.data || new Date().toISOString().slice(0, 10);
     document.getElementById('edit-album-titulo').value = post.titulo || '';
     document.getElementById('edit-album-etapa').value = post.etapa || '';
     document.getElementById('edit-album-desc').value = post.desc || '';
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('edit-album-nova-data').value = today;
+    document.getElementById('edit-album-nova-fase').value = '';
+    document.getElementById('edit-album-nova-legenda').value = '';
     document.getElementById('edit-album-novas-fotos').value = '';
 
     renderFotosNoModalEditarAlbum();
@@ -745,41 +923,59 @@
   }
 
   function renderFotosNoModalEditarAlbum() {
-    const grid = document.getElementById('edit-album-fotos-grid');
-    if (!grid || !albumEmEdicaoState) return;
-    const fotos = albumEmEdicaoState.fotos || [];
+    const listEl = document.getElementById('edit-album-fotos-list');
+    if (!listEl || !albumEmEdicaoState) return;
+    const fotos = albumEmEdicaoState.fotosObj || [];
     if (!fotos.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1; font-size:0.8rem; color:var(--muted);">Nenhuma foto restante neste álbum. Adicione novas fotos abaixo ou salve para remover o álbum.</div>';
+      listEl.innerHTML = '<div style="font-size:0.8rem; color:var(--muted); padding:8px;">Nenhuma foto restante neste álbum. Adicione novas fotos abaixo ou salve para remover o álbum.</div>';
       return;
     }
-    grid.innerHTML = fotos.map((src, idx) => `
-      <div class="album-edit-thumb">
-        <img src="${src}" alt="Foto ${idx + 1}">
-        <button type="button" class="album-edit-del" title="Remover foto do álbum" onclick="removerFotoDeAlbumEmEdicao(${idx})">✕</button>
+    listEl.innerHTML = fotos.map((f, idx) => `
+      <div class="album-edit-item">
+        <div class="album-edit-thumb">
+          <img src="${f.src}" alt="Foto ${idx + 1}">
+        </div>
+        <div class="album-edit-fields">
+          <input type="date" value="${f.data || ''}" title="Data desta foto" onchange="albumEmEdicaoState.fotosObj[${idx}].data = this.value">
+          <select title="Fase (Antes / Durante / Depois)" onchange="albumEmEdicaoState.fotosObj[${idx}].fase = this.value">
+            <option value="" ${!f.fase ? 'selected' : ''}>Fase: Normal</option>
+            <option value="Antes" ${f.fase === 'Antes' ? 'selected' : ''}>⏪ Antes</option>
+            <option value="Durante" ${f.fase === 'Durante' ? 'selected' : ''}>🚧 Durante</option>
+            <option value="Depois" ${f.fase === 'Depois' ? 'selected' : ''}>⏩ Depois</option>
+          </select>
+          <input type="text" value="${String(f.legenda || '').replace(/"/g, '&quot;')}" placeholder="Legenda desta foto..." oninput="albumEmEdicaoState.fotosObj[${idx}].legenda = this.value">
+        </div>
+        <button type="button" class="action-btn del-link" title="Remover foto do álbum" onclick="removerFotoDeAlbumEmEdicao(${idx})">✕</button>
       </div>
     `).join('');
   }
 
   function removerFotoDeAlbumEmEdicao(idx) {
     if (!albumEmEdicaoState) return;
-    albumEmEdicaoState.fotos.splice(idx, 1);
-    if (Array.isArray(albumEmEdicaoState.galItems)) {
-      albumEmEdicaoState.galItems.splice(idx, 1);
-    }
+    albumEmEdicaoState.fotosObj.splice(idx, 1);
     renderFotosNoModalEditarAlbum();
   }
 
   async function salvarEdicaoAlbum() {
     if (!albumEmEdicaoState) return;
-    const novaData = document.getElementById('edit-album-data').value || new Date().toISOString().slice(0, 10);
     const novoTitulo = document.getElementById('edit-album-titulo').value.trim() || 'Registro na Serra';
     const novaArea = document.getElementById('edit-album-etapa').value.trim() || 'Mirante Amay';
     const novaDesc = document.getElementById('edit-album-desc').value.trim();
 
+    const novaFotoData = document.getElementById('edit-album-nova-data').value || new Date().toISOString().slice(0, 10);
+    const novaFotoFase = document.getElementById('edit-album-nova-fase').value;
+    const novaFotoLeg = document.getElementById('edit-album-nova-legenda').value.trim();
+
     const novosArquivos = Array.from(document.getElementById('edit-album-novas-fotos').files || []);
-    const novasUrls = [];
+    const novasFotosObj = [];
     for (const f of novosArquivos) {
-      novasUrls.push(await compressImageFile(f, 1920, 0.90));
+      const src = await compressImageFile(f, 1920, 0.90);
+      novasFotosObj.push({
+        src,
+        data: novaFotoData,
+        fase: novaFotoFase,
+        legenda: novaFotoLeg || novaDesc || novoTitulo
+      });
     }
 
     const db = loadDB();
@@ -787,13 +983,14 @@
     if (albumEmEdicaoState.origem === 'cronologia') {
       const idx = (db.cronologiaPosts || []).findIndex(p => String(p.id) === String(albumEmEdicaoState.rawId));
       if (idx > -1) {
-        const fotosFinais = [...(albumEmEdicaoState.fotos || []), ...novasUrls];
+        const fotosFinais = [...(albumEmEdicaoState.fotosObj || []), ...novasFotosObj]
+          .sort((a, b) => (a.data || '').localeCompare(b.data || ''));
         if (!fotosFinais.length) {
           db.cronologiaPosts.splice(idx, 1);
         } else {
           db.cronologiaPosts[idx] = {
             ...db.cronologiaPosts[idx],
-            data: novaData,
+            data: fotosFinais[fotosFinais.length - 1].data || db.cronologiaPosts[idx].data,
             titulo: novoTitulo,
             etapa: novaArea,
             desc: novaDesc,
@@ -802,29 +999,34 @@
         }
       }
     } else if (albumEmEdicaoState.origem === 'obras') {
-      const origData = albumEmEdicaoState.origData;
-      const origEtapa = albumEmEdicaoState.origEtapa;
-      const srcsMantidas = new Set(albumEmEdicaoState.fotos || []);
+      const origEtapaLow = (albumEmEdicaoState.origEtapa || '').toLowerCase();
+      const mapEditadasById = new Map();
+      const mapEditadasBySrc = new Map();
+      (albumEmEdicaoState.fotosObj || []).forEach(f => {
+        if (f.id !== null && f.id !== undefined) mapEditadasById.set(String(f.id), f);
+        mapEditadasBySrc.set(f.src, f);
+      });
 
-      // Atualiza ou remove itens existentes desse grupo em galeriaEtapas
       db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => {
-        const pertenceAoGrupo = (g.data || '2026-01-01') === origData && (g.etapa || 'Obras') === origEtapa;
-        if (!pertenceAoGrupo) return true;
-        if (!srcsMantidas.has(g.src)) return false;
-        g.data = novaData;
+        const pertenceAoLocal = (g.etapa || 'Obras').trim().toLowerCase() === origEtapaLow;
+        if (!pertenceAoLocal) return true;
+        const editada = (g.id !== undefined && mapEditadasById.get(String(g.id))) || mapEditadasBySrc.get(g.src);
+        if (!editada) return false;
+        g.data = editada.data || g.data;
+        g.fase = editada.fase || '';
         g.etapa = novoTitulo;
-        g.legenda = novaDesc;
+        g.legenda = editada.legenda !== undefined ? editada.legenda : (novaDesc || g.legenda);
         return true;
       });
 
-      // Adiciona novas fotos ao mesmo álbum de etapa
-      novasUrls.reverse().forEach((src, i) => {
+      novasFotosObj.reverse().forEach((nf, i) => {
         db.galeriaEtapas.unshift({
           id: Date.now() + i,
           etapa: novoTitulo,
-          data: novaData,
-          legenda: novaDesc || novoTitulo,
-          src
+          data: nf.data,
+          fase: nf.fase,
+          legenda: nf.legenda,
+          src: nf.src
         });
       });
     }
@@ -843,9 +1045,8 @@
     if (albumEmEdicaoState.origem === 'cronologia') {
       db.cronologiaPosts = (db.cronologiaPosts || []).filter(p => String(p.id) !== String(albumEmEdicaoState.rawId));
     } else if (albumEmEdicaoState.origem === 'obras') {
-      const origData = albumEmEdicaoState.origData;
-      const origEtapa = albumEmEdicaoState.origEtapa;
-      db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => !((g.data || '2026-01-01') === origData && (g.etapa || 'Obras') === origEtapa));
+      const origEtapaLow = (albumEmEdicaoState.origEtapa || '').toLowerCase();
+      db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => (g.etapa || 'Obras').trim().toLowerCase() !== origEtapaLow);
     }
     if (saveDB(db)) {
       albumEmEdicaoState = null;
@@ -856,6 +1057,7 @@
 
   function abrirModalPostFoto() {
     document.getElementById('post-foto-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('post-foto-fase').value = '';
     ['post-foto-titulo', 'post-foto-etapa', 'post-foto-desc', 'post-foto-files'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('modal-post-foto').classList.remove('hidden');
   }
@@ -863,15 +1065,23 @@
   async function salvarPostCronologia() {
     const files = Array.from(document.getElementById('post-foto-files').files || []);
     if (!files.length) return alert('Selecione pelo menos uma foto.');
+    const dataPadrao = document.getElementById('post-foto-data').value || new Date().toISOString().slice(0, 10);
+    const fasePadrao = document.getElementById('post-foto-fase').value;
+    const descPadrao = document.getElementById('post-foto-desc').value.trim();
+
     const fotos = [];
-    for (const f of files) fotos.push(await compressImageFile(f, 1920, 0.90));
+    for (const f of files) {
+      const src = await compressImageFile(f, 1920, 0.90);
+      fotos.push({ src, data: dataPadrao, fase: fasePadrao, legenda: descPadrao });
+    }
+
     const db = loadDB();
     db.cronologiaPosts.unshift({
       id: 'post_' + Date.now(),
-      data: document.getElementById('post-foto-data').value,
+      data: dataPadrao,
       titulo: document.getElementById('post-foto-titulo').value.trim() || 'Registro na Serra',
       etapa: document.getElementById('post-foto-etapa').value.trim() || 'Mirante Amay',
-      desc: document.getElementById('post-foto-desc').value.trim(),
+      desc: descPadrao,
       fotos
     });
     if (saveDB(db)) { document.getElementById('modal-post-foto').classList.add('hidden'); renderHomePage(); }
