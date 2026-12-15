@@ -615,7 +615,7 @@
   </div>
 </div>
 
-<!-- MODAL NOVO / EDITAR ORÇAMENTO (SUPORTA 1 OU VÁRIOS PRODUTOS DO MESMO FORNECEDOR) -->
+<!-- MODAL NOVO / EDITAR ORÇAMENTO (FORNECEDOR EM ORDEM ALFABÉTICA + BOTÃO + PARA CADASTRAR NA HORA) -->
 <div id="modal-novo-orcamento" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card" style="max-width:900px; width:96vw; max-height:92vh; overflow-y:auto;">
     <div class="card-header">
@@ -629,9 +629,11 @@
     <input type="hidden" id="orc-edit-id">
     <div class="form-grid">
       <div>
-        <label>Empresa / Fornecedor</label>
-        <input type="text" id="orc-empresa" list="dl-fornecedores-orc" placeholder="Ex: Marcos Vidro Mossoró">
-        <datalist id="dl-fornecedores-orc"></datalist>
+        <label>Empresa / Fornecedor (Ordem Alfabética)</label>
+        <div class="select-add-wrap">
+          <select id="orc-empresa"></select>
+          <button type="button" class="btn-select-add" title="Cadastrar novo fornecedor" onclick="quickAddFornecedorObra('orc-empresa')">+</button>
+        </div>
       </div>
       <div>
         <label>Data do Orçamento</label>
@@ -757,6 +759,24 @@
   let lightboxItems = [], lightboxIndex = 0, galBatchItems = [], arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
 
+  function ordenarAlfabetico(lista, key = null) {
+    return [...(lista || [])].sort((a, b) => {
+      const sa = String(key ? (a?.[key] ?? '') : (a ?? '')).trim();
+      const sb = String(key ? (b?.[key] ?? '') : (b ?? '')).trim();
+      return sa.localeCompare(sb, 'pt-BR', { sensitivity: 'base' });
+    });
+  }
+
+  function renderFornecedoresSelectOptions(db, selectedVal = '', extraName = '') {
+    const nomesSet = new Set();
+    (db.fornecedores || []).forEach(f => { if (f && f.nome) nomesSet.add(f.nome.trim()); });
+    if (extraName && extraName.trim()) nomesSet.add(extraName.trim());
+    if (selectedVal && selectedVal.trim()) nomesSet.add(selectedVal.trim());
+    const ordenados = ordenarAlfabetico(Array.from(nomesSet));
+    return '<option value="">Selecione o fornecedor...</option>' +
+      ordenados.map(nome => `<option value="${nome.replace(/"/g, '&quot;')}" ${nome === selectedVal ? 'selected' : ''}>${nome}</option>`).join('');
+  }
+
   function switchObraTab(tabName, btn) {
     document.querySelectorAll('.obra-tab-panel').forEach(p => p.classList.add('hidden'));
     document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
@@ -862,7 +882,7 @@
     const file = document.getElementById('pgto-arq-file').files[0];
     if (!data || valor <= 0) return alert('Informe a data e o valor pago.');
 
-    const comprovante = file ? await compressImageFile(file, 1600, 0.88) : '';
+    const comprovante = file ? await compressImageFile(file, 1920, 0.90) : '';
     const db = loadDB();
     db.projetoArquitetonico = db.projetoArquitetonico || {};
     if (!Array.isArray(db.projetoArquitetonico.pagamentos)) db.projetoArquitetonico.pagamentos = [];
@@ -955,7 +975,12 @@
 
     if (file) {
       const reader = new FileReader();
-      reader.onload = ev => concluir(ev.target.result);
+      reader.onload = async ev => {
+        const finalUrl = typeof uploadDataUrlToR2 === 'function'
+          ? await uploadDataUrlToR2(ev.target.result)
+          : ev.target.result;
+        concluir(finalUrl);
+      };
       reader.readAsDataURL(file);
     } else {
       concluir('');
@@ -975,7 +1000,7 @@
     if (!files.length) { arqBatchItems = []; box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     arqBatchItems = [];
-    for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1600, 0.88), obs: '' });
+    for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
     box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">${arqBatchItems.map((it, i) => `<div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border);"><img src="${it.src}" style="width:100%;height:95px;object-fit:cover;border-radius:6px;"><input type="text" placeholder="Legenda da foto ${i + 1}..." style="margin-top:4px;padding:6px;font-size:0.78rem;" oninput="arqBatchItems[${i}].obs=this.value"></div>`).join('')}</div>`;
   }
 
@@ -986,7 +1011,7 @@
     if (!arqBatchItems.length) {
       const files = Array.from(document.getElementById('arq-gal-files').files || []);
       if (!files.length) return alert('Selecione ou cole (Ctrl+V) pelo menos uma imagem.');
-      for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1600, 0.88), obs: '' });
+      for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
     }
     const db = loadDB();
     db.projetoArquitetonico = db.projetoArquitetonico || {};
@@ -1089,7 +1114,7 @@
 
   async function salvarProjetoArquitetonico() {
     const file = document.getElementById('edit-arq-file').files[0];
-    const novaImg = file ? await compressImageFile(file, 1600, 0.88) : '';
+    const novaImg = file ? await compressImageFile(file, 1920, 0.90) : '';
     const db = loadDB();
     const atual = db.projetoArquitetonico || {};
     db.projetoArquitetonico = {
@@ -1387,7 +1412,7 @@
     if (!data || !atividades) return alert('Preencha data e atividades.');
     const files = Array.from(document.getElementById('rdo-fotos-input').files || []);
     const fotos = [];
-    for (const f of files) fotos.push(await compressImageFile(f, 1600, 0.88));
+    for (const f of files) fotos.push(await compressImageFile(f, 1920, 0.90));
     const editId = document.getElementById('rdo-edit-id').value;
     const db = loadDB();
     if (editId) {
@@ -1491,7 +1516,7 @@
     const files = Array.from(document.getElementById('comp-nota-foto').files || []);
     if (!data || !item) return alert('Preencha data e item.');
     const novasFotos = [];
-    for (const f of files.slice(0, 4)) novasFotos.push(await compressImageFile(f, 1600, 0.88));
+    for (const f of files.slice(0, 4)) novasFotos.push(await compressImageFile(f, 1920, 0.90));
     const editId = document.getElementById('comp-edit-id').value;
     const db = loadDB();
     if (editId) {
@@ -1608,7 +1633,6 @@
   }
 
   function getOrcamentosEstruturados(db) {
-    // Migra automaticamente cotações legadas (db.orcamentosItens) para propostas estruturadas (db.orcamentosPropostas) caso existam
     if (!Array.isArray(db.orcamentosPropostas)) db.orcamentosPropostas = [];
     if (!db.orcamentosPropostas.length && Array.isArray(db.orcamentosItens) && db.orcamentosItens.length) {
       const prodMap = Object.fromEntries((db.produtos || []).map(p => [String(p.id), p]));
@@ -1644,15 +1668,14 @@
 
   function abrirModalNovoOrcamento(editId = '') {
     const db = loadDB();
-    const dl = document.getElementById('dl-fornecedores-orc');
-    if (dl) dl.innerHTML = (db.fornecedores || []).map(f => `<option value="${f.nome}">`).join('');
-
     const etSel = document.getElementById('orc-etapa');
     if (etSel) {
+      const etapasOrd = ordenarAlfabetico(db.etapas || [], 'nome');
       etSel.innerHTML = '<option value="">Geral / Sem etapa específica</option>' +
-        (db.etapas || []).map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
+        etapasOrd.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
     }
 
+    const fornSel = document.getElementById('orc-empresa');
     const container = document.getElementById('orc-linhas-container');
     container.innerHTML = '';
 
@@ -1661,7 +1684,7 @@
       if (!prop) return;
       document.getElementById('modal-orc-titulo').innerText = `✏️ Editar Orçamento • ${prop.empresa}`;
       document.getElementById('orc-edit-id').value = prop.id;
-      document.getElementById('orc-empresa').value = prop.empresa || '';
+      if (fornSel) fornSel.innerHTML = renderFornecedoresSelectOptions(db, prop.empresa || '', prop.empresa || '');
       document.getElementById('orc-data').value = prop.data || new Date().toISOString().slice(0, 10);
       document.getElementById('orc-etapa').value = prop.etapa || '';
       document.getElementById('orc-status').value = prop.status || 'Em Análise';
@@ -1673,7 +1696,7 @@
     } else {
       document.getElementById('modal-orc-titulo').innerText = '🏢 Novo Orçamento de Fornecedor';
       document.getElementById('orc-edit-id').value = '';
-      document.getElementById('orc-empresa').value = '';
+      if (fornSel) fornSel.innerHTML = renderFornecedoresSelectOptions(db, '');
       document.getElementById('orc-data').value = new Date().toISOString().slice(0, 10);
       document.getElementById('orc-etapa').value = '';
       document.getElementById('orc-status').value = 'Em Análise';
@@ -1731,7 +1754,7 @@
     const descontoPct = parseFloat(document.getElementById('orc-desc-pct').value) || 0;
     const frete = parseFloat(document.getElementById('orc-frete').value) || 0;
     const obs = document.getElementById('orc-obs').value.trim();
-    if (!empresa) return alert('Informe o nome da empresa / fornecedor.');
+    if (!empresa) return alert('Selecione ou adicione o fornecedor clicando no botão +.');
 
     const itens = [];
     document.querySelectorAll('#orc-linhas-container .orc-item-row').forEach(row => {
@@ -1852,7 +1875,6 @@
       }).join('');
       document.getElementById('resumo-economia-orcamentos').innerText = `${filtradas.length} orçamento(s) ativo(s)`;
     } else {
-      // Visão comparativa agrupada por nome de produto (somente produtos que você incluiu nos orçamentos)
       const mapaProds = new Map();
       filtradas.forEach(prop => {
         (prop.itens || []).forEach(it => {
@@ -1874,7 +1896,8 @@
       });
 
       let economiaTotal = 0;
-      container.innerHTML = Array.from(mapaProds.values()).map(grp => {
+      const listaProdsOrdenada = ordenarAlfabetico(Array.from(mapaProds.values()), 'nome');
+      container.innerHTML = listaProdsOrdenada.map(grp => {
         const validas = grp.ofertas.filter(o => o.unitLiq > 0).sort((a, b) => a.unitLiq - b.unitLiq);
         const pendentes = grp.ofertas.filter(o => o.unitLiq <= 0);
         const ordenadas = [...validas, ...pendentes];
@@ -1952,7 +1975,7 @@
     const desc = document.getElementById('pd-desc').value.trim();
     if (!desc) return alert('Descreva a pendência.');
     const file = document.getElementById('pd-foto').files[0];
-    const foto = file ? await compressImageFile(file, 1600, 0.88) : '';
+    const foto = file ? await compressImageFile(file, 1920, 0.90) : '';
     const db = loadDB();
     db.pendenciasObra.unshift({ id: Date.now(), desc, etapa: document.getElementById('pd-etapa').value, resp: document.getElementById('pd-resp').value.trim(), prazo: document.getElementById('pd-prazo').value, status: 'Aberta', foto });
     if (saveDB(db)) { ['pd-desc', 'pd-resp', 'pd-prazo', 'pd-foto'].forEach(id => document.getElementById(id).value = ''); renderPendencias(db); }
@@ -1993,7 +2016,7 @@
     if (!files.length) { galBatchItems = []; box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     galBatchItems = [];
-    for (const f of files) galBatchItems.push({ src: await compressImageFile(f, 1600, 0.88), obs: '' });
+    for (const f of files) galBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
     box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">${galBatchItems.map((it, i) => `<div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border);"><img src="${it.src}" style="width:100%;height:95px;object-fit:cover;border-radius:6px;"><input type="text" placeholder="Legenda ${i + 1}..." style="margin-top:4px;padding:6px;font-size:0.78rem;" oninput="galBatchItems[${i}].obs=this.value"></div>`).join('')}</div>`;
   }
 
@@ -2004,7 +2027,7 @@
     if (!galBatchItems.length) {
       const files = Array.from(document.getElementById('gal-arquivo').files || []);
       if (!files.length) return alert('Selecione uma imagem.');
-      for (const f of files) galBatchItems.push({ src: await compressImageFile(f, 1600, 0.88), obs: '' });
+      for (const f of files) galBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
     }
     const db = loadDB();
     galBatchItems.reverse().forEach((it, idx) => db.galeriaEtapas.unshift({ id: Date.now() + idx, etapa, data, legenda: it.obs.trim() || legGeral || etapa, src: it.src }));
@@ -2095,8 +2118,17 @@
     if (fGal) fGal.innerHTML = '<option value="ALL">Todas as Frentes</option>' + opts;
     const ratOpts = (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
     ['nova-etapa-rateio', 'comp-rateio'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ratOpts; });
+
     const fornSel = document.getElementById('comp-forn');
-    if (fornSel) fornSel.innerHTML = '<option value="">Selecione...</option>' + (db.fornecedores || []).map(f => `<option value="${f.nome}">${f.nome}</option>`).join('');
+    if (fornSel) {
+      const atualCompForn = fornSel.value;
+      fornSel.innerHTML = renderFornecedoresSelectOptions(db, atualCompForn);
+    }
+    const orcFornSel = document.getElementById('orc-empresa');
+    if (orcFornSel) {
+      const atualOrcForn = orcFornSel.value;
+      orcFornSel.innerHTML = renderFornecedoresSelectOptions(db, atualOrcForn);
+    }
     toggleListaCatalogoCompra();
   }
 
@@ -2106,8 +2138,8 @@
     const dl = document.getElementById('lista-catalogo-compra');
     if (!dl) return;
     dl.innerHTML = tipo === 'PRODUTO'
-      ? (db.produtos || []).map(p => `<option value="${p.nome}">${fmtBRL(p.preco)}</option>`).join('')
-      : (db.servicosCatalogo || []).map(s => `<option value="${s.nome}">${fmtBRL(s.valorRef)}</option>`).join('');
+      ? ordenarAlfabetico(db.produtos || [], 'nome').map(p => `<option value="${p.nome}">${fmtBRL(p.preco)}</option>`).join('')
+      : ordenarAlfabetico(db.servicosCatalogo || [], 'nome').map(s => `<option value="${s.nome}">${fmtBRL(s.valorRef)}</option>`).join('');
   }
 
   function preencherPrecoCatalogoCompra() {
@@ -2123,11 +2155,49 @@
   }
 
   function quickAddEtapaObra(selectId) {
-    abrirQuickAdd({ title: 'Nova Etapa', label: 'Nome da etapa', selectId, onSave: (db, nome) => { db.etapas.push({ nome, orcamento: 0, pct: 0, rateioId: 'rat_mavi_100', checklist: [] }); return nome; }, onAfterRender: () => renderAllObras() });
+    abrirQuickAdd({
+      title: 'Etapas da Obra',
+      label: 'Nova etapa',
+      selectId,
+      getItems: (db) => ordenarAlfabetico(db.etapas || [], 'nome').map(e => ({ label: e.nome, value: e.nome })),
+      onSave: (db, nome) => {
+        if ((db.etapas || []).some(e => e.nome.toLowerCase() === nome.toLowerCase())) return nome;
+        db.etapas.push({ nome, orcamento: 0, pct: 0, rateioId: 'rat_mavi_100', checklist: [] });
+        return nome;
+      },
+      onEdit: (db, item, novoNome) => {
+        const et = (db.etapas || []).find(e => e.nome === item.value);
+        if (et) et.nome = novoNome;
+      },
+      onDelete: (db, item) => {
+        db.etapas = (db.etapas || []).filter(e => e.nome !== item.value);
+      },
+      onAfterRender: () => renderAllObras()
+    });
   }
 
   function quickAddFornecedorObra(selectId) {
-    abrirQuickAdd({ title: 'Novo Fornecedor', label: 'Nome', selectId, onSave: (db, nome) => { db.fornecedores.unshift({ id: Date.now(), nome, grupo: 'Construção Civil', esp: '', tel: '', conversas: [] }); return nome; }, onAfterRender: () => renderAllObras() });
+    abrirQuickAdd({
+      title: 'Fornecedores (Ordem Alfabética)',
+      label: 'Nome do fornecedor / empresa',
+      placeholder: 'Ex.: Marcos Vidro Mossoró',
+      selectId,
+      getItems: (db) => ordenarAlfabetico(db.fornecedores || [], 'nome').map(f => ({ id: f.id, label: f.nome, value: f.nome })),
+      onSave: (db, nome) => {
+        const existe = (db.fornecedores || []).find(f => f.nome.toLowerCase() === nome.toLowerCase());
+        if (existe) return existe.nome;
+        db.fornecedores.unshift({ id: Date.now(), nome, grupo: 'Construção Civil', esp: '', tel: '', conversas: [] });
+        return nome;
+      },
+      onEdit: (db, item, novoNome) => {
+        const f = (db.fornecedores || []).find(x => String(x.id) === String(item.id));
+        if (f) f.nome = novoNome;
+      },
+      onDelete: (db, item) => {
+        db.fornecedores = (db.fornecedores || []).filter(x => String(x.id) !== String(item.id));
+      },
+      onAfterRender: () => renderAllObras()
+    });
   }
 
   function atalhoCompraNaEtapa(etapaNome = null, dataIso = null) {
