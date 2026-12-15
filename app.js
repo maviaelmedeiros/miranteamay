@@ -4,37 +4,14 @@ const SEED_BACKUP_DB = {
   siteTitle: "MIRANTE AMAY",
   siteSubtitle: "Refúgio • Serra João do Vale • RN",
   galleryCarousel: [
-    {
-      id: "car_1",
-      src: "assets/serra-panorama.jpg",
-      titulo: "Horizonte Panorâmico da Serra João do Vale",
-      subtitulo: "Vista ampla a partir do platô em manhã de céu aberto"
-    },
-    {
-      id: "car_2",
-      src: "assets/serra-vale.jpg",
-      titulo: "Encostas & Vales Preservados",
-      subtitulo: "Vegetação serrana, relevo recortado e acesso pela serra"
-    },
-    {
-      id: "car_3",
-      src: "assets/serra-arcoiris.jpg",
-      titulo: "Arco-íris no Fim de Tarde",
-      subtitulo: "Clima ameno e chuvas finas sobre o platô verde"
-    }
+    { id: "car_1", src: "assets/serra-panorama.jpg", titulo: "Horizonte Panorâmico da Serra João do Vale", subtitulo: "Vista ampla a partir do platô em manhã de céu aberto" },
+    { id: "car_2", src: "assets/serra-vale.jpg", titulo: "Encostas & Vales Preservados", subtitulo: "Vegetação serrana, relevo recortado e acesso pela serra" },
+    { id: "car_3", src: "assets/serra-arcoiris.jpg", titulo: "Arco-íris no Fim de Tarde", subtitulo: "Clima ameno e chuvas finas sobre o platô verde" }
   ],
   usuarios: [
     { id: 1, nome: "Mavi (Administrador)", login: "mavi", senha: "8892", role: "admin" },
     { id: 2, nome: "Família / Visualização", login: "familia", senha: "1234", role: "viewer" },
-    {
-      id: 3,
-      nome: "Sidney (Arquiteto)",
-      login: "sidney",
-      senha: "1234",
-      role: "custom",
-      allowedPages: ["obras.html", "ideias.html"],
-      poderes: { criar: true, editar: true, excluir: false, financeiro: false }
-    }
+    { id: 3, nome: "Sidney (Arquiteto)", login: "sidney", senha: "1234", role: "custom", allowedPages: ["obras.html", "ideias.html"], poderes: { criar: true, editar: true, excluir: false, financeiro: false } }
   ],
   etapas: [
     { nome: "Cisterna 54.000L & Captação Pluvial", orcamento: 0, pct: 0, rateioId: "rat_mavi_100", checklist: [] },
@@ -44,53 +21,19 @@ const SEED_BACKUP_DB = {
     { nome: "Rede Hídrica, Caixas d'Água & Irrigação", orcamento: 8000, pct: 80, rateioId: "rat_mavi_100", checklist: [] },
     { nome: "Instalação de Energia Elétrica", orcamento: 3000, pct: 70, rateioId: "rat_mavi_100", checklist: [] }
   ],
-  galeriaEtapas: [],
-  cronologiaPosts: [],
+  galeriaEtapas: [], cronologiaPosts: [],
   gpsPoints: [{ id: 1, nome: "Mirante Amay • Estrada Chã do Cajueiro", lat: -5.9735, lon: -36.9942 }],
-  fornecedores: [
-    { id: 1000, nome: "Deposito do Brazão", grupo: "Construção Civil", esp: "Material de Construção", tel: "84999065038", endereco: "Triunfo Potiguar - RN", mapsUrl: "https://maps.app.goo.gl/ApS7JTKkhaq3Kf6SA", conversas: [] },
-    { id: 1001, nome: "Casa Do Cimento Jucurutu (Jobinho)", grupo: "Construção Civil", esp: "Material de Construção", tel: "84996930022", endereco: "Jucurutu - RN", mapsUrl: "https://maps.app.goo.gl/Mq4SjhHEKNDcUEaL7", conversas: [] },
-    { id: 1002, nome: "Armazem Zezão", grupo: "Construção Civil", esp: "Materiais de Construção", tel: "84999252616", endereco: "Caicó - RN", mapsUrl: "https://maps.app.goo.gl/XEiXiUj7qcg7gZjG9", conversas: [] }
-  ],
+  fornecedores: [],
   fornGrupos: ["Construção Civil", "Energia Solar & Elétrica", "Frota & Oficina", "Outros Serviços", "Pomar & Agrofloresta", "Recursos Hídricos / Pipa"],
-  produtos: [
-    { id: 1, nome: "Tijolo de 8 Furos", marca: "1ª Linha", categoria: "Construção Básica", un: "Unidade", qtdPadrao: 1, preco: 1, foto: "", historico: [] },
-    { id: 2, nome: "Cimento CP-II 50kg", marca: "", categoria: "Construção Básica", un: "Saco", qtdPadrao: 1, preco: 38, foto: "", historico: [] }
-  ],
-  carros: [
-    { id: "veic_mirante_gerador", nome: "Mirante Serra João Do Vale (Gerador / Base)", tipo: "Gasolina / Etanol (Litros)", placa: "", specs: "Gerador • Tanque 100 gal", foto: "" }
-  ],
+  produtos: [], carros: [],
   veicTipos: ["100% Elétrico (kWh)", "Diesel (Litros)", "Gasolina / Etanol (Litros)", "Híbrido (Litros + kWh)"],
   veicCategorias: ["⚡ Recarga Elétrica / Wallbox", "⛽ Abastecimento Diesel / Combustível", "🔧 Revisão & Manutenção Mecânica", "🛡️ Seguro Veicular", "📄 IPVA / Licenciamento / Taxas", "🛞 Pneus, Alinhamento & Suspensão", "🏕️ Acessórios Overland / Equipamentos", "🧼 Lavagem, Estética & Estacionamento", "🚨 Multas / Pedágios / Outros"],
-  familia: [
-    { id: "fam_mavi", nome: "Mavi Medeiros", papel: "Titular", nasc: "1984-05-01", sangue: "" },
-    { id: "fam_karol", nome: "Anny Karoliny (Karol)", papel: "Cônjuge", nasc: "1987-01-31", sangue: "" },
-    { id: "fam_alice", nome: "Alice", papel: "Filho(a)", nasc: "", sangue: "" },
-    { id: "fam_yan", nome: "Yan", papel: "Filho(a)", nasc: "2024-10-31", sangue: "" }
-  ],
-  famPapeis: ["Titular", "Cônjuge", "Filho(a)", "Familiar"],
+  familia: [], famPapeis: ["Titular", "Cônjuge", "Filho(a)", "Familiar"],
   aguaOrigens: ["CAERN (Adutora / Fatura)", "Carro-Pipa Avulso", "Associação Comunitária Chã do Cajueiro", "Captação Chuva (Cisterna 120.000L)"],
   imoveisLista: ["Mirante Amay • Chã do Cajueiro (Serra João do Vale - RN)", "Apartamento Mossoró - RN", "Usina Solar Triunfo Potiguar - RN"],
   pomarSetores: ["Pomar Principal (Gotejamento)", "Talhão Café (Sombrite 50%)", "Cajueiral Serra (BRS 226 / CCP 76)", "Horta & Frutíferas Diversas"],
   finCategorias: ["Investimentos / Aquisição Rural", "Documentação & Cartório", "Rateio Sócios / Reembolsos", "Venda de Lotes / Receitas", "Doações & Comunidade", "Moradia & Contas Fixas", "Alimentação & Supermercado", "Educação & Filhos", "Saúde & Bem-estar", "Lazer & Expedições"],
-  trabalhadores: [
-    { id: 1, nome: "Ademir", vinculo: "Fixo Mensal", funcao: "Zeladoria, Roço e Manutenção Geral", base: 500, pix: "" },
-    { id: 2, nome: "Enildo Brocador", vinculo: "Diária / Empreita", funcao: "Broca, Limpeza e Cercas", base: 200, pix: "" },
-    { id: 3, nome: "Adalberto Cercas", vinculo: "Diária / Empreita", funcao: "Construção de Cercas", base: 100, pix: "94254656491" }
-  ],
-  rdo: [],
-  compras: [],
-  plantas: [],
-  agua: [],
-  pagamentosTrab: [],
-  casa: [],
-  abastecimentos: [],
-  saudeRegistros: [],
-  vacinas: {},
-  financas: [],
-  ideias: [],
-  orcamentosItens: [],
-  auditLog: [],
+  trabalhadores: [], rdo: [], compras: [], plantas: [], agua: [], pagamentosTrab: [], casa: [], abastecimentos: [], saudeRegistros: [], vacinas: {}, financas: [], ideias: [], orcamentosItens: [], orcamentosPropostas: [], auditLog: [],
   pomarStatusLista: ["🌱 Recém-plantada / Adaptação", "🌿 Desenvolvimento Vegetativo", "🌸 Floração", "🥭 Frutificação / Colheita", "🩺 Em Tratamento / Poda"],
   pomarManejoTipos: ["Adubação Orgânica / Química", "Poda de Formação / Limpeza", "Irrigação / Gotejamento", "Controle Fitossanitário", "Coroamento & Cobertura Morta", "Colheita / Avaliação"],
   trabVinculos: ["Fixo Mensal", "Diária / Empreita", "Empreita / Serviço", "Consultoria Técnica"],
@@ -103,9 +46,7 @@ const SEED_BACKUP_DB = {
     { id: "rat_mirante_4", nome: "Rateio Mirante (Mavi 30% • Manel 25% • Jedson 25% • Judson 20%)", cotas: { Mavi: 30, Manel: 25, Jedson: 25, Judson: 20 } },
     { id: "rat_igual_4", nome: "Rateio Igualitário 4 Partes (25% cada)", cotas: { Mavi: 25, Manel: 25, Jedson: 25, Judson: 25 } }
   ],
-  pendenciasObra: [],
-  listaComprasObra: [],
-  sobrasObra: [],
+  pendenciasObra: [], listaComprasObra: [], sobrasObra: [],
   prodCategorias: ["Construção Básica", "Hidráulica", "Elétrica", "Tintas & Acabamentos", "Madeira & Cobertura", "Ferramentas & EPI"],
   servUnidades: ["Hora", "Diária", "Metro Linear", "Metro Quadrado (m²)", "Empreita / Fechado", "Mensal"],
   servicosCatalogo: [],
@@ -116,10 +57,65 @@ const STORAGE_KEY = 'mirante_amay_master_db';
 const SESSION_KEY = 'mirante_amay_session';
 const COOKIE_SESSION_NAME = 'mirante_amay_auth';
 const LEGACY_KEYS = ['mirante_amay_db_v5', 'mirante_amay_db_v4', 'mirante_amay_db_v3', 'mirante_amay_db_v2', 'mirante_amay_db_v1'];
+const IDB_NAME = 'MiranteAmayHighResDB';
+const IDB_STORE = 'master_store';
 
 let currentUser = null;
 let pendingRedirectUrl = null;
 let quickAddContext = null;
+let memoryDBCache = null;
+
+function openHighResIDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB indisponível'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const idb = e.target.result;
+      if (!idb.objectStoreNames.contains(IDB_STORE)) idb.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function saveToIndexedDB(db) {
+  try {
+    const idb = await openHighResIDB();
+    return await new Promise((resolve) => {
+      const tx = idb.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(db, STORAGE_KEY);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch { return false; }
+}
+
+async function loadFromIndexedDB() {
+  try {
+    const idb = await openHighResIDB();
+    return await new Promise((resolve) => {
+      const tx = idb.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch { return null; }
+}
+
+function cleanupLegacyStorage() {
+  LEGACY_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch {} });
+}
+
+function persistMasterDB(db) {
+  memoryDBCache = db;
+  cleanupLegacyStorage();
+  saveToIndexedDB(db);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  }
+}
 
 const PORTAL_MODULES = [
   { file: 'index.html', icon: '🏡', label: 'Início', target: 'home' },
@@ -168,7 +164,6 @@ function getCurrentPageFile() {
   return seg.includes('.') ? seg : `${seg}.html`;
 }
 
-/* ===== SESSÃO VIA COOKIE & LOCALSTORAGE ===== */
 function setAuthCookie(payloadObj, days = 180) {
   try {
     const val = encodeURIComponent(JSON.stringify(payloadObj));
@@ -181,22 +176,14 @@ function setAuthCookie(payloadObj, days = 180) {
 }
 
 function getAuthCookie() {
-  try {
-    const ls = localStorage.getItem(SESSION_KEY);
-    if (ls) return JSON.parse(ls);
-  } catch {}
+  try { const ls = localStorage.getItem(SESSION_KEY); if (ls) return JSON.parse(ls); } catch {}
   try {
     const cookies = document.cookie ? document.cookie.split('; ') : [];
     for (const c of cookies) {
-      if (c.startsWith(COOKIE_SESSION_NAME + '=')) {
-        return JSON.parse(decodeURIComponent(c.substring(COOKIE_SESSION_NAME.length + 1)));
-      }
+      if (c.startsWith(COOKIE_SESSION_NAME + '=')) return JSON.parse(decodeURIComponent(c.substring(COOKIE_SESSION_NAME.length + 1)));
     }
   } catch {}
-  try {
-    const ss = sessionStorage.getItem(SESSION_KEY);
-    if (ss) return JSON.parse(ss);
-  } catch {}
+  try { const ss = sessionStorage.getItem(SESSION_KEY); if (ss) return JSON.parse(ss); } catch {}
   return null;
 }
 
@@ -208,17 +195,7 @@ function clearAuthCookie() {
   } catch {}
 }
 
-/* ===== BANCO DE DADOS & NORMALIZAÇÃO ===== */
-function loadDB() {
-  let raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) {
-    for (const k of LEGACY_KEYS) {
-      const legacy = localStorage.getItem(k);
-      if (legacy) { raw = legacy; break; }
-    }
-  }
-  let db = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED_BACKUP_DB));
-
+function normalizeDBStructure(db) {
   db.siteLogo = db.siteLogo || 'logo.png';
   db.siteIcon = db.siteIcon || 'icon-192.png';
   db.siteTitle = db.siteTitle || 'MIRANTE AMAY';
@@ -240,11 +217,7 @@ function loadDB() {
 
   if (!db.usuarios.some(u => (u.login || '').toLowerCase() === 'sidney')) {
     db.usuarios.push({
-      id: 3,
-      nome: 'Sidney (Arquiteto)',
-      login: 'sidney',
-      senha: '1234',
-      role: 'custom',
+      id: 3, nome: 'Sidney (Arquiteto)', login: 'sidney', senha: '1234', role: 'custom',
       allowedPages: ['obras.html', 'ideias.html'],
       poderes: { criar: true, editar: true, excluir: false, financeiro: false }
     });
@@ -252,12 +225,8 @@ function loadDB() {
 
   const todasPaginas = PORTAL_MODULES.map(m => m.file);
   db.usuarios = db.usuarios.map(u => {
-    if (u.role === 'admin') {
-      return { ...u, allowedPages: todasPaginas, poderes: { criar: true, editar: true, excluir: true, financeiro: true } };
-    }
-    if (u.role === 'viewer') {
-      return { ...u, allowedPages: u.allowedPages || todasPaginas.filter(f => f !== 'cadastros.html'), poderes: u.poderes || { criar: false, editar: false, excluir: false, financeiro: true } };
-    }
+    if (u.role === 'admin') return { ...u, allowedPages: todasPaginas, poderes: { criar: true, editar: true, excluir: true, financeiro: true } };
+    if (u.role === 'viewer') return { ...u, allowedPages: u.allowedPages || todasPaginas.filter(f => f !== 'cadastros.html'), poderes: u.poderes || { criar: false, editar: false, excluir: false, financeiro: true } };
     return {
       ...u,
       allowedPages: Array.isArray(u.allowedPages) && u.allowedPages.length ? u.allowedPages : ['obras.html'],
@@ -279,17 +248,12 @@ function loadDB() {
   db.sobrasObra = db.sobrasObra || [];
   db.ideias = db.ideias || [];
   db.orcamentosItens = db.orcamentosItens || [];
+  db.orcamentosPropostas = db.orcamentosPropostas || [];
   db.auditLog = db.auditLog || [];
   db.projetoArquitetonico = Object.assign({
-    nome: 'Sidney',
-    dados: 'Arquiteto responsável pelo projeto residencial • Mirante Amay',
+    nome: 'Sidney', dados: 'Arquiteto responsável pelo projeto residencial • Mirante Amay',
     escopo: 'Projeto arquitetônico da residência no platô (tijolos ecológicos e telhas sanduíche).',
-    valorTotal: 0,
-    valorPago: 0,
-    statusPgto: 'A combinar',
-    imagem: 'icon-512.png',
-    pdfs: [],
-    galeria: []
+    valorTotal: 0, valorPago: 0, statusPgto: 'A combinar', imagem: 'icon-512.png', pdfs: [], galeria: []
   }, db.projetoArquitetonico || {});
 
   db.fornecedores = (db.fornecedores || []).map(f => ({ ...f, conversas: f.conversas || [] }));
@@ -311,7 +275,7 @@ function loadDB() {
   db.veicTipos = db.veicTipos || ['100% Elétrico (kWh)', 'Diesel (Litros)', 'Gasolina / Etanol (Litros)', 'Híbrido (Litros + kWh)'];
   db.veicCategorias = db.veicCategorias || ['⚡ Recarga Elétrica / Wallbox', '⛽ Abastecimento Diesel / Combustível', '🔧 Revisão & Manutenção Mecânica', '🛡️ Seguro Veicular', '📄 IPVA / Licenciamento / Taxas', '🛞 Pneus, Alinhamento & Suspensão', '🏕️ Acessórios Overland / Equipamentos', '🧼 Lavagem, Estética & Estacionamento', '🚨 Multas / Pedágios / Outros'];
   db.familia = db.familia || [];
-  db.famPapeis = db.famPapeis || ['Titular', 'Cônjuge', 'Filho(a)', "Familiar"];
+  db.famPapeis = db.famPapeis || ['Titular', 'Cônjuge', 'Filho(a)', 'Familiar'];
   db.sanguesLista = db.sanguesLista || ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
   db.aguaOrigens = db.aguaOrigens || ['CAERN (Adutora / Fatura)', 'Carro-Pipa Avulso', 'Captação Chuva (Cisterna)'];
   db.imoveisLista = db.imoveisLista || [];
@@ -334,24 +298,34 @@ function loadDB() {
   db.saudeRegistros = db.saudeRegistros || [];
   db.vacinas = db.vacinas || {};
   db.financas = db.financas || [];
-
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
   return db;
 }
 
-/* ===== MOTOR DE AUDITORIA CENTRAL ===== */
+function loadDB() {
+  if (memoryDBCache) return memoryDBCache;
+  let raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    for (const k of LEGACY_KEYS) {
+      const legacy = localStorage.getItem(k);
+      if (legacy) { raw = legacy; break; }
+    }
+  }
+  const db = normalizeDBStructure(raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED_BACKUP_DB)));
+  memoryDBCache = db;
+  return db;
+}
+
 const TABELAS_RASTREADAS = [
   'compras', 'rdo', 'etapas', 'galeriaEtapas', 'cronologiaPosts',
   'plantas', 'agua', 'trabalhadores', 'pagamentosTrab', 'casa',
   'carros', 'abastecimentos', 'saudeRegistros', 'ideias',
-  'produtos', 'orcamentosItens', 'usuarios', 'pendenciasObra', 'listaComprasObra', 'sobrasObra'
+  'produtos', 'orcamentosItens', 'orcamentosPropostas', 'usuarios', 'pendenciasObra', 'listaComprasObra', 'sobrasObra'
 ];
 
 function getCarimboUsuarioAtual() {
   if (currentUser) return `${currentUser.nome} (${currentUser.login})`;
   const auth = getAuthCookie();
-  if (auth && auth.login) return `${auth.login}`;
-  return 'Sistema';
+  return auth && auth.login ? `${auth.login}` : 'Sistema';
 }
 
 function getCarimboDataHora() {
@@ -384,8 +358,7 @@ function registrarAuditoriaGlobal(dbNovo) {
   const usuario = getCarimboUsuarioAtual();
   const agora = getCarimboDataHora();
 
-  let dbAnt = {};
-  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) dbAnt = JSON.parse(raw); } catch {}
+  const dbAnt = memoryDBCache || {};
   if (!Array.isArray(dbNovo.auditLog)) dbNovo.auditLog = [];
 
   TABELAS_RASTREADAS.forEach(tabela => {
@@ -439,22 +412,10 @@ function registrarAuditoriaGlobal(dbNovo) {
     });
   });
 
-  if (dbAnt.projetoArquitetonico && dbNovo.projetoArquitetonico) {
-    const diffArq = compararCamposAuditoria(dbAnt.projetoArquitetonico, dbNovo.projetoArquitetonico);
-    if (diffArq) {
-      dbNovo.auditLog.unshift({
-        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        dataHora: agora.texto, iso: agora.iso, usuario, acao: 'ALTEROU',
-        modulo: 'projetoArquitetonico', item: 'Projeto Arquitetônico', detalhe: diffArq
-      });
-    }
-  }
-
-  if (dbNovo.auditLog.length > 1500) dbNovo.auditLog = dbNovo.auditLog.slice(0, 1500);
+  if (dbNovo.auditLog.length > 1000) dbNovo.auditLog = dbNovo.auditLog.slice(0, 1000);
   return dbNovo;
 }
 
-/* ===== PERMISSÕES E GRAVAÇÃO ===== */
 function isLoggedIn() { return !!currentUser; }
 function isAdmin() { return currentUser && currentUser.role === 'admin'; }
 function canWrite() {
@@ -475,13 +436,11 @@ function saveDB(db) {
     return false;
   }
   registrarAuditoriaGlobal(db);
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
-  catch { alert('Armazenamento local cheio. Exporte um Backup JSON.'); }
+  persistMasterDB(db);
   scheduleCloudPush();
   return true;
 }
 
-/* ===== RENDERIZAÇÃO UNIFICADA DO CABEÇALHO & MENUS ===== */
 function renderUnifiedChrome() {
   const currentFile = getCurrentPageFile();
   const allowed = currentUser
@@ -499,15 +458,12 @@ function renderUnifiedChrome() {
           <span>Refúgio • Serra João do Vale • RN</span>
         </div>
       </a>
-
       <nav class="header-nav auth-only">
         ${modsVisiveis.map(m => `<a class="header-link ${currentFile === m.file ? 'active' : ''}" href="${m.file}">${m.label}</a>`).join('')}
       </nav>
-
       <div class="header-actions">
         <span id="session-badge" class="user-pill hidden"></span>
         <div id="extra-header-slot" style="display:inline-flex; gap:6px;"></div>
-
         <div class="admin-dropdown auth-only admin-only">
           <button type="button" class="btn-top" onclick="toggleUnifiedAdminMenu(event)">⚙️ Gestão ▾</button>
           <div id="unified-admin-menu" class="admin-dropdown-menu hidden">
@@ -519,7 +475,6 @@ function renderUnifiedChrome() {
             <button type="button" onclick="triggerGlobalRestore()">⬆ Restaurar Backup</button>
           </div>
         </div>
-
         <button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button>
         <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
       </div>
@@ -667,7 +622,6 @@ function fazerLogout() {
   window.location.href = 'index.html';
 }
 
-/* ===== UTILITÁRIOS VISUAIS, FORMULÁRIOS E CÁLCULOS ===== */
 function toggleFormBox(id, forceOpen = null) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -794,7 +748,6 @@ function getConsolidatedFinancials(db) {
   };
 }
 
-/* ===== QUICK ADD UNIVERSAL ===== */
 function ensureQuickAddModal() {
   if (document.getElementById('modal-quick-add')) return;
   const modal = document.createElement('div');
@@ -803,19 +756,10 @@ function ensureQuickAddModal() {
   modal.onclick = (e) => { if (e.target === modal) fecharQuickAdd(); };
   modal.innerHTML = `
     <div class="modal-card" style="max-width:520px;">
-      <div class="card-header">
-        <h2 id="quick-add-title">Opções da Lista</h2>
-        <button class="action-btn del-link" onclick="fecharQuickAdd()">Fechar ✕</button>
-      </div>
+      <div class="card-header"><h2 id="quick-add-title">Opções da Lista</h2><button class="action-btn del-link" onclick="fecharQuickAdd()">Fechar ✕</button></div>
       <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
-        <div style="margin-bottom:8px;">
-          <label id="quick-add-label">Nova opção</label>
-          <input type="text" id="quick-add-input" placeholder="Digite o nome..." onkeydown="if(event.key==='Enter')confirmarQuickAdd()">
-        </div>
-        <div id="quick-add-extra" class="hidden" style="margin-bottom:8px;">
-          <label id="quick-add-extra-label">Informação complementar</label>
-          <input type="text" id="quick-add-extra-input" placeholder="" onkeydown="if(event.key==='Enter')confirmarQuickAdd()">
-        </div>
+        <div style="margin-bottom:8px;"><label id="quick-add-label">Nova opção</label><input type="text" id="quick-add-input" placeholder="Digite o nome..." onkeydown="if(event.key==='Enter')confirmarQuickAdd()"></div>
+        <div id="quick-add-extra" class="hidden" style="margin-bottom:8px;"><label id="quick-add-extra-label">Informação complementar</label><input type="text" id="quick-add-extra-input" placeholder="" onkeydown="if(event.key==='Enter')confirmarQuickAdd()"></div>
         <button class="btn-primary" onclick="confirmarQuickAdd()">+ Adicionar e Selecionar</button>
       </div>
       <div id="quick-add-existing-list" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
@@ -926,15 +870,17 @@ function excluirItemQuickAdd(idx) {
   renderQuickAddExistingList();
 }
 
-/* ===== BACKUP, COMPRESSÃO DE IMAGEM & CTRL+V ===== */
-function exportBackup() {
+async function exportBackup() {
   if (!isAdmin()) return;
-  const db = loadDB();
+  const idbData = await loadFromIndexedDB();
+  const db = idbData ? normalizeDBStructure(idbData) : loadDB();
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `${new Date().toISOString().slice(0,10).replace(/-/g,'_')}_MIRANTE_AMAY_BACKUP.json`;
+  document.body.appendChild(a);
   a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
 function triggerGlobalRestore() {
@@ -955,9 +901,8 @@ function importBackup(ev) {
   const r = new FileReader();
   r.onload = async (e) => {
     try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed || typeof parsed !== 'object') throw new Error('JSON inválido');
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      const parsed = normalizeDBStructure(JSON.parse(e.target.result));
+      persistMasterDB(parsed);
       setSyncMeta({ updatedAt: Date.now() });
       await pushToCloudNow();
       alert('Backup restaurado e sincronizado com sucesso!');
@@ -967,18 +912,34 @@ function importBackup(ev) {
   r.readAsText(file);
 }
 
-function compressImageFile(file, maxW = 1400, quality = 0.82) {
+/* ===== UPLOAD DIRETO PARA O CLOUDFLARE R2 (10 GB) EM ALTA QUALIDADE ===== */
+async function uploadDataUrlToR2(dataUrl) {
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataUrl })
+    });
+    const data = await res.json();
+    if (data && data.ok && data.url) return data.url;
+  } catch {}
+  return dataUrl; // Fallback offline: mantém Base64 no IndexedDB até sincronizar
+}
+
+function compressImageFile(file, maxW = 1920, quality = 0.90) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement('canvas');
         let w = img.width, h = img.height;
         if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const finalUrl = await uploadDataUrlToR2(dataUrl);
+        resolve(finalUrl);
       };
       img.src = ev.target.result;
     };
@@ -986,18 +947,20 @@ function compressImageFile(file, maxW = 1400, quality = 0.82) {
   });
 }
 
-function readImagePreserveAlpha(file, maxW = 700) {
+function readImagePreserveAlpha(file, maxW = 1000) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement('canvas');
         let w = img.width, h = img.height;
         if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/png'));
+        const dataUrl = canvas.toDataURL('image/png');
+        const finalUrl = await uploadDataUrlToR2(dataUrl);
+        resolve(finalUrl);
       };
       img.src = ev.target.result;
     };
@@ -1057,7 +1020,6 @@ document.addEventListener('paste', (e) => {
 
 document.addEventListener('DOMContentLoaded', initImagePasteSupport);
 
-/* ===== SINCRONIZAÇÃO CLOUDFLARE KV (/api/sync) ===== */
 const SYNC_META_KEY = 'mirante_amay_sync_meta';
 let syncPushTimer = null;
 let syncInFlight = false;
@@ -1090,6 +1052,20 @@ function setSyncStatusUI(state, text) {
   pill.innerText = text;
 }
 
+function refreshActivePageViews() {
+  if (typeof renderHomePage === 'function') renderHomePage();
+  if (typeof renderAllObras === 'function') renderAllObras();
+  if (typeof renderAllCadastros === 'function') renderAllCadastros();
+  if (typeof renderAllAgua === 'function') renderAllAgua();
+  if (typeof renderAllEquipe === 'function') renderAllEquipe();
+  if (typeof renderAllImoveis === 'function') renderAllImoveis();
+  if (typeof renderAllPomar === 'function') renderAllPomar();
+  if (typeof renderAllFrota === 'function') renderAllFrota();
+  if (typeof renderAllSaude === 'function') renderAllSaude();
+  if (typeof renderAllFinanceiro === 'function') renderAllFinanceiro();
+  if (typeof renderAllIdeias === 'function') renderAllIdeias();
+}
+
 async function pullFromCloud(silent = true) {
   if (!isLoggedIn()) return false;
   ensureSyncBadgeInHeader();
@@ -1105,11 +1081,10 @@ async function pullFromCloud(silent = true) {
       return true;
     }
     if (cloudTs > localTs) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.db));
+      const normalized = normalizeDBStructure(data.db);
+      persistMasterDB(normalized);
       setSyncMeta({ updatedAt: cloudTs });
-      if (typeof renderHomePage === 'function') renderHomePage();
-      if (typeof renderAllObras === 'function') renderAllObras();
-      if (typeof renderAllCadastros === 'function') renderAllCadastros();
+      refreshActivePageViews();
       setSyncStatusUI('synced', '☁️ Sincronizado');
     } else if (localTs > cloudTs && canWrite()) {
       await pushToCloudNow();
@@ -1136,6 +1111,10 @@ async function pushToCloudNow() {
       body: JSON.stringify({ updatedAt: ts, updatedBy: currentUser ? currentUser.login : 'mavi', db })
     });
     const data = await res.json();
+    if (data && data.db) {
+      const normalized = normalizeDBStructure(data.db);
+      persistMasterDB(normalized);
+    }
     setSyncMeta({ updatedAt: data.updatedAt || ts });
     setSyncStatusUI('synced', '☁️ Sincronizado');
     syncInFlight = false;
@@ -1155,12 +1134,11 @@ function scheduleCloudPush() {
   syncPushTimer = setTimeout(() => { pushToCloudNow(); }, 700);
 }
 
-/* ===== BUSCA GLOBAL & RADAR ===== */
 function getStorageUsageStats() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || '';
+    const raw = JSON.stringify(loadDB());
     const mb = new Blob([raw]).size / (1024 * 1024);
-    return { mb, pctLocal: Math.min(100, Math.round((mb / 4.8) * 100)) };
+    return { mb, pctLocal: Math.min(100, Math.round((mb / 25) * 100)) };
   } catch { return { mb: 0, pctLocal: 0 }; }
 }
 
@@ -1229,4 +1207,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.addEventListener('DOMContentLoaded', () => { if (isLoggedIn()) pullFromCloud(true); });
+
+window.addEventListener('DOMContentLoaded', async () => {
+  const idbData = await loadFromIndexedDB();
+  if (idbData) {
+    memoryDBCache = normalizeDBStructure(idbData);
+    refreshActivePageViews();
+  }
+  if (isLoggedIn()) pullFromCloud(true);
+});
