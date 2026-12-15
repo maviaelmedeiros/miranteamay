@@ -87,10 +87,13 @@
     .lightbox-counter { background: var(--corten-soft); color: var(--corten); font-weight: 800; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; }
     .pend-open { background: #fae8e6; color: var(--danger); padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
     .pend-done { background: #e6f2ea; color: var(--forest); padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
-    .lote-cot-row { display: grid; grid-template-columns: 2.2fr 0.7fr 1fr 0.9fr auto; gap: 8px; align-items: center; margin-bottom: 8px; background: #fff; padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
-    @media (max-width: 680px) {
-      .lote-cot-row { grid-template-columns: 1fr 1fr; }
+    .orc-item-row { display: grid; grid-template-columns: 2.4fr 0.75fr 0.75fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; background: #fff; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); }
+    @media (max-width: 720px) {
+      .orc-item-row { grid-template-columns: 1fr 1fr; }
     }
+    .view-switch-pill { display: inline-flex; background: var(--bg-soft); border-radius: 10px; padding: 3px; border: 1px solid var(--border); }
+    .view-switch-pill button { border: none; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .view-switch-pill button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   </style>
 </head>
 <body class="guest-mode">
@@ -414,28 +417,33 @@
     </div>
   </div>
 
-  <!-- ABA 4: MAPA COMPARATIVO DE ORÇAMENTOS & SOBRAS -->
+  <!-- ABA 4: ORÇAMENTOS (EXCLUSIVO PARA PROPOSTAS INCLUÍDAS) & SOBRAS -->
   <div id="tab-cotacoes" class="obra-tab-panel hidden">
     <div class="card" style="margin-bottom:20px;">
       <div class="card-header">
         <div>
-          <h2>📊 Catálogo de Produtos &amp; Tabela Comparativa de Orçamentos</h2>
-          <small style="color:var(--muted);">Itens já comprados + produtos futuros cadastrados para comparar orçamentos item a item</small>
+          <h2>📊 Orçamentos &amp; Cotações da Obra</h2>
+          <small style="color:var(--muted);">Contém exclusivamente os orçamentos que você incluir aqui — suporte a múltiplos produtos por fornecedor</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
-          <button type="button" class="btn-outline-corten" onclick="abrirModalProdutoFuturo()">+ Produto Futuro</button>
-          <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="abrirModalOrcamentoLote()">📋 Orçamento em Lote (Vários Itens)</button>
-          <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:8px 14px;" onclick="abrirModalNovaCotacaoEmpresa()">+ Cotar 1 Item</button>
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:9px 16px;" onclick="abrirModalNovoOrcamento()">+ Novo Orçamento (1 ou Vários Produtos)</button>
         </div>
       </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
-        <select id="filtro-produto-orcamento" onchange="renderComparativoOrcamentos()" style="max-width:340px;">
-          <option value="TODOS">Todos os produtos do catálogo</option>
-        </select>
-        <input type="text" id="busca-produto-orcamento" placeholder="Buscar produto (ex.: Porta, Janela, Cimento)..." style="max-width:260px;" oninput="renderComparativoOrcamentos()">
-        <button type="button" class="btn-outline-corten" onclick="gerarMensagemWhatsAppCotacao()">📲 Copiar Lista p/ WhatsApp</button>
-        <span id="resumo-economia-orcamentos" style="font-size:0.82rem; font-weight:700; color:var(--forest);"></span>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="view-switch-pill">
+            <button type="button" id="btn-view-orc-forn" class="active" onclick="setModoVisaoOrcamento('fornecedor', this)">🏢 Por Fornecedor / Proposta</button>
+            <button type="button" id="btn-view-orc-prod" onclick="setModoVisaoOrcamento('produto', this)">📦 Comparar por Produto</button>
+          </div>
+          <input type="text" id="busca-orcamentos" placeholder="Filtrar fornecedor ou produto..." style="max-width:250px;" oninput="renderComparativoOrcamentos()">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-outline-corten" onclick="gerarMensagemWhatsAppCotacao()">📲 Copiar Itens p/ WhatsApp</button>
+          <span id="resumo-economia-orcamentos" style="font-size:0.82rem; font-weight:700; color:var(--forest);"></span>
+        </div>
       </div>
+
       <div id="lista-comparativos-produtos" style="display:flex; flex-direction:column; gap:14px;"></div>
     </div>
 
@@ -607,78 +615,77 @@
   </div>
 </div>
 
-<!-- MODAL CADASTRAR PRODUTO FUTURO NO CATÁLOGO -->
-<div id="modal-produto-futuro" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:480px;">
-    <div class="card-header">
-      <h2>📦 Cadastrar Produto Futuro no Catálogo</h2>
-      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-produto-futuro').classList.add('hidden')">Fechar ✕</button>
-    </div>
-    <div style="margin-bottom:10px;"><label>Nome / Especificação do Produto</label><input type="text" id="cat-prod-nome" placeholder="Ex: Porta P3 - Correr Vidro 6mm + Alumínio Preto (2,00x2,10m)"></div>
-    <div class="form-grid">
-      <div><label>Unidade</label><input type="text" id="cat-prod-un" value="Unidade"></div>
-      <div><label>Qtd Estimada</label><input type="number" step="0.01" id="cat-prod-qtd" value="1"></div>
-    </div>
-    <div style="margin-bottom:12px;"><label>Categoria</label><input type="text" id="cat-prod-cat" value="Esquadrias & Vidros"></div>
-    <button type="button" class="btn-primary" onclick="salvarProdutoFuturo()">Salvar no Catálogo</button>
-  </div>
-</div>
-
-<!-- MODAL LANÇAR ORÇAMENTO DE EMPRESA (1 ITEM) -->
-<div id="modal-lancar-cotacao" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:540px;">
-    <div class="card-header">
-      <h2>🏢 Lançar Orçamento de Empresa (Item Individual)</h2>
-      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-lancar-cotacao').classList.add('hidden')">Fechar ✕</button>
-    </div>
-    <div style="margin-bottom:10px;"><label>Produto do Catálogo</label><select id="cot-produto-id" onchange="aoSelecionarProdutoCotacao()"></select></div>
-    <div class="form-grid">
-      <div><label>Empresa / Fornecedor</label><input type="text" id="cot-empresa" placeholder="Ex: Marcos Vidro Mossoró"></div>
-      <div><label>Data do Orçamento</label><input type="date" id="cot-data"></div>
-    </div>
-    <div class="form-grid">
-      <div><label>Preço Unit. Bruto (R$)</label><input type="number" step="0.01" id="cot-unit" oninput="recalcModalCotacao()"></div>
-      <div><label>Quantidade</label><input type="number" step="0.01" id="cot-qtd" value="1" oninput="recalcModalCotacao()"></div>
-      <div><label>Desconto à Vista (%)</label><input type="number" step="0.1" id="cot-desc-pct" value="0" oninput="recalcModalCotacao()"></div>
-      <div><label>Frete / Instalação (R$)</label><input type="number" step="0.01" id="cot-frete" value="0" oninput="recalcModalCotacao()"></div>
-    </div>
-    <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:0.8rem; color:var(--muted); font-weight:700;">Total Líquido Calculado:</span>
-      <strong id="cot-total-preview" style="font-size:1.05rem; color:var(--forest);">R$ 0,00</strong>
-    </div>
-    <div style="margin-bottom:12px;"><label>Prazo de Entrega / Condição</label><input type="text" id="cot-obs" placeholder="Ex: Instalado na Serra • 20-25 dias úteis • 60% entrada + 40% entrega"></div>
-    <button type="button" class="btn-primary" onclick="salvarCotacaoEmpresa()">Adicionar à Tabela Comparativa</button>
-  </div>
-</div>
-
-<!-- MODAL ORÇAMENTO EM LOTE (VÁRIOS ITENS SEPARADOS DE UMA EMPRESA) -->
-<div id="modal-orcamento-lote" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:860px; width:96vw; max-height:90vh; overflow-y:auto;">
+<!-- MODAL NOVO / EDITAR ORÇAMENTO (SUPORTA 1 OU VÁRIOS PRODUTOS DO MESMO FORNECEDOR) -->
+<div id="modal-novo-orcamento" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:900px; width:96vw; max-height:92vh; overflow-y:auto;">
     <div class="card-header">
       <div>
-        <h2>📋 Lançar Orçamento em Lote (Itens Separados)</h2>
-        <small style="color:var(--muted);">Cadastre vários itens orçados pela mesma empresa de uma só vez, mantendo cada item separado no comparativo</small>
+        <h2 id="modal-orc-titulo">🏢 Novo Orçamento de Fornecedor</h2>
+        <small style="color:var(--muted);">Adicione 1 ou vários produtos dentro da mesma proposta comercial (ex.: P2, P3, P4, P5, J1, J2, J3)</small>
       </div>
-      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-orcamento-lote').classList.add('hidden')">Fechar ✕</button>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-novo-orcamento').classList.add('hidden')">Fechar ✕</button>
     </div>
+
+    <input type="hidden" id="orc-edit-id">
     <div class="form-grid">
-      <div><label>Empresa / Fornecedor</label><input type="text" id="lote-cot-empresa" placeholder="Ex: Marcos Vidro Mossoró"></div>
-      <div><label>Data do Orçamento</label><input type="date" id="lote-cot-data"></div>
-      <div><label>Desconto à Vista Geral (%)</label><input type="number" step="0.1" id="lote-cot-desc-pct" value="0" oninput="recalcOrcamentoLote()"></div>
-      <div><label>Categoria (p/ novos itens)</label><input type="text" id="lote-cot-cat" value="Esquadrias & Vidros"></div>
-    </div>
-    <div style="margin-bottom:12px;"><label>Prazo &amp; Condição Comercial</label><input type="text" id="lote-cot-obs" placeholder="Ex: Instalado na Serra João do Vale • 20-25 dias úteis • 60% entrada + 40% entrega"></div>
-
-    <div id="lote-cot-linhas"></div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:12px 0; padding:10px 14px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
-      <button type="button" class="btn-outline-corten" onclick="adicionarLinhaOrcamentoLote()">+ Adicionar Linha</button>
-      <div style="text-align:right;">
-        <span style="font-size:0.78rem; color:var(--muted); display:block;">Total Líquido do Lote:</span>
-        <strong id="lote-cot-total-geral" style="font-size:1.12rem; color:var(--forest);">R$ 0,00</strong>
+      <div>
+        <label>Empresa / Fornecedor</label>
+        <input type="text" id="orc-empresa" list="dl-fornecedores-orc" placeholder="Ex: Marcos Vidro Mossoró">
+        <datalist id="dl-fornecedores-orc"></datalist>
+      </div>
+      <div>
+        <label>Data do Orçamento</label>
+        <input type="date" id="orc-data">
+      </div>
+      <div>
+        <label>Etapa / Frente (Opcional)</label>
+        <select id="orc-etapa"></select>
+      </div>
+      <div>
+        <label>Status da Proposta</label>
+        <select id="orc-status">
+          <option value="Em Análise">🔍 Em Análise</option>
+          <option value="Aguardando Unitário">⏳ Aguardando Detalhamento</option>
+          <option value="Aprovado">✅ Aprovado / Fechado</option>
+          <option value="Descartado">❌ Descartado</option>
+        </select>
       </div>
     </div>
-    <button type="button" class="btn-primary" onclick="salvarOrcamentoLote()">Salvar Todos os Itens Separadamente</button>
+
+    <div class="form-grid">
+      <div>
+        <label>Desconto à Vista (%)</label>
+        <input type="number" step="0.1" id="orc-desc-pct" value="0" oninput="recalcModalOrcamento()">
+      </div>
+      <div>
+        <label>Frete / Instalação Extra (R$)</label>
+        <input type="number" step="0.01" id="orc-frete" value="0" oninput="recalcModalOrcamento()">
+      </div>
+      <div style="grid-column: span 2;">
+        <label>Prazo de Entrega &amp; Condições de Pagamento</label>
+        <input type="text" id="orc-obs" placeholder="Ex: Instalado na Serra João do Vale • 20-25 dias úteis • 60% entrada + 40% na entrega">
+      </div>
+    </div>
+
+    <div style="margin: 10px 0 6px; display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:0.85rem; color:var(--primary);">📦 Produtos Incluídos Neste Orçamento</strong>
+      <button type="button" class="btn-outline-corten" style="padding:5px 12px; font-size:0.78rem;" onclick="adicionarLinhaItemOrcamento()">+ Adicionar Produto</button>
+    </div>
+
+    <div id="orc-linhas-container"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:14px 0; padding:12px 16px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
+      <div style="font-size:0.8rem; color:var(--muted);">
+        Subtotal Bruto: <strong id="orc-resumo-bruto" style="color:var(--primary);">R$ 0,00</strong> •
+        Desconto: <strong id="orc-resumo-desc" style="color:var(--corten);">R$ 0,00</strong>
+      </div>
+      <div style="text-align:right;">
+        <span style="font-size:0.75rem; color:var(--muted); display:block;">Total Líquido da Proposta:</span>
+        <strong id="orc-resumo-liquido" style="font-size:1.18rem; color:var(--forest);">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="salvarOrcamentoMultiProdutos()">Salvar Orçamento</button>
   </div>
 </div>
 
@@ -748,6 +755,7 @@
 <script>
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null;
   let lightboxItems = [], lightboxIndex = 0, galBatchItems = [], arqBatchItems = [];
+  let modoVisaoOrcamento = 'fornecedor';
 
   function switchObraTab(tabName, btn) {
     document.querySelectorAll('.obra-tab-panel').forEach(p => p.classList.add('hidden'));
@@ -1273,4 +1281,887 @@
     if (!et) return;
     const comprasEtapa = (db.compras || []).filter(c => c.etapa === et.nome);
     const fin = calcularResumoFinanceiroLista(comprasEtapa);
-    const fotos = getChronologicalPhotoListForEtapa(
+    const fotos = getChronologicalPhotoListForEtapa(db, et.nome);
+    document.getElementById('modal-etapa-titulo').innerText = `🏗️ ${et.nome}`;
+    document.getElementById('modal-etapa-subtitulo').innerText = `Avanço: ${et.pct}% • ${comprasEtapa.length} item(ns) • ${fotos.length} foto(s)`;
+    document.getElementById('btn-modal-etapa-add-compra').onclick = () => { document.getElementById('modal-etapa-detalhe').classList.add('hidden'); atalhoCompraNaEtapa(et.nome); };
+    document.getElementById('btn-modal-etapa-add-foto').onclick = () => { document.getElementById('modal-etapa-detalhe').classList.add('hidden'); atalhoFotosNaEtapa(et.nome); };
+    document.getElementById('modal-etapa-kpis').innerHTML = `
+      <div class="kpi-box"><span>Previsto</span><strong>${fmtBRL(et.orcamento)}</strong></div>
+      <div class="kpi-box"><span>Realizado</span><strong style="color:var(--corten)">${fmtBRL(fin.total)}</strong></div>
+      <div class="kpi-box"><span>Pago / A Pagar</span><strong style="color:var(--forest)">${fmtBRL(fin.pago)}</strong><small>Pendente: ${fmtBRL(fin.aPagar)}</small></div>
+    `;
+    document.getElementById('modal-etapa-compras-tabela').innerHTML = comprasEtapa.length ? `
+      <table class="drawer-table">
+        <thead><tr><th>Data</th><th>Item</th><th>Fornecedor</th><th>Total</th><th>Registro</th></tr></thead>
+        <tbody>
+          ${comprasEtapa.map(c => `<tr><td>${formatDate(c.data)}</td><td><strong>${c.item}</strong></td><td>${c.forn || '—'}</td><td><strong>${fmtBRL(c.valor)}</strong></td><td>${c.criadoPor || '—'}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty-state">Sem itens nesta etapa.</div>';
+    document.getElementById('modal-etapa-fotos-galeria').innerHTML = fotos.length ? `
+      <div class="obra-gallery-grid">
+        ${fotos.map((f, i) => `<div class="obra-photo-card"><img src="${f.src}" onclick="abrirLightboxLista(${JSON.stringify(fotos).replace(/"/g, '&quot;')}, ${i})"><div class="obra-photo-meta"><small>${f.titulo}</small><span>${f.legenda}</span></div></div>`).join('')}
+      </div>
+    ` : '<div class="empty-state">Sem fotos nesta etapa.</div>';
+    document.getElementById('modal-etapa-detalhe').classList.remove('hidden');
+  }
+
+  function abrirModalFVS(idx) {
+    activeFVSEtapaIdx = idx;
+    const et = loadDB().etapas[idx];
+    if (!et) return;
+    document.getElementById('fvs-titulo').innerText = `☑️ Checklist FVS • ${et.nome}`;
+    const list = et.checklist || [];
+    document.getElementById('fvs-lista').innerHTML = list.length ? list.map((item, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
+          <input type="checkbox" style="width:auto;" ${item.ok ? 'checked' : ''} onchange="toggleItemFVS(${i}, this.checked)">
+          <span style="${item.ok ? 'text-decoration:line-through; color:var(--forest);' : ''}">${item.texto}</span>
+        </label>
+        <button class="action-btn del-link" onclick="removerItemFVS(${i})">✕</button>
+      </div>
+    `).join('') : '<div class="empty-state">Nenhum item cadastrado.</div>';
+    document.getElementById('modal-fvs').classList.remove('hidden');
+  }
+
+  function adicionarItemFVS() {
+    const texto = document.getElementById('fvs-novo-item').value.trim();
+    if (!texto) return;
+    const db = loadDB();
+    db.etapas[activeFVSEtapaIdx].checklist.push({ texto, ok: false });
+    if (saveDB(db)) { document.getElementById('fvs-novo-item').value = ''; abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  function toggleItemFVS(i, checked) {
+    const db = loadDB();
+    db.etapas[activeFVSEtapaIdx].checklist[i].ok = checked;
+    if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  function removerItemFVS(i) {
+    const db = loadDB();
+    db.etapas[activeFVSEtapaIdx].checklist.splice(i, 1);
+    if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  /* ===== RDO ===== */
+  function duplicarUltimoRDO() {
+    const db = loadDB();
+    if (!db.rdo.length) return alert('Não há RDO anterior.');
+    const last = db.rdo[0];
+    document.getElementById('rdo-frente').value = last.frente;
+    document.getElementById('rdo-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('rdo-horas').value = last.horas || '';
+    document.getElementById('rdo-equipe').value = last.equipe || '';
+    document.getElementById('rdo-equip').value = last.equipamentos || '';
+  }
+
+  function capturarGPSRDO() {
+    navigator.geolocation?.getCurrentPosition(
+      pos => {
+        document.getElementById('rdo-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('rdo-lon').value = pos.coords.longitude.toFixed(6);
+        const descEl = document.getElementById('rdo-local-desc');
+        if (descEl && !descEl.value.trim()) descEl.value = `Ponto RDO (±${Math.round(pos.coords.accuracy)} m)`;
+      },
+      err => alert('Não foi possível obter o GPS agora: ' + err.message),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
+  }
+
+  async function salvarRDO() {
+    const frente = document.getElementById('rdo-frente').value;
+    const data = document.getElementById('rdo-data').value;
+    const horas = parseFloat(document.getElementById('rdo-horas').value) || 0;
+    const clima = document.getElementById('rdo-clima').value;
+    const equipe = document.getElementById('rdo-equipe').value.trim();
+    const equipamentos = document.getElementById('rdo-equip').value.trim();
+    const materiaisUsados = document.getElementById('rdo-mat-usado').value.trim();
+    const atividades = document.getElementById('rdo-atividades').value.trim();
+    const proximo = document.getElementById('rdo-proximo').value.trim();
+    const problemas = document.getElementById('rdo-problemas').value.trim();
+    const localDesc = document.getElementById('rdo-local-desc').value.trim();
+    const lat = parseFloat(document.getElementById('rdo-lat').value);
+    const lon = parseFloat(document.getElementById('rdo-lon').value);
+    if (!data || !atividades) return alert('Preencha data e atividades.');
+    const files = Array.from(document.getElementById('rdo-fotos-input').files || []);
+    const fotos = [];
+    for (const f of files) fotos.push(await compressImageFile(f, 1600, 0.88));
+    const editId = document.getElementById('rdo-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const idx = db.rdo.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        const prevFotos = db.rdo[idx].fotos || [];
+        db.rdo[idx] = { ...db.rdo[idx], frente, data, horas, clima, equipe, equipamentos, materiaisUsados, atividades, proximo, problemas, localDesc, lat: isNaN(lat) ? null : lat, lon: isNaN(lon) ? null : lon, fotos: [...prevFotos, ...fotos] };
+      }
+      document.getElementById('rdo-edit-id').value = '';
+      document.getElementById('rdo-form-title').innerText = 'Novo Registro no Diário de Obra (RDO)';
+      document.getElementById('btn-salvar-rdo').innerText = 'Salvar Registro no RDO';
+    } else {
+      db.rdo.unshift({ id: Date.now(), frente, data, horas, clima, equipe, equipamentos, materiaisUsados, atividades, proximo, problemas, localDesc, lat: isNaN(lat) ? null : lat, lon: isNaN(lon) ? null : lon, fotos });
+    }
+    if (saveDB(db)) {
+      ['rdo-horas', 'rdo-equip', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-fotos-input'].forEach(id => document.getElementById(id).value = '');
+      renderAllObras();
+    }
+  }
+
+  function renderRDO() {
+    const db = loadDB();
+    const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
+    const list = (db.rdo || []).filter(r => !q || `${r.frente} ${r.equipe} ${r.atividades} ${r.data}`.toLowerCase().includes(q));
+    const el = document.getElementById('lista-rdo');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum RDO registrado.</div>'; return; }
+    el.innerHTML = `<div class="rdo-timeline">${list.map(r => `
+      <div class="rdo-card">
+        <div class="rdo-head">
+          <div>
+            <strong>${r.frente}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h • ${r.clima || ''} ${r.criadoPor ? `• 👤 ${r.criadoPor}` : ''}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="action-btn edit-link" onclick="editarRDO(${r.id})">✏️ Editar</button>
+            <button class="action-btn del-link" onclick="removerRDO(${r.id})">✕</button>
+          </div>
+        </div>
+        <p style="margin:0 0 6px; font-size:0.88rem;">${r.atividades}</p>
+        ${r.problemas ? `<div style="font-size:0.8rem; color:var(--danger); margin-bottom:6px;">⚠️ <strong>Ocorrências:</strong> ${r.problemas}</div>` : ''}
+        ${r.proximo ? `<div style="font-size:0.8rem; color:var(--forest); margin-bottom:6px;">➡️ <strong>Próximos passos:</strong> ${r.proximo}</div>` : ''}
+        ${(r.fotos || []).length ? `<div class="rdo-photos">${r.fotos.map((src, i) => `<img src="${src}" onclick="abrirLightboxLista(${JSON.stringify(r.fotos.map(s => ({ src: s, titulo: r.frente, legenda: r.atividades }))).replace(/"/g, '&quot;')}, ${i})">`).join('')}</div>` : ''}
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function editarRDO(id) {
+    const r = loadDB().rdo.find(x => String(x.id) === String(id));
+    if (!r) return;
+    document.getElementById('rdo-edit-id').value = r.id;
+    document.getElementById('rdo-frente').value = r.frente;
+    document.getElementById('rdo-data').value = r.data;
+    document.getElementById('rdo-horas').value = r.horas || '';
+    document.getElementById('rdo-equipe').value = r.equipe || '';
+    document.getElementById('rdo-equip').value = r.equipamentos || '';
+    document.getElementById('rdo-mat-usado').value = r.materiaisUsados || '';
+    document.getElementById('rdo-atividades').value = r.atividades || '';
+    document.getElementById('rdo-proximo').value = r.proximo || '';
+    document.getElementById('rdo-problemas').value = r.problemas || '';
+    document.getElementById('rdo-form-title').innerText = 'Editando RDO';
+    document.getElementById('btn-salvar-rdo').innerText = 'Salvar Alterações';
+    document.getElementById('tab-rdo').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerRDO(id) {
+    if (!confirm('Excluir RDO?')) return;
+    const db = loadDB();
+    db.rdo = db.rdo.filter(r => r.id !== id);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  /* ===== COMPRAS & SERVIÇOS ===== */
+  function getCompraFotosArray(c) {
+    if (Array.isArray(c.notaFotos) && c.notaFotos.length) return c.notaFotos;
+    if (c.notaFoto) return [c.notaFoto];
+    return [];
+  }
+
+  function calcTotalCompraObra() {
+    const q = parseFloat(document.getElementById('comp-qtd-num').value) || 0;
+    const u = parseFloat(document.getElementById('comp-unit').value) || 0;
+    const frete = parseFloat(document.getElementById('comp-frete').value) || 0;
+    const desc = parseFloat(document.getElementById('comp-desconto').value) || 0;
+    if (q > 0 && u > 0) document.getElementById('comp-valor').value = Math.max(0, (q * u) + frete - desc).toFixed(2);
+  }
+
+  async function salvarCompraObra() {
+    const tipoItem = document.getElementById('comp-tipo-item').value;
+    const data = document.getElementById('comp-data').value;
+    const etapa = document.getElementById('comp-etapa').value;
+    const rateioId = document.getElementById('comp-rateio').value;
+    const forn = document.getElementById('comp-forn').value.trim();
+    const item = document.getElementById('comp-item').value.trim();
+    const qtdNum = parseFloat(document.getElementById('comp-qtd-num').value) || 1;
+    const unit = parseFloat(document.getElementById('comp-unit').value) || 0;
+    const frete = parseFloat(document.getElementById('comp-frete').value) || 0;
+    const desconto = parseFloat(document.getElementById('comp-desconto').value) || 0;
+    const status = document.getElementById('comp-status').value || 'Pago';
+    const valor = parseFloat(document.getElementById('comp-valor').value) || Math.max(0, (qtdNum * unit) + frete - desconto);
+    const marca = document.getElementById('comp-marca').value.trim();
+    const files = Array.from(document.getElementById('comp-nota-foto').files || []);
+    if (!data || !item) return alert('Preencha data e item.');
+    const novasFotos = [];
+    for (const f of files.slice(0, 4)) novasFotos.push(await compressImageFile(f, 1600, 0.88));
+    const editId = document.getElementById('comp-edit-id').value;
+    const db = loadDB();
+    if (editId) {
+      const idx = db.compras.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        const merged = [...getCompraFotosArray(db.compras[idx]), ...novasFotos].slice(0, 6);
+        db.compras[idx] = { ...db.compras[idx], tipoItem, data, etapa, rateioId, forn, item, qtd: `${qtdNum}`, qtdNum, unit, frete, desconto, status, pago: status === 'Pago', valor, marca, notaFotos: merged };
+      }
+      document.getElementById('comp-edit-id').value = '';
+      document.getElementById('comp-form-title').innerText = 'Lançar Compra de Material ou Serviço Executado';
+      document.getElementById('btn-salvar-comp').innerText = 'Registrar Despesa & Atualizar Catálogo';
+    } else {
+      db.compras.unshift({ id: Date.now(), tipoItem, data, etapa, rateioId, forn, item, qtd: `${qtdNum}`, qtdNum, unit, frete, desconto, status, pago: status === 'Pago', valor, marca, notaFotos: novasFotos });
+    }
+    if (tipoItem === 'PRODUTO') {
+      let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === item.toLowerCase());
+      if (!prod) {
+        prod = { id: Date.now() + 1, nome: item, marca, categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: qtdNum, preco: unit || valor, origem: 'Comprado', historico: [] };
+        db.produtos.unshift(prod);
+      } else {
+        prod.origem = 'Comprado';
+        if (unit > 0) prod.preco = unit;
+      }
+      prod.historico = prod.historico || [];
+      prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca, qtd: qtdNum, unit: unit || valor, total: valor });
+    }
+    if (saveDB(db)) {
+      ['comp-item', 'comp-unit', 'comp-valor', 'comp-marca', 'comp-nota-foto'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('comp-qtd-num').value = '1';
+      document.getElementById('comp-frete').value = '0';
+      document.getElementById('comp-desconto').value = '0';
+      renderAllObras();
+    }
+  }
+
+  function renderCompras(db) {
+    const fin = calcularResumoFinanceiroLista(db.compras || []);
+    document.getElementById('compras-fin-status-strip').innerHTML = `
+      <div class="fin-pill-card pago"><span>✅ Total Pago</span><strong style="color:var(--forest);">${fmtBRL(fin.pago)}</strong></div>
+      <div class="fin-pill-card apagar"><span>⏳ Total A Pagar</span><strong style="color:var(--danger);">${fmtBRL(fin.aPagar)}</strong><small>${fin.qtdPendentes} pendente(s)</small></div>
+      <div class="fin-pill-card desconto"><span>🏷️ Descontos</span><strong style="color:var(--corten);">${fmtBRL(fin.desconto)}</strong></div>
+    `;
+    const mapEtapa = {};
+    db.compras.forEach(c => { mapEtapa[c.etapa] = (mapEtapa[c.etapa] || 0) + (Number(c.valor) || 0); });
+    renderBars('chart-compras-etapa', mapEtapa, fmtBRL, 'var(--corten)', 'Nenhuma despesa.');
+    const el = document.getElementById('tabela-compras-obra');
+    if (!db.compras.length) { el.innerHTML = '<div class="empty-state">Nenhuma compra registrada.</div>'; return; }
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Item / Fornecedor</th><th>Etapa</th><th>Total / Status</th><th></th></tr></thead>
+        <tbody>
+          ${db.compras.map(c => {
+            const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+            return `
+              <tr>
+                <td>${formatDate(c.data)}</td>
+                <td><strong>${c.item}</strong>${c.forn ? `<div style="font-size:0.74rem;color:var(--muted)">${c.forn}</div>` : ''}${c.criadoPor ? `<div style="font-size:0.69rem;color:var(--muted)">👤 ${c.criadoPor}</div>` : ''}</td>
+                <td>${c.etapa}</td>
+                <td>
+                  <strong>${fmtBRL(c.valor)}</strong><br>
+                  <button type="button" class="status-badge-btn ${isAPagar ? 'apagar' : 'pago'}" onclick="alternarStatusCompra(${c.id})">${isAPagar ? '⏳ A Pagar' : '✅ Pago'}</button>
+                </td>
+                <td><button class="action-btn edit-link" onclick="editarCompra(${c.id})">✏️</button> <button class="action-btn del-link" onclick="removerCompra(${c.id})">✕</button></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function alternarStatusCompra(id) {
+    const db = loadDB();
+    const c = db.compras.find(x => String(x.id) === String(id));
+    if (!c) return;
+    const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+    c.status = isAPagar ? 'Pago' : 'A Pagar';
+    c.pago = isAPagar;
+    if (saveDB(db)) renderAllObras();
+  }
+
+  function editarCompra(id) {
+    const c = loadDB().compras.find(x => String(x.id) === String(id));
+    if (!c) return;
+    document.getElementById('comp-edit-id').value = c.id;
+    document.getElementById('comp-data').value = c.data;
+    document.getElementById('comp-etapa').value = c.etapa;
+    document.getElementById('comp-forn').value = c.forn || '';
+    document.getElementById('comp-item').value = c.item || '';
+    document.getElementById('comp-qtd-num').value = c.qtdNum || 1;
+    document.getElementById('comp-unit').value = c.unit || '';
+    document.getElementById('comp-frete').value = c.frete || 0;
+    document.getElementById('comp-desconto').value = c.desconto || 0;
+    document.getElementById('comp-valor').value = c.valor || 0;
+    document.getElementById('comp-marca').value = c.marca || '';
+    document.getElementById('comp-form-title').innerText = 'Editando: ' + c.item;
+    document.getElementById('btn-salvar-comp').innerText = 'Salvar Alterações';
+    document.getElementById('tab-compras').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerCompra(id) {
+    if (!confirm('Remover esta despesa?')) return;
+    const db = loadDB();
+    db.compras = db.compras.filter(c => c.id !== id);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  /* ===== ORÇAMENTOS EXCLUSIVOS (MÚLTIPLOS PRODUTOS POR FORNECEDOR — SEM HISTÓRICO DE COMPRAS) ===== */
+  function setModoVisaoOrcamento(modo, btn) {
+    modoVisaoOrcamento = modo;
+    document.querySelectorAll('.view-switch-pill button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderComparativoOrcamentos();
+  }
+
+  function getOrcamentosEstruturados(db) {
+    // Migra automaticamente cotações legadas (db.orcamentosItens) para propostas estruturadas (db.orcamentosPropostas) caso existam
+    if (!Array.isArray(db.orcamentosPropostas)) db.orcamentosPropostas = [];
+    if (!db.orcamentosPropostas.length && Array.isArray(db.orcamentosItens) && db.orcamentosItens.length) {
+      const prodMap = Object.fromEntries((db.produtos || []).map(p => [String(p.id), p]));
+      const grupos = new Map();
+      db.orcamentosItens.forEach(c => {
+        const key = `${c.empresa || 'Fornecedor'}__${c.data || ''}`;
+        if (!grupos.has(key)) {
+          grupos.set(key, {
+            id: 'prop_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            empresa: c.empresa || 'Fornecedor',
+            data: c.data || new Date().toISOString().slice(0, 10),
+            etapa: 'Casa Principal no Platô',
+            status: 'Em Análise',
+            descontoPct: 0,
+            frete: 0,
+            obs: c.obs || '',
+            itens: []
+          });
+        }
+        const prod = prodMap[String(c.produtoId)];
+        grupos.get(key).itens.push({
+          nome: prod ? prod.nome : (c.produtoNome || 'Item'),
+          un: prod ? (prod.un || 'Unidade') : 'Unidade',
+          qtd: Number(c.qtd) || 1,
+          unitBruto: Number(c.precoUnit) || 0
+        });
+        grupos.get(key).frete += Number(c.frete) || 0;
+      });
+      db.orcamentosPropostas = Array.from(grupos.values());
+    }
+    return db.orcamentosPropostas;
+  }
+
+  function abrirModalNovoOrcamento(editId = '') {
+    const db = loadDB();
+    const dl = document.getElementById('dl-fornecedores-orc');
+    if (dl) dl.innerHTML = (db.fornecedores || []).map(f => `<option value="${f.nome}">`).join('');
+
+    const etSel = document.getElementById('orc-etapa');
+    if (etSel) {
+      etSel.innerHTML = '<option value="">Geral / Sem etapa específica</option>' +
+        (db.etapas || []).map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
+    }
+
+    const container = document.getElementById('orc-linhas-container');
+    container.innerHTML = '';
+
+    if (editId) {
+      const prop = getOrcamentosEstruturados(db).find(p => String(p.id) === String(editId));
+      if (!prop) return;
+      document.getElementById('modal-orc-titulo').innerText = `✏️ Editar Orçamento • ${prop.empresa}`;
+      document.getElementById('orc-edit-id').value = prop.id;
+      document.getElementById('orc-empresa').value = prop.empresa || '';
+      document.getElementById('orc-data').value = prop.data || new Date().toISOString().slice(0, 10);
+      document.getElementById('orc-etapa').value = prop.etapa || '';
+      document.getElementById('orc-status').value = prop.status || 'Em Análise';
+      document.getElementById('orc-desc-pct').value = prop.descontoPct || 0;
+      document.getElementById('orc-frete').value = prop.frete || 0;
+      document.getElementById('orc-obs').value = prop.obs || '';
+      (prop.itens || []).forEach(it => adicionarLinhaItemOrcamento(it.nome, it.un || 'Unidade', it.qtd || 1, it.unitBruto || ''));
+      if (!(prop.itens || []).length) adicionarLinhaItemOrcamento();
+    } else {
+      document.getElementById('modal-orc-titulo').innerText = '🏢 Novo Orçamento de Fornecedor';
+      document.getElementById('orc-edit-id').value = '';
+      document.getElementById('orc-empresa').value = '';
+      document.getElementById('orc-data').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('orc-etapa').value = '';
+      document.getElementById('orc-status').value = 'Em Análise';
+      document.getElementById('orc-desc-pct').value = '0';
+      document.getElementById('orc-frete').value = '0';
+      document.getElementById('orc-obs').value = '';
+      adicionarLinhaItemOrcamento();
+      adicionarLinhaItemOrcamento();
+    }
+
+    recalcModalOrcamento();
+    document.getElementById('modal-novo-orcamento').classList.remove('hidden');
+  }
+
+  function adicionarLinhaItemOrcamento(nome = '', un = 'Unidade', qtd = 1, unitBruto = '') {
+    const row = document.createElement('div');
+    row.className = 'orc-item-row';
+    row.innerHTML = `
+      <input type="text" class="orc-inp-nome" value="${String(nome).replace(/"/g, '&quot;')}" placeholder="Descrição do produto (ex.: Porta P3 - Correr 2,00x2,10m)">
+      <input type="text" class="orc-inp-un" value="${String(un).replace(/"/g, '&quot;')}" placeholder="Unidade">
+      <input type="number" class="orc-inp-qtd" step="0.01" value="${qtd}" placeholder="Qtd" oninput="recalcModalOrcamento()">
+      <input type="number" class="orc-inp-unit" step="0.01" value="${unitBruto}" placeholder="Unitário (R$)" oninput="recalcModalOrcamento()">
+      <strong class="orc-row-sub" style="font-size:0.84rem; color:var(--primary); text-align:right;">R$ 0,00</strong>
+      <button type="button" class="action-btn del-link" title="Remover linha" onclick="this.parentElement.remove(); recalcModalOrcamento();">✕</button>
+    `;
+    document.getElementById('orc-linhas-container').appendChild(row);
+  }
+
+  function recalcModalOrcamento() {
+    const descPct = parseFloat(document.getElementById('orc-desc-pct')?.value) || 0;
+    const frete = parseFloat(document.getElementById('orc-frete')?.value) || 0;
+    let totalBruto = 0;
+
+    document.querySelectorAll('#orc-linhas-container .orc-item-row').forEach(row => {
+      const q = parseFloat(row.querySelector('.orc-inp-qtd').value) || 0;
+      const u = parseFloat(row.querySelector('.orc-inp-unit').value) || 0;
+      const sub = q * u;
+      row.querySelector('.orc-row-sub').innerText = fmtBRL(sub);
+      totalBruto += sub;
+    });
+
+    const valorDesconto = totalBruto * (descPct / 100);
+    const totalLiquido = Math.max(0, totalBruto - valorDesconto + frete);
+
+    document.getElementById('orc-resumo-bruto').innerText = fmtBRL(totalBruto);
+    document.getElementById('orc-resumo-desc').innerText = `- ${fmtBRL(valorDesconto)}`;
+    document.getElementById('orc-resumo-liquido').innerText = fmtBRL(totalLiquido);
+  }
+
+  function salvarOrcamentoMultiProdutos() {
+    const empresa = document.getElementById('orc-empresa').value.trim();
+    const data = document.getElementById('orc-data').value;
+    const etapa = document.getElementById('orc-etapa').value;
+    const status = document.getElementById('orc-status').value;
+    const descontoPct = parseFloat(document.getElementById('orc-desc-pct').value) || 0;
+    const frete = parseFloat(document.getElementById('orc-frete').value) || 0;
+    const obs = document.getElementById('orc-obs').value.trim();
+    if (!empresa) return alert('Informe o nome da empresa / fornecedor.');
+
+    const itens = [];
+    document.querySelectorAll('#orc-linhas-container .orc-item-row').forEach(row => {
+      const nome = row.querySelector('.orc-inp-nome').value.trim();
+      const un = row.querySelector('.orc-inp-un').value.trim() || 'Unidade';
+      const qtd = parseFloat(row.querySelector('.orc-inp-qtd').value) || 1;
+      const unitBruto = parseFloat(row.querySelector('.orc-inp-unit').value) || 0;
+      if (nome) itens.push({ nome, un, qtd, unitBruto });
+    });
+
+    if (!itens.length) return alert('Adicione pelo menos um produto no orçamento.');
+
+    const db = loadDB();
+    getOrcamentosEstruturados(db);
+    const editId = document.getElementById('orc-edit-id').value;
+
+    const payload = {
+      id: editId || ('prop_' + Date.now()),
+      empresa, data, etapa, status, descontoPct, frete, obs, itens
+    };
+
+    if (editId) {
+      const idx = db.orcamentosPropostas.findIndex(p => String(p.id) === String(editId));
+      if (idx > -1) db.orcamentosPropostas[idx] = payload;
+    } else {
+      db.orcamentosPropostas.unshift(payload);
+    }
+
+    if (saveDB(db)) {
+      document.getElementById('modal-novo-orcamento').classList.add('hidden');
+      renderComparativoOrcamentos();
+    }
+  }
+
+  function excluirOrcamentoProposta(id) {
+    if (!confirm('Excluir este orçamento completo?')) return;
+    const db = loadDB();
+    db.orcamentosPropostas = getOrcamentosEstruturados(db).filter(p => String(p.id) !== String(id));
+    if (saveDB(db)) renderComparativoOrcamentos();
+  }
+
+  function renderComparativoOrcamentos() {
+    const db = loadDB();
+    const propostas = getOrcamentosEstruturados(db);
+    const qBusca = (document.getElementById('busca-orcamentos')?.value || '').trim().toLowerCase();
+    const container = document.getElementById('lista-comparativos-produtos');
+
+    const filtradas = propostas.filter(p => {
+      if (!qBusca) return true;
+      const textoItens = (p.itens || []).map(i => i.nome).join(' ');
+      return `${p.empresa} ${p.etapa || ''} ${p.obs || ''} ${textoItens}`.toLowerCase().includes(qBusca);
+    });
+
+    if (!filtradas.length) {
+      container.innerHTML = '<div class="empty-state">Nenhum orçamento incluído ainda. Clique em <strong>+ Novo Orçamento (1 ou Vários Produtos)</strong> para cadastrar.</div>';
+      document.getElementById('resumo-economia-orcamentos').innerText = '';
+      return;
+    }
+
+    if (modoVisaoOrcamento === 'fornecedor') {
+      container.innerHTML = filtradas.map(prop => {
+        const bruto = (prop.itens || []).reduce((s, it) => s + ((Number(it.qtd) || 1) * (Number(it.unitBruto) || 0)), 0);
+        const descVal = bruto * ((Number(prop.descontoPct) || 0) / 100);
+        const liquido = Math.max(0, bruto - descVal + (Number(prop.frete) || 0));
+
+        return `
+          <div style="padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--bg);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:1.02rem; color:var(--primary);">🏢 ${prop.empresa}</strong>
+                  <span style="font-size:0.72rem; background:#fff; border:1px solid var(--border); padding:2px 9px; border-radius:999px; color:var(--corten); font-weight:700;">${prop.status || 'Em Análise'}</span>
+                  <span style="font-size:0.75rem; color:var(--muted);">📅 ${formatDate(prop.data)} ${prop.etapa ? `• 🏗️ ${prop.etapa}` : ''}</span>
+                </div>
+                ${prop.obs ? `<div style="font-size:0.8rem; color:var(--text); margin-top:4px;">📋 ${prop.obs}</div>` : ''}
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <div style="text-align:right; margin-right:6px;">
+                  ${prop.descontoPct > 0 ? `<small style="display:block; font-size:0.72rem; color:var(--muted);">Bruto: ${fmtBRL(bruto)} (-${prop.descontoPct}% à vista)</small>` : ''}
+                  <strong style="font-size:1.05rem; color:var(--forest);">Total: ${fmtBRL(liquido)}</strong>
+                </div>
+                <button type="button" class="btn-outline-corten perm-create" style="padding:5px 10px; font-size:0.76rem;" onclick="abrirModalNovoOrcamento('${prop.id}')">✏️ Editar / Incluir Itens</button>
+                <button type="button" class="action-btn del-link" onclick="excluirOrcamentoProposta('${prop.id}')">✕</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="drawer-table">
+                <thead>
+                  <tr>
+                    <th>Produto / Especificação</th>
+                    <th>Qtd</th>
+                    <th>Unit. Bruto</th>
+                    ${prop.descontoPct > 0 ? `<th>Unit. Líq. (-${prop.descontoPct}%)</th>` : ''}
+                    <th>Subtotal Líq.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${(prop.itens || []).map(it => {
+                    const q = Number(it.qtd) || 1;
+                    const uBruto = Number(it.unitBruto) || 0;
+                    const uLiq = uBruto * (1 - ((Number(prop.descontoPct) || 0) / 100));
+                    return `
+                      <tr>
+                        <td><strong>${it.nome}</strong></td>
+                        <td>${q} ${it.un || 'un'}</td>
+                        <td>${uBruto > 0 ? fmtBRL(uBruto) : '<span style="color:var(--muted);">Aguardando</span>'}</td>
+                        ${prop.descontoPct > 0 ? `<td style="color:var(--forest); font-weight:700;">${uLiq > 0 ? fmtBRL(uLiq) : '—'}</td>` : ''}
+                        <td><strong>${uLiq > 0 ? fmtBRL(uLiq * q) : '—'}</strong></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('resumo-economia-orcamentos').innerText = `${filtradas.length} orçamento(s) ativo(s)`;
+    } else {
+      // Visão comparativa agrupada por nome de produto (somente produtos que você incluiu nos orçamentos)
+      const mapaProds = new Map();
+      filtradas.forEach(prop => {
+        (prop.itens || []).forEach(it => {
+          const chave = it.nome.trim().toLowerCase();
+          if (!mapaProds.has(chave)) mapaProds.set(chave, { nome: it.nome, un: it.un || 'un', ofertas: [] });
+          const uBruto = Number(it.unitBruto) || 0;
+          const uLiq = uBruto * (1 - ((Number(prop.descontoPct) || 0) / 100));
+          const q = Number(it.qtd) || 1;
+          mapaProds.get(chave).ofertas.push({
+            propId: prop.id,
+            empresa: prop.empresa,
+            data: prop.data,
+            qtd: q,
+            unitLiq: uLiq,
+            totalLiq: uLiq * q,
+            obs: prop.obs || ''
+          });
+        });
+      });
+
+      let economiaTotal = 0;
+      container.innerHTML = Array.from(mapaProds.values()).map(grp => {
+        const validas = grp.ofertas.filter(o => o.unitLiq > 0).sort((a, b) => a.unitLiq - b.unitLiq);
+        const pendentes = grp.ofertas.filter(o => o.unitLiq <= 0);
+        const ordenadas = [...validas, ...pendentes];
+        if (validas.length > 1) {
+          economiaTotal += (validas[validas.length - 1].totalLiq - validas[0].totalLiq);
+        }
+        return `
+          <div style="padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg);">
+            <strong style="font-size:0.95rem; color:var(--primary);">📦 ${grp.nome}</strong>
+            <div class="table-wrap" style="margin-top:8px;">
+              <table class="drawer-table">
+                <thead><tr><th>Empresa</th><th>Data</th><th>Qtd</th><th>Unit. Líquido</th><th>Total Líquido</th><th>Condição / Prazo</th></tr></thead>
+                <tbody>
+                  ${ordenadas.map((o, idx) => `
+                    <tr style="${idx === 0 && o.unitLiq > 0 ? 'background:rgba(45, 90, 60, 0.10); font-weight:700;' : ''}">
+                      <td>${idx === 0 && o.unitLiq > 0 ? '🏆 ' : ''}${o.empresa}</td>
+                      <td>${formatDate(o.data)}</td>
+                      <td>${o.qtd} ${grp.un}</td>
+                      <td>${o.unitLiq > 0 ? fmtBRL(o.unitLiq) : 'Aguardando'}</td>
+                      <td style="color:${idx === 0 && o.unitLiq > 0 ? 'var(--forest)' : 'inherit'};">${o.totalLiq > 0 ? fmtBRL(o.totalLiq) : '—'}</td>
+                      <td style="font-weight:400;">${o.obs || '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('resumo-economia-orcamentos').innerText = economiaTotal > 0 ? `Economia comparada: ${fmtBRL(economiaTotal)}` : '';
+    }
+  }
+
+  function gerarMensagemWhatsAppCotacao() {
+    const propostas = getOrcamentosEstruturados(loadDB());
+    const qBusca = (document.getElementById('busca-orcamentos')?.value || '').trim().toLowerCase();
+    const filtradas = propostas.filter(p => !qBusca || `${p.empresa} ${(p.itens || []).map(i => i.nome).join(' ')}`.toLowerCase().includes(qBusca));
+    const itensMap = new Map();
+    filtradas.forEach(p => (p.itens || []).forEach(it => {
+      if (!itensMap.has(it.nome)) itensMap.set(it.nome, it);
+    }));
+    const lista = Array.from(itensMap.values());
+    if (!lista.length) return alert('Inclua os itens em um orçamento primeiro para copiar a lista.');
+    const linhas = lista.map((it, i) => `${i + 1}. ${it.nome} — Qtd: ${it.qtd || 1} ${it.un || 'un'} — Unit: R$ ____`);
+    const msg = `Olá! Segue a lista separada por item para informar o valor unitário (entrega no Mirante Amay • Serra João do Vale - Jucurutu/RN):\n\n${linhas.join('\n')}`;
+    navigator.clipboard?.writeText(msg).then(() => alert('Lista dos itens orçados copiada para colar no WhatsApp!'));
+  }
+
+  function salvarSobraObra() {
+    const item = document.getElementById('sb-item').value.trim();
+    if (!item) return alert('Informe o material.');
+    const db = loadDB();
+    db.sobrasObra.unshift({ id: Date.now(), item, qtd: document.getElementById('sb-qtd').value.trim(), obs: document.getElementById('sb-obs').value.trim() });
+    if (saveDB(db)) { ['sb-item', 'sb-qtd', 'sb-obs'].forEach(id => document.getElementById(id).value = ''); renderSobras(db); }
+  }
+
+  function renderSobras(db) {
+    const list = db.sobrasObra || [];
+    document.getElementById('tabela-sobras').innerHTML = list.length ? `
+      <table><thead><tr><th>Material</th><th>Qtd</th><th>Destino</th><th></th></tr></thead><tbody>
+      ${list.map(s => `<tr><td><strong>${s.item}</strong></td><td>${s.qtd || '—'}</td><td>${s.obs || '—'}</td><td><button class="action-btn del-link" onclick="removerSobra(${s.id})">✕</button></td></tr>`).join('')}
+      </tbody></table>
+    ` : '<div class="empty-state">Nenhuma sobra registrada.</div>';
+  }
+
+  function removerSobra(id) {
+    const db = loadDB();
+    db.sobrasObra = (db.sobrasObra || []).filter(s => s.id !== id);
+    if (saveDB(db)) renderSobras(db);
+  }
+
+  /* ===== PENDÊNCIAS & GALERIA ===== */
+  async function salvarPendenciaObra() {
+    const desc = document.getElementById('pd-desc').value.trim();
+    if (!desc) return alert('Descreva a pendência.');
+    const file = document.getElementById('pd-foto').files[0];
+    const foto = file ? await compressImageFile(file, 1600, 0.88) : '';
+    const db = loadDB();
+    db.pendenciasObra.unshift({ id: Date.now(), desc, etapa: document.getElementById('pd-etapa').value, resp: document.getElementById('pd-resp').value.trim(), prazo: document.getElementById('pd-prazo').value, status: 'Aberta', foto });
+    if (saveDB(db)) { ['pd-desc', 'pd-resp', 'pd-prazo', 'pd-foto'].forEach(id => document.getElementById(id).value = ''); renderPendencias(db); }
+  }
+
+  function toggleStatusPendencia(id) {
+    const db = loadDB();
+    const p = db.pendenciasObra.find(x => x.id === id);
+    if (p) p.status = p.status === 'Resolvida' ? 'Aberta' : 'Resolvida';
+    if (saveDB(db)) renderPendencias(db);
+  }
+
+  function removerPendencia(id) {
+    const db = loadDB();
+    db.pendenciasObra = db.pendenciasObra.filter(x => x.id !== id);
+    if (saveDB(db)) renderPendencias(db);
+  }
+
+  function renderPendencias(db) {
+    const list = db.pendenciasObra || [];
+    document.getElementById('tabela-pendencias').innerHTML = list.length ? `
+      <table><thead><tr><th>Status</th><th>Pendência / Etapa</th><th>Responsável / Prazo</th><th></th></tr></thead><tbody>
+      ${list.map(p => `
+        <tr>
+          <td><span class="${p.status === 'Resolvida' ? 'pend-done' : 'pend-open'}">${p.status}</span></td>
+          <td><strong>${p.desc}</strong><div style="font-size:0.74rem;color:var(--muted)">${p.etapa}</div></td>
+          <td>${p.resp || '—'} ${p.prazo ? `• ${formatDate(p.prazo)}` : ''}</td>
+          <td><button class="action-btn" style="color:var(--forest);" onclick="toggleStatusPendencia(${p.id})">${p.status === 'Resolvida' ? 'Reabrir' : '✅ Resolver'}</button> <button class="action-btn del-link" onclick="removerPendencia(${p.id})">✕</button></td>
+        </tr>
+      `).join('')}
+      </tbody></table>
+    ` : '<div class="empty-state">Nenhuma pendência registrada.</div>';
+  }
+
+  async function prepararPreviewLoteGaleria(ev) {
+    const files = Array.from(ev.target.files || []);
+    const box = document.getElementById('gal-lote-preview');
+    if (!files.length) { galBatchItems = []; box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    galBatchItems = [];
+    for (const f of files) galBatchItems.push({ src: await compressImageFile(f, 1600, 0.88), obs: '' });
+    box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">${galBatchItems.map((it, i) => `<div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border);"><img src="${it.src}" style="width:100%;height:95px;object-fit:cover;border-radius:6px;"><input type="text" placeholder="Legenda ${i + 1}..." style="margin-top:4px;padding:6px;font-size:0.78rem;" oninput="galBatchItems[${i}].obs=this.value"></div>`).join('')}</div>`;
+  }
+
+  async function adicionarFotoGaleria() {
+    const etapa = document.getElementById('gal-etapa').value;
+    const data = document.getElementById('gal-data').value;
+    const legGeral = document.getElementById('gal-legenda').value.trim();
+    if (!galBatchItems.length) {
+      const files = Array.from(document.getElementById('gal-arquivo').files || []);
+      if (!files.length) return alert('Selecione uma imagem.');
+      for (const f of files) galBatchItems.push({ src: await compressImageFile(f, 1600, 0.88), obs: '' });
+    }
+    const db = loadDB();
+    galBatchItems.reverse().forEach((it, idx) => db.galeriaEtapas.unshift({ id: Date.now() + idx, etapa, data, legenda: it.obs.trim() || legGeral || etapa, src: it.src }));
+    if (saveDB(db)) {
+      galBatchItems = [];
+      document.getElementById('gal-legenda').value = '';
+      document.getElementById('gal-arquivo').value = '';
+      document.getElementById('gal-lote-preview').classList.add('hidden');
+      renderGaleria(db);
+    }
+  }
+
+  function renderGaleria(db) {
+    const el = document.getElementById('grid-galeria-obra');
+    const filtroEt = document.getElementById('filtro-gal-etapa')?.value || 'ALL';
+    const q = (document.getElementById('busca-gal-obs')?.value || '').toLowerCase();
+    const list = (db.galeriaEtapas || []).filter(g => (filtroEt === 'ALL' || g.etapa === filtroEt) && (!q || `${g.legenda} ${g.data}`.toLowerCase().includes(q)));
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhuma foto encontrada.</div>'; return; }
+    el.innerHTML = `<div class="obra-gallery-grid">${list.map((g, i) => `
+      <div class="obra-photo-card">
+        <img src="${g.src}" onclick="abrirLightboxLista(${JSON.stringify(list.map(x => ({ src: x.src, titulo: x.etapa, legenda: x.legenda }))).replace(/"/g, '&quot;')}, ${i})">
+        <div class="obra-photo-meta">
+          <div><small style="color:var(--corten); font-weight:700;">📅 ${formatDate(g.data)} • ${g.etapa}</small><strong style="display:block; margin-top:2px;">${g.legenda}</strong></div>
+          <button class="action-btn del-link" style="margin-top:6px; align-self:flex-start;" onclick="removerFotoGaleria(${g.id})">✕ Excluir</button>
+        </div>
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function removerFotoGaleria(id) {
+    if (!confirm('Excluir foto?')) return;
+    const db = loadDB();
+    db.galeriaEtapas = db.galeriaEtapas.filter(g => g.id !== id);
+    if (saveDB(db)) renderGaleria(db);
+  }
+
+  function capturarGPSAtual() {
+    const accEl = document.getElementById('gps-accuracy-badge');
+    if (accEl) accEl.innerText = '📡 Buscando satélites...';
+    navigator.geolocation?.getCurrentPosition(
+      pos => {
+        document.getElementById('gps-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('gps-lon').value = pos.coords.longitude.toFixed(6);
+        if (accEl) accEl.innerText = `Precisão: ±${Math.round(pos.coords.accuracy)} m`;
+      },
+      err => {
+        if (accEl) accEl.innerText = '';
+        alert('Erro ao capturar GPS: ' + err.message);
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
+  }
+
+  function salvarPontoGPS() {
+    const nome = document.getElementById('gps-nome').value.trim();
+    const lat = parseFloat(document.getElementById('gps-lat').value);
+    const lon = parseFloat(document.getElementById('gps-lon').value);
+    if (!nome || isNaN(lat) || isNaN(lon)) return alert('Preencha nome, latitude e longitude.');
+    const db = loadDB();
+    db.gpsPoints.push({ id: Date.now(), nome, lat, lon });
+    if (saveDB(db)) {
+      ['gps-nome', 'gps-lat', 'gps-lon'].forEach(id => document.getElementById(id).value = '');
+      const accEl = document.getElementById('gps-accuracy-badge');
+      if (accEl) accEl.innerText = '';
+      renderGPS(db);
+    }
+  }
+
+  function renderGPS(db) {
+    document.getElementById('lista-gps').innerHTML = (db.gpsPoints || []).length ? db.gpsPoints.map(p => `
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--bg-soft);">
+        <div><strong>📍 ${p.nome}</strong><div style="font-size:0.75rem;color:var(--muted);">${p.lat}, ${p.lon}</div></div>
+        <div><a href="https://maps.google.com/?q=${p.lat},${p.lon}" target="_blank" style="color:var(--corten); font-weight:700; text-decoration:none; margin-right:8px;">🗺️ Maps</a><button class="action-btn del-link" onclick="removerGPS(${p.id})">✕</button></div>
+      </div>
+    `).join('') : '<div class="empty-state">Sem pontos GPS.</div>';
+  }
+
+  function removerGPS(id) {
+    const db = loadDB();
+    db.gpsPoints = db.gpsPoints.filter(p => p.id !== id);
+    if (saveDB(db)) renderGPS(db);
+  }
+
+  function populateSelects(db) {
+    const opts = db.etapas.length ? db.etapas.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('') : '<option value="Geral">Geral</option>';
+    ['rdo-frente', 'comp-etapa', 'gal-etapa', 'pd-etapa'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
+    const fGal = document.getElementById('filtro-gal-etapa');
+    if (fGal) fGal.innerHTML = '<option value="ALL">Todas as Frentes</option>' + opts;
+    const ratOpts = (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
+    ['nova-etapa-rateio', 'comp-rateio'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ratOpts; });
+    const fornSel = document.getElementById('comp-forn');
+    if (fornSel) fornSel.innerHTML = '<option value="">Selecione...</option>' + (db.fornecedores || []).map(f => `<option value="${f.nome}">${f.nome}</option>`).join('');
+    toggleListaCatalogoCompra();
+  }
+
+  function toggleListaCatalogoCompra() {
+    const db = loadDB();
+    const tipo = document.getElementById('comp-tipo-item')?.value || 'PRODUTO';
+    const dl = document.getElementById('lista-catalogo-compra');
+    if (!dl) return;
+    dl.innerHTML = tipo === 'PRODUTO'
+      ? (db.produtos || []).map(p => `<option value="${p.nome}">${fmtBRL(p.preco)}</option>`).join('')
+      : (db.servicosCatalogo || []).map(s => `<option value="${s.nome}">${fmtBRL(s.valorRef)}</option>`).join('');
+  }
+
+  function preencherPrecoCatalogoCompra() {
+    const nome = document.getElementById('comp-item').value.trim().toLowerCase();
+    const p = (loadDB().produtos || []).find(x => x.nome.toLowerCase() === nome);
+    if (p && p.preco > 0) { document.getElementById('comp-unit').value = p.preco; calcTotalCompraObra(); }
+  }
+
+  function syncRateioFromEtapa() {
+    const db = loadDB();
+    const et = (db.etapas || []).find(e => e.nome === document.getElementById('comp-etapa')?.value);
+    if (et && et.rateioId) document.getElementById('comp-rateio').value = et.rateioId;
+  }
+
+  function quickAddEtapaObra(selectId) {
+    abrirQuickAdd({ title: 'Nova Etapa', label: 'Nome da etapa', selectId, onSave: (db, nome) => { db.etapas.push({ nome, orcamento: 0, pct: 0, rateioId: 'rat_mavi_100', checklist: [] }); return nome; }, onAfterRender: () => renderAllObras() });
+  }
+
+  function quickAddFornecedorObra(selectId) {
+    abrirQuickAdd({ title: 'Novo Fornecedor', label: 'Nome', selectId, onSave: (db, nome) => { db.fornecedores.unshift({ id: Date.now(), nome, grupo: 'Construção Civil', esp: '', tel: '', conversas: [] }); return nome; }, onAfterRender: () => renderAllObras() });
+  }
+
+  function atalhoCompraNaEtapa(etapaNome = null, dataIso = null) {
+    switchObraTab('compras', document.querySelectorAll('.sub-tab-btn')[3]);
+    if (etapaNome) document.getElementById('comp-etapa').value = etapaNome;
+    if (dataIso) document.getElementById('comp-data').value = dataIso;
+  }
+
+  function atalhoFotosNaEtapa(etapaNome, dataIso = '') {
+    switchObraTab('galeria', document.querySelectorAll('.sub-tab-btn')[6]);
+    if (etapaNome) document.getElementById('gal-etapa').value = etapaNome;
+    if (dataIso) document.getElementById('gal-data').value = dataIso;
+  }
+
+  function renderAllObras() {
+    const db = loadDB();
+    populateSelects(db);
+    renderObrasKPIs(db);
+    renderProjetoArquitetonico(db);
+    renderEtapas(db);
+    renderRDO();
+    renderCompras(db);
+    renderComparativoOrcamentos();
+    renderSobras(db);
+    renderPendencias(db);
+    renderGaleria(db);
+    renderGPS(db);
+  }
+
+  if (checkAuthSession(true, false)) {
+    const today = new Date().toISOString().slice(0, 10);
+    ['rdo-data', 'comp-data', 'gal-data', 'arq-gal-data'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+    renderAllObras();
+  }
+</script>
+</body>
+</html>
