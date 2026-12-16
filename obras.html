@@ -45,7 +45,28 @@
     .rdo-card:hover { border-color: var(--corten); box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
     .rdo-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
     .rdo-photos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-    .rdo-photos img { width: 110px; height: 82px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; }
+    .rdo-photo-thumb { width: 125px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .rdo-photo-thumb img { width: 100%; height: 84px; object-fit: cover; display: block; cursor: zoom-in; }
+    .rdo-photo-thumb small { display: block; padding: 4px 6px; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rdo-mat-box {
+      max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; background: var(--bg); display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 8px;
+    }
+    .rdo-mat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; cursor: pointer;
+    }
+    .rdo-mat-item.checked { border-color: var(--corten); background: #fffaf5; }
+    .rdo-mat-item input[type="checkbox"] { width: auto; accent-color: var(--corten); cursor: pointer; }
+    .rdo-mat-item input[type="number"] { width: 70px; padding: 5px 7px; font-size: 0.82rem; border-radius: 8px; }
+    .rdo-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
+    .rdo-preview-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 6px; position: relative; }
+    .rdo-preview-card img { width: 100%; height: 100px; object-fit: cover; border-radius: 7px; display: block; }
+    .rdo-preview-card input { margin-top: 6px; padding: 6px 8px; font-size: 0.78rem; }
+    .rdo-preview-del {
+      position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 999px;
+      border: none; background: rgba(20, 14, 10, 0.82); color: #fff; font-weight: 800; cursor: pointer; line-height: 1;
+    }
     .drawer-section { margin-bottom: 16px; }
     .drawer-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--primary); margin-bottom: 8px; }
     .drawer-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; background: #fff; border-radius: 10px; overflow: hidden; }
@@ -304,7 +325,10 @@
       <div class="form-grid">
         <div>
           <label>Etapa / Frente Trabalhada</label>
-          <div class="select-add-wrap"><select id="rdo-frente"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('rdo-frente')">+</button></div>
+          <div class="select-add-wrap">
+            <select id="rdo-frente" onchange="renderChecklistMateriaisRdo()"></select>
+            <button type="button" class="btn-select-add" onclick="quickAddEtapaObra('rdo-frente')">+</button>
+          </div>
         </div>
         <div><label>Data da Execução</label><input type="date" id="rdo-data"></div>
         <div><label>Horas Trabalhadas</label><input type="number" id="rdo-horas" step="0.5" placeholder="Ex.: 8"></div>
@@ -321,17 +345,43 @@
       <div class="form-grid">
         <div><label>Equipe / Profissionais Presentes</label><input type="text" id="rdo-equipe" placeholder="Ex.: Odair, Ademir"></div>
         <div><label>Equipamentos / Maquinário</label><input type="text" id="rdo-equip" placeholder="Ex.: Retroescavadeira"></div>
-        <div><label>Materiais Consumidos no Dia</label><input type="text" id="rdo-mat-usado" placeholder="Ex.: 12 sacos cimento"></div>
       </div>
+
+      <!-- SELETOR DE MATERIAIS INTEGRADO COM COMPRAS & SERVIÇOS -->
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <label style="margin:0;">Materiais Consumidos no Dia (Integrado a Compras &amp; Serviços)</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="margin:0; font-size:0.75rem; color:var(--muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="rdo-mat-todos" style="width:auto;" onchange="renderChecklistMateriaisRdo()"> Mostrar todas as etapas
+            </label>
+            <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="adicionarMaterialAvulsoRdo()">+ Item Avulso</button>
+          </div>
+        </div>
+        <div id="rdo-materiais-checklist" class="rdo-mat-box"></div>
+        <input type="hidden" id="rdo-mat-usado">
+      </div>
+
       <div style="margin-bottom:12px;">
         <label>Descrição das Atividades Executadas</label>
         <textarea id="rdo-atividades" rows="3" placeholder="Descreva os serviços realizados no turno..."></textarea>
       </div>
+
       <div class="form-grid">
         <div><label>Próximos Passos</label><input type="text" id="rdo-proximo"></div>
         <div><label>Ocorrências / Imprevistos</label><input type="text" id="rdo-problemas"></div>
-        <div><label>Fotos do Turno (múltiplas ou Ctrl+V)</label><input type="file" id="rdo-fotos-input" accept="image/*" multiple></div>
       </div>
+
+      <!-- MÚLTIPLAS FOTOS DO TURNO COM PRÉVIA, LEGENDA INDIVIDUAL E CTRL+V -->
+      <div style="background:var(--bg); border:1px dashed var(--corten); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <label style="margin:0;">📷 Fotos do Turno (múltiplas, em lotes ou cole com Ctrl + V)</label>
+          <span id="rdo-fotos-count-badge" style="font-size:0.75rem; color:var(--corten); font-weight:700;">0 foto(s) anexada(s)</span>
+        </div>
+        <input type="file" id="rdo-fotos-input" accept="image/*" multiple onchange="adicionarArquivosFotosRdo(this.files)">
+        <div id="rdo-fotos-preview-grid" class="rdo-preview-grid hidden"></div>
+      </div>
+
       <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
         <div class="form-grid" style="margin-bottom:8px;">
           <div><label>Setor / Ponto GPS</label><input type="text" id="rdo-local-desc" placeholder="Ex.: Platô Superior"></div>
@@ -346,9 +396,9 @@
       <div class="card-header">
         <div>
           <h2>Histórico Cronológico (RDO &amp; Fotos da Obra)</h2>
-          <span style="font-size:0.76rem; color:var(--muted);">Registros diários com fotos da execução</span>
+          <span style="font-size:0.76rem; color:var(--muted);">Registros diários com materiais baixados e fotos da execução</span>
         </div>
-        <input type="text" id="rdo-filtro" placeholder="Filtrar por etapa, equipe ou data..." style="max-width:280px;" oninput="renderRDO()">
+        <input type="text" id="rdo-filtro" placeholder="Filtrar por etapa, equipe, material ou data..." style="max-width:280px;" oninput="renderRDO()">
       </div>
       <div id="lista-rdo"></div>
     </div>
@@ -616,7 +666,7 @@
   </div>
 </div>
 
-<!-- MODAL NOVO / EDITAR ORÇAMENTO (FORNECEDOR EM ORDEM ALFABÉTICA + BOTÃO + PARA CADASTRAR NA HORA) -->
+<!-- MODAL NOVO / EDITAR ORÇAMENTO -->
 <div id="modal-novo-orcamento" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card" style="max-width:900px; width:96vw; max-height:92vh; overflow-y:auto;">
     <div class="card-header">
@@ -760,6 +810,11 @@
   let lightboxItems = [], lightboxIndex = 0, galBatchItems = [], arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
 
+  // Buffers para RDO: checklist de materiais integrado e múltiplas fotos com legenda
+  let rdoFotosBuffer = []; // [{ src, legenda }]
+  let rdoMateriaisAvulsos = []; // [{ nome, unidade }]
+  let rdoMateriaisPreSelecionados = new Map(); // chave -> qtd (usado ao editar RDO)
+
   function ordenarAlfabetico(lista, key = null) {
     return [...(lista || [])].sort((a, b) => {
       const sa = String(key ? (a?.[key] ?? '') : (a ?? '')).trim();
@@ -790,6 +845,7 @@
         .find(b => (b.getAttribute('onclick') || '').includes(`'${tabName}'`));
       if (autoBtn) autoBtn.classList.add('active');
     }
+    if (tabName === 'rdo') renderChecklistMateriaisRdo();
     try { history.replaceState(null, '', `#tab-${tabName}`); } catch {}
   }
 
@@ -1181,11 +1237,18 @@
 
   function getChronologicalPhotoListForEtapa(db, etapaNome = null) {
     const items = [];
-    (db.rdo || []).filter(r => !etapaNome || r.frente === etapaNome).forEach(r => {
-      (r.fotos || []).forEach((src, i) => items.push({ id: `rdo_${r.id}_${i}`, data: r.data || '', src, titulo: `${r.frente} • ${formatDate(r.data)}`, legenda: r.atividades || '' }));
-    });
+    const galeriaIdsRdo = new Set();
     (db.galeriaEtapas || []).filter(g => !etapaNome || g.etapa === etapaNome).forEach(g => {
+      if (g.rdoId) galeriaIdsRdo.add(`${g.rdoId}__${g.src}`);
       items.push({ id: `gal_${g.id}`, data: g.data || '', src: g.src, titulo: `${g.etapa} • ${formatDate(g.data)}`, legenda: g.legenda || '' });
+    });
+    (db.rdo || []).filter(r => !etapaNome || r.frente === etapaNome).forEach(r => {
+      const fotosArr = Array.isArray(r.fotos) ? r.fotos : [];
+      const legendasArr = Array.isArray(r.fotosLegendas) ? r.fotosLegendas : [];
+      fotosArr.forEach((src, i) => {
+        if (galeriaIdsRdo.has(`${r.id}__${src}`)) return;
+        items.push({ id: `rdo_${r.id}_${i}`, data: r.data || '', src, titulo: `${r.frente} • ${formatDate(r.data)}`, legenda: legendasArr[i] || r.atividades || '' });
+      });
     });
     return items.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
   }
@@ -1379,7 +1442,222 @@
     if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
   }
 
-  /* ===== RDO ===== */
+  /* ===== RDO (MATERIAIS INTEGRADOS + MÚLTIPLAS FOTOS) ===== */
+  function obterMateriaisDisponiveisRdo(db, frenteSelecionada, mostrarTodas) {
+    const prodUnMap = new Map();
+    (db.produtos || []).forEach(p => {
+      if (p && p.nome) prodUnMap.set(p.nome.trim().toLowerCase(), p.un || 'un');
+    });
+
+    const mapa = new Map();
+    const editId = document.getElementById('rdo-edit-id')?.value || '';
+
+    // 1. Soma materiais comprados em Compras & Serviços (tipo PRODUTO ou sem tipo definido)
+    (db.compras || []).forEach(c => {
+      if (c.tipoItem === 'SERVICO') return;
+      const nome = (c.item || '').trim();
+      if (!nome) return;
+      const chave = nome.toLowerCase();
+      const etapaCompra = (c.etapa || '').trim();
+      if (!mapa.has(chave)) {
+        mapa.set(chave, {
+          chave,
+          nome,
+          unidade: c.unidade || prodUnMap.get(chave) || 'un',
+          comprado: 0,
+          consumido: 0,
+          etapas: new Set()
+        });
+      }
+      const reg = mapa.get(chave);
+      reg.comprado += Number(c.qtdNum ?? c.qtd) || 0;
+      if (etapaCompra) reg.etapas.add(etapaCompra);
+    });
+
+    // 2. Abate o consumo registrado nos RDOs anteriores (ignorando o RDO em edição)
+    (db.rdo || []).forEach(r => {
+      if (editId && String(r.id) === String(editId)) return;
+      (r.materiaisDetalhados || []).forEach(m => {
+        const chave = (m.nome || '').trim().toLowerCase();
+        if (mapa.has(chave)) {
+          mapa.get(chave).consumido += Number(m.qtd) || 0;
+        }
+      });
+    });
+
+    // 3. Garante que itens avulsos ou pré-selecionados (edição) apareçam
+    rdoMateriaisAvulsos.forEach(av => {
+      const chave = av.nome.trim().toLowerCase();
+      if (!mapa.has(chave)) {
+        mapa.set(chave, { chave, nome: av.nome.trim(), unidade: av.unidade || 'un', comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
+      }
+    });
+
+    rdoMateriaisPreSelecionados.forEach((qtd, chave) => {
+      if (!mapa.has(chave)) {
+        mapa.set(chave, { chave, nome: chave, unidade: prodUnMap.get(chave) || 'un', comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
+      }
+    });
+
+    let lista = Array.from(mapa.values());
+    if (!mostrarTodas && frenteSelecionada) {
+      const daFrente = lista.filter(it => it.etapas.has(frenteSelecionada) || rdoMateriaisPreSelecionados.has(it.chave) || it.comprado === null);
+      if (daFrente.length) lista = daFrente;
+    }
+
+    return ordenarAlfabetico(lista, 'nome');
+  }
+
+  function renderChecklistMateriaisRdo() {
+    const container = document.getElementById('rdo-materiais-checklist');
+    if (!container) return;
+
+    // Preserva o que já estiver marcado na tela antes de re-renderizar
+    document.querySelectorAll('.rdo-mat-check').forEach(chk => {
+      const idx = chk.dataset.idx;
+      const qtd = parseFloat(document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`)?.value || 0);
+      if (chk.checked) rdoMateriaisPreSelecionados.set(chk.dataset.chave, qtd > 0 ? qtd : 1);
+      else rdoMateriaisPreSelecionados.delete(chk.dataset.chave);
+    });
+
+    const db = loadDB();
+    const frente = document.getElementById('rdo-frente')?.value || '';
+    const mostrarTodas = !!document.getElementById('rdo-mat-todos')?.checked;
+    const lista = obterMateriaisDisponiveisRdo(db, frente, mostrarTodas);
+
+    if (!lista.length) {
+      container.innerHTML = '<span style="font-size:0.8rem; color:var(--muted);">Nenhum material comprado nesta frente ainda. Marque <strong>Mostrar todas as etapas</strong> ou clique em <strong>+ Item Avulso</strong>.</span>';
+      sincronizarResumoMateriaisRdo();
+      return;
+    }
+
+    container.innerHTML = lista.map((m, i) => {
+      const marcado = rdoMateriaisPreSelecionados.has(m.chave);
+      const qtdAtual = marcado ? rdoMateriaisPreSelecionados.get(m.chave) : '';
+      const saldo = m.comprado !== null ? Math.max(0, +(m.comprado - m.consumido).toFixed(2)) : null;
+      const infoSaldo = saldo !== null
+        ? `<small style="display:block; font-size:0.71rem; color:${saldo > 0 ? 'var(--forest)' : 'var(--danger)'};">Comprado: ${m.comprado} • Saldo: ${saldo} ${m.unidade}</small>`
+        : `<small style="display:block; font-size:0.71rem; color:var(--muted);">Item avulso (${m.unidade})</small>`;
+
+      return `
+        <div class="rdo-mat-item ${marcado ? 'checked' : ''}" id="rdo-mat-card-${i}">
+          <label style="display:flex; align-items:center; gap:8px; margin:0; min-width:0; flex:1; cursor:pointer;">
+            <input type="checkbox" class="rdo-mat-check" data-idx="${i}" data-chave="${m.chave}" data-nome="${m.nome.replace(/"/g, '&quot;')}" data-unidade="${m.unidade.replace(/"/g, '&quot;')}" ${marcado ? 'checked' : ''} onchange="toggleQtdMaterialRdo(this)">
+            <div style="min-width:0;">
+              <strong style="font-size:0.82rem; color:var(--primary); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.nome}</strong>
+              ${infoSaldo}
+            </div>
+          </label>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <input type="number" step="0.01" min="0" class="rdo-mat-qtd" data-idx="${i}" value="${qtdAtual}" placeholder="Qtd" ${marcado ? '' : 'disabled'} oninput="sincronizarResumoMateriaisRdo()">
+            <span style="font-size:0.72rem; color:var(--muted);">${m.unidade}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    sincronizarResumoMateriaisRdo();
+  }
+
+  function toggleQtdMaterialRdo(chk) {
+    const idx = chk.dataset.idx;
+    const inputQtd = document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`);
+    const card = document.getElementById(`rdo-mat-card-${idx}`);
+    if (!inputQtd) return;
+    inputQtd.disabled = !chk.checked;
+    if (card) card.classList.toggle('checked', chk.checked);
+    if (chk.checked) {
+      if (!inputQtd.value) inputQtd.value = '1';
+      rdoMateriaisPreSelecionados.set(chk.dataset.chave, parseFloat(inputQtd.value) || 1);
+      inputQtd.focus();
+    } else {
+      rdoMateriaisPreSelecionados.delete(chk.dataset.chave);
+    }
+    sincronizarResumoMateriaisRdo();
+  }
+
+  function adicionarMaterialAvulsoRdo() {
+    const nome = prompt('Nome do material consumido:');
+    if (!nome || !nome.trim()) return;
+    const unidade = prompt('Unidade (ex.: un, sacos, m, kg):', 'un') || 'un';
+    const chave = nome.trim().toLowerCase();
+    rdoMateriaisAvulsos.push({ nome: nome.trim(), unidade: unidade.trim() });
+    rdoMateriaisPreSelecionados.set(chave, 1);
+    renderChecklistMateriaisRdo();
+  }
+
+  function coletarMateriaisMarcadosRdo() {
+    const detalhados = [];
+    document.querySelectorAll('.rdo-mat-check:checked').forEach(chk => {
+      const idx = chk.dataset.idx;
+      const qtd = parseFloat(document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`)?.value || 0);
+      if (qtd > 0) {
+        rdoMateriaisPreSelecionados.set(chk.dataset.chave, qtd);
+        detalhados.push({
+          nome: chk.dataset.nome,
+          qtd,
+          unidade: chk.dataset.unidade
+        });
+      }
+    });
+    const textoResumo = detalhados.map(d => `${d.qtd} ${d.unidade} de ${d.nome}`).join(', ');
+    const hidden = document.getElementById('rdo-mat-usado');
+    if (hidden) hidden.value = textoResumo;
+    return { detalhados, textoResumo };
+  }
+
+  function sincronizarResumoMateriaisRdo() {
+    coletarMateriaisMarcadosRdo();
+  }
+
+  async function adicionarArquivosFotosRdo(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    for (const f of files) {
+      const src = await compressImageFile(f, 1920, 0.90);
+      rdoFotosBuffer.push({ src, legenda: '' });
+    }
+    const inp = document.getElementById('rdo-fotos-input');
+    if (inp) inp.value = '';
+    renderPreviewFotosRdo();
+  }
+
+  function renderPreviewFotosRdo() {
+    const grid = document.getElementById('rdo-fotos-preview-grid');
+    const badge = document.getElementById('rdo-fotos-count-badge');
+    if (badge) badge.innerText = `${rdoFotosBuffer.length} foto(s) anexada(s)`;
+    if (!grid) return;
+    if (!rdoFotosBuffer.length) {
+      grid.classList.add('hidden');
+      grid.innerHTML = '';
+      return;
+    }
+    grid.classList.remove('hidden');
+    grid.innerHTML = rdoFotosBuffer.map((f, i) => `
+      <div class="rdo-preview-card">
+        <button type="button" class="rdo-preview-del" title="Remover foto" onclick="removerFotoBufferRdo(${i})">✕</button>
+        <img src="${f.src}">
+        <input type="text" placeholder="Legenda foto ${i + 1}..." value="${String(f.legenda || '').replace(/"/g, '&quot;')}" oninput="rdoFotosBuffer[${i}].legenda = this.value">
+      </div>
+    `).join('');
+  }
+
+  function removerFotoBufferRdo(idx) {
+    rdoFotosBuffer.splice(idx, 1);
+    renderPreviewFotosRdo();
+  }
+
+  // Permite colar várias fotos com Ctrl+V diretamente na aba RDO
+  document.addEventListener('paste', async (ev) => {
+    const tabRdo = document.getElementById('tab-rdo');
+    if (!tabRdo || tabRdo.classList.contains('hidden')) return;
+    const items = Array.from(ev.clipboardData?.items || []);
+    const imgs = items.filter(it => it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+    if (imgs.length) {
+      await adicionarArquivosFotosRdo(imgs);
+    }
+  });
+
   function duplicarUltimoRDO() {
     const db = loadDB();
     if (!db.rdo.length) return alert('Não há RDO anterior.');
@@ -1389,6 +1667,7 @@
     document.getElementById('rdo-horas').value = last.horas || '';
     document.getElementById('rdo-equipe').value = last.equipe || '';
     document.getElementById('rdo-equip').value = last.equipamentos || '';
+    renderChecklistMateriaisRdo();
   }
 
   function capturarGPSRDO() {
@@ -1411,7 +1690,7 @@
     const clima = document.getElementById('rdo-clima').value;
     const equipe = document.getElementById('rdo-equipe').value.trim();
     const equipamentos = document.getElementById('rdo-equip').value.trim();
-    const materiaisUsados = document.getElementById('rdo-mat-usado').value.trim();
+    const { detalhados: materiaisDetalhados, textoResumo: materiaisUsados } = coletarMateriaisMarcadosRdo();
     const atividades = document.getElementById('rdo-atividades').value.trim();
     const proximo = document.getElementById('rdo-proximo').value.trim();
     const problemas = document.getElementById('rdo-problemas').value.trim();
@@ -1419,25 +1698,73 @@
     const lat = parseFloat(document.getElementById('rdo-lat').value);
     const lon = parseFloat(document.getElementById('rdo-lon').value);
     if (!data || !atividades) return alert('Preencha data e atividades.');
-    const files = Array.from(document.getElementById('rdo-fotos-input').files || []);
-    const fotos = [];
-    for (const f of files) fotos.push(await compressImageFile(f, 1920, 0.90));
+
+    // Captura tanto o buffer múltiplo quanto qualquer arquivo pendente no input
+    const inputFiles = Array.from(document.getElementById('rdo-fotos-input').files || []);
+    for (const f of inputFiles) {
+      rdoFotosBuffer.push({ src: await compressImageFile(f, 1920, 0.90), legenda: '' });
+    }
+
+    const novasFotos = rdoFotosBuffer.map(f => f.src);
+    const novasLegendas = rdoFotosBuffer.map(f => f.legenda || '');
     const editId = document.getElementById('rdo-edit-id').value;
     const db = loadDB();
+    let rdoRegistroId = editId ? Number(editId) || editId : Date.now();
+
     if (editId) {
       const idx = db.rdo.findIndex(x => String(x.id) === String(editId));
       if (idx > -1) {
         const prevFotos = db.rdo[idx].fotos || [];
-        db.rdo[idx] = { ...db.rdo[idx], frente, data, horas, clima, equipe, equipamentos, materiaisUsados, atividades, proximo, problemas, localDesc, lat: isNaN(lat) ? null : lat, lon: isNaN(lon) ? null : lon, fotos: [...prevFotos, ...fotos] };
+        const prevLegendas = db.rdo[idx].fotosLegendas || prevFotos.map(() => '');
+        db.rdo[idx] = {
+          ...db.rdo[idx],
+          frente, data, horas, clima, equipe, equipamentos,
+          materiaisUsados, materiaisDetalhados,
+          atividades, proximo, problemas, localDesc,
+          lat: isNaN(lat) ? null : lat,
+          lon: isNaN(lon) ? null : lon,
+          fotos: [...prevFotos, ...novasFotos],
+          fotosLegendas: [...prevLegendas, ...novasLegendas]
+        };
       }
       document.getElementById('rdo-edit-id').value = '';
       document.getElementById('rdo-form-title').innerText = 'Novo Registro no Diário de Obra (RDO)';
       document.getElementById('btn-salvar-rdo').innerText = 'Salvar Registro no RDO';
     } else {
-      db.rdo.unshift({ id: Date.now(), frente, data, horas, clima, equipe, equipamentos, materiaisUsados, atividades, proximo, problemas, localDesc, lat: isNaN(lat) ? null : lat, lon: isNaN(lon) ? null : lon, fotos });
+      db.rdo.unshift({
+        id: rdoRegistroId, frente, data, horas, clima, equipe, equipamentos,
+        materiaisUsados, materiaisDetalhados,
+        atividades, proximo, problemas, localDesc,
+        lat: isNaN(lat) ? null : lat,
+        lon: isNaN(lon) ? null : lon,
+        fotos: novasFotos,
+        fotosLegendas: novasLegendas
+      });
     }
+
+    // Espelha cada nova foto do turno na Galeria & GPS
+    if (novasFotos.length) {
+      db.galeriaEtapas = db.galeriaEtapas || [];
+      [...rdoFotosBuffer].reverse().forEach((itemFoto, idx) => {
+        db.galeriaEtapas.unshift({
+          id: Date.now() + idx + 1,
+          rdoId: rdoRegistroId,
+          etapa: frente,
+          data,
+          legenda: (itemFoto.legenda || '').trim() || atividades,
+          src: itemFoto.src
+        });
+      });
+    }
+
     if (saveDB(db)) {
-      ['rdo-horas', 'rdo-equip', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-fotos-input'].forEach(id => document.getElementById(id).value = '');
+      ['rdo-horas', 'rdo-equip', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-fotos-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      rdoFotosBuffer = [];
+      rdoMateriaisPreSelecionados.clear();
+      renderPreviewFotosRdo();
       renderAllObras();
     }
   }
@@ -1445,27 +1772,42 @@
   function renderRDO() {
     const db = loadDB();
     const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
-    const list = (db.rdo || []).filter(r => !q || `${r.frente} ${r.equipe} ${r.atividades} ${r.data}`.toLowerCase().includes(q));
+    const list = (db.rdo || []).filter(r => !q || `${r.frente} ${r.equipe} ${r.materiaisUsados || ''} ${r.atividades} ${r.data}`.toLowerCase().includes(q));
     const el = document.getElementById('lista-rdo');
     if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum RDO registrado.</div>'; return; }
-    el.innerHTML = `<div class="rdo-timeline">${list.map(r => `
-      <div class="rdo-card">
-        <div class="rdo-head">
-          <div>
-            <strong>${r.frente}</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h • ${r.clima || ''} ${r.criadoPor ? `• 👤 ${r.criadoPor}` : ''}</div>
+    el.innerHTML = `<div class="rdo-timeline">${list.map(r => {
+      const fotos = Array.isArray(r.fotos) ? r.fotos : [];
+      const legendas = Array.isArray(r.fotosLegendas) ? r.fotosLegendas : [];
+      const lightboxLista = fotos.map((s, idx) => ({
+        src: s,
+        titulo: `${r.frente} • ${formatDate(r.data)}`,
+        legenda: legendas[idx] || r.atividades
+      }));
+      return `
+        <div class="rdo-card">
+          <div class="rdo-head">
+            <div>
+              <strong>${r.frente}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h • ${r.clima || ''} ${r.equipe ? `• 👷 ${r.equipe}` : ''} ${r.criadoPor ? `• 👤 ${r.criadoPor}` : ''}</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="action-btn edit-link" onclick="editarRDO(${r.id})">✏️ Editar</button>
+              <button class="action-btn del-link" onclick="removerRDO(${r.id})">✕</button>
+            </div>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="action-btn edit-link" onclick="editarRDO(${r.id})">✏️ Editar</button>
-            <button class="action-btn del-link" onclick="removerRDO(${r.id})">✕</button>
-          </div>
+          <p style="margin:0 0 6px; font-size:0.88rem;">${r.atividades}</p>
+          ${r.materiaisUsados ? `<div style="font-size:0.8rem; color:var(--primary); background:var(--bg); padding:6px 10px; border-radius:8px; margin-bottom:6px;">🧱 <strong>Materiais consumidos:</strong> ${r.materiaisUsados}</div>` : ''}
+          ${r.problemas ? `<div style="font-size:0.8rem; color:var(--danger); margin-bottom:6px;">⚠️ <strong>Ocorrências:</strong> ${r.problemas}</div>` : ''}
+          ${r.proximo ? `<div style="font-size:0.8rem; color:var(--forest); margin-bottom:6px;">➡️ <strong>Próximos passos:</strong> ${r.proximo}</div>` : ''}
+          ${fotos.length ? `<div class="rdo-photos">${fotos.map((src, i) => `
+            <div class="rdo-photo-thumb">
+              <img src="${src}" onclick="abrirLightboxLista(${JSON.stringify(lightboxLista).replace(/"/g, '&quot;')}, ${i})">
+              ${legendas[i] ? `<small title="${legendas[i].replace(/"/g, '&quot;')}">${legendas[i]}</small>` : ''}
+            </div>
+          `).join('')}</div>` : ''}
         </div>
-        <p style="margin:0 0 6px; font-size:0.88rem;">${r.atividades}</p>
-        ${r.problemas ? `<div style="font-size:0.8rem; color:var(--danger); margin-bottom:6px;">⚠️ <strong>Ocorrências:</strong> ${r.problemas}</div>` : ''}
-        ${r.proximo ? `<div style="font-size:0.8rem; color:var(--forest); margin-bottom:6px;">➡️ <strong>Próximos passos:</strong> ${r.proximo}</div>` : ''}
-        ${(r.fotos || []).length ? `<div class="rdo-photos">${r.fotos.map((src, i) => `<img src="${src}" onclick="abrirLightboxLista(${JSON.stringify(r.fotos.map(s => ({ src: s, titulo: r.frente, legenda: r.atividades }))).replace(/"/g, '&quot;')}, ${i})">`).join('')}</div>` : ''}
-      </div>
-    `).join('')}</div>`;
+      `;
+    }).join('')}</div>`;
   }
 
   function editarRDO(id) {
@@ -1475,12 +1817,26 @@
     document.getElementById('rdo-frente').value = r.frente;
     document.getElementById('rdo-data').value = r.data;
     document.getElementById('rdo-horas').value = r.horas || '';
+    document.getElementById('rdo-clima').value = r.clima || '☀️ Sol / Tempo Aberto';
     document.getElementById('rdo-equipe').value = r.equipe || '';
     document.getElementById('rdo-equip').value = r.equipamentos || '';
     document.getElementById('rdo-mat-usado').value = r.materiaisUsados || '';
     document.getElementById('rdo-atividades').value = r.atividades || '';
     document.getElementById('rdo-proximo').value = r.proximo || '';
     document.getElementById('rdo-problemas').value = r.problemas || '';
+    document.getElementById('rdo-local-desc').value = r.localDesc || '';
+    document.getElementById('rdo-lat').value = r.lat ?? '';
+    document.getElementById('rdo-lon').value = r.lon ?? '';
+
+    rdoMateriaisPreSelecionados.clear();
+    (r.materiaisDetalhados || []).forEach(m => {
+      if (m && m.nome) rdoMateriaisPreSelecionados.set(m.nome.trim().toLowerCase(), Number(m.qtd) || 1);
+    });
+    renderChecklistMateriaisRdo();
+
+    rdoFotosBuffer = [];
+    renderPreviewFotosRdo();
+
     document.getElementById('rdo-form-title').innerText = 'Editando RDO';
     document.getElementById('btn-salvar-rdo').innerText = 'Salvar Alterações';
     document.getElementById('tab-rdo').scrollIntoView({ behavior: 'smooth' });
@@ -1633,7 +1989,7 @@
     if (saveDB(db)) renderAllObras();
   }
 
-  /* ===== ORÇAMENTOS EXCLUSIVOS (MÚLTIPLOS PRODUTOS POR FORNECEDOR — SEM HISTÓRICO DE COMPRAS) ===== */
+  /* ===== ORÇAMENTOS EXCLUSIVOS ===== */
   function setModoVisaoOrcamento(modo, btn) {
     modoVisaoOrcamento = modo;
     document.querySelectorAll('.view-switch-pill button').forEach(b => b.classList.remove('active'));
@@ -2122,7 +2478,13 @@
 
   function populateSelects(db) {
     const opts = db.etapas.length ? db.etapas.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('') : '<option value="Geral">Geral</option>';
-    ['rdo-frente', 'comp-etapa', 'gal-etapa', 'pd-etapa'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
+    ['rdo-frente', 'comp-etapa', 'gal-etapa', 'pd-etapa'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = opts;
+      if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+    });
     const fGal = document.getElementById('filtro-gal-etapa');
     if (fGal) fGal.innerHTML = '<option value="ALL">Todas as Frentes</option>' + opts;
     const ratOpts = (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
@@ -2227,6 +2589,7 @@
     renderObrasKPIs(db);
     renderProjetoArquitetonico(db);
     renderEtapas(db);
+    renderChecklistMateriaisRdo();
     renderRDO();
     renderCompras(db);
     renderComparativoOrcamentos();
