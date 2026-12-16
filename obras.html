@@ -308,4 +308,3102 @@
     </div>
   </div>
 
-  <!-- ABA 3: COMPRAS & SERVIÇOS (NOTAS DE COMPRA POR DATA, HORA E FORNECEDOR) -->
+<!-- ABA 3: COMPRAS & SERVIÇOS (NOTAS DE COMPRA POR DATA, HORA E FORNECEDOR) -->
+  <div id="tab-compras" class="obra-tab-panel hidden">
+    <div class="card perm-create" style="margin-bottom:20px; background:var(--bg);">
+      <div class="card-header">
+        <div>
+          <h2 id="comp-form-title">🧱 Registrar Nota / Pedido de Compra por Dia, Hora &amp; Local</h2>
+          <small style="color:var(--muted);">Lance todos os itens de uma mesma nota ou ida à loja de uma só vez. Alimenta automaticamente o estoque do RDO e o orçamento das etapas.</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btn-sync-notas-brazao" class="btn-outline-corten" onclick="sincronizarNotasBrazaoPendentes()">🔄 Sincronizar Notas Brazão (R$ 8.117,85)</button>
+          <button type="button" class="btn-outline-corten" onclick="adicionarLinhaItemCompraLote()">+ Adicionar Item na Nota</button>
+        </div>
+      </div>
+
+      <div class="step-block" style="margin-bottom:12px;">
+        <div class="form-grid">
+          <div><label>Data da Compra</label><input type="date" id="comp-data"></div>
+          <div><label>Hora (opcional)</label><input type="time" id="comp-hora"></div>
+          <div>
+            <label>Fornecedor / Local</label>
+            <div class="select-add-wrap">
+              <select id="comp-forn"></select>
+              <button type="button" class="btn-select-add" onclick="quickAddFornecedorObra('comp-forn')">+</button>
+            </div>
+          </div>
+          <div>
+            <label>Status do Pagamento</label>
+            <select id="comp-status">
+              <option value="A Pagar">⏳ Pendente (A Pagar)</option>
+              <option value="Pago">✅ Efetuada (Pago)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>Etapa Padrão</label>
+            <div class="select-add-wrap">
+              <select id="comp-etapa" onchange="syncRateioFromEtapa()"></select>
+              <button type="button" class="btn-select-add" onclick="quickAddEtapaObra('comp-etapa')">+</button>
+            </div>
+          </div>
+          <div><label>Regra de Rateio</label><div class="select-add-wrap"><select id="comp-rateio"></select></div></div>
+          <div>
+            <label>Frete / Desconto Geral (R$)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="comp-frete" step="0.01" value="0" placeholder="Frete" oninput="recalcTotalLoteCompra()">
+              <input type="number" id="comp-desconto" step="0.01" value="0" placeholder="Desc." oninput="recalcTotalLoteCompra()">
+            </div>
+          </div>
+          <div><label>Fotos da Nota / Recibo (até 4)</label><input type="file" id="comp-nota-foto" accept="image/*" multiple></div>
+        </div>
+      </div>
+
+      <div class="step-block" style="margin-bottom:12px;">
+        <div class="step-block-head">
+          <span class="step-badge">📦 Itens desta Nota / Pedido</span>
+          <strong id="comp-lote-total-badge" style="color:var(--forest); font-size:0.95rem;">Total da Nota: R$ 0,00</strong>
+        </div>
+        <datalist id="lista-catalogo-compra"></datalist>
+        <div id="comp-lote-linhas-container"></div>
+        <button type="button" class="btn-outline-corten" style="margin-top:6px; font-size:0.78rem;" onclick="adicionarLinhaItemCompraLote()">+ Incluir Outro Item Nesta Nota</button>
+      </div>
+
+      <input type="hidden" id="comp-edit-id">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-salvar-comp" onclick="salvarCompraObra()" style="flex:1; margin-top:0;">✅ Salvar Nota &amp; Atualizar Estoque</button>
+        <button type="button" class="btn-outline-corten hidden" id="btn-cancelar-edit-comp" onclick="cancelarEdicaoCompraObra()">Cancelar Edição</button>
+      </div>
+    </div>
+
+    <div class="fin-status-strip" id="compras-fin-status-strip"></div>
+
+    <!-- NAVEGADOR CRONOLÓGICO DE NOTAS DE COMPRA -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div>
+          <h2>🧾 Notas &amp; Pedidos de Compra (Por Data, Hora e Fornecedor)</h2>
+          <small style="color:var(--muted);">Avance ou volte cronologicamente pelas notas de cada local, ou clique em qualquer cartão resumo abaixo</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filtro-forn-notas-compra" style="max-width:230px;" onchange="irParaLoteCompra(0)">
+            <option value="ALL">Todos os Fornecedores</option>
+          </select>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="compras-filtro-pills"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:14px;">
+        <button type="button" class="btn-outline-corten" id="btn-lote-prev" onclick="navegarLoteCompra(-1)">◀ Mais Recente</button>
+        <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:230px; justify-content:center;">
+          <select id="select-salto-lote-compra" style="max-width:440px; font-weight:700;" onchange="irParaLoteCompra(Number(this.value))"></select>
+          <span id="lote-compra-contador" class="badge-pill">0 / 0</span>
+        </div>
+        <button type="button" class="btn-outline-corten" id="btn-lote-next" onclick="navegarLoteCompra(1)">Mais Antiga ▶</button>
+      </div>
+
+      <div id="painel-lote-compra-atual" style="margin-bottom:16px;"></div>
+
+      <div style="padding-top:12px; border-top:1px solid var(--bg-soft);">
+        <strong style="display:block; font-size:0.82rem; color:var(--muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.4px;">🗂️ Visão Geral dos Pedidos Filtrados (Clique para abrir a nota)</strong>
+        <div id="grid-resumo-lotes-compra" class="nota-resumo-grid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Investimento Consolidado por Etapa</h2></div>
+      <div id="chart-compras-etapa"></div>
+    </div>
+  </div>
+
+  <!-- ABA 4: GALERIA & GPS -->
+  <div id="tab-galeria" class="obra-tab-panel hidden">
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div>
+          <h2>📷 Acervo Fotográfico Automático da Obra</h2>
+          <small style="color:var(--muted);">Gerado a partir do Registro Único. Clique em <strong>Editar</strong> em qualquer foto para ajustar legenda, etapa ou data.</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filtro-gal-etapa" style="max-width:230px;" onchange="renderGaleria(loadDB())"><option value="ALL">Todas as Frentes</option></select>
+          <input type="text" id="busca-gal-obs" placeholder="Buscar data ou observação..." style="max-width:200px;" oninput="renderGaleria(loadDB())">
+          <button type="button" class="btn-outline-corten perm-create" onclick="switchObraTab('rdo')">+ Adicionar Fotos no Registro Único</button>
+        </div>
+      </div>
+      <div id="grid-galeria-obra"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>📍 Pontos Georreferenciados (GPS)</h2></div>
+      <div class="perm-create" style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--bg-soft);">
+        <div class="form-grid">
+          <div><label>Marco</label><input type="text" id="gps-nome" placeholder="Ex.: Eixo da Casa"></div>
+          <div><label>Latitude</label><input type="number" id="gps-lat" step="any"></div>
+          <div><label>Longitude</label><input type="number" id="gps-lon" step="any"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-outline-corten" onclick="capturarGPSAtual()">📡 Usar GPS Alta Precisão</button>
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarPontoGPS()">Salvar Ponto</button>
+          <span id="gps-accuracy-badge" style="font-size:0.75rem; color:var(--muted);"></span>
+        </div>
+      </div>
+      <div id="lista-gps"></div>
+    </div>
+  </div>
+
+  <!-- ABA 5: PROJETO ARQUITETÔNICO, ORÇAMENTOS, SOBRAS & PENDÊNCIAS -->
+  <div id="tab-planejamento" class="obra-tab-panel hidden">
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div>
+          <h2>📐 Projeto Arquitetônico • Casa no Platô</h2>
+          <small style="color:var(--muted);">Prancha principal, contato direto, pagamentos, PDFs e renders</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <a id="btn-arq-chat-ia" href="#" target="_blank" rel="noopener" class="btn-chat-ia admin-only hidden">💬 Abrir Chat do Arquiteto (IA)</a>
+          <button type="button" class="btn-outline-corten admin-only" onclick="abrirModalEditarArquiteto()">✏️ Editar Ficha &amp; Links</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:18px; align-items:start;">
+        <div style="background:#140e0a; border-radius:14px; overflow:hidden; border:1px solid var(--border);">
+          <img id="arq-projeto-img" src="icon-512.png" alt="Projeto Arquitetônico Mirante Amay"
+               style="width:100%; max-height:360px; object-fit:contain; display:block; cursor:zoom-in;"
+               onclick="abrirFotoModal(this.src, 'Prancha Principal • Mirante Amay', document.getElementById('arq-escopo').innerText)">
+          <div style="padding:8px 12px; background:rgba(20,14,10,0.88); color:#fff; font-size:0.75rem; display:flex; justify-content:space-between;">
+            <span>Prancha / Capa do Projeto</span>
+            <span style="opacity:0.85;">🔍 Clique para ampliar</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="padding:14px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <span style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Arquiteto Responsável</span>
+                <strong id="arq-nome" style="display:block; font-size:1.08rem; color:var(--primary); margin-top:2px;">Sidney</strong>
+              </div>
+              <a id="btn-arq-whatsapp" href="#" target="_blank" rel="noopener" class="btn-wpp hidden">📲 WhatsApp</a>
+            </div>
+            <div id="arq-dados" style="font-size:0.84rem; color:var(--text); margin-top:6px; white-space:pre-line;"></div>
+          </div>
+
+          <div style="padding:14px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
+            <span style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Escopo &amp; Memorial Aprovado</span>
+            <div id="arq-escopo" style="font-size:0.84rem; color:var(--text); margin-top:4px; white-space:pre-line;"></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px;">
+            <div style="padding:12px; background:var(--bg); border-radius:12px; border-left:4px solid var(--corten);">
+              <span style="font-size:0.68rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Valor Acordado</span>
+              <strong id="arq-valor-total" style="display:block; font-size:1.08rem; color:var(--primary); margin-top:2px;">R$ 0,00</strong>
+            </div>
+            <div style="padding:12px; background:var(--bg); border-radius:12px; border-left:4px solid var(--forest);">
+              <span style="font-size:0.68rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Total Já Pago</span>
+              <strong id="arq-valor-pago" style="display:block; font-size:1.08rem; color:var(--forest); margin-top:2px;">R$ 0,00</strong>
+            </div>
+            <div style="padding:12px; background:var(--bg); border-radius:12px; border-left:4px solid var(--water);">
+              <span style="font-size:0.68rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Saldo a Pagar</span>
+              <strong id="arq-valor-saldo" style="display:block; font-size:1.08rem; color:var(--water); margin-top:2px;">R$ 0,00</strong>
+              <small id="arq-status-pgto" style="font-size:0.71rem; color:var(--muted);"></small>
+            </div>
+          </div>
+          <div id="arq-auditoria-stamp"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="card-header">
+          <h3 style="font-size:0.95rem;">🧾 Pagamentos &amp; Comprovantes do Projeto</h3>
+          <button type="button" class="btn-outline-corten admin-only" onclick="abrirModalNovoPgtoArq()">+ Lançar Pagamento</button>
+        </div>
+        <div class="table-wrap" id="tabela-arq-pagamentos"></div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="card-header">
+          <h3 style="font-size:0.95rem;">📄 Documentos &amp; Pranchas em PDF</h3>
+          <button type="button" class="btn-outline-corten perm-create" onclick="abrirModalNovoPDFArq()">+ Anexar PDF / Prancha</button>
+        </div>
+        <div id="lista-arq-pdfs"></div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="card-header">
+          <h3 style="font-size:0.95rem;">🛸 Drone, Renders IA &amp; Pranchas</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="filtro-arq-gal-cat" style="max-width:210px;" onchange="renderGaleriaArquitetura(loadDB())">
+              <option value="TODAS">Todas Categorias</option>
+              <option value="🛸 Drone / Aérea">🛸 Drone / Aérea</option>
+              <option value="🤖 Render IA / 3D">🤖 Render IA / 3D</option>
+              <option value="📐 Planta / Prancha">📐 Planta / Prancha</option>
+              <option value="🧱 Detalhe Executivo">🧱 Detalhe Executivo</option>
+            </select>
+            <button type="button" class="btn-new-toggle perm-create" style="padding:7px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-arq-fotos')">+ Adicionar Imagens</button>
+          </div>
+        </div>
+
+        <div id="box-form-arq-fotos" class="hidden perm-create" style="background:var(--bg); border:1px solid var(--corten); border-radius:14px; padding:14px; margin-bottom:16px;">
+          <div class="card-header" style="margin-bottom:10px; padding-bottom:8px;">
+            <strong style="color:var(--primary);">📸 Publicar Imagens na Cronologia do Projeto</strong>
+            <button type="button" class="action-btn del-link" onclick="toggleFormBox('box-form-arq-fotos', false)">Fechar ✕</button>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label>Categoria da Imagem</label>
+              <select id="arq-gal-cat">
+                <option value="🛸 Drone / Aérea">🛸 Drone / Aérea</option>
+                <option value="🤖 Render IA / 3D">🤖 Render IA / 3D</option>
+                <option value="📐 Planta / Prancha">📐 Planta / Prancha</option>
+                <option value="🧱 Detalhe Executivo">🧱 Detalhe Executivo</option>
+              </select>
+            </div>
+            <div><label>Data do Registro</label><input type="date" id="arq-gal-data"></div>
+            <div><label>Título / Legenda Geral</label><input type="text" id="arq-gal-legenda" placeholder="Ex: Vista aérea do platô com implantação da casa"></div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Selecionar Imagens (múltiplas ou cole com Ctrl+V)</label>
+            <input type="file" id="arq-gal-files" accept="image/*" multiple onchange="prepararPreviewLoteArq(event)">
+          </div>
+          <div id="arq-gal-preview" class="hidden" style="margin-bottom:12px;"></div>
+          <button type="button" class="btn-primary" onclick="salvarImagensArquitetura()">+ Publicar na Linha do Tempo</button>
+        </div>
+
+        <div id="timeline-arq-galeria"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div>
+          <h2>📊 Orçamentos &amp; Cotações Comparativas</h2>
+          <small style="color:var(--muted);">Propostas de fornecedores com comparação por proposta ou por produto</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:9px 16px;" onclick="abrirModalNovoOrcamento()">+ Novo Orçamento</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="view-switch-pill">
+            <button type="button" id="btn-view-orc-forn" class="active" onclick="setModoVisaoOrcamento('fornecedor', this)">🏢 Por Fornecedor / Proposta</button>
+            <button type="button" id="btn-view-orc-prod" onclick="setModoVisaoOrcamento('produto', this)">📦 Comparar por Produto</button>
+          </div>
+          <input type="text" id="busca-orcamentos" placeholder="Filtrar fornecedor ou produto..." style="max-width:250px;" oninput="renderComparativoOrcamentos()">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-outline-corten" onclick="gerarMensagemWhatsAppCotacao()">📲 Copiar Itens p/ WhatsApp</button>
+          <span id="resumo-economia-orcamentos" style="font-size:0.82rem; font-weight:700; color:var(--forest);"></span>
+        </div>
+      </div>
+
+      <div id="lista-comparativos-produtos" style="display:flex; flex-direction:column; gap:14px;"></div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-header"><h2>⚠️ Quadro de Pendências</h2></div>
+        <div class="perm-create" style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--bg-soft);">
+          <div class="form-grid">
+            <div><label>Descrição</label><input type="text" id="pd-desc"></div>
+            <div><label>Etapa</label><div class="select-add-wrap"><select id="pd-etapa"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('pd-etapa')">+</button></div></div>
+            <div><label>Responsável</label><input type="text" id="pd-resp" placeholder="Ex.: Mavi / Sidney"></div>
+            <div><label>Prazo</label><input type="date" id="pd-prazo"></div>
+          </div>
+          <div style="margin-bottom:8px;"><label>Foto (opcional)</label><input type="file" id="pd-foto" accept="image/*"></div>
+          <button class="btn-primary" style="margin-top:0;" onclick="salvarPendenciaObra()">+ Registrar Pendência</button>
+        </div>
+        <div class="table-wrap" id="tabela-pendencias"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>♻️ Estoque de Sobras no Canteiro</h2></div>
+        <div class="perm-create" style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--bg-soft);">
+          <div class="form-grid">
+            <div><label>Material Sobrando</label><input type="text" id="sb-item" placeholder="Ex.: Tijolo 8 furos"></div>
+            <div><label>Quantidade &amp; Unidade</label><input type="text" id="sb-qtd" placeholder="Ex.: 180 unidades"></div>
+            <div><label>Origem / Próximo Uso</label><input type="text" id="sb-obs" placeholder="Ex.: Sobrou da cisterna"></div>
+          </div>
+          <button class="btn-primary" style="background:var(--forest); margin-top:0;" onclick="salvarSobraObra()">+ Registrar Sobra</button>
+        </div>
+        <div class="table-wrap" id="tabela-sobras"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR FOTO DA GALERIA -->
+<div id="modal-editar-foto-galeria" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2>✏️ Editar Detalhes da Foto</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-editar-foto-galeria').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="edit-gal-foto-id">
+    <div style="margin-bottom:10px; text-align:center; background:#140e0a; border-radius:10px; overflow:hidden;">
+      <img id="edit-gal-foto-preview" src="" style="max-height:180px; width:100%; object-fit:contain; display:block;">
+    </div>
+    <div class="form-grid">
+      <div><label>Etapa / Frente</label><select id="edit-gal-foto-etapa"></select></div>
+      <div><label>Data do Registro</label><input type="date" id="edit-gal-foto-data"></div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Legenda / Descrição Técnica</label>
+      <textarea id="edit-gal-foto-legenda" rows="3"></textarea>
+    </div>
+    <button type="button" class="btn-primary" onclick="salvarEdicaoFotoGaleria()">Salvar Alterações</button>
+  </div>
+</div>
+
+<!-- MODAL VINCULAR FOTOS DA GALERIA AO RDO -->
+<div id="modal-rdo-galeria-picker" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:920px; width:96vw; max-height:92vh; overflow-y:auto;">
+    <div class="card-header">
+      <div>
+        <h2>🖼️ Vincular Fotos da Galeria ao Registro</h2>
+        <small style="color:var(--muted);">Marque as imagens já salvas na Galeria para vincular a este dia</small>
+      </div>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-rdo-galeria-picker').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+      <select id="picker-gal-etapa" style="max-width:240px;" onchange="renderListaPickerGaleriaRdo()">
+        <option value="ALL">Todas as Frentes</option>
+      </select>
+      <input type="text" id="picker-gal-busca" placeholder="Filtrar por legenda ou data..." style="max-width:260px;" oninput="renderListaPickerGaleriaRdo()">
+      <span id="picker-gal-resumo" style="font-size:0.8rem; font-weight:700; color:var(--forest);"></span>
+    </div>
+    <div id="picker-gal-grid" class="rdo-gal-picker-grid"></div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="confirmarSelecaoFotosGaleriaRdo()">✅ Concluir Vínculo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR PROJETO ARQUITETÔNICO -->
+<div id="modal-editar-arquiteto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:580px;">
+    <div class="card-header">
+      <h2>📐 Dados do Projeto Arquitetônico</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-editar-arquiteto').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label>Nome do Arquiteto</label><input type="text" id="edit-arq-nome" value="Sidney"></div>
+      <div><label>WhatsApp (DDD + Número)</label><input type="text" id="edit-arq-wpp" placeholder="Ex: 84999999999"></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Link deste Chat Específico (Gemini — acesso exclusivo Mavi)</label>
+      <input type="url" id="edit-arq-chat-url" placeholder="https://gemini.google.com/app/...">
+    </div>
+    <div style="margin-bottom:10px;"><label>Dados Profissionais (CAU, E-mail, Escritório)</label><textarea id="edit-arq-dados" rows="2"></textarea></div>
+    <div style="margin-bottom:10px;"><label>Escopo / Memorial Aprovado</label><textarea id="edit-arq-escopo" rows="3"></textarea></div>
+    <div class="form-grid">
+      <div><label>Valor Total Acordado (R$)</label><input type="number" step="0.01" id="edit-arq-valor"></div>
+      <div><label>Condição / Observação do Acordo</label><input type="text" id="edit-arq-status" placeholder="Ex: 50% entrada + 50% entrega"></div>
+    </div>
+    <div style="margin-bottom:12px;"><label>Prancha Capa do Projeto (ou Ctrl+V)</label><input type="file" id="edit-arq-file" accept="image/*"></div>
+    <button type="button" class="btn-primary" onclick="salvarProjetoArquitetonico()">Salvar Dados do Projeto</button>
+  </div>
+</div>
+
+<!-- MODAL LANÇAR PAGAMENTO & COMPROVANTE DO ARQUITETO -->
+<div id="modal-pgto-arq" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2>🧾 Lançar Pagamento &amp; Comprovante</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-pgto-arq').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label>Data do Pagamento</label><input type="date" id="pgto-arq-data"></div>
+      <div><label>Valor Pago (R$)</label><input type="number" step="0.01" id="pgto-arq-valor" placeholder="0,00"></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Referência / Parcela</label>
+      <input type="text" id="pgto-arq-desc" placeholder="Ex: 1ª Parcela (Entrada 50%) - PIX">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Comprovante PIX / Recibo (Imagem ou cole com Ctrl+V)</label>
+      <input type="file" id="pgto-arq-file" accept="image/*">
+    </div>
+    <button type="button" class="btn-primary" onclick="salvarPgtoArquitetura()">Salvar Pagamento &amp; Comprovante</button>
+  </div>
+</div>
+
+<!-- MODAL ANEXAR PDF DO PROJETO ARQUITETÔNICO -->
+<div id="modal-novo-pdf-arq" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2>📄 Anexar PDF / Prancha do Projeto</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-novo-pdf-arq').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label>Título do Documento</label><input type="text" id="pdf-arq-titulo" placeholder="Ex: Prancha 01 - Planta Baixa e Cortes"></div>
+      <div><label>Data / Revisão</label><input type="date" id="pdf-arq-data"></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Disciplina / Tipo</label>
+      <select id="pdf-arq-tipo">
+        <option value="Arquitetônico">📐 Arquitetônico</option>
+        <option value="Estrutural / Fundação">🏗️ Estrutural / Fundação</option>
+        <option value="Hidrossanitário">💧 Hidrossanitário</option>
+        <option value="Elétrico / Solar">⚡ Elétrico / Solar</option>
+        <option value="Memorial / ART">📋 Memorial / ART</option>
+      </select>
+    </div>
+    <div style="margin-bottom:10px;"><label>Arquivo PDF</label><input type="file" id="pdf-arq-file" accept="application/pdf,.pdf"></div>
+    <div style="margin-bottom:12px;"><label>Ou Link Externo do PDF (Google Drive, Dropbox - opcional)</label><input type="url" id="pdf-arq-url" placeholder="https://drive.google.com/..."></div>
+    <button type="button" class="btn-primary" onclick="salvarPDFArquitetura()">Salvar Documento PDF</button>
+  </div>
+</div>
+
+<!-- MODAL NOVO / EDITAR ORÇAMENTO -->
+<div id="modal-novo-orcamento" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:900px; width:96vw; max-height:92vh; overflow-y:auto;">
+    <div class="card-header">
+      <div>
+        <h2 id="modal-orc-titulo">🏢 Novo Orçamento de Fornecedor</h2>
+        <small style="color:var(--muted);">Adicione 1 ou vários produtos dentro da mesma proposta comercial</small>
+      </div>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-novo-orcamento').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="orc-edit-id">
+    <div class="form-grid">
+      <div>
+        <label>Empresa / Fornecedor (Ordem Alfabética)</label>
+        <div class="select-add-wrap">
+          <select id="orc-empresa"></select>
+          <button type="button" class="btn-select-add" title="Cadastrar novo fornecedor" onclick="quickAddFornecedorObra('orc-empresa')">+</button>
+        </div>
+      </div>
+      <div><label>Data do Orçamento</label><input type="date" id="orc-data"></div>
+      <div><label>Etapa / Frente (Opcional)</label><select id="orc-etapa"></select></div>
+      <div>
+        <label>Status da Proposta</label>
+        <select id="orc-status">
+          <option value="Em Análise">🔍 Em Análise</option>
+          <option value="Aguardando Unitário">⏳ Aguardando Detalhamento</option>
+          <option value="Aprovado">✅ Aprovado / Fechado</option>
+          <option value="Descartado">❌ Descartado</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div><label>Desconto à Vista (%)</label><input type="number" step="0.1" id="orc-desc-pct" value="0" oninput="recalcModalOrcamento()"></div>
+      <div><label>Frete / Instalação Extra (R$)</label><input type="number" step="0.01" id="orc-frete" value="0" oninput="recalcModalOrcamento()"></div>
+      <div style="grid-column: span 2;"><label>Prazo de Entrega &amp; Condições de Pagamento</label><input type="text" id="orc-obs" placeholder="Ex: Instalado na Serra João do Vale • 20-25 dias úteis"></div>
+    </div>
+    <div style="margin: 10px 0 6px; display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:0.85rem; color:var(--primary);">📦 Produtos Incluídos Neste Orçamento</strong>
+      <button type="button" class="btn-outline-corten" style="padding:5px 12px; font-size:0.78rem;" onclick="adicionarLinhaItemOrcamento()">+ Adicionar Produto</button>
+    </div>
+    <div id="orc-linhas-container"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:14px 0; padding:12px 16px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
+      <div style="font-size:0.8rem; color:var(--muted);">
+        Subtotal Bruto: <strong id="orc-resumo-bruto" style="color:var(--primary);">R$ 0,00</strong> •
+        Desconto: <strong id="orc-resumo-desc" style="color:var(--corten);">R$ 0,00</strong>
+      </div>
+      <div style="text-align:right;">
+        <span style="font-size:0.75rem; color:var(--muted); display:block;">Total Líquido da Proposta:</span>
+        <strong id="orc-resumo-liquido" style="font-size:1.18rem; color:var(--forest);">R$ 0,00</strong>
+      </div>
+    </div>
+    <button type="button" class="btn-primary" onclick="salvarOrcamentoMultiProdutos()">Salvar Orçamento</button>
+  </div>
+</div>
+
+<!-- MODAL PAINEL DA ETAPA -->
+<div id="modal-etapa-detalhe" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card etapa-modal-card">
+    <div class="card-header">
+      <div><h2 id="modal-etapa-titulo">Painel da Etapa</h2><span id="modal-etapa-subtitulo" style="font-size:0.8rem; color:var(--muted);"></span></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-rdo">+ Registrar Dia Nesta Etapa</button>
+        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-compra" style="border-color:var(--water); color:var(--water);">+ Lançar Nota/Compra</button>
+        <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-etapa-detalhe').classList.add('hidden')">Fechar ✕</button>
+      </div>
+    </div>
+    <div class="kpi-grid" id="modal-etapa-kpis"></div>
+    <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px;">
+      <div class="drawer-title"><span>🧱 Materiais &amp; Serviços</span></div>
+      <div class="table-wrap" id="modal-etapa-compras-tabela"></div>
+    </div>
+    <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px;">
+      <div class="drawer-title"><span>📷 Fotos da Etapa</span></div>
+      <div id="modal-etapa-fotos-galeria"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHECKLIST FVS -->
+<div id="modal-fvs" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card">
+    <div class="card-header">
+      <h2 id="fvs-titulo">Checklist FVS</h2>
+      <button class="action-btn del-link" onclick="document.getElementById('modal-fvs').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="perm-create" style="display:flex; gap:8px; margin-bottom:14px;">
+      <input type="text" id="fvs-novo-item" placeholder="Ex.: Nível e prumo conferidos">
+      <button class="btn-primary" style="width:auto; margin-top:0;" onclick="adicionarItemFVS()">+ Adicionar</button>
+    </div>
+    <div id="fvs-lista"></div>
+  </div>
+</div>
+
+<!-- MODAL LIGHTBOX -->
+<div id="modal-foto" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:980px; padding:14px;">
+    <div class="card-header" style="margin-bottom:10px;">
+      <h2 id="modal-foto-titulo" style="font-size:1rem;">Registro Fotográfico</h2>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="modal-foto-counter" class="lightbox-counter hidden"></span>
+        <button class="action-btn del-link" onclick="document.getElementById('modal-foto').classList.add('hidden')">Fechar ✕</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-nav-btn lightbox-nav-prev hidden" id="btn-lightbox-prev" onclick="navegarLightbox(-1)">◀</button>
+      <img id="modal-foto-img" src="">
+      <button type="button" class="lightbox-nav-btn lightbox-nav-next hidden" id="btn-lightbox-next" onclick="navegarLightbox(1)">▶</button>
+    </div>
+    <div class="lightbox-caption-bar">
+      <span id="modal-foto-legenda" style="font-weight:600; white-space:pre-line;"></span>
+      <a id="modal-foto-download" href="#" download="foto_obra.jpg" style="color:var(--corten); font-weight:700; text-decoration:none;">⬇ Baixar Imagem</a>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav auth-only"></nav>
+
+<script src="app.js"></script>
+<script>
+  let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null;
+  let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
+  let modoVisaoOrcamento = 'fornecedor';
+  let filtroStatusCompras = 'APAGAR';
+  let indiceLoteCompraAtual = 0;
+
+  let rdoFotosBuffer = [];
+  let rdoGaleriaLinkedIds = new Set();
+  let rdoLegacyFotosEdit = [];
+  let rdoMateriaisAvulsos = [];
+  let rdoMateriaisPreSelecionados = new Map();
+  let rdoEquipeSelecionada = new Set();
+  let rdoEquipSelecionado = new Set();
+
+  function ordenarAlfabetico(lista, key = null) {
+    return [...(lista || [])].sort((a, b) => {
+      const sa = String(key ? (a?.[key] ?? '') : (a ?? '')).trim();
+      const sb = String(key ? (b?.[key] ?? '') : (b ?? '')).trim();
+      return sa.localeCompare(sb, 'pt-BR', { sensitivity: 'base' });
+    });
+  }
+
+  function renderFornecedoresSelectOptions(db, selectedVal = '', extraName = '') {
+    const nomesSet = new Set();
+    (db.fornecedores || []).forEach(f => { if (f && f.nome) nomesSet.add(f.nome.trim()); });
+    if (extraName && extraName.trim()) nomesSet.add(extraName.trim());
+    if (selectedVal && selectedVal.trim()) nomesSet.add(selectedVal.trim());
+    const ordenados = ordenarAlfabetico(Array.from(nomesSet));
+    return '<option value="">Selecione o fornecedor...</option>' +
+      ordenados.map(nome => `<option value="${nome.replace(/"/g, '&quot;')}" ${nome === selectedVal ? 'selected' : ''}>${nome}</option>`).join('');
+  }
+
+  function switchObraTab(tabName, btn) {
+    const mapaAlias = { cotacoes: 'planejamento', pendencias: 'planejamento', arquitetura: 'planejamento' };
+    const realTab = mapaAlias[tabName] || tabName;
+
+    document.querySelectorAll('.obra-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById(`tab-${realTab}`);
+    if (target) target.classList.remove('hidden');
+    if (btn) {
+      btn.classList.add('active');
+    } else {
+      const autoBtn = Array.from(document.querySelectorAll('.sub-tab-btn'))
+        .find(b => (b.getAttribute('onclick') || '').includes(`'${realTab}'`));
+      if (autoBtn) autoBtn.classList.add('active');
+    }
+    if (realTab === 'rdo') {
+      syncAvancoSliderRdo();
+      renderChipsEquipeEquipRdo();
+      renderChecklistMateriaisRdo();
+      renderFotosVinculadasNoFormRdo();
+    }
+    try { history.replaceState(null, '', `#tab-${realTab}`); } catch {}
+  }
+
+  /* ===== CHIPS EQUIPE & EQUIPAMENTOS ===== */
+  function obterOpcoesCatalogoRdo(db, tipo) {
+    const set = new Set();
+    if (tipo === 'equipe') {
+      ['Odair', 'Odacir', 'Basto Cisternas', 'Erisson Retro', 'Sidney', 'Mavi'].forEach(n => set.add(n));
+      (db.equipeRdoCatalogo || []).forEach(n => { if (n) set.add(n.trim()); });
+      (db.rdo || []).forEach(r => {
+        String(r.equipe || '').split(/[,;/]+/).forEach(p => { if (p.trim()) set.add(p.trim()); });
+      });
+      rdoEquipeSelecionada.forEach(n => set.add(n));
+    } else {
+      ['Retroescavadeira', 'Betoneira', 'Compactador', 'Nível a Laser', 'Serra Mármore', 'Furadeira / Martelete', 'Andaime'].forEach(n => set.add(n));
+      (db.equipRdoCatalogo || []).forEach(n => { if (n) set.add(n.trim()); });
+      (db.rdo || []).forEach(r => {
+        String(r.equipamentos || '').split(/[,;/]+/).forEach(p => { if (p.trim()) set.add(p.trim()); });
+      });
+      rdoEquipSelecionado.forEach(n => set.add(n));
+    }
+    return ordenarAlfabetico(Array.from(set));
+  }
+
+  function renderChipsEquipeEquipRdo() {
+    const db = loadDB();
+    const eqContainer = document.getElementById('rdo-equipe-chips');
+    const maqContainer = document.getElementById('rdo-equip-chips');
+
+    if (eqContainer) {
+      eqContainer.innerHTML = obterOpcoesCatalogoRdo(db, 'equipe').map(nome => {
+        const ativo = rdoEquipeSelecionada.has(nome);
+        return `<label class="chip-check ${ativo ? 'active' : ''}"><input type="checkbox" ${ativo ? 'checked' : ''} onchange="toggleChipRdo('equipe', '${nome.replace(/'/g, "\\'")}', this)"><span>${nome}</span></label>`;
+      }).join('');
+    }
+    if (maqContainer) {
+      maqContainer.innerHTML = obterOpcoesCatalogoRdo(db, 'equip').map(nome => {
+        const ativo = rdoEquipSelecionado.has(nome);
+        return `<label class="chip-check ${ativo ? 'active' : ''}"><input type="checkbox" ${ativo ? 'checked' : ''} onchange="toggleChipRdo('equip', '${nome.replace(/'/g, "\\'")}', this)"><span>${nome}</span></label>`;
+      }).join('');
+    }
+  }
+
+  function toggleChipRdo(tipo, nome, chk) {
+    const targetSet = tipo === 'equipe' ? rdoEquipeSelecionada : rdoEquipSelecionado;
+    if (chk.checked) targetSet.add(nome);
+    else targetSet.delete(nome);
+    chk.parentElement?.classList.toggle('active', chk.checked);
+  }
+
+  function adicionarOpcaoChipRdo(tipo) {
+    const label = tipo === 'equipe' ? 'Nome do profissional / equipe:' : 'Nome do equipamento / máquina:';
+    const val = prompt(label);
+    if (!val || !val.trim()) return;
+    const nome = val.trim();
+    const db = loadDB();
+    if (tipo === 'equipe') {
+      db.equipeRdoCatalogo = Array.from(new Set([...(db.equipeRdoCatalogo || []), nome]));
+      rdoEquipeSelecionada.add(nome);
+    } else {
+      db.equipRdoCatalogo = Array.from(new Set([...(db.equipRdoCatalogo || []), nome]));
+      rdoEquipSelecionado.add(nome);
+    }
+    saveDB(db);
+    renderChipsEquipeEquipRdo();
+  }
+
+  function adicionarLinhaFinanceiraRdo(tipo = 'PRODUTO', forn = '', item = '', qtd = 1, valor = '', status = 'Pago') {
+    const wrap = document.getElementById('rdo-fin-linhas-wrap');
+    const container = document.getElementById('rdo-fin-linhas-container');
+    if (!wrap || !container) return;
+    wrap.classList.remove('hidden');
+    const fornOpts = renderFornecedoresSelectOptions(loadDB(), forn);
+    const row = document.createElement('div');
+    row.className = 'rdo-fin-row';
+    row.innerHTML = `
+      <select class="rdo-fin-tipo">
+        <option value="PRODUTO" ${tipo === 'PRODUTO' ? 'selected' : ''}>📦 Material</option>
+        <option value="SERVICO" ${tipo === 'SERVICO' ? 'selected' : ''}>🛠️ Serviço / Diária</option>
+      </select>
+      <input type="text" class="rdo-fin-item" value="${String(item).replace(/"/g, '&quot;')}" placeholder="Descrição (ex.: Diária pedreiro, 5h máquina)">
+      <select class="rdo-fin-forn">${fornOpts}</select>
+      <input type="number" step="0.01" class="rdo-fin-qtd" value="${qtd}" placeholder="Qtd" oninput="atualizarCustoEstimadoDiaRdo()">
+      <input type="number" step="0.01" class="rdo-fin-valor" value="${valor}" placeholder="Total (R$)" oninput="atualizarCustoEstimadoDiaRdo()">
+      <select class="rdo-fin-status">
+        <option value="Pago" ${status === 'Pago' ? 'selected' : ''}>✅ Pago</option>
+        <option value="A Pagar" ${status === 'A Pagar' ? 'selected' : ''}>⏳ A Pagar</option>
+      </select>
+      <button type="button" class="action-btn del-link" title="Remover" onclick="this.parentElement.remove(); verificarLinhasFinRdo(); atualizarCustoEstimadoDiaRdo();">✕</button>
+    `;
+    container.appendChild(row);
+    atualizarCustoEstimadoDiaRdo();
+  }
+
+  function verificarLinhasFinRdo() {
+    const wrap = document.getElementById('rdo-fin-linhas-wrap');
+    const container = document.getElementById('rdo-fin-linhas-container');
+    if (wrap && container && !container.children.length) wrap.classList.add('hidden');
+  }
+
+  function atualizarCustoEstimadoDiaRdo() {
+    let total = 0;
+    document.querySelectorAll('.rdo-mat-check:checked').forEach(chk => {
+      const idx = chk.dataset.idx;
+      const qtd = parseFloat(document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`)?.value || 0);
+      const unit = parseFloat(chk.dataset.unit || 0);
+      if (qtd > 0 && unit > 0) total += qtd * unit;
+    });
+    document.querySelectorAll('#rdo-fin-linhas-container .rdo-fin-row').forEach(row => {
+      total += parseFloat(row.querySelector('.rdo-fin-valor')?.value || 0);
+    });
+    const badge = document.getElementById('rdo-custo-dia-badge');
+    if (badge) badge.innerText = `Custo estimado do dia: ${fmtBRL(total)}`;
+  }
+
+  /* ===== LIGHTBOX & FOTOS ===== */
+  function abrirLightboxLista(items, startIndex = 0) {
+    if (!items || !items.length) return;
+    lightboxItems = items;
+    lightboxIndex = Math.max(0, Math.min(items.length - 1, startIndex));
+    const item = lightboxItems[lightboxIndex];
+    document.getElementById('modal-foto-img').src = item.src;
+    document.getElementById('modal-foto-download').href = item.src;
+    document.getElementById('modal-foto-titulo').innerText = item.titulo || 'Registro Fotográfico';
+    document.getElementById('modal-foto-legenda').innerText = item.legenda || '';
+    const multi = lightboxItems.length > 1;
+    document.getElementById('modal-foto-counter').classList.toggle('hidden', !multi);
+    document.getElementById('modal-foto-counter').innerText = `${lightboxIndex + 1} / ${lightboxItems.length}`;
+    document.getElementById('btn-lightbox-prev').classList.toggle('hidden', !multi);
+    document.getElementById('btn-lightbox-next').classList.toggle('hidden', !multi);
+    document.getElementById('modal-foto').classList.remove('hidden');
+  }
+
+  function navegarLightbox(delta) {
+    if (lightboxItems.length <= 1) return;
+    abrirLightboxLista(lightboxItems, (lightboxIndex + delta + lightboxItems.length) % lightboxItems.length);
+  }
+
+  function abrirFotoModal(src, titulo, legenda = '') { abrirLightboxLista([{ src, titulo, legenda }], 0); }
+
+  document.addEventListener('keydown', (ev) => {
+    const modalFoto = document.getElementById('modal-foto');
+    if (modalFoto && !modalFoto.classList.contains('hidden')) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); navegarLightbox(1); }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); navegarLightbox(-1); }
+      if (ev.key === 'Escape') { modalFoto.classList.add('hidden'); }
+    }
+  });
+
+  function resolverFotosDeUmRdo(db, r) {
+    const galMap = new Map((db.galeriaEtapas || []).map(g => [String(g.id), g]));
+    const resultado = [];
+    const vistosSrc = new Set();
+    (r.galeriaIds || []).forEach(gid => {
+      const g = galMap.get(String(gid));
+      if (g && g.src) {
+        vistosSrc.add(g.src);
+        resultado.push({ galId: g.id, src: g.src, titulo: `${g.etapa || r.frente} • ${formatDate(g.data || r.data)}`, legenda: g.legenda || r.atividades || '' });
+      }
+    });
+    const fotosArr = Array.isArray(r.fotos) ? r.fotos : [];
+    const legendasArr = Array.isArray(r.fotosLegendas) ? r.fotosLegendas : [];
+    fotosArr.forEach((src, i) => {
+      if (!src || vistosSrc.has(src)) return;
+      vistosSrc.add(src);
+      resultado.push({ galId: null, src, titulo: `${r.frente} • ${formatDate(r.data)}`, legenda: legendasArr[i] || r.atividades || '' });
+    });
+    return resultado;
+  }
+
+  function getChronologicalPhotoListForEtapa(db, etapaNome = null) {
+    const items = [];
+    const vistosSrc = new Set();
+    (db.galeriaEtapas || []).filter(g => !etapaNome || g.etapa === etapaNome).forEach(g => {
+      if (!g.src || vistosSrc.has(g.src)) return;
+      vistosSrc.add(g.src);
+      items.push({ id: `gal_${g.id}`, data: g.data || '', src: g.src, titulo: `${g.etapa} • ${formatDate(g.data)}`, legenda: g.legenda || '' });
+    });
+    (db.rdo || []).filter(r => !etapaNome || r.frente === etapaNome).forEach(r => {
+      resolverFotosDeUmRdo(db, r).forEach((f, i) => {
+        if (!f.src || vistosSrc.has(f.src)) return;
+        vistosSrc.add(f.src);
+        items.push({ id: `rdo_${r.id}_${i}`, data: r.data || '', src: f.src, titulo: f.titulo, legenda: f.legenda });
+      });
+    });
+    return items.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  }
+
+  /* ===== KPIs & ETAPAS ===== */
+  function calcularResumoFinanceiroLista(lista) {
+    let pago = 0, aPagar = 0, desconto = 0, qtdPendentes = 0;
+    (lista || []).forEach(c => {
+      const val = Number(c.valor) || 0;
+      desconto += Number(c.desconto) || 0;
+      if (String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false) { aPagar += val; qtdPendentes++; }
+      else pago += val;
+    });
+    return { pago, aPagar, desconto, qtdPendentes, total: pago + aPagar };
+  }
+
+  function renderObrasKPIs(db) {
+    const avanco = db.etapas.length ? Math.round(db.etapas.reduce((s, e) => s + (Number(e.pct) || 0), 0) / db.etapas.length) : 0;
+    const orcado = db.etapas.reduce((s, e) => s + (Number(e.orcamento) || 0), 0);
+    const fin = calcularResumoFinanceiroLista(db.compras || []);
+    const abertas = (db.pendenciasObra || []).filter(p => p.status !== 'Resolvida').length;
+    document.getElementById('obras-kpis').innerHTML = `
+      <div class="kpi-box"><span>Avanço Físico Médio</span><strong>${avanco}%</strong><small>${db.etapas.length} etapas • ${db.rdo.length} registros</small></div>
+      <div class="kpi-box"><span>Orçamento Previsto</span><strong>${fmtBRL(orcado)}</strong><small>Utilizado: ${orcado > 0 ? ((fin.total / orcado) * 100).toFixed(1) + '%' : '—'}</small></div>
+      <div class="kpi-box"><span>Investimento Realizado</span><strong style="color:var(--corten)">${fmtBRL(fin.total)}</strong><small>Pago: ${fmtBRL(fin.pago)} • Pendente: ${fmtBRL(fin.aPagar)}</small></div>
+      <div class="kpi-box"><span>Pendências &amp; Acervo</span><strong style="color:${abertas > 0 ? 'var(--danger)' : 'var(--forest)'}">${abertas} abertas</strong><small>${getChronologicalPhotoListForEtapa(db).length} fotos</small></div>
+    `;
+  }
+
+  function renderEtapas(db) {
+    const el = document.getElementById('lista-etapas');
+    if (!db.etapas.length) { el.innerHTML = '<div class="empty-state">Nenhuma etapa cadastrada.</div>'; return; }
+    const regrasMap = Object.fromEntries((db.rateioRegras || []).map(r => [r.id, r.nome]));
+    el.innerHTML = db.etapas.map((e, idx) => {
+      const comprasEtapa = db.compras.filter(c => c.etapa === e.nome);
+      const fin = calcularResumoFinanceiroLista(comprasEtapa);
+      const fotosCount = getChronologicalPhotoListForEtapa(db, e.nome).length;
+      const chkTotal = (e.checklist || []).length;
+      const chkDone = (e.checklist || []).filter(c => c.ok).length;
+      return `
+        <div class="etapa-item" onclick="abrirModalEtapaDetalhe(${idx})">
+          <div class="etapa-top">
+            <div>
+              <strong>📊 ${e.nome}</strong>
+              <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="badge-rat">⚖️ ${regrasMap[e.rateioId] || 'Exclusivo Mavi (100%)'}</span>
+                <span style="font-size:0.74rem; color:var(--muted);">🧱 ${comprasEtapa.length} item(ns) • 📷 ${fotosCount} foto(s)</span>
+                <button class="action-btn" style="color:var(--primary);" onclick="event.stopPropagation(); abrirModalFVS(${idx})">☑️ FVS (${chkDone}/${chkTotal})</button>
+              </div>
+            </div>
+            <div class="etapa-badges" onclick="event.stopPropagation()">
+              <span class="badge-money">Previsto: ${fmtBRL(e.orcamento)}</span>
+              <span class="badge-money" style="background:var(--corten-soft); color:var(--corten);">Realizado: ${fmtBRL(fin.total)}</span>
+              <span class="badge-pill" id="pct-label-${idx}">${e.pct}%</span>
+              <button class="action-btn edit-link" onclick="editarEtapa(${idx})">✏️ Editar</button>
+              <button class="action-btn del-link" onclick="removerEtapa(${idx})">✕</button>
+            </div>
+          </div>
+          <input type="range" min="0" max="100" value="${e.pct}" onclick="event.stopPropagation()"
+                 oninput="document.getElementById('pct-label-${idx}').innerText = this.value + '%'"
+                 onchange="atualizarPctEtapa(${idx}, this.value)">
+        </div>
+      `;
+    }).join('');
+  }
+
+  function adicionarEtapa() {
+    const editIdx = document.getElementById('etapa-edit-idx').value;
+    const nome = document.getElementById('nova-etapa-nome').value.trim();
+    const orcamento = parseFloat(document.getElementById('nova-etapa-orc').value) || 0;
+    const rateioId = document.getElementById('nova-etapa-rateio').value || 'rat_mavi_100';
+    const pct = Math.min(100, Math.max(0, parseInt(document.getElementById('nova-etapa-pct').value, 10) || 0));
+    if (!nome) return alert('Informe o nome da etapa.');
+    const db = loadDB();
+    if (editIdx !== '') {
+      const idx = parseInt(editIdx, 10);
+      const oldName = db.etapas[idx].nome;
+      db.etapas[idx] = { ...db.etapas[idx], nome, orcamento, pct, rateioId };
+      if (oldName !== nome) {
+        (db.rdo || []).forEach(r => { if (r.frente === oldName) r.frente = nome; });
+        (db.compras || []).forEach(c => { if (c.etapa === oldName) c.etapa = nome; });
+        (db.galeriaEtapas || []).forEach(g => { if (g.etapa === oldName) g.etapa = nome; });
+      }
+      document.getElementById('etapa-edit-idx').value = '';
+      document.getElementById('etapa-form-title').innerText = 'Cadastrar Nova Etapa / Frente de Obra';
+      document.getElementById('btn-salvar-etapa').innerText = '+ Adicionar Etapa';
+    } else {
+      db.etapas.push({ nome, orcamento, pct, rateioId, checklist: [] });
+    }
+    if (saveDB(db)) {
+      ['nova-etapa-nome', 'nova-etapa-orc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('nova-etapa-pct').value = '0';
+      renderAllObras();
+    }
+  }
+
+  function editarEtapa(idx) {
+    const e = loadDB().etapas[idx];
+    if (!e) return;
+    document.getElementById('etapa-edit-idx').value = idx;
+    document.getElementById('nova-etapa-nome').value = e.nome;
+    document.getElementById('nova-etapa-orc').value = e.orcamento || 0;
+    document.getElementById('nova-etapa-rateio').value = e.rateioId || 'rat_mavi_100';
+    document.getElementById('nova-etapa-pct').value = e.pct || 0;
+    document.getElementById('etapa-form-title').innerText = 'Editando Etapa: ' + e.nome;
+    document.getElementById('btn-salvar-etapa').innerText = 'Salvar Alterações';
+  }
+
+  function atualizarPctEtapa(idx, val) {
+    const db = loadDB();
+    if (!db.etapas[idx]) return;
+    db.etapas[idx].pct = Number(val) || 0;
+    if (saveDB(db)) {
+      renderObrasKPIs(db);
+      syncAvancoSliderRdo();
+    }
+  }
+
+  function removerEtapa(idx) {
+    if (!confirm('Remover esta etapa?')) return;
+    const db = loadDB();
+    db.etapas.splice(idx, 1);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  function abrirModalEtapaDetalhe(idx) {
+    activeEtapaDetalheIdx = idx;
+    const db = loadDB();
+    const et = db.etapas[idx];
+    if (!et) return;
+    const comprasEtapa = (db.compras || []).filter(c => c.etapa === et.nome);
+    const fin = calcularResumoFinanceiroLista(comprasEtapa);
+    const fotos = getChronologicalPhotoListForEtapa(db, et.nome);
+    document.getElementById('modal-etapa-titulo').innerText = `🏗️ ${et.nome}`;
+    document.getElementById('modal-etapa-subtitulo').innerText = `Avanço: ${et.pct}% • ${comprasEtapa.length} item(ns) • ${fotos.length} foto(s)`;
+    document.getElementById('btn-modal-etapa-add-rdo').onclick = () => { document.getElementById('modal-etapa-detalhe').classList.add('hidden'); atalhoRdoNaEtapa(et.nome); };
+    document.getElementById('btn-modal-etapa-add-compra').onclick = () => { document.getElementById('modal-etapa-detalhe').classList.add('hidden'); atalhoCompraNaEtapa(et.nome); };
+    document.getElementById('modal-etapa-kpis').innerHTML = `
+      <div class="kpi-box"><span>Previsto</span><strong>${fmtBRL(et.orcamento)}</strong></div>
+      <div class="kpi-box"><span>Realizado</span><strong style="color:var(--corten)">${fmtBRL(fin.total)}</strong></div>
+      <div class="kpi-box"><span>Pago / A Pagar</span><strong style="color:var(--forest)">${fmtBRL(fin.pago)}</strong><small>Pendente: ${fmtBRL(fin.aPagar)}</small></div>
+    `;
+    document.getElementById('modal-etapa-compras-tabela').innerHTML = comprasEtapa.length ? `
+      <table class="drawer-table">
+        <thead><tr><th>Data</th><th>Item</th><th>Fornecedor</th><th>Total</th><th>Registro</th></tr></thead>
+        <tbody>
+          ${comprasEtapa.map(c => `<tr><td>${formatDate(c.data)}</td><td><strong>${c.item}</strong></td><td>${c.forn || '—'}</td><td><strong>${fmtBRL(c.valor)}</strong></td><td>${c.criadoPor || '—'}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty-state">Sem itens nesta etapa.</div>';
+    document.getElementById('modal-etapa-fotos-galeria').innerHTML = fotos.length ? `
+      <div class="obra-gallery-grid">
+        ${fotos.map((f, i) => `<div class="obra-photo-card"><img src="${f.src}" onclick="abrirLightboxLista(${JSON.stringify(fotos).replace(/"/g, '&quot;')}, ${i})"><div class="obra-photo-meta"><small>${f.titulo}</small><span>${f.legenda}</span></div></div>`).join('')}
+      </div>
+    ` : '<div class="empty-state">Sem fotos nesta etapa.</div>';
+    document.getElementById('modal-etapa-detalhe').classList.remove('hidden');
+  }
+
+  function abrirModalFVS(idx) {
+    activeFVSEtapaIdx = idx;
+    const et = loadDB().etapas[idx];
+    if (!et) return;
+    document.getElementById('fvs-titulo').innerText = `☑️ Checklist FVS • ${et.nome}`;
+    const list = et.checklist || [];
+    document.getElementById('fvs-lista').innerHTML = list.length ? list.map((item, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
+          <input type="checkbox" style="width:auto;" ${item.ok ? 'checked' : ''} onchange="toggleItemFVS(${i}, this.checked)">
+          <span style="${item.ok ? 'text-decoration:line-through; color:var(--forest);' : ''}">${item.texto}</span>
+        </label>
+        <button class="action-btn del-link" onclick="removerItemFVS(${i})">✕</button>
+      </div>
+    `).join('') : '<div class="empty-state">Nenhum item cadastrado.</div>';
+    document.getElementById('modal-fvs').classList.remove('hidden');
+  }
+
+  function adicionarItemFVS() {
+    const texto = document.getElementById('fvs-novo-item').value.trim();
+    if (!texto) return;
+    const db = loadDB();
+    db.etapas[activeFVSEtapaIdx].checklist.push({ texto, ok: false });
+    if (saveDB(db)) { document.getElementById('fvs-novo-item').value = ''; abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  function toggleItemFVS(i, checked) {
+    const db = loadDB();
+    db.etapas[activeFVSEtapaIdx].checklist[i].ok = checked;
+    if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  function removerItemFVS(i) {
+    const db = loadDB();
+    db.etapas[activeFVSEtapaIdx].checklist.splice(i, 1);
+    if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
+  }
+
+  /* ===== REGISTRO ÚNICO (RDO) ===== */
+  function syncAvancoSliderRdo() {
+    const db = loadDB();
+    const frente = document.getElementById('rdo-frente')?.value || '';
+    const et = (db.etapas || []).find(e => e.nome === frente);
+    const pct = et ? (Number(et.pct) || 0) : 0;
+    const slider = document.getElementById('rdo-etapa-pct-range');
+    const lbl = document.getElementById('rdo-etapa-pct-label');
+    if (slider) slider.value = pct;
+    if (lbl) lbl.innerText = `${pct}%`;
+  }
+
+  function onChangeFrenteRdo() {
+    syncAvancoSliderRdo();
+    renderChecklistMateriaisRdo();
+  }
+
+  function obterMateriaisDisponiveisRdo(db, frenteSelecionada, mostrarTodas) {
+    const prodMap = new Map();
+    (db.produtos || []).forEach(p => {
+      if (p && p.nome) prodMap.set(p.nome.trim().toLowerCase(), { un: p.un || 'un', preco: Number(p.preco) || 0 });
+    });
+
+    const mapa = new Map();
+    const editId = document.getElementById('rdo-edit-id')?.value || '';
+
+    (db.compras || []).forEach(c => {
+      if (c.tipoItem === 'SERVICO') return;
+      const nome = (c.item || '').trim();
+      if (!nome) return;
+      const chave = nome.toLowerCase();
+      const etapaCompra = (c.etapa || '').trim();
+      const qtd = Number(c.qtdNum ?? c.qtd) || 0;
+      const val = Number(c.valor) || 0;
+      const unitCalc = Number(c.unit) > 0 ? Number(c.unit) : (qtd > 0 && val > 0 ? val / qtd : (prodMap.get(chave)?.preco || 0));
+
+      if (!mapa.has(chave)) {
+        mapa.set(chave, {
+          chave, nome,
+          unidade: c.unidade || prodMap.get(chave)?.un || 'un',
+          unitPreco: unitCalc, comprado: 0, consumido: 0, etapas: new Set()
+        });
+      }
+      const reg = mapa.get(chave);
+      reg.comprado += qtd;
+      if (unitCalc > 0) reg.unitPreco = unitCalc;
+      if (etapaCompra) reg.etapas.add(etapaCompra);
+    });
+
+    (db.rdo || []).forEach(r => {
+      if (editId && String(r.id) === String(editId)) return;
+      (r.materiaisDetalhados || []).forEach(m => {
+        const chave = (m.nome || '').trim().toLowerCase();
+        if (mapa.has(chave)) mapa.get(chave).consumido += Number(m.qtd) || 0;
+      });
+    });
+
+    rdoMateriaisAvulsos.forEach(av => {
+      const chave = av.nome.trim().toLowerCase();
+      if (!mapa.has(chave)) {
+        mapa.set(chave, { chave, nome: av.nome.trim(), unidade: av.unidade || 'un', unitPreco: 0, comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
+      }
+    });
+
+    rdoMateriaisPreSelecionados.forEach((qtd, chave) => {
+      if (!mapa.has(chave)) {
+        mapa.set(chave, { chave, nome: chave, unidade: prodMap.get(chave)?.un || 'un', unitPreco: prodMap.get(chave)?.preco || 0, comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
+      }
+    });
+
+    let lista = Array.from(mapa.values());
+    if (!mostrarTodas && frenteSelecionada) {
+      const daFrente = lista.filter(it => it.etapas.has(frenteSelecionada) || rdoMateriaisPreSelecionados.has(it.chave) || it.comprado === null);
+      if (daFrente.length) lista = daFrente;
+    }
+    return ordenarAlfabetico(lista, 'nome');
+  }
+
+  function renderChecklistMateriaisRdo() {
+    const container = document.getElementById('rdo-materiais-checklist');
+    if (!container) return;
+
+    document.querySelectorAll('.rdo-mat-check').forEach(chk => {
+      const idx = chk.dataset.idx;
+      const qtd = parseFloat(document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`)?.value || 0);
+      if (chk.checked) rdoMateriaisPreSelecionados.set(chk.dataset.chave, qtd > 0 ? qtd : 1);
+      else rdoMateriaisPreSelecionados.delete(chk.dataset.chave);
+    });
+
+    const db = loadDB();
+    const frente = document.getElementById('rdo-frente')?.value || '';
+    const mostrarTodas = !!document.getElementById('rdo-mat-todos')?.checked;
+    const lista = obterMateriaisDisponiveisRdo(db, frente, mostrarTodas);
+
+    if (!lista.length) {
+      container.innerHTML = '<span style="font-size:0.8rem; color:var(--muted);">Nenhum material comprado nesta frente ainda. Marque <strong>Todas as etapas</strong> ou use <strong>+ Lançar Compra / Serviço Pago</strong>.</span>';
+      sincronizarResumoMateriaisRdo();
+      return;
+    }
+
+    container.innerHTML = lista.map((m, i) => {
+      const marcado = rdoMateriaisPreSelecionados.has(m.chave);
+      const qtdAtual = marcado ? rdoMateriaisPreSelecionados.get(m.chave) : '';
+      const saldo = m.comprado !== null ? Math.max(0, +(m.comprado - m.consumido).toFixed(2)) : null;
+      const precoInfo = m.unitPreco > 0 ? ` • ${fmtBRL(m.unitPreco)}/${m.unidade}` : '';
+      const infoSaldo = saldo !== null
+        ? `<small style="display:block; font-size:0.71rem; color:${saldo > 0 ? 'var(--forest)' : 'var(--danger)'};">Saldo: ${saldo}/${m.comprado} ${m.unidade}${precoInfo}</small>`
+        : `<small style="display:block; font-size:0.71rem; color:var(--muted);">Item avulso (${m.unidade})</small>`;
+
+      return `
+        <div class="rdo-mat-item ${marcado ? 'checked' : ''}" id="rdo-mat-card-${i}">
+          <label style="display:flex; align-items:center; gap:8px; margin:0; min-width:0; flex:1; cursor:pointer;">
+            <input type="checkbox" class="rdo-mat-check" data-idx="${i}" data-chave="${m.chave}" data-nome="${m.nome.replace(/"/g, '&quot;')}" data-unidade="${m.unidade.replace(/"/g, '&quot;')}" data-unit="${m.unitPreco || 0}" ${marcado ? 'checked' : ''} onchange="toggleQtdMaterialRdo(this)">
+            <div style="min-width:0;">
+              <strong style="font-size:0.82rem; color:var(--primary); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.nome}</strong>
+              ${infoSaldo}
+            </div>
+          </label>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <input type="number" step="0.01" min="0" class="rdo-mat-qtd" data-idx="${i}" value="${qtdAtual}" placeholder="Qtd" ${marcado ? '' : 'disabled'} oninput="sincronizarResumoMateriaisRdo()">
+            <span style="font-size:0.72rem; color:var(--muted);">${m.unidade}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    sincronizarResumoMateriaisRdo();
+  }
+
+  function toggleQtdMaterialRdo(chk) {
+    const idx = chk.dataset.idx;
+    const inputQtd = document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`);
+    const card = document.getElementById(`rdo-mat-card-${idx}`);
+    if (!inputQtd) return;
+    inputQtd.disabled = !chk.checked;
+    if (card) card.classList.toggle('checked', chk.checked);
+    if (chk.checked) {
+      if (!inputQtd.value) inputQtd.value = '1';
+      rdoMateriaisPreSelecionados.set(chk.dataset.chave, parseFloat(inputQtd.value) || 1);
+      inputQtd.focus();
+    } else {
+      rdoMateriaisPreSelecionados.delete(chk.dataset.chave);
+    }
+    sincronizarResumoMateriaisRdo();
+  }
+
+  function adicionarMaterialAvulsoRdo() {
+    const nome = prompt('Nome do material consumido:');
+    if (!nome || !nome.trim()) return;
+    const unidade = prompt('Unidade (ex.: un, sacos, m, kg):', 'un') || 'un';
+    const chave = nome.trim().toLowerCase();
+    rdoMateriaisAvulsos.push({ nome: nome.trim(), unidade: unidade.trim() });
+    rdoMateriaisPreSelecionados.set(chave, 1);
+    renderChecklistMateriaisRdo();
+  }
+
+  function coletarMateriaisMarcadosRdo() {
+    const detalhados = [];
+    document.querySelectorAll('.rdo-mat-check:checked').forEach(chk => {
+      const idx = chk.dataset.idx;
+      const qtd = parseFloat(document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`)?.value || 0);
+      const unit = parseFloat(chk.dataset.unit || 0);
+      if (qtd > 0) {
+        rdoMateriaisPreSelecionados.set(chk.dataset.chave, qtd);
+        detalhados.push({ nome: chk.dataset.nome, qtd, unidade: chk.dataset.unidade, unit, subtotal: +(qtd * unit).toFixed(2) });
+      }
+    });
+    const textoResumo = detalhados.map(d => `${d.qtd} ${d.unidade} de ${d.nome}${d.subtotal > 0 ? ` (${fmtBRL(d.subtotal)})` : ''}`).join(', ');
+    const hidden = document.getElementById('rdo-mat-usado');
+    if (hidden) hidden.value = textoResumo;
+    atualizarCustoEstimadoDiaRdo();
+    return { detalhados, textoResumo };
+  }
+
+  function sincronizarResumoMateriaisRdo() {
+    coletarMateriaisMarcadosRdo();
+  }
+
+  function atualizarContadorFotosRdo() {
+    const badge = document.getElementById('rdo-fotos-count-badge');
+    if (!badge) return;
+    const total = rdoGaleriaLinkedIds.size + rdoLegacyFotosEdit.length + rdoFotosBuffer.length;
+    badge.innerText = `${total} foto(s)`;
+  }
+
+  function renderFotosVinculadasNoFormRdo() {
+    const grid = document.getElementById('rdo-galeria-vinculadas-grid');
+    if (!grid) return;
+    const db = loadDB();
+    const galMap = new Map((db.galeriaEtapas || []).map(g => [String(g.id), g]));
+    const cards = [];
+
+    rdoGaleriaLinkedIds.forEach(gid => {
+      const g = galMap.get(String(gid));
+      if (!g) return;
+      cards.push(`
+        <div class="rdo-preview-card" style="border-color:var(--forest);">
+          <button type="button" class="rdo-preview-del" title="Desvincular foto deste registro" onclick="desvincularFotoGaleriaDoRdo('${g.id}')">✕</button>
+          <img src="${g.src}">
+          <small style="display:block; margin-top:5px; font-size:0.71rem; color:var(--forest); font-weight:700;">🖼️ Galeria • ${formatDate(g.data)}</small>
+          <small style="display:block; font-size:0.72rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.legenda || g.etapa}</small>
+        </div>
+      `);
+    });
+
+    rdoLegacyFotosEdit.forEach((item, i) => {
+      cards.push(`
+        <div class="rdo-preview-card">
+          <button type="button" class="rdo-preview-del" title="Remover foto deste registro" onclick="removerFotoLegadaDoRdo(${i})">✕</button>
+          <img src="${item.src}">
+          <small style="display:block; margin-top:5px; font-size:0.71rem; color:var(--muted);">📎 Foto anexa</small>
+          <small style="display:block; font-size:0.72rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.legenda || 'Sem legenda'}</small>
+        </div>
+      `);
+    });
+
+    if (!cards.length) {
+      grid.classList.add('hidden');
+      grid.innerHTML = '';
+    } else {
+      grid.classList.remove('hidden');
+      grid.innerHTML = cards.join('');
+    }
+    atualizarContadorFotosRdo();
+  }
+
+  function desvincularFotoGaleriaDoRdo(galId) {
+    rdoGaleriaLinkedIds.delete(String(galId));
+    renderFotosVinculadasNoFormRdo();
+  }
+
+  function removerFotoLegadaDoRdo(idx) {
+    rdoLegacyFotosEdit.splice(idx, 1);
+    renderFotosVinculadasNoFormRdo();
+  }
+
+  function abrirModalSelecionarFotosGaleriaRdo() {
+    const db = loadDB();
+    const sel = document.getElementById('picker-gal-etapa');
+    const frenteAtual = document.getElementById('rdo-frente')?.value || '';
+    const opts = (db.etapas || []).map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
+    sel.innerHTML = '<option value="ALL">Todas as Frentes</option>' + opts;
+    sel.value = (frenteAtual && (db.galeriaEtapas || []).some(g => g.etapa === frenteAtual)) ? frenteAtual : 'ALL';
+    document.getElementById('picker-gal-busca').value = '';
+    renderListaPickerGaleriaRdo();
+    document.getElementById('modal-rdo-galeria-picker').classList.remove('hidden');
+  }
+
+  function renderListaPickerGaleriaRdo() {
+    const db = loadDB();
+    const filtroEt = document.getElementById('picker-gal-etapa')?.value || 'ALL';
+    const q = (document.getElementById('picker-gal-busca')?.value || '').trim().toLowerCase();
+    const grid = document.getElementById('picker-gal-grid');
+    const resumo = document.getElementById('picker-gal-resumo');
+
+    const fotos = (db.galeriaEtapas || [])
+      .filter(g => (filtroEt === 'ALL' || g.etapa === filtroEt) && (!q || `${g.legenda || ''} ${g.etapa || ''} ${g.data || ''}`.toLowerCase().includes(q)))
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    if (resumo) resumo.innerText = `${rdoGaleriaLinkedIds.size} selecionada(s)`;
+    if (!fotos.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Nenhuma foto encontrada na Galeria para este filtro.</div>';
+      return;
+    }
+    grid.innerHTML = fotos.map(g => {
+      const checked = rdoGaleriaLinkedIds.has(String(g.id));
+      return `
+        <div class="rdo-gal-pick-card ${checked ? 'selected' : ''}" onclick="toggleSelecaoFotoGaleriaRdo('${g.id}')">
+          <input type="checkbox" class="rdo-gal-pick-check" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelecaoFotoGaleriaRdo('${g.id}')">
+          <img src="${g.src}">
+          <div class="rdo-gal-pick-info">
+            <small style="color:var(--corten); font-weight:700; display:block;">📅 ${formatDate(g.data)} • ${g.etapa}</small>
+            <strong style="display:block; color:var(--primary); margin-top:2px; line-height:1.25;">${g.legenda || 'Sem legenda'}</strong>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleSelecaoFotoGaleriaRdo(galId) {
+    const key = String(galId);
+    if (rdoGaleriaLinkedIds.has(key)) rdoGaleriaLinkedIds.delete(key);
+    else rdoGaleriaLinkedIds.add(key);
+    renderListaPickerGaleriaRdo();
+    renderFotosVinculadasNoFormRdo();
+  }
+
+  function confirmarSelecaoFotosGaleriaRdo() {
+    document.getElementById('modal-rdo-galeria-picker').classList.add('hidden');
+    renderFotosVinculadasNoFormRdo();
+  }
+
+  async function adicionarArquivosFotosRdo(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    for (const f of files) {
+      const src = await compressImageFile(f, 1920, 0.90);
+      rdoFotosBuffer.push({ src, legenda: '' });
+    }
+    const inp = document.getElementById('rdo-fotos-input');
+    if (inp) inp.value = '';
+    renderPreviewFotosRdo();
+  }
+
+  function renderPreviewFotosRdo() {
+    const grid = document.getElementById('rdo-fotos-preview-grid');
+    atualizarContadorFotosRdo();
+    if (!grid) return;
+    if (!rdoFotosBuffer.length) {
+      grid.classList.add('hidden');
+      grid.innerHTML = '';
+      return;
+    }
+    grid.classList.remove('hidden');
+    grid.innerHTML = rdoFotosBuffer.map((f, i) => `
+      <div class="rdo-preview-card">
+        <button type="button" class="rdo-preview-del" title="Remover foto" onclick="removerFotoBufferRdo(${i})">✕</button>
+        <img src="${f.src}">
+        <input type="text" placeholder="Legenda foto ${i + 1}..." value="${String(f.legenda || '').replace(/"/g, '&quot;')}" oninput="rdoFotosBuffer[${i}].legenda = this.value">
+      </div>
+    `).join('');
+  }
+
+  function removerFotoBufferRdo(idx) {
+    rdoFotosBuffer.splice(idx, 1);
+    renderPreviewFotosRdo();
+  }
+
+  document.addEventListener('paste', async (ev) => {
+    const tabRdo = document.getElementById('tab-rdo');
+    if (!tabRdo || tabRdo.classList.contains('hidden')) return;
+    const items = Array.from(ev.clipboardData?.items || []);
+    const imgs = items.filter(it => it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+    if (imgs.length) await adicionarArquivosFotosRdo(imgs);
+  });
+
+  function duplicarUltimoRDO() {
+    const db = loadDB();
+    if (!db.rdo.length) return alert('Não há registro anterior.');
+    const last = db.rdo[0];
+    document.getElementById('rdo-frente').value = last.frente;
+    document.getElementById('rdo-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('rdo-horas').value = last.horas || '';
+    rdoEquipeSelecionada = new Set(String(last.equipe || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    rdoEquipSelecionado = new Set(String(last.equipamentos || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    renderChipsEquipeEquipRdo();
+    onChangeFrenteRdo();
+  }
+
+  function capturarGPSRDO() {
+    navigator.geolocation?.getCurrentPosition(
+      pos => {
+        document.getElementById('rdo-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('rdo-lon').value = pos.coords.longitude.toFixed(6);
+        const descEl = document.getElementById('rdo-local-desc');
+        if (descEl && !descEl.value.trim()) descEl.value = `Ponto RDO (±${Math.round(pos.coords.accuracy)} m)`;
+      },
+      err => alert('Não foi possível obter o GPS agora: ' + err.message),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
+  }
+
+  function cancelarEdicaoRDO() {
+    document.getElementById('rdo-edit-id').value = '';
+    document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução';
+    document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro Único & Sincronizar Tudo';
+    document.getElementById('btn-cancelar-edicao-rdo').classList.add('hidden');
+    ['rdo-horas', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const finCont = document.getElementById('rdo-fin-linhas-container');
+    if (finCont) finCont.innerHTML = '';
+    verificarLinhasFinRdo();
+    rdoFotosBuffer = [];
+    rdoGaleriaLinkedIds.clear();
+    rdoLegacyFotosEdit = [];
+    rdoMateriaisPreSelecionados.clear();
+    rdoEquipeSelecionada.clear();
+    rdoEquipSelecionado.clear();
+    renderChipsEquipeEquipRdo();
+    renderPreviewFotosRdo();
+    renderFotosVinculadasNoFormRdo();
+    onChangeFrenteRdo();
+  }
+
+  async function salvarRDO() {
+    const frente = document.getElementById('rdo-frente').value;
+    const data = document.getElementById('rdo-data').value;
+    const horas = parseFloat(document.getElementById('rdo-horas').value) || 0;
+    const clima = document.getElementById('rdo-clima').value;
+    const equipe = Array.from(rdoEquipeSelecionada).join(', ');
+    const equipamentos = Array.from(rdoEquipSelecionado).join(', ');
+    const { detalhados: materiaisDetalhados } = coletarMateriaisMarcadosRdo();
+    const atividades = document.getElementById('rdo-atividades').value.trim();
+    const proximo = document.getElementById('rdo-proximo').value.trim();
+    const problemas = document.getElementById('rdo-problemas').value.trim();
+    const localDesc = document.getElementById('rdo-local-desc').value.trim();
+    const lat = parseFloat(document.getElementById('rdo-lat').value);
+    const lon = parseFloat(document.getElementById('rdo-lon').value);
+    const novoPctEtapa = parseInt(document.getElementById('rdo-etapa-pct-range')?.value, 10);
+
+    if (!data || !atividades) return alert('Preencha a data e a descrição das atividades executadas.');
+
+    const inputFiles = Array.from(document.getElementById('rdo-fotos-input').files || []);
+    for (const f of inputFiles) {
+      rdoFotosBuffer.push({ src: await compressImageFile(f, 1920, 0.90), legenda: '' });
+    }
+
+    const db = loadDB();
+    db.galeriaEtapas = db.galeriaEtapas || [];
+    const editId = document.getElementById('rdo-edit-id').value;
+    const rdoRegistroId = editId ? (Number(editId) || editId) : Date.now();
+    const etObj = (db.etapas || []).find(e => e.nome === frente);
+    const rateioId = etObj?.rateioId || 'rat_mavi_100';
+
+    if (!isNaN(novoPctEtapa) && etObj) {
+      etObj.pct = Math.min(100, Math.max(0, novoPctEtapa));
+    }
+
+    const lancamentosDiaResumo = [];
+    document.querySelectorAll('#rdo-fin-linhas-container .rdo-fin-row').forEach((row, idx) => {
+      const tipoItem = row.querySelector('.rdo-fin-tipo').value;
+      const item = row.querySelector('.rdo-fin-item').value.trim();
+      const forn = row.querySelector('.rdo-fin-forn').value.trim();
+      const qtdNum = parseFloat(row.querySelector('.rdo-fin-qtd').value) || 1;
+      const valor = parseFloat(row.querySelector('.rdo-fin-valor').value) || 0;
+      const status = row.querySelector('.rdo-fin-status').value || 'Pago';
+      if (!item) return;
+
+      const unit = qtdNum > 0 ? +(valor / qtdNum).toFixed(2) : valor;
+      db.compras.unshift({
+        id: Date.now() + 200 + idx, rdoId: rdoRegistroId, tipoItem, data, etapa: frente, rateioId, forn, item,
+        qtd: `${qtdNum}`, qtdNum, unit, frete: 0, desconto: 0, status, pago: status === 'Pago', valor,
+        marca: 'Lançado via Registro Único', notaFotos: []
+      });
+
+      if (tipoItem === 'PRODUTO') {
+        let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === item.toLowerCase());
+        if (!prod) {
+          prod = { id: Date.now() + 300 + idx, nome: item, marca: '', categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: qtdNum, preco: unit, origem: 'Comprado', historico: [] };
+          db.produtos.unshift(prod);
+        } else {
+          prod.origem = 'Comprado';
+          if (unit > 0) prod.preco = unit;
+        }
+        prod.historico = prod.historico || [];
+        prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: '', qtd: qtdNum, unit, total: valor });
+        materiaisDetalhados.push({ nome: item, qtd: qtdNum, unidade: 'un', unit, subtotal: valor });
+      }
+      lancamentosDiaResumo.push(`${item}${valor > 0 ? ` (${fmtBRL(valor)} • ${status})` : ''}`);
+    });
+
+    const resumoMateriaisFinal = [
+      materiaisDetalhados.map(d => `${d.qtd} ${d.unidade} de ${d.nome}${d.subtotal > 0 ? ` (${fmtBRL(d.subtotal)})` : ''}`).join(', '),
+      lancamentosDiaResumo.filter(x => !materiaisDetalhados.some(m => x.startsWith(m.nome))).join(', ')
+    ].filter(Boolean).join(' • ');
+
+    if (localDesc && !isNaN(lat) && !isNaN(lon)) {
+      db.gpsPoints = db.gpsPoints || [];
+      const jaExiste = db.gpsPoints.some(p => p.nome.toLowerCase().includes(localDesc.toLowerCase()) && Math.abs(p.lat - lat) < 0.00001);
+      if (!jaExiste) db.gpsPoints.push({ id: Date.now() + 99, nome: `${localDesc} (${frente})`, lat, lon });
+    }
+
+    const idsFinaisGaleria = Array.from(rdoGaleriaLinkedIds);
+    [...rdoFotosBuffer].reverse().forEach((itemFoto, idx) => {
+      const novoGalId = Date.now() + idx + 1;
+      db.galeriaEtapas.unshift({ id: novoGalId, rdoId: rdoRegistroId, etapa: frente, data, legenda: (itemFoto.legenda || '').trim() || atividades, src: itemFoto.src });
+      idsFinaisGaleria.push(String(novoGalId));
+    });
+
+    rdoLegacyFotosEdit.forEach((legItem, idx) => {
+      const existente = db.galeriaEtapas.find(g => g.src === legItem.src);
+      if (existente) {
+        if (!idsFinaisGaleria.includes(String(existente.id))) idsFinaisGaleria.push(String(existente.id));
+      } else {
+        const novoGalId = Date.now() + 500 + idx;
+        db.galeriaEtapas.unshift({ id: novoGalId, rdoId: rdoRegistroId, etapa: frente, data, legenda: legItem.legenda || atividades, src: legItem.src });
+        idsFinaisGaleria.push(String(novoGalId));
+      }
+    });
+
+    const galMap = new Map(db.galeriaEtapas.map(g => [String(g.id), g]));
+    const fotosSincronizadas = idsFinaisGaleria.map(gid => galMap.get(String(gid))?.src).filter(Boolean);
+    const legendasSincronizadas = idsFinaisGaleria.map(gid => galMap.get(String(gid))?.legenda || '');
+
+    if (editId) {
+      const idx = db.rdo.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) {
+        db.rdo[idx] = {
+          ...db.rdo[idx], frente, data, horas, clima, equipe, equipamentos,
+          materiaisUsados: resumoMateriaisFinal, materiaisDetalhados, atividades, proximo, problemas, localDesc,
+          lat: isNaN(lat) ? null : lat, lon: isNaN(lon) ? null : lon,
+          galeriaIds: idsFinaisGaleria, fotos: fotosSincronizadas, fotosLegendas: legendasSincronizadas
+        };
+      }
+      document.getElementById('rdo-edit-id').value = '';
+      document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução';
+      document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro Único & Sincronizar Tudo';
+      document.getElementById('btn-cancelar-edicao-rdo').classList.add('hidden');
+    } else {
+      db.rdo.unshift({
+        id: rdoRegistroId, frente, data, horas, clima, equipe, equipamentos,
+        materiaisUsados: resumoMateriaisFinal, materiaisDetalhados, atividades, proximo, problemas, localDesc,
+        lat: isNaN(lat) ? null : lat, lon: isNaN(lon) ? null : lon,
+        galeriaIds: idsFinaisGaleria, fotos: fotosSincronizadas, fotosLegendas: legendasSincronizadas
+      });
+    }
+
+    if (saveDB(db)) {
+      ['rdo-horas', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const finCont = document.getElementById('rdo-fin-linhas-container');
+      if (finCont) finCont.innerHTML = '';
+      verificarLinhasFinRdo();
+      rdoFotosBuffer = [];
+      rdoGaleriaLinkedIds.clear();
+      rdoLegacyFotosEdit = [];
+      rdoMateriaisPreSelecionados.clear();
+      rdoEquipeSelecionada.clear();
+      rdoEquipSelecionado.clear();
+      renderPreviewFotosRdo();
+      renderFotosVinculadasNoFormRdo();
+      renderAllObras();
+    }
+  }
+
+  function renderRDO() {
+    const db = loadDB();
+    const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
+    const list = (db.rdo || []).filter(r => !q || `${r.frente} ${r.equipe} ${r.equipamentos || ''} ${r.materiaisUsados || ''} ${r.atividades} ${r.data}`.toLowerCase().includes(q));
+    const el = document.getElementById('lista-rdo');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro encontrado.</div>'; return; }
+    el.innerHTML = `<div class="rdo-timeline">${list.map(r => {
+      const fotosResolvidas = resolverFotosDeUmRdo(db, r);
+      const lightboxLista = fotosResolvidas.map(f => ({ src: f.src, titulo: f.titulo, legenda: f.legenda }));
+      return `
+        <div class="rdo-card">
+          <div class="rdo-head">
+            <div>
+              <strong>${r.frente}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">
+                📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h • ${r.clima || ''}
+                ${r.equipe ? `• 👷 ${r.equipe}` : ''}
+                ${r.equipamentos ? `• 🚜 ${r.equipamentos}` : ''}
+                ${r.criadoPor ? `• 👤 ${r.criadoPor}` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="action-btn edit-link" onclick="editarRDO(${r.id})">✏️ Editar</button>
+              <button class="action-btn del-link" onclick="removerRDO(${r.id})">✕</button>
+            </div>
+          </div>
+          <p style="margin:0 0 6px; font-size:0.88rem;">${r.atividades}</p>
+          ${r.materiaisUsados ? `<div style="font-size:0.8rem; color:var(--primary); background:var(--bg); padding:6px 10px; border-radius:8px; margin-bottom:6px;">🧱 <strong>Materiais &amp; Serviços:</strong> ${r.materiaisUsados}</div>` : ''}
+          ${r.problemas ? `<div style="font-size:0.8rem; color:var(--danger); margin-bottom:6px;">⚠️ <strong>Ocorrências:</strong> ${r.problemas}</div>` : ''}
+          ${r.proximo ? `<div style="font-size:0.8rem; color:var(--forest); margin-bottom:6px;">➡️ <strong>Próximos passos:</strong> ${r.proximo}</div>` : ''}
+          ${fotosResolvidas.length ? `<div class="rdo-photos">${fotosResolvidas.map((f, i) => `
+            <div class="rdo-photo-thumb">
+              <img src="${f.src}" onclick="abrirLightboxLista(${JSON.stringify(lightboxLista).replace(/"/g, '&quot;')}, ${i})">
+              ${f.legenda ? `<small title="${f.legenda.replace(/"/g, '&quot;')}">${f.legenda}</small>` : ''}
+            </div>
+          `).join('')}</div>` : ''}
+        </div>
+      `;
+    }).join('')}</div>`;
+  }
+
+  function editarRDO(id) {
+    const db = loadDB();
+    const r = db.rdo.find(x => String(x.id) === String(id));
+    if (!r) return;
+    document.getElementById('rdo-edit-id').value = r.id;
+    document.getElementById('rdo-frente').value = r.frente;
+    document.getElementById('rdo-data').value = r.data;
+    document.getElementById('rdo-horas').value = r.horas || '';
+    document.getElementById('rdo-clima').value = r.clima || '☀️ Sol / Tempo Aberto';
+    document.getElementById('rdo-mat-usado').value = r.materiaisUsados || '';
+    document.getElementById('rdo-atividades').value = r.atividades || '';
+    document.getElementById('rdo-proximo').value = r.proximo || '';
+    document.getElementById('rdo-problemas').value = r.problemas || '';
+    document.getElementById('rdo-local-desc').value = r.localDesc || '';
+    document.getElementById('rdo-lat').value = r.lat ?? '';
+    document.getElementById('rdo-lon').value = r.lon ?? '';
+
+    rdoEquipeSelecionada = new Set(String(r.equipe || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    rdoEquipSelecionado = new Set(String(r.equipamentos || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    renderChipsEquipeEquipRdo();
+    syncAvancoSliderRdo();
+
+    rdoMateriaisPreSelecionados.clear();
+    (r.materiaisDetalhados || []).forEach(m => {
+      if (m && m.nome) rdoMateriaisPreSelecionados.set(m.nome.trim().toLowerCase(), Number(m.qtd) || 1);
+    });
+    renderChecklistMateriaisRdo();
+
+    rdoGaleriaLinkedIds = new Set((r.galeriaIds || []).map(gid => String(gid)));
+    rdoLegacyFotosEdit = [];
+    const galSrcMap = new Map((db.galeriaEtapas || []).map(g => [g.src, String(g.id)]));
+    const fotosArr = Array.isArray(r.fotos) ? r.fotos : [];
+    const legendasArr = Array.isArray(r.fotosLegendas) ? r.fotosLegendas : [];
+
+    fotosArr.forEach((src, i) => {
+      if (!src) return;
+      if (galSrcMap.has(src)) rdoGaleriaLinkedIds.add(galSrcMap.get(src));
+      else rdoLegacyFotosEdit.push({ src, legenda: legendasArr[i] || r.atividades || '' });
+    });
+
+    rdoFotosBuffer = [];
+    renderPreviewFotosRdo();
+    renderFotosVinculadasNoFormRdo();
+
+    document.getElementById('rdo-form-title').innerText = '✏️ Editando Registro Único';
+    document.getElementById('btn-salvar-rdo').innerText = 'Salvar Alterações';
+    document.getElementById('btn-cancelar-edicao-rdo').classList.remove('hidden');
+    document.getElementById('tab-rdo').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerRDO(id) {
+    if (!confirm('Excluir este registro? (As fotos vinculadas continuarão salvas na Galeria & GPS)')) return;
+    const db = loadDB();
+    db.rdo = db.rdo.filter(r => r.id !== id);
+    if (saveDB(db)) renderAllObras();
+  }
+
+  /* ===== COMPRAS & SERVIÇOS (NOTAS POR DATA, HORA, FORNECEDOR + NAVEGAÇÃO) ===== */
+  function getCompraFotosArray(c) {
+    if (Array.isArray(c.notaFotos) && c.notaFotos.length) return c.notaFotos;
+    if (c.notaFoto) return [c.notaFoto];
+    return [];
+  }
+
+  function sincronizarNotasBrazaoPendentes() {
+    const db = loadDB();
+    db.compras = (db.compras || []).filter(c => ![200207, 200208].includes(Number(c.id)));
+
+    db.compras.forEach(c => {
+      if (Number(c.id) === 1797298670440) { c.status = 'A Pagar'; c.pago = false; }
+      if (Number(c.id) === 200012) { c.unit = 52; c.valor = 780; c.valorBruto = 780; }
+      if (Number(c.id) === 200010) { c.qtd = '15'; c.qtdNum = 15; c.valor = 270; c.valorBruto = 270; c.marca = '6 nervuras de 2,50m (15,00m)'; }
+      if (Number(c.id) === 200213) { c.forn = 'Deposito do Brazão'; }
+    });
+
+    db.compras.unshift(
+      {
+        id: 200208, tipoItem: 'PRODUTO', data: '2026-12-06', etapa: 'Casa Principal', rateioId: 'rat_mavi_100',
+        forn: 'Deposito do Brazão', item: 'Tijolos de 8 Furos (2ª Linha)', qtd: '1000', qtdNum: 1000, unit: 0.90,
+        frete: 0, desconto: 0, valor: 900, valorBruto: 900, status: 'A Pagar', pago: false,
+        marca: '2ª Linha Assu (1.000 un • Nota 06/12)', notaFotos: [],
+        criadoPor: 'Mavi (Administrador) (mavi)', criadoEm: '16/12/2026 08:56:00'
+      },
+      {
+        id: 200207, tipoItem: 'PRODUTO', data: '2026-12-06', etapa: 'Casa Principal', rateioId: 'rat_mavi_100',
+        forn: 'Deposito do Brazão', item: 'Tijolos de 8 Furos (2ª Linha)', qtd: '500', qtdNum: 500, unit: 0.95,
+        frete: 0, desconto: 0, valor: 475, valorBruto: 475, status: 'A Pagar', pago: false,
+        marca: '2ª Linha Assu (500 un • Nota 06/12)', notaFotos: [],
+        criadoPor: 'Mavi (Administrador) (mavi)', criadoEm: '16/12/2026 08:56:00'
+      }
+    );
+
+    if (saveDB(db)) {
+      renderAllObras();
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '2026_12_16_MIRANTE_AMAY_BACKUP_ATUALIZADO.json';
+      a.click();
+      alert('Notas de 06/12 e 14/12 sincronizadas e backup JSON baixado! Saldo Depósito do Brazão: R$ 8.117,85.');
+    }
+  }
+
+  function adicionarLinhaItemCompraLote(tipo = 'PRODUTO', item = '', qtd = 1, unit = '', etapa = '') {
+    const container = document.getElementById('comp-lote-linhas-container');
+    if (!container) return;
+    const db = loadDB();
+    const etapaPadrao = etapa || document.getElementById('comp-etapa')?.value || (db.etapas?.[0]?.nome || 'Geral');
+    const etapasOpts = (db.etapas || []).map(e => `<option value="${e.nome}" ${e.nome === etapaPadrao ? 'selected' : ''}>${e.nome}</option>`).join('');
+
+    const row = document.createElement('div');
+    row.className = 'comp-lote-row';
+    row.innerHTML = `
+      <select class="cl-tipo">
+        <option value="PRODUTO" ${tipo === 'PRODUTO' ? 'selected' : ''}>📦 Material</option>
+        <option value="SERVICO" ${tipo === 'SERVICO' ? 'selected' : ''}>🛠️ Serviço</option>
+      </select>
+      <input type="text" class="cl-item" list="lista-catalogo-compra" value="${String(item).replace(/"/g, '&quot;')}" placeholder="Item (ex.: Parafuso 8)" onchange="autoPrecoLinhaCompraLote(this)">
+      <select class="cl-etapa">${etapasOpts}</select>
+      <input type="number" step="0.01" class="cl-qtd" value="${qtd}" placeholder="Qtd" oninput="recalcTotalLoteCompra()">
+      <input type="number" step="0.01" class="cl-unit" value="${unit}" placeholder="Unit. (R$)" oninput="recalcTotalLoteCompra()">
+      <strong class="cl-sub" style="font-size:0.82rem; color:var(--primary); text-align:right;">R$ 0,00</strong>
+      <button type="button" class="action-btn del-link" title="Remover item" onclick="this.parentElement.remove(); recalcTotalLoteCompra();">✕</button>
+    `;
+    container.appendChild(row);
+    recalcTotalLoteCompra();
+  }
+
+  function autoPrecoLinhaCompraLote(inp) {
+    const nome = inp.value.trim().toLowerCase();
+    const row = inp.closest('.comp-lote-row');
+    if (!row) return;
+    const p = (loadDB().produtos || []).find(x => x.nome.toLowerCase() === nome);
+    if (p && p.preco > 0 && !row.querySelector('.cl-unit').value) {
+      row.querySelector('.cl-unit').value = p.preco;
+      recalcTotalLoteCompra();
+    }
+  }
+
+  function recalcTotalLoteCompra() {
+    let somaItens = 0;
+    document.querySelectorAll('#comp-lote-linhas-container .comp-lote-row').forEach(row => {
+      const q = parseFloat(row.querySelector('.cl-qtd').value) || 0;
+      const u = parseFloat(row.querySelector('.cl-unit').value) || 0;
+      const sub = q * u;
+      row.querySelector('.cl-sub').innerText = fmtBRL(sub);
+      somaItens += sub;
+    });
+    const frete = parseFloat(document.getElementById('comp-frete')?.value) || 0;
+    const desc = parseFloat(document.getElementById('comp-desconto')?.value) || 0;
+    const total = Math.max(0, somaItens + frete - desc);
+    const badge = document.getElementById('comp-lote-total-badge');
+    if (badge) badge.innerText = `Total da Nota: ${fmtBRL(total)}`;
+  }
+
+  function cancelarEdicaoCompraObra() {
+    document.getElementById('comp-edit-id').value = '';
+    document.getElementById('comp-form-title').innerText = '🧱 Registrar Nota / Pedido de Compra por Dia, Hora & Local';
+    document.getElementById('btn-salvar-comp').innerText = '✅ Salvar Nota & Atualizar Estoque';
+    document.getElementById('btn-cancelar-edit-comp').classList.add('hidden');
+    document.getElementById('comp-frete').value = '0';
+    document.getElementById('comp-desconto').value = '0';
+    document.getElementById('comp-nota-foto').value = '';
+    const cont = document.getElementById('comp-lote-linhas-container');
+    if (cont) {
+      cont.innerHTML = '';
+      adicionarLinhaItemCompraLote();
+    }
+  }
+
+  async function salvarCompraObra() {
+    const data = document.getElementById('comp-data').value;
+    const hora = document.getElementById('comp-hora').value || '';
+    const forn = document.getElementById('comp-forn').value.trim();
+    const rateioId = document.getElementById('comp-rateio').value;
+    const status = document.getElementById('comp-status').value || 'A Pagar';
+    const freteTotal = parseFloat(document.getElementById('comp-frete').value) || 0;
+    const descontoTotal = parseFloat(document.getElementById('comp-desconto').value) || 0;
+    const files = Array.from(document.getElementById('comp-nota-foto').files || []);
+    if (!data) return alert('Informe a data da compra.');
+
+    const linhas = [];
+    document.querySelectorAll('#comp-lote-linhas-container .comp-lote-row').forEach(row => {
+      const tipoItem = row.querySelector('.cl-tipo').value;
+      const item = row.querySelector('.cl-item').value.trim();
+      const etapa = row.querySelector('.cl-etapa').value;
+      const qtdNum = parseFloat(row.querySelector('.cl-qtd').value) || 1;
+      const unit = parseFloat(row.querySelector('.cl-unit').value) || 0;
+      if (item) linhas.push({ tipoItem, item, etapa, qtdNum, unit });
+    });
+
+    if (!linhas.length) return alert('Adicione pelo menos um item na nota.');
+
+    const novasFotos = [];
+    for (const f of files.slice(0, 4)) novasFotos.push(await compressImageFile(f, 1920, 0.90));
+
+    const editId = document.getElementById('comp-edit-id').value;
+    const db = loadDB();
+    const loteId = `lote_${data}_${(forn || 'geral').toLowerCase().replace(/\s+/g, '_')}_${hora || Date.now()}`;
+
+    if (editId) {
+      const idx = db.compras.findIndex(x => String(x.id) === String(editId));
+      const ln = linhas[0];
+      if (idx > -1 && ln) {
+        const merged = [...getCompraFotosArray(db.compras[idx]), ...novasFotos].slice(0, 6);
+        const valor = Math.max(0, (ln.qtdNum * ln.unit) + freteTotal - descontoTotal);
+        db.compras[idx] = {
+          ...db.compras[idx],
+          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
+          item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
+          frete: freteTotal, desconto: descontoTotal, status, pago: status === 'Pago',
+          valor, notaFotos: merged
+        };
+      }
+      cancelarEdicaoCompraObra();
+    } else {
+      linhas.forEach((ln, i) => {
+        const freteItem = i === 0 ? freteTotal : 0;
+        const descItem = i === 0 ? descontoTotal : 0;
+        const valor = Math.max(0, (ln.qtdNum * ln.unit) + freteItem - descItem);
+        db.compras.unshift({
+          id: Date.now() + i, loteId,
+          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
+          item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
+          frete: freteItem, desconto: descItem, status, pago: status === 'Pago',
+          valor, marca: '', notaFotos: i === 0 ? novasFotos : []
+        });
+
+        if (ln.tipoItem === 'PRODUTO') {
+          let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === ln.item.toLowerCase());
+          if (!prod) {
+            prod = { id: Date.now() + 100 + i, nome: ln.item, marca: '', categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: ln.qtdNum, preco: ln.unit || valor, origem: 'Comprado', historico: [] };
+            db.produtos.unshift(prod);
+          } else {
+            prod.origem = 'Comprado';
+            if (ln.unit > 0) prod.preco = ln.unit;
+          }
+          prod.historico = prod.historico || [];
+          prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: '', qtd: ln.qtdNum, unit: ln.unit || valor, total: valor });
+        }
+      });
+
+      document.getElementById('comp-frete').value = '0';
+      document.getElementById('comp-desconto').value = '0';
+      document.getElementById('comp-nota-foto').value = '';
+      const cont = document.getElementById('comp-lote-linhas-container');
+      if (cont) {
+        cont.innerHTML = '';
+        adicionarLinhaItemCompraLote();
+      }
+    }
+
+    if (saveDB(db)) {
+      indiceLoteCompraAtual = 0;
+      renderAllObras();
+    }
+  }
+
+  function agruparComprasEmLotes(lista) {
+    const grupos = new Map();
+    (lista || []).forEach(c => {
+      const dataStr = c.data || '0000-00-00';
+      const fornStr = (c.forn || 'Fornecedor não informado').trim();
+      const horaStr = (c.hora || '').trim();
+      const chave = `${dataStr}__${fornStr.toLowerCase()}__${horaStr}`;
+      if (!grupos.has(chave)) {
+        grupos.set(chave, {
+          chave, data: dataStr, hora: horaStr, forn: fornStr,
+          itens: [], fotos: [], total: 0, pago: 0, aPagar: 0
+        });
+      }
+      const g = grupos.get(chave);
+      g.itens.push(c);
+      const val = Number(c.valor) || 0;
+      g.total += val;
+      const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+      if (isAPagar) g.aPagar += val;
+      else g.pago += val;
+
+      getCompraFotosArray(c).forEach(src => {
+        if (src && !g.fotos.includes(src)) g.fotos.push(src);
+      });
+    });
+
+    return Array.from(grupos.values()).sort((a, b) => {
+      const cmpData = b.data.localeCompare(a.data);
+      if (cmpData !== 0) return cmpData;
+      const cmpHora = (b.hora || '').localeCompare(a.hora || '');
+      if (cmpHora !== 0) return cmpHora;
+      return a.forn.localeCompare(b.forn, 'pt-BR');
+    });
+  }
+
+  function setFiltroStatusCompras(filtro) {
+    filtroStatusCompras = filtro;
+    indiceLoteCompraAtual = 0;
+    renderCompras(loadDB());
+  }
+
+  function navegarLoteCompra(delta) {
+    indiceLoteCompraAtual += delta;
+    renderCompras(loadDB());
+  }
+
+  function irParaLoteCompra(idx) {
+    indiceLoteCompraAtual = idx;
+    renderCompras(loadDB());
+  }
+
+  function marcarLoteCompraComoPago(chaveLote, novoStatus) {
+    const db = loadDB();
+    const lotes = agruparComprasEmLotes(db.compras || []);
+    const lote = lotes.find(l => l.chave === chaveLote);
+    if (!lote) return;
+    const idsSet = new Set(lote.itens.map(i => String(i.id)));
+    (db.compras || []).forEach(c => {
+      if (idsSet.has(String(c.id))) {
+        c.status = novoStatus;
+        c.pago = novoStatus === 'Pago';
+      }
+    });
+    if (saveDB(db)) renderAllObras();
+  }
+
+  async function anexarFotoNotaNoLote(chaveLote, fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    const comprimidas = [];
+    for (const f of files.slice(0, 4)) comprimidas.push(await compressImageFile(f, 1920, 0.90));
+    const db = loadDB();
+    const lotes = agruparComprasEmLotes(db.compras || []);
+    const lote = lotes.find(l => l.chave === chaveLote);
+    if (!lote || !lote.itens.length) return;
+    const primeiroId = String(lote.itens[0].id);
+    const alvo = (db.compras || []).find(c => String(c.id) === primeiroId);
+    if (alvo) {
+      alvo.notaFotos = [...getCompraFotosArray(alvo), ...comprimidas].slice(0, 8);
+      if (saveDB(db)) renderAllObras();
+    }
+  }
+
+  function abrirFotosLoteCompra(chaveLote) {
+    const lotes = agruparComprasEmLotes(loadDB().compras || []);
+    const lote = lotes.find(l => l.chave === chaveLote);
+    if (!lote || !lote.fotos.length) return;
+    const lista = lote.fotos.map((src, i) => ({
+      src,
+      titulo: `🧾 Nota • ${lote.forn} (${formatDate(lote.data)}) — ${i + 1}/${lote.fotos.length}`,
+      legenda: `${lote.itens.length} item(ns) • Total da nota: ${fmtBRL(lote.total)}`
+    }));
+    abrirLightboxLista(lista, 0);
+  }
+
+  function renderCompras(db) {
+    const todas = db.compras || [];
+    const fin = calcularResumoFinanceiroLista(todas);
+
+    const btnSync = document.getElementById('btn-sync-notas-brazao');
+    if (btnSync) {
+      const jaSincronizado = todas.some(c => Number(c.id) === 200207) && todas.some(c => Number(c.id) === 200208);
+      btnSync.classList.toggle('hidden', jaSincronizado);
+    }
+
+    document.getElementById('compras-fin-status-strip').innerHTML = `
+      <div class="fin-pill-card apagar ${filtroStatusCompras === 'APAGAR' ? 'active-filter' : ''}" style="cursor:pointer;" onclick="setFiltroStatusCompras('APAGAR')">
+        <span>⏳ Pendentes de Pagamento</span>
+        <strong style="color:var(--danger);">${fmtBRL(fin.aPagar)}</strong>
+        <small>${fin.qtdPendentes} item(ns) em aberto • Clique para ver</small>
+      </div>
+      <div class="fin-pill-card pago ${filtroStatusCompras === 'PAGO' ? 'active-filter' : ''}" style="cursor:pointer;" onclick="setFiltroStatusCompras('PAGO')">
+        <span>✅ Compras Efetuadas (Pagas)</span>
+        <strong style="color:var(--forest);">${fmtBRL(fin.pago)}</strong>
+        <small>Clique para navegar nas compras pagas</small>
+      </div>
+      <div class="fin-pill-card desconto ${filtroStatusCompras === 'TODOS' ? 'active-filter' : ''}" style="cursor:pointer;" onclick="setFiltroStatusCompras('TODOS')">
+        <span>📊 Total Geral da Obra</span>
+        <strong style="color:var(--primary);">${fmtBRL(fin.total)}</strong>
+        <small>${todas.length} lançamento(s) registrados</small>
+      </div>
+    `;
+
+    const selForn = document.getElementById('filtro-forn-notas-compra');
+    if (selForn) {
+      const fornAtual = selForn.value || 'ALL';
+      const nomesForns = ordenarAlfabetico(Array.from(new Set(todas.map(c => (c.forn || '').trim()).filter(Boolean))));
+      selForn.innerHTML = '<option value="ALL">Todos os Fornecedores</option>' +
+        nomesForns.map(f => `<option value="${f.replace(/"/g, '&quot;')}" ${f === fornAtual ? 'selected' : ''}>🏪 ${f}</option>`).join('');
+    }
+    const filtroForn = selForn?.value || 'ALL';
+
+    const pillsEl = document.getElementById('compras-filtro-pills');
+    if (pillsEl) {
+      pillsEl.innerHTML = `
+        <button type="button" class="btn-outline-corten" style="padding:5px 12px; font-size:0.78rem; ${filtroStatusCompras==='APAGAR'?'background:var(--danger);border-color:var(--danger);color:#fff;':''}" onclick="setFiltroStatusCompras('APAGAR')">⏳ Pendentes</button>
+        <button type="button" class="btn-outline-corten" style="padding:5px 12px; font-size:0.78rem; ${filtroStatusCompras==='PAGO'?'background:var(--forest);border-color:var(--forest);color:#fff;':''}" onclick="setFiltroStatusCompras('PAGO')">✅ Pagas</button>
+        <button type="button" class="btn-outline-corten" style="padding:5px 12px; font-size:0.78rem; ${filtroStatusCompras==='TODOS'?'background:var(--corten);border-color:var(--corten);color:#fff;':''}" onclick="setFiltroStatusCompras('TODOS')">📋 Todas</button>
+      `;
+    }
+
+    const comprasFiltradas = todas.filter(c => {
+      const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+      if (filtroStatusCompras === 'APAGAR' && !isAPagar) return false;
+      if (filtroStatusCompras === 'PAGO' && isAPagar) return false;
+      if (filtroForn !== 'ALL' && (c.forn || '').trim() !== filtroForn) return false;
+      return true;
+    });
+
+    const lotes = agruparComprasEmLotes(comprasFiltradas);
+    const selSalto = document.getElementById('select-salto-lote-compra');
+    const badgeCont = document.getElementById('lote-compra-contador');
+    const btnPrev = document.getElementById('btn-lote-prev');
+    const btnNext = document.getElementById('btn-lote-next');
+    const painel = document.getElementById('painel-lote-compra-atual');
+    const gridResumo = document.getElementById('grid-resumo-lotes-compra');
+
+    if (!lotes.length) {
+      if (selSalto) selSalto.innerHTML = '<option>Nenhuma nota neste filtro</option>';
+      if (badgeCont) badgeCont.innerText = '0 / 0';
+      if (btnPrev) btnPrev.disabled = true;
+      if (btnNext) btnNext.disabled = true;
+      if (painel) painel.innerHTML = '<div class="empty-state">Nenhuma nota de compra encontrada nesta seleção.</div>';
+      if (gridResumo) gridResumo.innerHTML = '';
+    } else {
+      indiceLoteCompraAtual = Math.max(0, Math.min(lotes.length - 1, indiceLoteCompraAtual));
+      const atual = lotes[indiceLoteCompraAtual];
+
+      if (selSalto) {
+        selSalto.innerHTML = lotes.map((l, idx) => `
+          <option value="${idx}" ${idx === indiceLoteCompraAtual ? 'selected' : ''}>
+            📅 ${formatDate(l.data)}${l.hora ? ` às ${l.hora}` : ''} • ${l.forn} (${l.itens.length} ${l.itens.length === 1 ? 'item' : 'itens'} • ${fmtBRL(l.total)})
+          </option>
+        `).join('');
+      }
+      if (badgeCont) badgeCont.innerText = `${indiceLoteCompraAtual + 1} de ${lotes.length}`;
+      if (btnPrev) btnPrev.disabled = indiceLoteCompraAtual <= 0;
+      if (btnNext) btnNext.disabled = indiceLoteCompraAtual >= lotes.length - 1;
+
+      const temPendenteNoLote = atual.aPagar > 0;
+      painel.innerHTML = `
+        <div style="border:1px solid var(--border); border-left:5px solid ${temPendenteNoLote ? 'var(--danger)' : 'var(--forest)'}; border-radius:14px; padding:16px; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--bg-soft);">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:1.08rem; color:var(--primary);">🏪 ${atual.forn}</strong>
+                <span class="badge-money">📅 ${formatDate(atual.data)}${atual.hora ? ` • 🕒 ${atual.hora}` : ''}</span>
+                <span class="status-badge-btn ${temPendenteNoLote ? 'apagar' : 'pago'}" style="cursor:default;">
+                  ${temPendenteNoLote ? `⏳ A Pagar: ${fmtBRL(atual.aPagar)}` : '✅ Totalmente Pago'}
+                </span>
+              </div>
+              <small style="color:var(--muted); display:block; margin-top:4px;">
+                ${atual.itens.length} item(ns) neste pedido • Total da nota: <strong>${fmtBRL(atual.total)}</strong>
+              </small>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              ${atual.fotos.length ? `<button type="button" class="btn-outline-corten" style="padding:6px 12px; font-size:0.78rem;" onclick="abrirFotosLoteCompra('${atual.chave}')">🧾 Ver Foto da Nota (${atual.fotos.length})</button>` : ''}
+              <label class="btn-outline-corten perm-create" style="padding:6px 12px; font-size:0.78rem; margin:0; cursor:pointer;">
+                📎 Anexar Foto da Nota
+                <input type="file" accept="image/*" multiple style="display:none;" onchange="anexarFotoNotaNoLote('${atual.chave}', this.files)">
+              </label>
+              ${temPendenteNoLote
+                ? `<button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:6px 12px; font-size:0.78rem; background:var(--forest);" onclick="marcarLoteCompraComoPago('${atual.chave}', 'Pago')">✅ Quitar Nota Inteira</button>`
+                : `<button type="button" class="btn-outline-corten" style="padding:6px 12px; font-size:0.78rem;" onclick="marcarLoteCompraComoPago('${atual.chave}', 'A Pagar')">⏳ Reabrir Pagamento</button>`}
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item / Descrição</th>
+                  <th>Etapa</th>
+                  <th>Qtd</th>
+                  <th>Unitário</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${atual.itens.map(c => {
+                  const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+                  return `
+                    <tr>
+                      <td>
+                        <strong>${c.item}</strong>
+                        ${c.marca ? `<div style="font-size:0.73rem; color:var(--muted);">${c.marca}</div>` : ''}
+                      </td>
+                      <td>${c.etapa}</td>
+                      <td>${c.qtdNum || c.qtd || 1}</td>
+                      <td>${c.unit > 0 ? fmtBRL(c.unit) : '—'}</td>
+                      <td><strong>${fmtBRL(c.valor)}</strong></td>
+                      <td>
+                        <button type="button" class="status-badge-btn ${isAPagar ? 'apagar' : 'pago'}" onclick="alternarStatusCompra(${c.id})">
+                          ${isAPagar ? '⏳ A Pagar' : '✅ Pago'}
+                        </button>
+                      </td>
+                      <td>
+                        <button class="action-btn edit-link" title="Editar item" onclick="editarCompra(${c.id})">✏️</button>
+                        <button class="action-btn del-link" title="Excluir item" onclick="removerCompra(${c.id})">✕</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      if (gridResumo) {
+        gridResumo.innerHTML = lotes.map((l, idx) => {
+          const pendente = l.aPagar > 0;
+          const resumoItens = l.itens.slice(0, 3).map(i => i.item).join(', ') + (l.itens.length > 3 ? ` (+${l.itens.length - 3})` : '');
+          return `
+            <div class="nota-resumo-card ${pendente ? 'pendente' : ''}" style="${idx === indiceLoteCompraAtual ? 'outline:2px solid var(--corten); background:#fffaf5;' : ''}" onclick="irParaLoteCompra(${idx})">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <strong style="font-size:0.86rem; color:var(--primary);">📅 ${formatDate(l.data)}${l.hora ? ` • ${l.hora}` : ''}</strong>
+                <span style="font-size:0.78rem; font-weight:800; color:${pendente ? 'var(--danger)' : 'var(--forest)'};">${fmtBRL(l.total)}</span>
+              </div>
+              <div style="font-size:0.8rem; font-weight:700; color:var(--corten); margin-bottom:4px;">🏪 ${l.forn} ${l.fotos.length ? '• 🧾 Foto' : ''}</div>
+              <small style="display:block; color:var(--muted); font-size:0.74rem; line-height:1.3;">${l.itens.length} item(ns): ${resumoItens}</small>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    const mapEtapa = {};
+    todas.forEach(c => { mapEtapa[c.etapa] = (mapEtapa[c.etapa] || 0) + (Number(c.valor) || 0); });
+    renderBars('chart-compras-etapa', mapEtapa, fmtBRL, 'var(--corten)', 'Nenhuma despesa.');
+  }
+
+  function alternarStatusCompra(id) {
+    const db = loadDB();
+    const c = db.compras.find(x => String(x.id) === String(id));
+    if (!c) return;
+    const isAPagar = String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false;
+    c.status = isAPagar ? 'Pago' : 'A Pagar';
+    c.pago = isAPagar;
+    if (saveDB(db)) renderAllObras();
+  }
+
+  function editarCompra(id) {
+    const c = loadDB().compras.find(x => String(x.id) === String(id));
+    if (!c) return;
+    document.getElementById('comp-edit-id').value = c.id;
+    document.getElementById('comp-data').value = c.data;
+    document.getElementById('comp-hora').value = c.hora || '';
+    document.getElementById('comp-forn').value = c.forn || '';
+    document.getElementById('comp-etapa').value = c.etapa || '';
+    document.getElementById('comp-status').value = (String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false) ? 'A Pagar' : 'Pago';
+    document.getElementById('comp-frete').value = c.frete || 0;
+    document.getElementById('comp-desconto').value = c.desconto || 0;
+
+    const cont = document.getElementById('comp-lote-linhas-container');
+    if (cont) {
+      cont.innerHTML = '';
+      adicionarLinhaItemCompraLote(c.tipoItem || 'PRODUTO', c.item || '', c.qtdNum || 1, c.unit || c.valor || 0, c.etapa || '');
+    }
+
+    document.getElementById('comp-form-title').innerText = '✏️ Editando Item: ' + c.item;
+    document.getElementById('btn-salvar-comp').innerText = 'Salvar Alterações do Item';
+    document.getElementById('btn-cancelar-edit-comp').classList.remove('hidden');
+    document.getElementById('tab-compras').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerCompra(id) {
+    if (!confirm('Remover este item da compra?')) return;
+    const db = loadDB();
+    db.compras = db.compras.filter(c => String(c.id) !== String(id));
+    if (saveDB(db)) renderAllObras();
+  }
+
+  /* ===== GALERIA AUTOMÁTICA & GPS ===== */
+  function abrirModalEditarFotoGaleria(id) {
+    const db = loadDB();
+    const g = (db.galeriaEtapas || []).find(x => String(x.id) === String(id));
+    if (!g) return;
+    const sel = document.getElementById('edit-gal-foto-etapa');
+    sel.innerHTML = (db.etapas || []).map(e => `<option value="${e.nome}">${e.nome}</option>`).join('') || '<option value="Geral">Geral</option>';
+    document.getElementById('edit-gal-foto-id').value = g.id;
+    document.getElementById('edit-gal-foto-preview').src = g.src;
+    document.getElementById('edit-gal-foto-etapa').value = g.etapa || '';
+    document.getElementById('edit-gal-foto-data').value = g.data || '';
+    document.getElementById('edit-gal-foto-legenda').value = g.legenda || '';
+    document.getElementById('modal-editar-foto-galeria').classList.remove('hidden');
+  }
+
+  function salvarEdicaoFotoGaleria() {
+    const id = document.getElementById('edit-gal-foto-id').value;
+    const novaEtapa = document.getElementById('edit-gal-foto-etapa').value;
+    const novaData = document.getElementById('edit-gal-foto-data').value;
+    const novaLegenda = document.getElementById('edit-gal-foto-legenda').value.trim();
+
+    const db = loadDB();
+    const g = (db.galeriaEtapas || []).find(x => String(x.id) === String(id));
+    if (!g) return;
+    g.etapa = novaEtapa;
+    g.data = novaData;
+    g.legenda = novaLegenda || novaEtapa;
+
+    if (saveDB(db)) {
+      document.getElementById('modal-editar-foto-galeria').classList.add('hidden');
+      renderAllObras();
+    }
+  }
+
+  function renderGaleria(db) {
+    const el = document.getElementById('grid-galeria-obra');
+    const filtroEt = document.getElementById('filtro-gal-etapa')?.value || 'ALL';
+    const q = (document.getElementById('busca-gal-obs')?.value || '').toLowerCase();
+    const list = (db.galeriaEtapas || [])
+      .filter(g => (filtroEt === 'ALL' || g.etapa === filtroEt) && (!q || `${g.legenda} ${g.data} ${g.etapa}`.toLowerCase().includes(q)))
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhuma foto encontrada.</div>'; return; }
+
+    const contagemVinculosRdo = new Map();
+    (db.rdo || []).forEach(r => {
+      (r.galeriaIds || []).forEach(gid => {
+        const k = String(gid);
+        contagemVinculosRdo.set(k, (contagemVinculosRdo.get(k) || 0) + 1);
+      });
+    });
+
+    const lightboxFlat = list.map(x => ({ src: x.src, titulo: `${x.etapa} • ${formatDate(x.data)}`, legenda: x.legenda }));
+
+    el.innerHTML = `<div class="obra-gallery-grid">${list.map((g, i) => {
+      const qtdRdos = contagemVinculosRdo.get(String(g.id)) || 0;
+      return `
+        <div class="obra-photo-card">
+          <img src="${g.src}" onclick="abrirLightboxLista(${JSON.stringify(lightboxFlat).replace(/"/g, '&quot;')}, ${i})">
+          <div class="obra-photo-meta">
+            <div>
+              <small style="color:var(--corten); font-weight:700;">📅 ${formatDate(g.data)} • ${g.etapa}</small>
+              <strong style="display:block; margin-top:2px;">${g.legenda}</strong>
+              ${qtdRdos > 0 ? `<span style="display:inline-block; margin-top:4px; font-size:0.7rem; background:#e6f2ea; color:var(--forest); padding:2px 8px; border-radius:999px; font-weight:700;">📋 Vinculada a ${qtdRdos} registro(s)</span>` : ''}
+            </div>
+            <div style="display:flex; gap:10px; margin-top:8px; padding-top:6px; border-top:1px solid var(--bg-soft);">
+              <button type="button" class="action-btn edit-link" onclick="abrirModalEditarFotoGaleria('${g.id}')">✏️ Editar</button>
+              <button type="button" class="action-btn del-link" onclick="removerFotoGaleria('${g.id}')">✕ Excluir</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}</div>`;
+  }
+
+  function removerFotoGaleria(id) {
+    if (!confirm('Excluir foto da Galeria e desvincular dos registros?')) return;
+    const db = loadDB();
+    db.galeriaEtapas = db.galeriaEtapas.filter(g => String(g.id) !== String(id));
+    (db.rdo || []).forEach(r => {
+      if (Array.isArray(r.galeriaIds)) r.galeriaIds = r.galeriaIds.filter(gid => String(gid) !== String(id));
+    });
+    if (saveDB(db)) renderAllObras();
+  }
+
+  function capturarGPSAtual() {
+    const accEl = document.getElementById('gps-accuracy-badge');
+    if (accEl) accEl.innerText = '📡 Buscando satélites...';
+    navigator.geolocation?.getCurrentPosition(
+      pos => {
+        document.getElementById('gps-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('gps-lon').value = pos.coords.longitude.toFixed(6);
+        if (accEl) accEl.innerText = `Precisão: ±${Math.round(pos.coords.accuracy)} m`;
+      },
+      err => {
+        if (accEl) accEl.innerText = '';
+        alert('Erro ao capturar GPS: ' + err.message);
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
+  }
+
+  function salvarPontoGPS() {
+    const nome = document.getElementById('gps-nome').value.trim();
+    const lat = parseFloat(document.getElementById('gps-lat').value);
+    const lon = parseFloat(document.getElementById('gps-lon').value);
+    if (!nome || isNaN(lat) || isNaN(lon)) return alert('Preencha nome, latitude e longitude.');
+    const db = loadDB();
+    db.gpsPoints.push({ id: Date.now(), nome, lat, lon });
+    if (saveDB(db)) {
+      ['gps-nome', 'gps-lat', 'gps-lon'].forEach(id => document.getElementById(id).value = '');
+      const accEl = document.getElementById('gps-accuracy-badge');
+      if (accEl) accEl.innerText = '';
+      renderGPS(db);
+    }
+  }
+
+  function renderGPS(db) {
+    document.getElementById('lista-gps').innerHTML = (db.gpsPoints || []).length ? db.gpsPoints.map(p => `
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--bg-soft);">
+        <div><strong>📍 ${p.nome}</strong><div style="font-size:0.75rem;color:var(--muted);">${p.lat}, ${p.lon}</div></div>
+        <div><a href="https://maps.google.com/?q=${p.lat},${p.lon}" target="_blank" style="color:var(--corten); font-weight:700; text-decoration:none; margin-right:8px;">🗺️ Maps</a><button class="action-btn del-link" onclick="removerGPS(${p.id})">✕</button></div>
+      </div>
+    `).join('') : '<div class="empty-state">Sem pontos GPS.</div>';
+  }
+
+  function removerGPS(id) {
+    const db = loadDB();
+    db.gpsPoints = db.gpsPoints.filter(p => p.id !== id);
+    if (saveDB(db)) renderGPS(db);
+  }
+
+  /* ===== PROJETO ARQUITETÔNICO, ORÇAMENTOS, SOBRAS & PENDÊNCIAS ===== */
+  function formatarLinkWhatsApp(numRaw) {
+    const digits = String(numRaw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    return digits.startsWith('55') ? `https://wa.me/${digits}` : `https://wa.me/55${digits}`;
+  }
+
+  function renderProjetoArquitetonico(db) {
+    const arq = db.projetoArquitetonico || {};
+    const pgtos = Array.isArray(arq.pagamentos) ? arq.pagamentos : [];
+    const totalAcordado = Number(arq.valorTotal) || 0;
+    const totalPago = pgtos.length ? pgtos.reduce((s, p) => s + (Number(p.valor) || 0), 0) : (Number(arq.valorPago) || 0);
+    const saldoRestante = Math.max(0, totalAcordado - totalPago);
+
+    document.getElementById('arq-nome').innerText = arq.nome || 'Sidney';
+    document.getElementById('arq-dados').innerText = arq.dados || 'Arquiteto responsável pelo projeto • Mirante Amay';
+    document.getElementById('arq-escopo').innerText = arq.escopo || 'Projeto arquitetônico da casa no platô.';
+    document.getElementById('arq-valor-total').innerText = fmtBRL(totalAcordado);
+    document.getElementById('arq-valor-pago').innerText = fmtBRL(totalPago);
+    document.getElementById('arq-valor-saldo').innerText = fmtBRL(saldoRestante);
+    document.getElementById('arq-status-pgto').innerText = arq.statusPgto || '';
+
+    const wppBtn = document.getElementById('btn-arq-whatsapp');
+    const wppUrl = formatarLinkWhatsApp(arq.whatsapp);
+    if (wppUrl) {
+      wppBtn.href = wppUrl;
+      wppBtn.innerText = `📲 WhatsApp (${arq.whatsapp})`;
+      wppBtn.classList.remove('hidden');
+    } else {
+      wppBtn.classList.add('hidden');
+    }
+
+    const chatBtn = document.getElementById('btn-arq-chat-ia');
+    if (arq.chatUrl && isAdmin()) {
+      chatBtn.href = arq.chatUrl;
+      chatBtn.classList.remove('hidden');
+    } else {
+      chatBtn.classList.add('hidden');
+    }
+
+    if (arq.imagem) document.getElementById('arq-projeto-img').src = arq.imagem;
+    document.getElementById('arq-auditoria-stamp').innerHTML = arq.atualizadoPor
+      ? `<span style="font-size:0.72rem; color:var(--muted);">🕒 Atualizado por <strong>${arq.atualizadoPor}</strong> em ${arq.atualizadoEm}</span>`
+      : '';
+
+    renderPagamentosArquitetura(db);
+    renderPDFsArquitetura(db);
+    renderGaleriaArquitetura(db);
+  }
+
+  function renderPagamentosArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const pgtos = (Array.isArray(arq.pagamentos) ? arq.pagamentos : []).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const el = document.getElementById('tabela-arq-pagamentos');
+    if (!pgtos.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum pagamento com comprovante lançado ainda.</div>';
+      return;
+    }
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Referência / Parcela</th><th>Valor Pago</th><th>Comprovante</th><th class="admin-only"></th></tr></thead>
+        <tbody>
+          ${pgtos.map(p => `
+            <tr>
+              <td>${formatDate(p.data)}</td>
+              <td><strong>${p.desc || 'Parcela'}</strong>${p.criadoPor ? `<div style="font-size:0.7rem;color:var(--muted)">👤 ${p.criadoPor}</div>` : ''}</td>
+              <td style="font-weight:700; color:var(--forest);">${fmtBRL(p.valor)}</td>
+              <td>
+                ${p.comprovante
+                  ? `<button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirFotoModal('${p.comprovante}', 'Comprovante • ${formatDate(p.data)}', '${(p.desc || '').replace(/'/g, '')} • ${fmtBRL(p.valor)}')">🧾 Ver Comprovante</button>`
+                  : '<span style="color:var(--muted); font-size:0.78rem;">Sem anexo</span>'}
+              </td>
+              <td class="admin-only"><button type="button" class="action-btn del-link" onclick="removerPgtoArquitetura('${p.id}')">✕</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function abrirModalNovoPgtoArq() {
+    document.getElementById('pgto-arq-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pgto-arq-valor').value = '';
+    document.getElementById('pgto-arq-desc').value = '';
+    document.getElementById('pgto-arq-file').value = '';
+    document.getElementById('modal-pgto-arq').classList.remove('hidden');
+  }
+
+  async function salvarPgtoArquitetura() {
+    const data = document.getElementById('pgto-arq-data').value;
+    const valor = parseFloat(document.getElementById('pgto-arq-valor').value) || 0;
+    const desc = document.getElementById('pgto-arq-desc').value.trim();
+    const file = document.getElementById('pgto-arq-file').files[0];
+    if (!data || valor <= 0) return alert('Informe a data e o valor pago.');
+
+    const comprovante = file ? await compressImageFile(file, 1920, 0.90) : '';
+    const db = loadDB();
+    db.projetoArquitetonico = db.projetoArquitetonico || {};
+    if (!Array.isArray(db.projetoArquitetonico.pagamentos)) db.projetoArquitetonico.pagamentos = [];
+    db.projetoArquitetonico.pagamentos.unshift({
+      id: 'pgarq_' + Date.now(), data, valor, desc: desc || 'Honorários Arquitetura', comprovante,
+      criadoPor: getCarimboUsuarioAtual(), criadoEm: getCarimboDataHora().texto
+    });
+    if (saveDB(db)) {
+      document.getElementById('modal-pgto-arq').classList.add('hidden');
+      renderProjetoArquitetonico(db);
+    }
+  }
+
+  function removerPgtoArquitetura(id) {
+    if (!confirm('Remover este registro de pagamento?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.pagamentos = (db.projetoArquitetonico.pagamentos || []).filter(p => p.id !== id);
+    if (saveDB(db)) renderProjetoArquitetonico(db);
+  }
+
+  function renderPDFsArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const pdfs = Array.isArray(arq.pdfs) ? arq.pdfs : [];
+    const el = document.getElementById('lista-arq-pdfs');
+    if (!pdfs.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum arquivo PDF ou prancha anexada ainda.</div>';
+      return;
+    }
+    el.innerHTML = `<div class="pdf-grid">${pdfs.map((p, idx) => {
+      const href = p.dataUrl || p.url || '#';
+      return `
+        <div class="pdf-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <span class="pdf-tag">${p.tipo || 'PDF'}</span>
+              <small style="color:var(--muted); font-size:0.73rem;">${p.data ? formatDate(p.data) : ''}</small>
+            </div>
+            <strong style="display:block; font-size:0.9rem; color:var(--primary);">📄 ${p.titulo}</strong>
+            ${p.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${p.criadoPor}</small>` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--bg-soft);">
+            <div style="display:flex; gap:10px;">
+              <a href="${href}" target="_blank" rel="noopener" style="color:var(--water); font-weight:700; font-size:0.8rem; text-decoration:none;">👁️ Abrir PDF</a>
+              ${p.dataUrl ? `<a href="${p.dataUrl}" download="${(p.titulo || 'projeto').replace(/\s+/g, '_')}.pdf" style="color:var(--corten); font-weight:700; font-size:0.8rem; text-decoration:none;">⬇ Baixar</a>` : ''}
+            </div>
+            <button type="button" class="action-btn del-link" onclick="removerPDFArquitetura(${idx})">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('')}</div>`;
+  }
+
+  function abrirModalNovoPDFArq() {
+    document.getElementById('pdf-arq-titulo').value = '';
+    document.getElementById('pdf-arq-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pdf-arq-file').value = '';
+    document.getElementById('pdf-arq-url').value = '';
+    document.getElementById('modal-novo-pdf-arq').classList.remove('hidden');
+  }
+
+  function salvarPDFArquitetura() {
+    const titulo = document.getElementById('pdf-arq-titulo').value.trim();
+    const data = document.getElementById('pdf-arq-data').value;
+    const tipo = document.getElementById('pdf-arq-tipo').value;
+    const url = document.getElementById('pdf-arq-url').value.trim();
+    const file = document.getElementById('pdf-arq-file').files[0];
+    if (!titulo) return alert('Informe o título do documento PDF.');
+    if (!file && !url) return alert('Selecione um arquivo PDF ou cole o link externo dele.');
+
+    const concluir = (dataUrl) => {
+      const db = loadDB();
+      db.projetoArquitetonico = db.projetoArquitetonico || {};
+      if (!Array.isArray(db.projetoArquitetonico.pdfs)) db.projetoArquitetonico.pdfs = [];
+      db.projetoArquitetonico.pdfs.unshift({
+        id: 'pdf_' + Date.now(), titulo, data, tipo, url, dataUrl: dataUrl || '',
+        criadoPor: getCarimboUsuarioAtual(), criadoEm: getCarimboDataHora().texto
+      });
+      if (saveDB(db)) {
+        document.getElementById('modal-novo-pdf-arq').classList.add('hidden');
+        renderPDFsArquitetura(db);
+      }
+    };
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        const finalUrl = typeof uploadDataUrlToR2 === 'function' ? await uploadDataUrlToR2(ev.target.result) : ev.target.result;
+        concluir(finalUrl);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      concluir('');
+    }
+  }
+
+  function removerPDFArquitetura(idx) {
+    if (!confirm('Remover este PDF do projeto?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.pdfs.splice(idx, 1);
+    if (saveDB(db)) renderPDFsArquitetura(db);
+  }
+
+  async function prepararPreviewLoteArq(ev) {
+    const files = Array.from(ev.target.files || []);
+    const box = document.getElementById('arq-gal-preview');
+    if (!files.length) { arqBatchItems = []; box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    arqBatchItems = [];
+    for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
+    box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">${arqBatchItems.map((it, i) => `<div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border);"><img src="${it.src}" style="width:100%;height:95px;object-fit:cover;border-radius:6px;"><input type="text" placeholder="Legenda da foto ${i + 1}..." style="margin-top:4px;padding:6px;font-size:0.78rem;" oninput="arqBatchItems[${i}].obs=this.value"></div>`).join('')}</div>`;
+  }
+
+  async function salvarImagensArquitetura() {
+    const categoria = document.getElementById('arq-gal-cat').value;
+    const data = document.getElementById('arq-gal-data').value || new Date().toISOString().slice(0, 10);
+    const legGeral = document.getElementById('arq-gal-legenda').value.trim();
+    if (!arqBatchItems.length) {
+      const files = Array.from(document.getElementById('arq-gal-files').files || []);
+      if (!files.length) return alert('Selecione ou cole (Ctrl+V) pelo menos uma imagem.');
+      for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
+    }
+    const db = loadDB();
+    db.projetoArquitetonico = db.projetoArquitetonico || {};
+    if (!Array.isArray(db.projetoArquitetonico.galeria)) db.projetoArquitetonico.galeria = [];
+    const autor = getCarimboUsuarioAtual();
+    const hora = getCarimboDataHora().texto;
+    [...arqBatchItems].reverse().forEach((it, idx) => {
+      db.projetoArquitetonico.galeria.unshift({
+        id: 'arqimg_' + Date.now() + '_' + idx, categoria, data,
+        legenda: it.obs.trim() || legGeral || categoria, src: it.src, criadoPor: autor, criadoEm: hora
+      });
+    });
+    if (saveDB(db)) {
+      arqBatchItems = [];
+      document.getElementById('arq-gal-legenda').value = '';
+      document.getElementById('arq-gal-files').value = '';
+      document.getElementById('arq-gal-preview').classList.add('hidden');
+      toggleFormBox('box-form-arq-fotos', false);
+      renderGaleriaArquitetura(db);
+    }
+  }
+
+  function renderGaleriaArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const filtroCat = document.getElementById('filtro-arq-gal-cat')?.value || 'TODAS';
+    const todas = (Array.isArray(arq.galeria) ? arq.galeria : [])
+      .filter(g => filtroCat === 'TODAS' || g.categoria === filtroCat)
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const el = document.getElementById('timeline-arq-galeria');
+    if (!todas.length) {
+      el.innerHTML = '<div class="empty-state">Nenhuma imagem publicada nesta categoria ainda.</div>';
+      return;
+    }
+
+    const grupos = new Map();
+    todas.forEach(item => {
+      const k = `${item.data || '0000-00-00'}__${item.categoria || 'Geral'}`;
+      if (!grupos.has(k)) grupos.set(k, { data: item.data, categoria: item.categoria, fotos: [] });
+      grupos.get(k).fotos.push(item);
+    });
+
+    const lightboxFlat = todas.map(x => ({
+      src: x.src, titulo: `${x.categoria} • ${formatDate(x.data)}`,
+      legenda: `${x.legenda || ''}${x.criadoPor ? ` (Por ${x.criadoPor})` : ''}`
+    }));
+
+    el.innerHTML = `<div class="rdo-timeline">${Array.from(grupos.values()).map(grp => `
+      <div class="rdo-card" style="cursor:default;">
+        <div class="rdo-head">
+          <div>
+            <strong style="color:var(--primary); font-size:0.95rem;">${grp.categoria}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(grp.data)} • 📷 ${grp.fotos.length} imagem(ns)</div>
+          </div>
+        </div>
+        <div class="obra-gallery-grid">
+          ${grp.fotos.map(f => {
+            const globalIdx = todas.findIndex(t => t.id === f.id);
+            return `
+              <div class="obra-photo-card">
+                <img src="${f.src}" onclick="abrirLightboxLista(${JSON.stringify(lightboxFlat).replace(/"/g, '&quot;')}, ${globalIdx})">
+                <div class="obra-photo-meta">
+                  <div>
+                    <strong style="display:block; color:var(--primary); font-size:0.83rem; white-space:pre-line;">${f.legenda || ''}</strong>
+                    ${f.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${f.criadoPor}</small>` : ''}
+                  </div>
+                  <button type="button" class="action-btn del-link" style="margin-top:6px; align-self:flex-start;" onclick="removerImagemArquitetura('${f.id}')">✕ Excluir</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function removerImagemArquitetura(imgId) {
+    if (!confirm('Excluir esta imagem do projeto?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.galeria = (db.projetoArquitetonico.galeria || []).filter(g => g.id !== imgId);
+    if (saveDB(db)) renderGaleriaArquitetura(db);
+  }
+
+  function abrirModalEditarArquiteto() {
+    const arq = loadDB().projetoArquitetonico || {};
+    document.getElementById('edit-arq-nome').value = arq.nome || 'Sidney';
+    document.getElementById('edit-arq-wpp').value = arq.whatsapp || '';
+    document.getElementById('edit-arq-chat-url').value = arq.chatUrl || '';
+    document.getElementById('edit-arq-dados').value = arq.dados || '';
+    document.getElementById('edit-arq-escopo').value = arq.escopo || '';
+    document.getElementById('edit-arq-valor').value = arq.valorTotal || '';
+    document.getElementById('edit-arq-status').value = arq.statusPgto || '';
+    document.getElementById('edit-arq-file').value = '';
+    document.getElementById('modal-editar-arquiteto').classList.remove('hidden');
+  }
+
+  async function salvarProjetoArquitetonico() {
+    const file = document.getElementById('edit-arq-file').files[0];
+    const novaImg = file ? await compressImageFile(file, 1920, 0.90) : '';
+    const db = loadDB();
+    const atual = db.projetoArquitetonico || {};
+    db.projetoArquitetonico = {
+      ...atual,
+      nome: document.getElementById('edit-arq-nome').value.trim() || 'Sidney',
+      whatsapp: document.getElementById('edit-arq-wpp').value.trim(),
+      chatUrl: document.getElementById('edit-arq-chat-url').value.trim(),
+      dados: document.getElementById('edit-arq-dados').value.trim(),
+      escopo: document.getElementById('edit-arq-escopo').value.trim(),
+      valorTotal: parseFloat(document.getElementById('edit-arq-valor').value) || 0,
+      statusPgto: document.getElementById('edit-arq-status').value.trim(),
+      imagem: novaImg || atual.imagem || 'icon-512.png',
+      atualizadoPor: getCarimboUsuarioAtual(),
+      atualizadoEm: getCarimboDataHora().texto
+    };
+    if (saveDB(db)) {
+      document.getElementById('modal-editar-arquiteto').classList.add('hidden');
+      renderProjetoArquitetonico(db);
+    }
+  }
+
+  function setModoVisaoOrcamento(modo, btn) {
+    modoVisaoOrcamento = modo;
+    document.querySelectorAll('.view-switch-pill button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderComparativoOrcamentos();
+  }
+
+  function getOrcamentosEstruturados(db) {
+    if (!Array.isArray(db.orcamentosPropostas)) db.orcamentosPropostas = [];
+    if (!db.orcamentosPropostas.length && Array.isArray(db.orcamentosItens) && db.orcamentosItens.length) {
+      const prodMap = Object.fromEntries((db.produtos || []).map(p => [String(p.id), p]));
+      const grupos = new Map();
+      db.orcamentosItens.forEach(c => {
+        const key = `${c.empresa || 'Fornecedor'}__${c.data || ''}`;
+        if (!grupos.has(key)) {
+          grupos.set(key, {
+            id: 'prop_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            empresa: c.empresa || 'Fornecedor', data: c.data || new Date().toISOString().slice(0, 10),
+            etapa: 'Casa Principal no Platô', status: 'Em Análise', descontoPct: 0, frete: 0, obs: c.obs || '', itens: []
+          });
+        }
+        const prod = prodMap[String(c.produtoId)];
+        grupos.get(key).itens.push({ nome: prod ? prod.nome : (c.produtoNome || 'Item'), un: prod ? (prod.un || 'Unidade') : 'Unidade', qtd: Number(c.qtd) || 1, unitBruto: Number(c.precoUnit) || 0 });
+        grupos.get(key).frete += Number(c.frete) || 0;
+      });
+      db.orcamentosPropostas = Array.from(grupos.values());
+    }
+    return db.orcamentosPropostas;
+  }
+
+  function abrirModalNovoOrcamento(editId = '') {
+    const db = loadDB();
+    const etSel = document.getElementById('orc-etapa');
+    if (etSel) {
+      const etapasOrd = ordenarAlfabetico(db.etapas || [], 'nome');
+      etSel.innerHTML = '<option value="">Geral / Sem etapa específica</option>' + etapasOrd.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
+    }
+    const fornSel = document.getElementById('orc-empresa');
+    const container = document.getElementById('orc-linhas-container');
+    container.innerHTML = '';
+
+    if (editId) {
+      const prop = getOrcamentosEstruturados(db).find(p => String(p.id) === String(editId));
+      if (!prop) return;
+      document.getElementById('modal-orc-titulo').innerText = `✏️ Editar Orçamento • ${prop.empresa}`;
+      document.getElementById('orc-edit-id').value = prop.id;
+      if (fornSel) fornSel.innerHTML = renderFornecedoresSelectOptions(db, prop.empresa || '', prop.empresa || '');
+      document.getElementById('orc-data').value = prop.data || new Date().toISOString().slice(0, 10);
+      document.getElementById('orc-etapa').value = prop.etapa || '';
+      document.getElementById('orc-status').value = prop.status || 'Em Análise';
+      document.getElementById('orc-desc-pct').value = prop.descontoPct || 0;
+      document.getElementById('orc-frete').value = prop.frete || 0;
+      document.getElementById('orc-obs').value = prop.obs || '';
+      (prop.itens || []).forEach(it => adicionarLinhaItemOrcamento(it.nome, it.un || 'Unidade', it.qtd || 1, it.unitBruto || ''));
+      if (!(prop.itens || []).length) adicionarLinhaItemOrcamento();
+    } else {
+      document.getElementById('modal-orc-titulo').innerText = '🏢 Novo Orçamento de Fornecedor';
+      document.getElementById('orc-edit-id').value = '';
+      if (fornSel) fornSel.innerHTML = renderFornecedoresSelectOptions(db, '');
+      document.getElementById('orc-data').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('orc-etapa').value = '';
+      document.getElementById('orc-status').value = 'Em Análise';
+      document.getElementById('orc-desc-pct').value = '0';
+      document.getElementById('orc-frete').value = '0';
+      document.getElementById('orc-obs').value = '';
+      adicionarLinhaItemOrcamento();
+      adicionarLinhaItemOrcamento();
+    }
+    recalcModalOrcamento();
+    document.getElementById('modal-novo-orcamento').classList.remove('hidden');
+  }
+
+  function adicionarLinhaItemOrcamento(nome = '', un = 'Unidade', qtd = 1, unitBruto = '') {
+    const row = document.createElement('div');
+    row.className = 'orc-item-row';
+    row.innerHTML = `
+      <input type="text" class="orc-inp-nome" value="${String(nome).replace(/"/g, '&quot;')}" placeholder="Descrição do produto (ex.: Porta P3 - Correr 2,00x2,10m)">
+      <input type="text" class="orc-inp-un" value="${String(un).replace(/"/g, '&quot;')}" placeholder="Unidade">
+      <input type="number" class="orc-inp-qtd" step="0.01" value="${qtd}" placeholder="Qtd" oninput="recalcModalOrcamento()">
+      <input type="number" class="orc-inp-unit" step="0.01" value="${unitBruto}" placeholder="Unitário (R$)" oninput="recalcModalOrcamento()">
+      <strong class="orc-row-sub" style="font-size:0.84rem; color:var(--primary); text-align:right;">R$ 0,00</strong>
+      <button type="button" class="action-btn del-link" title="Remover linha" onclick="this.parentElement.remove(); recalcModalOrcamento();">✕</button>
+    `;
+    document.getElementById('orc-linhas-container').appendChild(row);
+  }
+
+  function recalcModalOrcamento() {
+    const descPct = parseFloat(document.getElementById('orc-desc-pct')?.value) || 0;
+    const frete = parseFloat(document.getElementById('orc-frete')?.value) || 0;
+    let totalBruto = 0;
+    document.querySelectorAll('#orc-linhas-container .orc-item-row').forEach(row => {
+      const q = parseFloat(row.querySelector('.orc-inp-qtd').value) || 0;
+      const u = parseFloat(row.querySelector('.orc-inp-unit').value) || 0;
+      const sub = q * u;
+      row.querySelector('.orc-row-sub').innerText = fmtBRL(sub);
+      totalBruto += sub;
+    });
+    const valorDesconto = totalBruto * (descPct / 100);
+    const totalLiquido = Math.max(0, totalBruto - valorDesconto + frete);
+    document.getElementById('orc-resumo-bruto').innerText = fmtBRL(totalBruto);
+    document.getElementById('orc-resumo-desc').innerText = `- ${fmtBRL(valorDesconto)}`;
+    document.getElementById('orc-resumo-liquido').innerText = fmtBRL(totalLiquido);
+  }
+
+  function salvarOrcamentoMultiProdutos() {
+    const empresa = document.getElementById('orc-empresa').value.trim();
+    const data = document.getElementById('orc-data').value;
+    const etapa = document.getElementById('orc-etapa').value;
+    const status = document.getElementById('orc-status').value;
+    const descontoPct = parseFloat(document.getElementById('orc-desc-pct').value) || 0;
+    const frete = parseFloat(document.getElementById('orc-frete').value) || 0;
+    const obs = document.getElementById('orc-obs').value.trim();
+    if (!empresa) return alert('Selecione ou adicione o fornecedor clicando no botão +.');
+
+    const itens = [];
+    document.querySelectorAll('#orc-linhas-container .orc-item-row').forEach(row => {
+      const nome = row.querySelector('.orc-inp-nome').value.trim();
+      const un = row.querySelector('.orc-inp-un').value.trim() || 'Unidade';
+      const qtd = parseFloat(row.querySelector('.orc-inp-qtd').value) || 1;
+      const unitBruto = parseFloat(row.querySelector('.orc-inp-unit').value) || 0;
+      if (nome) itens.push({ nome, un, qtd, unitBruto });
+    });
+    if (!itens.length) return alert('Adicione pelo menos um produto no orçamento.');
+
+    const db = loadDB();
+    getOrcamentosEstruturados(db);
+    const editId = document.getElementById('orc-edit-id').value;
+    const payload = { id: editId || ('prop_' + Date.now()), empresa, data, etapa, status, descontoPct, frete, obs, itens };
+
+    if (editId) {
+      const idx = db.orcamentosPropostas.findIndex(p => String(p.id) === String(editId));
+      if (idx > -1) db.orcamentosPropostas[idx] = payload;
+    } else {
+      db.orcamentosPropostas.unshift(payload);
+    }
+
+    if (saveDB(db)) {
+      document.getElementById('modal-novo-orcamento').classList.add('hidden');
+      renderComparativoOrcamentos();
+    }
+  }
+
+  function excluirOrcamentoProposta(id) {
+    if (!confirm('Excluir este orçamento completo?')) return;
+    const db = loadDB();
+    db.orcamentosPropostas = getOrcamentosEstruturados(db).filter(p => String(p.id) !== String(id));
+    if (saveDB(db)) renderComparativoOrcamentos();
+  }
+
+  function renderComparativoOrcamentos() {
+    const db = loadDB();
+    const propostas = getOrcamentosEstruturados(db);
+    const qBusca = (document.getElementById('busca-orcamentos')?.value || '').trim().toLowerCase();
+    const container = document.getElementById('lista-comparativos-produtos');
+
+    const filtradas = propostas.filter(p => {
+      if (!qBusca) return true;
+      const textoItens = (p.itens || []).map(i => i.nome).join(' ');
+      return `${p.empresa} ${p.etapa || ''} ${p.obs || ''} ${textoItens}`.toLowerCase().includes(qBusca);
+    });
+
+    if (!filtradas.length) {
+      container.innerHTML = '<div class="empty-state">Nenhum orçamento incluído ainda.</div>';
+      document.getElementById('resumo-economia-orcamentos').innerText = '';
+      return;
+    }
+
+    if (modoVisaoOrcamento === 'fornecedor') {
+      container.innerHTML = filtradas.map(prop => {
+        const bruto = (prop.itens || []).reduce((s, it) => s + ((Number(it.qtd) || 1) * (Number(it.unitBruto) || 0)), 0);
+        const descVal = bruto * ((Number(prop.descontoPct) || 0) / 100);
+        const liquido = Math.max(0, bruto - descVal + (Number(prop.frete) || 0));
+
+        return `
+          <div style="padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--bg);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:1.02rem; color:var(--primary);">🏢 ${prop.empresa}</strong>
+                  <span style="font-size:0.72rem; background:#fff; border:1px solid var(--border); padding:2px 9px; border-radius:999px; color:var(--corten); font-weight:700;">${prop.status || 'Em Análise'}</span>
+                  <span style="font-size:0.75rem; color:var(--muted);">📅 ${formatDate(prop.data)} ${prop.etapa ? `• 🏗️ ${prop.etapa}` : ''}</span>
+                </div>
+                ${prop.obs ? `<div style="font-size:0.8rem; color:var(--text); margin-top:4px;">📋 ${prop.obs}</div>` : ''}
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <div style="text-align:right; margin-right:6px;">
+                  ${prop.descontoPct > 0 ? `<small style="display:block; font-size:0.72rem; color:var(--muted);">Bruto: ${fmtBRL(bruto)} (-${prop.descontoPct}% à vista)</small>` : ''}
+                  <strong style="font-size:1.05rem; color:var(--forest);">Total: ${fmtBRL(liquido)}</strong>
+                </div>
+                <button type="button" class="btn-outline-corten perm-create" style="padding:5px 10px; font-size:0.76rem;" onclick="abrirModalNovoOrcamento('${prop.id}')">✏️ Editar</button>
+                <button type="button" class="action-btn del-link" onclick="excluirOrcamentoProposta('${prop.id}')">✕</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="drawer-table">
+                <thead>
+                  <tr>
+                    <th>Produto / Especificação</th>
+                    <th>Qtd</th>
+                    <th>Unit. Bruto</th>
+                    ${prop.descontoPct > 0 ? `<th>Unit. Líq. (-${prop.descontoPct}%)</th>` : ''}
+                    <th>Subtotal Líq.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${(prop.itens || []).map(it => {
+                    const q = Number(it.qtd) || 1;
+                    const uBruto = Number(it.unitBruto) || 0;
+                    const uLiq = uBruto * (1 - ((Number(prop.descontoPct) || 0) / 100));
+                    return `
+                      <tr>
+                        <td><strong>${it.nome}</strong></td>
+                        <td>${q} ${it.un || 'un'}</td>
+                        <td>${uBruto > 0 ? fmtBRL(uBruto) : '<span style="color:var(--muted);">Aguardando</span>'}</td>
+                        ${prop.descontoPct > 0 ? `<td style="color:var(--forest); font-weight:700;">${uLiq > 0 ? fmtBRL(uLiq) : '—'}</td>` : ''}
+                        <td><strong>${uLiq > 0 ? fmtBRL(uLiq * q) : '—'}</strong></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('resumo-economia-orcamentos').innerText = `${filtradas.length} orçamento(s) ativo(s)`;
+    } else {
+      const mapaProds = new Map();
+      filtradas.forEach(prop => {
+        (prop.itens || []).forEach(it => {
+          const chave = it.nome.trim().toLowerCase();
+          if (!mapaProds.has(chave)) mapaProds.set(chave, { nome: it.nome, un: it.un || 'un', ofertas: [] });
+          const uBruto = Number(it.unitBruto) || 0;
+          const uLiq = uBruto * (1 - ((Number(prop.descontoPct) || 0) / 100));
+          const q = Number(it.qtd) || 1;
+          mapaProds.get(chave).ofertas.push({ propId: prop.id, empresa: prop.empresa, data: prop.data, qtd: q, unitLiq: uLiq, totalLiq: uLiq * q, obs: prop.obs || '' });
+        });
+      });
+
+      let economiaTotal = 0;
+      const listaProdsOrdenada = ordenarAlfabetico(Array.from(mapaProds.values()), 'nome');
+      container.innerHTML = listaProdsOrdenada.map(grp => {
+        const validas = grp.ofertas.filter(o => o.unitLiq > 0).sort((a, b) => a.unitLiq - b.unitLiq);
+        const pendentes = grp.ofertas.filter(o => o.unitLiq <= 0);
+        const ordenadas = [...validas, ...pendentes];
+        if (validas.length > 1) economiaTotal += (validas[validas.length - 1].totalLiq - validas[0].totalLiq);
+        return `
+          <div style="padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg);">
+            <strong style="font-size:0.95rem; color:var(--primary);">📦 ${grp.nome}</strong>
+            <div class="table-wrap" style="margin-top:8px;">
+              <table class="drawer-table">
+                <thead><tr><th>Empresa</th><th>Data</th><th>Qtd</th><th>Unit. Líquido</th><th>Total Líquido</th><th>Condição / Prazo</th></tr></thead>
+                <tbody>
+                  ${ordenadas.map((o, idx) => `
+                    <tr style="${idx === 0 && o.unitLiq > 0 ? 'background:rgba(45, 90, 60, 0.10); font-weight:700;' : ''}">
+                      <td>${idx === 0 && o.unitLiq > 0 ? '🏆 ' : ''}${o.empresa}</td>
+                      <td>${formatDate(o.data)}</td>
+                      <td>${o.qtd} ${grp.un}</td>
+                      <td>${o.unitLiq > 0 ? fmtBRL(o.unitLiq) : 'Aguardando'}</td>
+                      <td style="color:${idx === 0 && o.unitLiq > 0 ? 'var(--forest)' : 'inherit'};">${o.totalLiq > 0 ? fmtBRL(o.totalLiq) : '—'}</td>
+                      <td style="font-weight:400;">${o.obs || '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('resumo-economia-orcamentos').innerText = economiaTotal > 0 ? `Economia comparada: ${fmtBRL(economiaTotal)}` : '';
+    }
+  }
+
+  function gerarMensagemWhatsAppCotacao() {
+    const propostas = getOrcamentosEstruturados(loadDB());
+    const qBusca = (document.getElementById('busca-orcamentos')?.value || '').trim().toLowerCase();
+    const filtradas = propostas.filter(p => !qBusca || `${p.empresa} ${(p.itens || []).map(i => i.nome).join(' ')}`.toLowerCase().includes(qBusca));
+    const itensMap = new Map();
+    filtradas.forEach(p => (p.itens || []).forEach(it => { if (!itensMap.has(it.nome)) itensMap.set(it.nome, it); }));
+    const lista = Array.from(itensMap.values());
+    if (!lista.length) return alert('Inclua os itens em um orçamento primeiro para copiar a lista.');
+    const linhas = lista.map((it, i) => `${i + 1}. ${it.nome} — Qtd: ${it.qtd || 1} ${it.un || 'un'} — Unit: R$ ____`);
+    const msg = `Olá! Segue a lista separada por item para informar o valor unitário (entrega no Mirante Amay • Serra João do Vale - Jucurutu/RN):\n\n${linhas.join('\n')}`;
+    navigator.clipboard?.writeText(msg).then(() => alert('Lista dos itens orçados copiada para colar no WhatsApp!'));
+  }
+
+  function salvarSobraObra() {
+    const item = document.getElementById('sb-item').value.trim();
+    if (!item) return alert('Informe o material.');
+    const db = loadDB();
+    db.sobrasObra.unshift({ id: Date.now(), item, qtd: document.getElementById('sb-qtd').value.trim(), obs: document.getElementById('sb-obs').value.trim() });
+    if (saveDB(db)) { ['sb-item', 'sb-qtd', 'sb-obs'].forEach(id => document.getElementById(id).value = ''); renderSobras(db); }
+  }
+
+  function renderSobras(db) {
+    const list = db.sobrasObra || [];
+    document.getElementById('tabela-sobras').innerHTML = list.length ? `
+      <table><thead><tr><th>Material</th><th>Qtd</th><th>Destino</th><th></th></tr></thead><tbody>
+      ${list.map(s => `<tr><td><strong>${s.item}</strong></td><td>${s.qtd || '—'}</td><td>${s.obs || '—'}</td><td><button class="action-btn del-link" onclick="removerSobra(${s.id})">✕</button></td></tr>`).join('')}
+      </tbody></table>
+    ` : '<div class="empty-state">Nenhuma sobra registrada.</div>';
+  }
+
+  function removerSobra(id) {
+    const db = loadDB();
+    db.sobrasObra = (db.sobrasObra || []).filter(s => s.id !== id);
+    if (saveDB(db)) renderSobras(db);
+  }
+
+  async function salvarPendenciaObra() {
+    const desc = document.getElementById('pd-desc').value.trim();
+    if (!desc) return alert('Descreva a pendência.');
+    const file = document.getElementById('pd-foto').files[0];
+    const foto = file ? await compressImageFile(file, 1920, 0.90) : '';
+    const db = loadDB();
+    db.pendenciasObra.unshift({ id: Date.now(), desc, etapa: document.getElementById('pd-etapa').value, resp: document.getElementById('pd-resp').value.trim(), prazo: document.getElementById('pd-prazo').value, status: 'Aberta', foto });
+    if (saveDB(db)) { ['pd-desc', 'pd-resp', 'pd-prazo', 'pd-foto'].forEach(id => document.getElementById(id).value = ''); renderPendencias(db); }
+  }
+
+  function toggleStatusPendencia(id) {
+    const db = loadDB();
+    const p = db.pendenciasObra.find(x => x.id === id);
+    if (p) p.status = p.status === 'Resolvida' ? 'Aberta' : 'Resolvida';
+    if (saveDB(db)) renderPendencias(db);
+  }
+
+  function removerPendencia(id) {
+    const db = loadDB();
+    db.pendenciasObra = db.pendenciasObra.filter(x => x.id !== id);
+    if (saveDB(db)) renderPendencias(db);
+  }
+
+  function renderPendencias(db) {
+    const list = db.pendenciasObra || [];
+    document.getElementById('tabela-pendencias').innerHTML = list.length ? `
+      <table><thead><tr><th>Status</th><th>Pendência / Etapa</th><th>Responsável / Prazo</th><th></th></tr></thead><tbody>
+      ${list.map(p => `
+        <tr>
+          <td><span class="${p.status === 'Resolvida' ? 'pend-done' : 'pend-open'}">${p.status}</span></td>
+          <td><strong>${p.desc}</strong><div style="font-size:0.74rem;color:var(--muted)">${p.etapa}</div></td>
+          <td>${p.resp || '—'} ${p.prazo ? `• ${formatDate(p.prazo)}` : ''}</td>
+          <td><button class="action-btn" style="color:var(--forest);" onclick="toggleStatusPendencia(${p.id})">${p.status === 'Resolvida' ? 'Reabrir' : '✅ Resolver'}</button> <button class="action-btn del-link" onclick="removerPendencia(${p.id})">✕</button></td>
+        </tr>
+      `).join('')}
+      </tbody></table>
+    ` : '<div class="empty-state">Nenhuma pendência registrada.</div>';
+  }
+
+  /* ===== SELECTS E ATALHOS ===== */
+  function populateSelects(db) {
+    const opts = db.etapas.length ? db.etapas.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('') : '<option value="Geral">Geral</option>';
+    ['rdo-frente', 'comp-etapa', 'pd-etapa'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = opts;
+      if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+    });
+    const fGal = document.getElementById('filtro-gal-etapa');
+    if (fGal) fGal.innerHTML = '<option value="ALL">Todas as Frentes</option>' + opts;
+    const ratOpts = (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
+    ['nova-etapa-rateio', 'comp-rateio'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ratOpts; });
+
+    ['comp-forn', 'orc-empresa'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) {
+        const atual = sel.value;
+        sel.innerHTML = renderFornecedoresSelectOptions(db, atual);
+      }
+    });
+    toggleListaCatalogoCompra();
+  }
+
+  function toggleListaCatalogoCompra() {
+    const db = loadDB();
+    const dl = document.getElementById('lista-catalogo-compra');
+    if (!dl) return;
+    const prods = ordenarAlfabetico(db.produtos || [], 'nome').map(p => `<option value="${p.nome}">${fmtBRL(p.preco)}</option>`);
+    const servs = ordenarAlfabetico(db.servicosCatalogo || [], 'nome').map(s => `<option value="${s.nome}">${fmtBRL(s.valorRef)}</option>`);
+    dl.innerHTML = [...prods, ...servs].join('');
+  }
+
+  function syncRateioFromEtapa() {
+    const db = loadDB();
+    const et = (db.etapas || []).find(e => e.nome === document.getElementById('comp-etapa')?.value);
+    if (et && et.rateioId) document.getElementById('comp-rateio').value = et.rateioId;
+  }
+
+  function quickAddEtapaObra(selectId) {
+    abrirQuickAdd({
+      title: 'Etapas da Obra',
+      label: 'Nova etapa',
+      selectId,
+      getItems: (db) => ordenarAlfabetico(db.etapas || [], 'nome').map(e => ({ label: e.nome, value: e.nome })),
+      onSave: (db, nome) => {
+        if ((db.etapas || []).some(e => e.nome.toLowerCase() === nome.toLowerCase())) return nome;
+        db.etapas.push({ nome, orcamento: 0, pct: 0, rateioId: 'rat_mavi_100', checklist: [] });
+        return nome;
+      },
+      onEdit: (db, item, novoNome) => {
+        const et = (db.etapas || []).find(e => e.nome === item.value);
+        if (et) et.nome = novoNome;
+      },
+      onDelete: (db, item) => {
+        db.etapas = (db.etapas || []).filter(e => e.nome !== item.value);
+      },
+      onAfterRender: () => renderAllObras()
+    });
+  }
+
+  function quickAddFornecedorObra(selectId) {
+    abrirQuickAdd({
+      title: 'Fornecedores (Ordem Alfabética)',
+      label: 'Nome do fornecedor / empresa',
+      placeholder: 'Ex.: Marcos Vidro Mossoró',
+      selectId,
+      getItems: (db) => ordenarAlfabetico(db.fornecedores || [], 'nome').map(f => ({ id: f.id, label: f.nome, value: f.nome })),
+      onSave: (db, nome) => {
+        const existe = (db.fornecedores || []).find(f => f.nome.toLowerCase() === nome.toLowerCase());
+        if (existe) return existe.nome;
+        db.fornecedores.unshift({ id: Date.now(), nome, grupo: 'Construção Civil', esp: '', tel: '', conversas: [] });
+        return nome;
+      },
+      onEdit: (db, item, novoNome) => {
+        const f = (db.fornecedores || []).find(x => String(x.id) === String(item.id));
+        if (f) f.nome = novoNome;
+      },
+      onDelete: (db, item) => {
+        db.fornecedores = (db.fornecedores || []).filter(x => String(x.id) !== String(item.id));
+      },
+      onAfterRender: () => renderAllObras()
+    });
+  }
+
+  function atalhoCompraNaEtapa(etapaNome = null, dataIso = null) {
+    switchObraTab('compras');
+    if (etapaNome) document.getElementById('comp-etapa').value = etapaNome;
+    if (dataIso) document.getElementById('comp-data').value = dataIso;
+  }
+
+  function atalhoRdoNaEtapa(etapaNome, dataIso = '') {
+    switchObraTab('rdo');
+    if (etapaNome) document.getElementById('rdo-frente').value = etapaNome;
+    if (dataIso) document.getElementById('rdo-data').value = dataIso;
+    onChangeFrenteRdo();
+  }
+
+  function renderAllObras() {
+    const db = loadDB();
+    populateSelects(db);
+    renderObrasKPIs(db);
+    renderProjetoArquitetonico(db);
+    renderEtapas(db);
+    syncAvancoSliderRdo();
+    renderChipsEquipeEquipRdo();
+    renderChecklistMateriaisRdo();
+    renderFotosVinculadasNoFormRdo();
+    renderRDO();
+    renderCompras(db);
+    renderComparativoOrcamentos();
+    renderSobras(db);
+    renderPendencias(db);
+    renderGaleria(db);
+    renderGPS(db);
+  }
+
+  if (checkAuthSession(true, false)) {
+    const today = new Date().toISOString().slice(0, 10);
+    const nowTime = new Date().toTimeString().slice(0, 5);
+    ['rdo-data', 'comp-data', 'arq-gal-data'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+    const horaEl = document.getElementById('comp-hora');
+    if (horaEl) horaEl.value = nowTime;
+    if (document.getElementById('comp-lote-linhas-container') && !document.getElementById('comp-lote-linhas-container').children.length) {
+      adicionarLinhaItemCompraLote();
+    }
+    renderAllObras();
+
+    const hashTab = (window.location.hash || '').replace('#tab-', '').replace('#', '').trim();
+    if (hashTab) {
+      switchObraTab(hashTab);
+    }
+  }
+</script>
+</body>
+</html>
