@@ -12,6 +12,45 @@
   <style>
     input[type="range"] { padding: 0; accent-color: var(--corten); cursor: pointer; }
     body.viewer-mode input[type="range"] { pointer-events: none; opacity: 0.65; }
+
+    /* Blocos numerados para leitura visual rápida e sem sobrecarga */
+    .step-block {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .step-block-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--bg-soft);
+    }
+    .step-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 800; color: var(--primary);
+    }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 999px; background: var(--corten); color: #fff;
+      font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Chips selecionáveis (Equipe & Equipamentos) */
+    .chip-check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-check {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border: 1px solid var(--border); border-radius: 999px; background: var(--bg);
+      font-size: 0.8rem; font-weight: 600; color: var(--primary); cursor: pointer; user-select: none;
+      transition: all 0.12s;
+    }
+    .chip-check input { width: auto; margin: 0; accent-color: var(--corten); cursor: pointer; }
+    .chip-check.active { background: var(--corten-soft); border-color: var(--corten); color: var(--corten); font-weight: 700; }
+
+    /* Linhas dinâmicas de compras/serviços dentro do Registro Único */
+    .rdo-fin-row {
+      display: grid; grid-template-columns: 1.1fr 1.6fr 1.4fr 0.7fr 0.95fr 1fr auto;
+      gap: 8px; align-items: center; background: var(--bg); padding: 8px 10px;
+      border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    @media (max-width: 860px) {
+      .rdo-fin-row { grid-template-columns: 1fr 1fr; }
+    }
+
     .etapa-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
     .etapa-item:hover { border-color: var(--corten); box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
     .etapa-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -49,8 +88,8 @@
     .rdo-photo-thumb img { width: 100%; height: 86px; object-fit: cover; display: block; cursor: zoom-in; }
     .rdo-photo-thumb small { display: block; padding: 4px 6px; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rdo-mat-box {
-      max-height: 210px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; background: var(--bg); display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 8px;
+      max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; background: var(--bg); display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 8px;
     }
     .rdo-mat-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -58,7 +97,7 @@
     }
     .rdo-mat-item.checked { border-color: var(--corten); background: #fffaf5; }
     .rdo-mat-item input[type="checkbox"] { width: auto; accent-color: var(--corten); cursor: pointer; }
-    .rdo-mat-item input[type="number"] { width: 70px; padding: 5px 7px; font-size: 0.82rem; border-radius: 8px; }
+    .rdo-mat-item input[type="number"] { width: 68px; padding: 5px 7px; font-size: 0.82rem; border-radius: 8px; }
     .rdo-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
     .rdo-preview-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 6px; position: relative; }
     .rdo-preview-card img { width: 100%; height: 100px; object-fit: cover; border-radius: 7px; display: block; }
@@ -139,174 +178,169 @@
   <div class="page-top-bar">
     <div>
       <h2>🏗️ Engenharia &amp; Obras</h2>
-      <p>Fluxo unificado: lance o dia no RDO e gere automaticamente a Galeria, avanço das Etapas e baixas de estoque</p>
+      <p>Rotina única: registre o dia em 1 tela e atualize automaticamente Etapas, Compras, Galeria e GPS</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
-      <button type="button" class="btn-outline-corten" onclick="switchObraTab('compras')">🧱 Lançar Compra / Serviço</button>
-      <button type="button" class="btn-new-toggle" onclick="switchObraTab('rdo')">+ Novo Registro de Obra (RDO)</button>
+      <button type="button" class="btn-outline-corten" onclick="switchObraTab('etapas')">📊 Ver Etapas</button>
+      <button type="button" class="btn-new-toggle" onclick="switchObraTab('rdo')">+ Novo Registro Único</button>
     </div>
   </div>
 
   <div class="kpi-grid" id="obras-kpis"></div>
 
+  <!-- 5 ABAS ENXUTAS E LÓGICAS -->
   <div class="sub-tabs">
-    <button class="sub-tab-btn active" onclick="switchObraTab('rdo', this)">📋 Diário de Obra (Central)</button>
+    <button class="sub-tab-btn active" onclick="switchObraTab('rdo', this)">📋 Registro Único (Obra &amp; Dia)</button>
     <button class="sub-tab-btn" onclick="switchObraTab('etapas', this)">📊 Etapas &amp; FVS</button>
     <button class="sub-tab-btn" onclick="switchObraTab('compras', this)">🧱 Compras &amp; Serviços</button>
-    <button class="sub-tab-btn" onclick="switchObraTab('galeria', this)">📷 Galeria &amp; GPS (Automática)</button>
-    <button class="sub-tab-btn" onclick="switchObraTab('cotacoes', this)">📊 Orçamentos &amp; Sobras</button>
-    <button class="sub-tab-btn" onclick="switchObraTab('pendencias', this)">⚠️ Pendências</button>
-    <button class="sub-tab-btn" onclick="switchObraTab('arquitetura', this)">📐 Projeto Arquitetônico</button>
+    <button class="sub-tab-btn" onclick="switchObraTab('galeria', this)">📷 Galeria &amp; GPS</button>
+    <button class="sub-tab-btn" onclick="switchObraTab('planejamento', this)">📐 Projeto, Orçamentos &amp; Pendências</button>
   </div>
 
-  <!-- ABA PRINCIPAL: DIÁRIO DE OBRA (ENTRADA ÚNICA CONECTADA) -->
+  <!-- ===================================================================== -->
+  <!-- ABA 1 (PRINCIPAL): REGISTRO ÚNICO DE EXECUÇÃO (RDO + COMPRAS + FOTOS) -->
+  <!-- ===================================================================== -->
   <div id="tab-rdo" class="obra-tab-panel">
-    <div class="card perm-create" style="margin-bottom:20px;">
+    <div class="card perm-create" style="margin-bottom:20px; background:var(--bg);">
       <div class="card-header">
         <div>
-          <h2 id="rdo-form-title">📋 Registro Único de Execução (RDO + Galeria + Avanço)</h2>
-          <small style="color:var(--muted);">Ao salvar aqui, as fotos vão automaticamente para a Galeria, os materiais abatem do saldo e o avanço da Etapa é atualizado.</small>
+          <h2 id="rdo-form-title">📋 Registro Único de Execução</h2>
+          <small style="color:var(--muted);">Preencha em sequência: tudo aqui alimenta automaticamente Etapas, Compras, Galeria e GPS.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-outline-corten" onclick="toggleFormBox('box-rdo-compra-rapida')">+ Compra / Serviço Neste Dia</button>
-          <button type="button" class="btn-outline-corten" onclick="duplicarUltimoRDO()">📋 Duplicar Último</button>
+          <button type="button" class="btn-outline-corten" onclick="duplicarUltimoRDO()">📋 Repetir Último Dia</button>
         </div>
       </div>
 
-      <!-- LANÇAMENTO RÁPIDO DE COMPRA/SERVIÇO DIRETO NO DIA DA OBRA -->
-      <div id="box-rdo-compra-rapida" class="hidden" style="background:#fffaf5; border:1px solid var(--corten); border-radius:12px; padding:12px; margin-bottom:14px;">
-        <div class="card-header" style="margin-bottom:8px; padding-bottom:6px;">
-          <strong style="color:var(--primary); font-size:0.88rem;">🧱 Lançar Compra ou Serviço Executado Nesta Frente</strong>
-          <button type="button" class="action-btn del-link" onclick="toggleFormBox('box-rdo-compra-rapida', false)">Fechar ✕</button>
+      <!-- PASSO 1: ONDE, QUANDO E AVANÇO -->
+      <div class="step-block">
+        <div class="step-block-head">
+          <span class="step-badge"><span class="step-num">1</span> Onde, Quando &amp; Avanço da Etapa</span>
+          <span style="font-size:0.78rem; color:var(--corten); font-weight:700;">Progresso atual: <strong id="rdo-etapa-pct-label">0%</strong></span>
         </div>
         <div class="form-grid">
           <div>
-            <label>Tipo</label>
-            <select id="rdo-quick-comp-tipo">
-              <option value="PRODUTO">📦 Material / Produto</option>
-              <option value="SERVICO">🛠️ Serviço / Mão de Obra / Máquina</option>
-            </select>
-          </div>
-          <div>
-            <label>Fornecedor / Prestador</label>
+            <label>Etapa / Frente Trabalhada</label>
             <div class="select-add-wrap">
-              <select id="rdo-quick-comp-forn"></select>
-              <button type="button" class="btn-select-add" onclick="quickAddFornecedorObra('rdo-quick-comp-forn')">+</button>
+              <select id="rdo-frente" onchange="onChangeFrenteRdo()"></select>
+              <button type="button" class="btn-select-add" onclick="quickAddEtapaObra('rdo-frente')">+</button>
             </div>
           </div>
-          <div><label>Descrição do Item / Serviço</label><input type="text" id="rdo-quick-comp-item" placeholder="Ex.: Hora Máquina Retroescavadeira"></div>
-          <div><label>Qtd</label><input type="number" id="rdo-quick-comp-qtd" step="0.01" value="1"></div>
-        </div>
-        <div class="form-grid" style="margin-bottom:8px;">
-          <div><label>Valor Total (R$)</label><input type="number" id="rdo-quick-comp-valor" step="0.01" placeholder="0,00"></div>
+          <div><label>Data da Execução</label><input type="date" id="rdo-data"></div>
+          <div><label>Horas Trabalhadas</label><input type="number" id="rdo-horas" step="0.5" placeholder="Ex.: 8"></div>
           <div>
-            <label>Status</label>
-            <select id="rdo-quick-comp-status">
-              <option value="Pago">✅ Pago</option>
-              <option value="A Pagar">⏳ A Pagar</option>
+            <label>Clima</label>
+            <select id="rdo-clima">
+              <option value="☀️ Sol / Tempo Aberto">☀️ Sol / Tempo Aberto</option>
+              <option value="⛅ Parcialmente Nublado">⛅ Parcialmente Nublado</option>
+              <option value="🌦️ Chuva Leve (Sem Impacto)">🌦️ Chuva Leve (Sem Impacto)</option>
+              <option value="🌧️ Chuva Forte / Terreno Impraticável">🌧️ Chuva Forte / Terreno Impraticável</option>
             </select>
           </div>
-          <div style="grid-column: span 2; display:flex; align-items:flex-end;">
-            <button type="button" class="btn-primary" style="margin-top:0;" onclick="salvarCompraRapidaPeloRdo()">Salvar em Compras &amp; Adicionar ao RDO</button>
-          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+          <small style="color:var(--muted); white-space:nowrap;">Ajustar % da Etapa:</small>
+          <input type="range" id="rdo-etapa-pct-range" min="0" max="100" value="0" style="flex:1;"
+                 oninput="document.getElementById('rdo-etapa-pct-label').innerText = this.value + '%'">
         </div>
       </div>
 
-      <div class="form-grid">
+      <!-- PASSO 2: EQUIPE & EQUIPAMENTOS (MÚLTIPLA SELEÇÃO POR CAIXINHAS) -->
+      <div class="step-block">
+        <div class="step-block-head">
+          <span class="step-badge"><span class="step-num">2</span> Equipe Presente &amp; Equipamentos Utilizados</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="adicionarOpcaoChipRdo('equipe')">+ Profissional</button>
+            <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="adicionarOpcaoChipRdo('equip')">+ Equipamento</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">👷 Marque os profissionais presentes (pode marcar vários):</label>
+          <div id="rdo-equipe-chips" class="chip-check-grid"></div>
+        </div>
+
         <div>
-          <label>Etapa / Frente Trabalhada</label>
-          <div class="select-add-wrap">
-            <select id="rdo-frente" onchange="onChangeFrenteRdo()"></select>
-            <button type="button" class="btn-select-add" onclick="quickAddEtapaObra('rdo-frente')">+</button>
-          </div>
-        </div>
-        <div><label>Data da Execução</label><input type="date" id="rdo-data"></div>
-        <div><label>Horas Trabalhadas</label><input type="number" id="rdo-horas" step="0.5" placeholder="Ex.: 8"></div>
-        <div>
-          <label>Condição Climática</label>
-          <select id="rdo-clima">
-            <option value="☀️ Sol / Tempo Aberto">☀️ Sol / Tempo Aberto</option>
-            <option value="⛅ Parcialmente Nublado">⛅ Parcialmente Nublado</option>
-            <option value="🌦️ Chuva Leve (Sem Impacto)">🌦️ Chuva Leve (Sem Impacto)</option>
-            <option value="🌧️ Chuva Forte / Terreno Impraticável">🌧️ Chuva Forte / Terreno Impraticável</option>
-          </select>
+          <label style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">🚜 Marque os equipamentos / maquinários usados (pode marcar vários):</label>
+          <div id="rdo-equip-chips" class="chip-check-grid"></div>
         </div>
       </div>
 
-      <!-- ATUALIZAÇÃO DIRETA DO AVANÇO DA ETAPA -->
-      <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-        <div style="min-width:210px;">
-          <strong style="font-size:0.82rem; color:var(--primary);">📊 Avanço Físico da Etapa Selecionada:</strong>
-          <span class="badge-pill" id="rdo-etapa-pct-label" style="margin-left:6px;">0%</span>
-        </div>
-        <input type="range" id="rdo-etapa-pct-range" min="0" max="100" value="0" style="flex:1; min-width:180px;"
-               oninput="document.getElementById('rdo-etapa-pct-label').innerText = this.value + '%'">
-      </div>
-
-      <div class="form-grid">
-        <div><label>Equipe / Profissionais Presentes</label><input type="text" id="rdo-equipe" placeholder="Ex.: Odair, Ademir"></div>
-        <div><label>Equipamentos / Maquinário</label><input type="text" id="rdo-equip" placeholder="Ex.: Retroescavadeira"></div>
-      </div>
-
-      <!-- SELETOR DE MATERIAIS INTEGRADO COM COMPRAS & SERVIÇOS -->
-      <div style="margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-          <label style="margin:0;">Materiais Consumidos no Dia (Integrado a Compras &amp; Serviços)</label>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <label style="margin:0; font-size:0.75rem; color:var(--muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
-              <input type="checkbox" id="rdo-mat-todos" style="width:auto;" onchange="renderChecklistMateriaisRdo()"> Mostrar todas as etapas
-            </label>
-            <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="adicionarMaterialAvulsoRdo()">+ Item Avulso</button>
-          </div>
-        </div>
-        <div id="rdo-materiais-checklist" class="rdo-mat-box"></div>
-        <input type="hidden" id="rdo-mat-usado">
-      </div>
-
-      <div style="margin-bottom:12px;">
-        <label>Descrição das Atividades Executadas</label>
-        <textarea id="rdo-atividades" rows="3" placeholder="Descreva os serviços realizados no turno..."></textarea>
-      </div>
-
-      <div class="form-grid">
-        <div><label>Próximos Passos</label><input type="text" id="rdo-proximo"></div>
-        <div><label>Ocorrências / Imprevistos</label><input type="text" id="rdo-problemas"></div>
-      </div>
-
-      <!-- FOTOS DO RDO (ALIMENTA AUTOMATICAMENTE A GALERIA & GPS) -->
-      <div style="background:var(--bg); border:1px dashed var(--corten); border-radius:12px; padding:12px; margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div>
-            <label style="margin:0;">📷 Fotos do Registro (Alimenta Automaticamente a Galeria &amp; GPS)</label>
-            <small style="display:block; color:var(--muted); font-size:0.74rem;">Envie fotos novas com legenda individual ou vincule fotos já existentes na Galeria.</small>
-          </div>
+      <!-- PASSO 3: MATERIAIS CONSUMIDOS & VALORES DE MATERIAIS/SERVIÇOS DO DIA -->
+      <div class="step-block">
+        <div class="step-block-head">
+          <span class="step-badge"><span class="step-num">3</span> Materiais Consumidos &amp; Valores de Materiais / Serviços</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span id="rdo-fotos-count-badge" style="font-size:0.75rem; color:var(--forest); font-weight:700;">0 foto(s) vinculada(s)</span>
-            <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.78rem;" onclick="abrirModalSelecionarFotosGaleriaRdo()">🖼️ Vincular da Galeria</button>
+            <span id="rdo-custo-dia-badge" class="badge-money">Custo estimado do dia: R$ 0,00</span>
+            <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="adicionarLinhaFinanceiraRdo()">+ Lançar Compra / Serviço Pago</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <label style="margin:0; font-size:0.78rem; color:var(--muted);">📦 Marque os materiais do estoque consumidos hoje (o sistema abate o saldo e calcula o valor):</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="margin:0; font-size:0.74rem; color:var(--muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="rdo-mat-todos" style="width:auto;" onchange="renderChecklistMateriaisRdo()"> Todas as etapas
+            </label>
+            <button type="button" class="btn-outline-corten" style="padding:3px 9px; font-size:0.73rem;" onclick="adicionarMaterialAvulsoRdo()">+ Material Avulso</button>
+          </div>
+        </div>
+        <div id="rdo-materiais-checklist" class="rdo-mat-box" style="margin-bottom:10px;"></div>
+        <input type="hidden" id="rdo-mat-usado">
+
+        <!-- Lançamentos financeiros diretos do dia (vão automaticamente para Compras & Serviços) -->
+        <div id="rdo-fin-linhas-wrap" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+          <label style="font-size:0.78rem; color:var(--primary); margin-bottom:6px;">💳 Compras de Materiais ou Serviços/Diárias deste dia (salva direto em Compras &amp; Serviços):</label>
+          <div id="rdo-fin-linhas-container"></div>
+        </div>
+      </div>
+
+      <!-- PASSO 4: ATIVIDADES, PRÓXIMOS PASSOS E OCORRÊNCIAS -->
+      <div class="step-block">
+        <div class="step-block-head">
+          <span class="step-badge"><span class="step-num">4</span> O que foi feito, Próximos Passos &amp; Ocorrências</span>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Descrição das Atividades Executadas</label>
+          <textarea id="rdo-atividades" rows="3" placeholder="Descreva de forma objetiva o serviço executado no dia..."></textarea>
+        </div>
+        <div class="form-grid">
+          <div><label>Próximos Passos</label><input type="text" id="rdo-proximo" placeholder="Ex.: Iniciar alvenaria após cura do baldrame"></div>
+          <div><label>Ocorrências / Imprevistos</label><input type="text" id="rdo-problemas" placeholder="Ex.: Sem ocorrências"></div>
+        </div>
+      </div>
+
+      <!-- PASSO 5: FOTOS (GALERIA AUTOMÁTICA) & GPS -->
+      <div class="step-block" style="margin-bottom:14px;">
+        <div class="step-block-head">
+          <span class="step-badge"><span class="step-num">5</span> Fotos do Dia (Alimenta a Galeria) &amp; GPS</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="rdo-fotos-count-badge" style="font-size:0.75rem; color:var(--forest); font-weight:700;">0 foto(s)</span>
+            <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirModalSelecionarFotosGaleriaRdo()">🖼️ Vincular da Galeria</button>
           </div>
         </div>
 
         <div id="rdo-galeria-vinculadas-grid" class="rdo-preview-grid hidden" style="margin-bottom:10px;"></div>
 
-        <div style="padding-top:8px; border-top:1px solid var(--border);">
-          <label style="font-size:0.78rem; color:var(--muted);">Adicionar novas fotos (múltiplas ou cole com Ctrl + V):</label>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.78rem; color:var(--muted);">Adicionar novas fotos (múltiplas ou cole com Ctrl + V — cada uma já vai para a Galeria):</label>
           <input type="file" id="rdo-fotos-input" accept="image/*" multiple onchange="adicionarArquivosFotosRdo(this.files)">
           <div id="rdo-fotos-preview-grid" class="rdo-preview-grid hidden"></div>
         </div>
-      </div>
 
-      <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
-        <div class="form-grid" style="margin-bottom:8px;">
-          <div><label>Setor / Ponto GPS (opcional — cria marco automático no GPS)</label><input type="text" id="rdo-local-desc" placeholder="Ex.: Base da Cisterna"></div>
-          <div><label>Latitude</label><input type="number" id="rdo-lat" step="any"></div>
-          <div><label>Longitude</label><input type="number" id="rdo-lon" step="any"></div>
+        <div style="padding-top:10px; border-top:1px solid var(--bg-soft);">
+          <div class="form-grid" style="margin-bottom:8px;">
+            <div><label>Setor / Ponto GPS (opcional)</label><input type="text" id="rdo-local-desc" placeholder="Ex.: Platô Superior / Cisterna"></div>
+            <div><label>Latitude</label><input type="number" id="rdo-lat" step="any"></div>
+            <div><label>Longitude</label><input type="number" id="rdo-lon" step="any"></div>
+          </div>
+          <button type="button" class="btn-outline-corten" onclick="capturarGPSRDO()">📡 Capturar GPS Atual</button>
         </div>
-        <button type="button" class="btn-outline-corten" onclick="capturarGPSRDO()">📡 Capturar GPS Atual do RDO</button>
       </div>
 
       <input type="hidden" id="rdo-edit-id">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn-primary" id="btn-salvar-rdo" onclick="salvarRDO()" style="flex:1;">Salvar Registro &amp; Sincronizar Tudo</button>
+        <button class="btn-primary" id="btn-salvar-rdo" onclick="salvarRDO()" style="flex:1; margin-top:0;">✅ Salvar Registro Único &amp; Sincronizar Tudo</button>
         <button type="button" class="btn-outline-corten hidden" id="btn-cancelar-edicao-rdo" onclick="cancelarEdicaoRDO()">Cancelar Edição</button>
       </div>
     </div>
@@ -314,8 +348,8 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2>Histórico Cronológico (RDO &amp; Fotos da Obra)</h2>
-          <span style="font-size:0.76rem; color:var(--muted);">Clique em Editar para alterar textos, materiais, avanço ou fotos vinculadas</span>
+          <h2>Histórico Cronológico da Obra</h2>
+          <span style="font-size:0.76rem; color:var(--muted);">Todos os dias registrados com equipe, equipamentos, materiais, custos e fotos</span>
         </div>
         <input type="text" id="rdo-filtro" placeholder="Filtrar por etapa, equipe, material ou data..." style="max-width:280px;" oninput="renderRDO()">
       </div>
@@ -323,7 +357,9 @@
     </div>
   </div>
 
-  <!-- ABA 1: ETAPAS, RATEIO & CHECKLIST DE QUALIDADE (FVS) -->
+  <!-- ===================================================================== -->
+  <!-- ABA 2: ETAPAS, RATEIO & CHECKLIST DE QUALIDADE (FVS)                  -->
+  <!-- ===================================================================== -->
   <div id="tab-etapas" class="obra-tab-panel hidden">
     <div class="card perm-create" style="margin-bottom:20px;">
       <div class="card-header"><h2 id="etapa-form-title">Cadastrar Nova Etapa / Frente de Obra</h2></div>
@@ -346,19 +382,21 @@
     </div>
     <div class="card">
       <div class="card-header">
-        <h2>Frentes de Execução (Orçado vs. Realizado, Rateio &amp; Checklist FVS)</h2>
-        <span style="font-size:0.78rem; color:var(--corten); font-weight:700;">Clique em qualquer etapa para ver resumo consolidado</span>
+        <h2>Frentes de Execução (Consolidado Automático)</h2>
+        <span style="font-size:0.78rem; color:var(--corten); font-weight:700;">Clique em qualquer etapa para abrir compras, RDOs e fotos</span>
       </div>
       <div id="lista-etapas"></div>
     </div>
   </div>
 
-  <!-- ABA 2: COMPRAS & SERVIÇOS -->
+  <!-- ===================================================================== -->
+  <!-- ABA 3: COMPRAS & SERVIÇOS                                             -->
+  <!-- ===================================================================== -->
   <div id="tab-compras" class="obra-tab-panel hidden">
     <div class="card perm-create" style="margin-bottom:20px;">
       <div class="card-header">
-        <h2 id="comp-form-title">Lançar Compra de Material ou Serviço Executado</h2>
-        <span style="font-size:0.78rem; color:var(--corten); font-weight:600;">Alimenta o estoque do RDO e o catálogo automaticamente</span>
+        <h2 id="comp-form-title">Lançar Nota Fiscal, Compra de Material ou Serviço</h2>
+        <span style="font-size:0.78rem; color:var(--corten); font-weight:600;">Alimenta o estoque do Registro Único e o catálogo automaticamente</span>
       </div>
       <div class="form-grid">
         <div>
@@ -417,18 +455,20 @@
     </div>
   </div>
 
-  <!-- ABA 3: GALERIA & GPS (GERADA AUTOMATICAMENTE + EDIÇÃO DE LEGENDA/ETAPA) -->
+  <!-- ===================================================================== -->
+  <!-- ABA 4: GALERIA & GPS (GERADA AUTOMATICAMENTE + EDIÇÃO DE FOTOS)       -->
+  <!-- ===================================================================== -->
   <div id="tab-galeria" class="obra-tab-panel hidden">
     <div class="card" style="margin-bottom:20px;">
       <div class="card-header">
         <div>
-          <h2>📷 Acervo Fotográfico Automático da Construção</h2>
-          <small style="color:var(--muted);">Alimentado automaticamente pelos registros do Diário de Obra (RDO). Clique em <strong>Editar</strong> em qualquer foto para ajustar legenda, etapa ou data.</small>
+          <h2>📷 Acervo Fotográfico Automático da Obra</h2>
+          <small style="color:var(--muted);">Gerado a partir do Registro Único. Clique em <strong>Editar</strong> em qualquer foto para ajustar legenda, etapa ou data.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="filtro-gal-etapa" style="max-width:230px;" onchange="renderGaleria(loadDB())"><option value="ALL">Todas as Frentes</option></select>
           <input type="text" id="busca-gal-obs" placeholder="Buscar data ou observação..." style="max-width:200px;" oninput="renderGaleria(loadDB())">
-          <button type="button" class="btn-outline-corten perm-create" onclick="switchObraTab('rdo')">+ Subir Fotos via RDO</button>
+          <button type="button" class="btn-outline-corten perm-create" onclick="switchObraTab('rdo')">+ Adicionar Fotos no Registro Único</button>
         </div>
       </div>
       <div id="grid-galeria-obra"></div>
@@ -452,79 +492,16 @@
     </div>
   </div>
 
-  <!-- ABA 4: ORÇAMENTOS & SOBRAS -->
-  <div id="tab-cotacoes" class="obra-tab-panel hidden">
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-header">
-        <div>
-          <h2>📊 Orçamentos &amp; Cotações da Obra</h2>
-          <small style="color:var(--muted);">Propostas comerciais comparativas — suporte a múltiplos produtos por fornecedor</small>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
-          <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:9px 16px;" onclick="abrirModalNovoOrcamento()">+ Novo Orçamento (1 ou Vários Produtos)</button>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center; justify-content:space-between;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <div class="view-switch-pill">
-            <button type="button" id="btn-view-orc-forn" class="active" onclick="setModoVisaoOrcamento('fornecedor', this)">🏢 Por Fornecedor / Proposta</button>
-            <button type="button" id="btn-view-orc-prod" onclick="setModoVisaoOrcamento('produto', this)">📦 Comparar por Produto</button>
-          </div>
-          <input type="text" id="busca-orcamentos" placeholder="Filtrar fornecedor ou produto..." style="max-width:250px;" oninput="renderComparativoOrcamentos()">
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn-outline-corten" onclick="gerarMensagemWhatsAppCotacao()">📲 Copiar Itens p/ WhatsApp</button>
-          <span id="resumo-economia-orcamentos" style="font-size:0.82rem; font-weight:700; color:var(--forest);"></span>
-        </div>
-      </div>
-
-      <div id="lista-comparativos-produtos" style="display:flex; flex-direction:column; gap:14px;"></div>
-    </div>
-
-    <div class="row">
-      <div class="card perm-create">
-        <div class="card-header"><h2>♻️ Registrar Sobra no Canteiro</h2></div>
-        <div class="form-grid">
-          <div><label>Material Sobrando</label><input type="text" id="sb-item" placeholder="Ex.: Tijolo 8 furos"></div>
-          <div><label>Quantidade &amp; Unidade</label><input type="text" id="sb-qtd" placeholder="Ex.: 180 unidades"></div>
-          <div><label>Origem / Próximo Uso</label><input type="text" id="sb-obs" placeholder="Ex.: Sobrou da cisterna"></div>
-        </div>
-        <button class="btn-primary" style="background:var(--forest);" onclick="salvarSobraObra()">+ Registrar Sobra</button>
-      </div>
-      <div class="card">
-        <div class="card-header"><h2>Estoque de Sobras Disponíveis</h2></div>
-        <div class="table-wrap" id="tabela-sobras"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ABA 5: PENDÊNCIAS -->
-  <div id="tab-pendencias" class="obra-tab-panel hidden">
-    <div class="card perm-create" style="margin-bottom:20px;">
-      <div class="card-header"><h2>Registrar Nova Pendência</h2></div>
-      <div class="form-grid">
-        <div><label>Descrição</label><input type="text" id="pd-desc"></div>
-        <div><label>Etapa</label><div class="select-add-wrap"><select id="pd-etapa"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('pd-etapa')">+</button></div></div>
-        <div><label>Responsável</label><input type="text" id="pd-resp" placeholder="Ex.: Mavi / Sidney / Odair"></div>
-        <div><label>Prazo</label><input type="date" id="pd-prazo"></div>
-      </div>
-      <div style="margin-bottom:10px;"><label>Foto (opcional)</label><input type="file" id="pd-foto" accept="image/*"></div>
-      <button class="btn-primary" onclick="salvarPendenciaObra()">+ Registrar Pendência</button>
-    </div>
-    <div class="card">
-      <div class="card-header"><h2>Quadro de Pendências</h2></div>
-      <div class="table-wrap" id="tabela-pendencias"></div>
-    </div>
-  </div>
-
-  <!-- ABA 6: PROJETO ARQUITETÔNICO -->
-  <div id="tab-arquitetura" class="obra-tab-panel hidden">
+  <!-- ===================================================================== -->
+  <!-- ABA 5: PROJETO ARQUITETÔNICO, ORÇAMENTOS, SOBRAS & PENDÊNCIAS         -->
+  <!-- ===================================================================== -->
+  <div id="tab-planejamento" class="obra-tab-panel hidden">
+    <!-- PROJETO ARQUITETÔNICO -->
     <div class="card" style="margin-bottom:20px;">
       <div class="card-header">
         <div>
           <h2>📐 Projeto Arquitetônico • Casa no Platô</h2>
-          <small style="color:var(--muted);">Prancha principal, contato direto, histórico de pagamentos e escopo aprovado</small>
+          <small style="color:var(--muted);">Prancha principal, contato direto, pagamentos, PDFs e renders</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <a id="btn-arq-chat-ia" href="#" target="_blank" rel="noopener" class="btn-chat-ia admin-only hidden">💬 Abrir Chat do Arquiteto (IA)</a>
@@ -578,86 +555,131 @@
           <div id="arq-auditoria-stamp"></div>
         </div>
       </div>
-    </div>
 
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-header">
-        <div>
-          <h2>🧾 Pagamentos &amp; Comprovantes do Projeto</h2>
-          <small style="color:var(--muted);">Registro de parcelas pagas ao arquiteto com data e comprovante anexo (PIX / Recibo)</small>
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="card-header">
+          <h3 style="font-size:0.95rem;">🧾 Pagamentos &amp; Comprovantes do Projeto</h3>
+          <button type="button" class="btn-outline-corten admin-only" onclick="abrirModalNovoPgtoArq()">+ Lançar Pagamento</button>
         </div>
-        <button type="button" class="btn-outline-corten admin-only" onclick="abrirModalNovoPgtoArq()">+ Lançar Pagamento &amp; Comprovante</button>
-      </div>
-      <div class="table-wrap" id="tabela-arq-pagamentos"></div>
-    </div>
-
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-header">
-        <div>
-          <h2>📄 Documentos &amp; Pranchas em PDF</h2>
-          <small style="color:var(--muted);">Plantas baixas, cortes, fachadas, projetos complementares e memoriais em PDF</small>
-        </div>
-        <button type="button" class="btn-outline-corten perm-create" onclick="abrirModalNovoPDFArq()">+ Anexar PDF / Prancha</button>
-      </div>
-      <div id="lista-arq-pdfs"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2>🛸 Linha do Tempo Visual • Drone, Renders IA &amp; Pranchas</h2>
-          <small style="color:var(--muted);">Cronologia das imagens aéreas de drone, estudos gerados por IA e perspectivas</small>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <select id="filtro-arq-gal-cat" style="max-width:210px;" onchange="renderGaleriaArquitetura(loadDB())">
-            <option value="TODAS">Todas Categorias</option>
-            <option value="🛸 Drone / Aérea">🛸 Drone / Aérea</option>
-            <option value="🤖 Render IA / 3D">🤖 Render IA / 3D</option>
-            <option value="📐 Planta / Prancha">📐 Planta / Prancha</option>
-            <option value="🧱 Detalhe Executivo">🧱 Detalhe Executivo</option>
-          </select>
-          <button type="button" class="btn-new-toggle perm-create" style="padding:8px 14px; font-size:0.82rem;" onclick="toggleFormBox('box-form-arq-fotos')">+ Adicionar Imagens</button>
-        </div>
+        <div class="table-wrap" id="tabela-arq-pagamentos"></div>
       </div>
 
-      <div id="box-form-arq-fotos" class="hidden perm-create" style="background:var(--bg); border:1px solid var(--corten); border-radius:14px; padding:14px; margin-bottom:16px;">
-        <div class="card-header" style="margin-bottom:10px; padding-bottom:8px;">
-          <strong style="color:var(--primary);">📸 Publicar Imagens na Cronologia do Projeto</strong>
-          <button type="button" class="action-btn del-link" onclick="toggleFormBox('box-form-arq-fotos', false)">Fechar ✕</button>
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="card-header">
+          <h3 style="font-size:0.95rem;">📄 Documentos &amp; Pranchas em PDF</h3>
+          <button type="button" class="btn-outline-corten perm-create" onclick="abrirModalNovoPDFArq()">+ Anexar PDF / Prancha</button>
         </div>
-        <div class="form-grid">
-          <div>
-            <label>Categoria da Imagem</label>
-            <select id="arq-gal-cat">
+        <div id="lista-arq-pdfs"></div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="card-header">
+          <h3 style="font-size:0.95rem;">🛸 Drone, Renders IA &amp; Pranchas</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="filtro-arq-gal-cat" style="max-width:210px;" onchange="renderGaleriaArquitetura(loadDB())">
+              <option value="TODAS">Todas Categorias</option>
               <option value="🛸 Drone / Aérea">🛸 Drone / Aérea</option>
               <option value="🤖 Render IA / 3D">🤖 Render IA / 3D</option>
               <option value="📐 Planta / Prancha">📐 Planta / Prancha</option>
               <option value="🧱 Detalhe Executivo">🧱 Detalhe Executivo</option>
             </select>
-          </div>
-          <div>
-            <label>Data do Registro</label>
-            <input type="date" id="arq-gal-data">
-          </div>
-          <div>
-            <label>Título / Legenda Geral</label>
-            <input type="text" id="arq-gal-legenda" placeholder="Ex: Vista aérea do platô com implantação da casa">
+            <button type="button" class="btn-new-toggle perm-create" style="padding:7px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-arq-fotos')">+ Adicionar Imagens</button>
           </div>
         </div>
-        <div style="margin-bottom:10px;">
-          <label>Selecionar Imagens (múltiplas ou cole com Ctrl+V)</label>
-          <input type="file" id="arq-gal-files" accept="image/*" multiple onchange="prepararPreviewLoteArq(event)">
+
+        <div id="box-form-arq-fotos" class="hidden perm-create" style="background:var(--bg); border:1px solid var(--corten); border-radius:14px; padding:14px; margin-bottom:16px;">
+          <div class="card-header" style="margin-bottom:10px; padding-bottom:8px;">
+            <strong style="color:var(--primary);">📸 Publicar Imagens na Cronologia do Projeto</strong>
+            <button type="button" class="action-btn del-link" onclick="toggleFormBox('box-form-arq-fotos', false)">Fechar ✕</button>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label>Categoria da Imagem</label>
+              <select id="arq-gal-cat">
+                <option value="🛸 Drone / Aérea">🛸 Drone / Aérea</option>
+                <option value="🤖 Render IA / 3D">🤖 Render IA / 3D</option>
+                <option value="📐 Planta / Prancha">📐 Planta / Prancha</option>
+                <option value="🧱 Detalhe Executivo">🧱 Detalhe Executivo</option>
+              </select>
+            </div>
+            <div><label>Data do Registro</label><input type="date" id="arq-gal-data"></div>
+            <div><label>Título / Legenda Geral</label><input type="text" id="arq-gal-legenda" placeholder="Ex: Vista aérea do platô com implantação da casa"></div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Selecionar Imagens (múltiplas ou cole com Ctrl+V)</label>
+            <input type="file" id="arq-gal-files" accept="image/*" multiple onchange="prepararPreviewLoteArq(event)">
+          </div>
+          <div id="arq-gal-preview" class="hidden" style="margin-bottom:12px;"></div>
+          <button type="button" class="btn-primary" onclick="salvarImagensArquitetura()">+ Publicar na Linha do Tempo</button>
         </div>
-        <div id="arq-gal-preview" class="hidden" style="margin-bottom:12px;"></div>
-        <button type="button" class="btn-primary" onclick="salvarImagensArquitetura()">+ Publicar na Linha do Tempo</button>
+
+        <div id="timeline-arq-galeria"></div>
+      </div>
+    </div>
+
+    <!-- ORÇAMENTOS & COTAÇÕES -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div>
+          <h2>📊 Orçamentos &amp; Cotações Comparativas</h2>
+          <small style="color:var(--muted);">Propostas de fornecedores com comparação por proposta ou por produto</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:9px 16px;" onclick="abrirModalNovoOrcamento()">+ Novo Orçamento</button>
+        </div>
       </div>
 
-      <div id="timeline-arq-galeria"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="view-switch-pill">
+            <button type="button" id="btn-view-orc-forn" class="active" onclick="setModoVisaoOrcamento('fornecedor', this)">🏢 Por Fornecedor / Proposta</button>
+            <button type="button" id="btn-view-orc-prod" onclick="setModoVisaoOrcamento('produto', this)">📦 Comparar por Produto</button>
+          </div>
+          <input type="text" id="busca-orcamentos" placeholder="Filtrar fornecedor ou produto..." style="max-width:250px;" oninput="renderComparativoOrcamentos()">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-outline-corten" onclick="gerarMensagemWhatsAppCotacao()">📲 Copiar Itens p/ WhatsApp</button>
+          <span id="resumo-economia-orcamentos" style="font-size:0.82rem; font-weight:700; color:var(--forest);"></span>
+        </div>
+      </div>
+
+      <div id="lista-comparativos-produtos" style="display:flex; flex-direction:column; gap:14px;"></div>
+    </div>
+
+    <!-- PENDÊNCIAS & SOBRAS -->
+    <div class="row">
+      <div class="card">
+        <div class="card-header"><h2>⚠️ Quadro de Pendências</h2></div>
+        <div class="perm-create" style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--bg-soft);">
+          <div class="form-grid">
+            <div><label>Descrição</label><input type="text" id="pd-desc"></div>
+            <div><label>Etapa</label><div class="select-add-wrap"><select id="pd-etapa"></select><button type="button" class="btn-select-add" onclick="quickAddEtapaObra('pd-etapa')">+</button></div></div>
+            <div><label>Responsável</label><input type="text" id="pd-resp" placeholder="Ex.: Mavi / Sidney"></div>
+            <div><label>Prazo</label><input type="date" id="pd-prazo"></div>
+          </div>
+          <div style="margin-bottom:8px;"><label>Foto (opcional)</label><input type="file" id="pd-foto" accept="image/*"></div>
+          <button class="btn-primary" style="margin-top:0;" onclick="salvarPendenciaObra()">+ Registrar Pendência</button>
+        </div>
+        <div class="table-wrap" id="tabela-pendencias"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>♻️ Estoque de Sobras no Canteiro</h2></div>
+        <div class="perm-create" style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--bg-soft);">
+          <div class="form-grid">
+            <div><label>Material Sobrando</label><input type="text" id="sb-item" placeholder="Ex.: Tijolo 8 furos"></div>
+            <div><label>Quantidade &amp; Unidade</label><input type="text" id="sb-qtd" placeholder="Ex.: 180 unidades"></div>
+            <div><label>Origem / Próximo Uso</label><input type="text" id="sb-obs" placeholder="Ex.: Sobrou da cisterna"></div>
+          </div>
+          <button class="btn-primary" style="background:var(--forest); margin-top:0;" onclick="salvarSobraObra()">+ Registrar Sobra</button>
+        </div>
+        <div class="table-wrap" id="tabela-sobras"></div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- MODAL EDITAR FOTO DA GALERIA (LEGENDA, ETAPA E DATA) -->
+<!-- MODAL EDITAR FOTO DA GALERIA -->
 <div id="modal-editar-foto-galeria" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card" style="max-width:520px;">
     <div class="card-header">
@@ -669,14 +691,8 @@
       <img id="edit-gal-foto-preview" src="" style="max-height:180px; width:100%; object-fit:contain; display:block;">
     </div>
     <div class="form-grid">
-      <div>
-        <label>Etapa / Frente</label>
-        <select id="edit-gal-foto-etapa"></select>
-      </div>
-      <div>
-        <label>Data do Registro</label>
-        <input type="date" id="edit-gal-foto-data">
-      </div>
+      <div><label>Etapa / Frente</label><select id="edit-gal-foto-etapa"></select></div>
+      <div><label>Data do Registro</label><input type="date" id="edit-gal-foto-data"></div>
     </div>
     <div style="margin-bottom:12px;">
       <label>Legenda / Descrição Técnica</label>
@@ -691,8 +707,8 @@
   <div class="modal-card" style="max-width:920px; width:96vw; max-height:92vh; overflow-y:auto;">
     <div class="card-header">
       <div>
-        <h2>🖼️ Vincular Fotos da Galeria ao RDO</h2>
-        <small style="color:var(--muted);">Marque as imagens já registradas na Galeria &amp; GPS para vincular a este Diário de Obra</small>
+        <h2>🖼️ Vincular Fotos da Galeria ao Registro</h2>
+        <small style="color:var(--muted);">Marque as imagens já salvas na Galeria para vincular a este dia</small>
       </div>
       <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-rdo-galeria-picker').classList.add('hidden')">Fechar ✕</button>
     </div>
@@ -770,14 +786,8 @@
       <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-novo-pdf-arq').classList.add('hidden')">Fechar ✕</button>
     </div>
     <div class="form-grid">
-      <div>
-        <label>Título do Documento</label>
-        <input type="text" id="pdf-arq-titulo" placeholder="Ex: Prancha 01 - Planta Baixa e Cortes">
-      </div>
-      <div>
-        <label>Data / Revisão</label>
-        <input type="date" id="pdf-arq-data">
-      </div>
+      <div><label>Título do Documento</label><input type="text" id="pdf-arq-titulo" placeholder="Ex: Prancha 01 - Planta Baixa e Cortes"></div>
+      <div><label>Data / Revisão</label><input type="date" id="pdf-arq-data"></div>
     </div>
     <div style="margin-bottom:10px;">
       <label>Disciplina / Tipo</label>
@@ -789,14 +799,8 @@
         <option value="Memorial / ART">📋 Memorial / ART</option>
       </select>
     </div>
-    <div style="margin-bottom:10px;">
-      <label>Arquivo PDF</label>
-      <input type="file" id="pdf-arq-file" accept="application/pdf,.pdf">
-    </div>
-    <div style="margin-bottom:12px;">
-      <label>Ou Link Externo do PDF (Google Drive, Dropbox - opcional)</label>
-      <input type="url" id="pdf-arq-url" placeholder="https://drive.google.com/...">
-    </div>
+    <div style="margin-bottom:10px;"><label>Arquivo PDF</label><input type="file" id="pdf-arq-file" accept="application/pdf,.pdf"></div>
+    <div style="margin-bottom:12px;"><label>Ou Link Externo do PDF (Google Drive, Dropbox - opcional)</label><input type="url" id="pdf-arq-url" placeholder="https://drive.google.com/..."></div>
     <button type="button" class="btn-primary" onclick="salvarPDFArquitetura()">Salvar Documento PDF</button>
   </div>
 </div>
@@ -807,7 +811,7 @@
     <div class="card-header">
       <div>
         <h2 id="modal-orc-titulo">🏢 Novo Orçamento de Fornecedor</h2>
-        <small style="color:var(--muted);">Adicione 1 ou vários produtos dentro da mesma proposta comercial (ex.: P2, P3, P4, P5, J1, J2, J3)</small>
+        <small style="color:var(--muted);">Adicione 1 ou vários produtos dentro da mesma proposta comercial</small>
       </div>
       <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-novo-orcamento').classList.add('hidden')">Fechar ✕</button>
     </div>
@@ -821,14 +825,8 @@
           <button type="button" class="btn-select-add" title="Cadastrar novo fornecedor" onclick="quickAddFornecedorObra('orc-empresa')">+</button>
         </div>
       </div>
-      <div>
-        <label>Data do Orçamento</label>
-        <input type="date" id="orc-data">
-      </div>
-      <div>
-        <label>Etapa / Frente (Opcional)</label>
-        <select id="orc-etapa"></select>
-      </div>
+      <div><label>Data do Orçamento</label><input type="date" id="orc-data"></div>
+      <div><label>Etapa / Frente (Opcional)</label><select id="orc-etapa"></select></div>
       <div>
         <label>Status da Proposta</label>
         <select id="orc-status">
@@ -841,18 +839,9 @@
     </div>
 
     <div class="form-grid">
-      <div>
-        <label>Desconto à Vista (%)</label>
-        <input type="number" step="0.1" id="orc-desc-pct" value="0" oninput="recalcModalOrcamento()">
-      </div>
-      <div>
-        <label>Frete / Instalação Extra (R$)</label>
-        <input type="number" step="0.01" id="orc-frete" value="0" oninput="recalcModalOrcamento()">
-      </div>
-      <div style="grid-column: span 2;">
-        <label>Prazo de Entrega &amp; Condições de Pagamento</label>
-        <input type="text" id="orc-obs" placeholder="Ex: Instalado na Serra João do Vale • 20-25 dias úteis • 60% entrada + 40% na entrega">
-      </div>
+      <div><label>Desconto à Vista (%)</label><input type="number" step="0.1" id="orc-desc-pct" value="0" oninput="recalcModalOrcamento()"></div>
+      <div><label>Frete / Instalação Extra (R$)</label><input type="number" step="0.01" id="orc-frete" value="0" oninput="recalcModalOrcamento()"></div>
+      <div style="grid-column: span 2;"><label>Prazo de Entrega &amp; Condições de Pagamento</label><input type="text" id="orc-obs" placeholder="Ex: Instalado na Serra João do Vale • 20-25 dias úteis"></div>
     </div>
 
     <div style="margin: 10px 0 6px; display:flex; justify-content:space-between; align-items:center;">
@@ -883,18 +872,18 @@
     <div class="card-header">
       <div><h2 id="modal-etapa-titulo">Painel da Etapa</h2><span id="modal-etapa-subtitulo" style="font-size:0.8rem; color:var(--muted);"></span></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-compra">+ Lançar Item</button>
-        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-rdo" style="border-color:var(--water); color:var(--water);">+ Registrar Dia (RDO)</button>
+        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-rdo">+ Registrar Dia Nesta Etapa</button>
+        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-compra" style="border-color:var(--water); color:var(--water);">+ Lançar Nota/Compra</button>
         <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-etapa-detalhe').classList.add('hidden')">Fechar ✕</button>
       </div>
     </div>
     <div class="kpi-grid" id="modal-etapa-kpis"></div>
     <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px;">
-      <div class="drawer-title"><span id="modal-etapa-compras-title">🧱 Materiais &amp; Serviços</span></div>
+      <div class="drawer-title"><span>🧱 Materiais &amp; Serviços</span></div>
       <div class="table-wrap" id="modal-etapa-compras-tabela"></div>
     </div>
     <div class="drawer-section" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px;">
-      <div class="drawer-title"><span id="modal-etapa-fotos-title">📷 Fotos da Etapa</span></div>
+      <div class="drawer-title"><span>📷 Fotos da Etapa</span></div>
       <div id="modal-etapa-fotos-galeria"></div>
     </div>
   </div>
@@ -945,12 +934,14 @@
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
 
-  // Buffers unificados para o RDO
-  let rdoFotosBuffer = []; // novas fotos enviadas pelo RDO [{ src, legenda }]
-  let rdoGaleriaLinkedIds = new Set(); // IDs de db.galeriaEtapas vinculados ao RDO atual
-  let rdoLegacyFotosEdit = []; // fotos antigas gravadas antes do vínculo por ID
-  let rdoMateriaisAvulsos = []; // [{ nome, unidade }]
-  let rdoMateriaisPreSelecionados = new Map(); // chave -> qtd
+  // Buffers do Registro Único (RDO)
+  let rdoFotosBuffer = [];
+  let rdoGaleriaLinkedIds = new Set();
+  let rdoLegacyFotosEdit = [];
+  let rdoMateriaisAvulsos = [];
+  let rdoMateriaisPreSelecionados = new Map();
+  let rdoEquipeSelecionada = new Set();
+  let rdoEquipSelecionado = new Set();
 
   function ordenarAlfabetico(lista, key = null) {
     return [...(lista || [])].sort((a, b) => {
@@ -971,378 +962,162 @@
   }
 
   function switchObraTab(tabName, btn) {
+    //Compatibilidade com links antigos (#tab-cotacoes, #tab-pendencias, #tab-arquitetura)
+    const mapaAlias = { cotacoes: 'planejamento', pendencias: 'planejamento', arquitetura: 'planejamento' };
+    const realTab = mapaAlias[tabName] || tabName;
+
     document.querySelectorAll('.obra-tab-panel').forEach(p => p.classList.add('hidden'));
     document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-    const target = document.getElementById(`tab-${tabName}`);
+    const target = document.getElementById(`tab-${realTab}`);
     if (target) target.classList.remove('hidden');
     if (btn) {
       btn.classList.add('active');
     } else {
       const autoBtn = Array.from(document.querySelectorAll('.sub-tab-btn'))
-        .find(b => (b.getAttribute('onclick') || '').includes(`'${tabName}'`));
+        .find(b => (b.getAttribute('onclick') || '').includes(`'${realTab}'`));
       if (autoBtn) autoBtn.classList.add('active');
     }
-    if (tabName === 'rdo') {
+    if (realTab === 'rdo') {
       syncAvancoSliderRdo();
+      renderChipsEquipeEquipRdo();
       renderChecklistMateriaisRdo();
       renderFotosVinculadasNoFormRdo();
     }
-    try { history.replaceState(null, '', `#tab-${tabName}`); } catch {}
+    try { history.replaceState(null, '', `#tab-${realTab}`); } catch {}
   }
 
-  /* ===== PROJETO ARQUITETÔNICO ===== */
-  function formatarLinkWhatsApp(numRaw) {
-    const digits = String(numRaw || '').replace(/\D/g, '');
-    if (!digits) return '';
-    return digits.startsWith('55') ? `https://wa.me/${digits}` : `https://wa.me/55${digits}`;
-  }
-
-  function renderProjetoArquitetonico(db) {
-    const arq = db.projetoArquitetonico || {};
-    const pgtos = Array.isArray(arq.pagamentos) ? arq.pagamentos : [];
-    const totalAcordado = Number(arq.valorTotal) || 0;
-    const totalPago = pgtos.length
-      ? pgtos.reduce((s, p) => s + (Number(p.valor) || 0), 0)
-      : (Number(arq.valorPago) || 0);
-    const saldoRestante = Math.max(0, totalAcordado - totalPago);
-
-    document.getElementById('arq-nome').innerText = arq.nome || 'Sidney';
-    document.getElementById('arq-dados').innerText = arq.dados || 'Arquiteto responsável pelo projeto • Mirante Amay';
-    document.getElementById('arq-escopo').innerText = arq.escopo || 'Projeto arquitetônico da casa no platô.';
-    document.getElementById('arq-valor-total').innerText = fmtBRL(totalAcordado);
-    document.getElementById('arq-valor-pago').innerText = fmtBRL(totalPago);
-    document.getElementById('arq-valor-saldo').innerText = fmtBRL(saldoRestante);
-    document.getElementById('arq-status-pgto').innerText = arq.statusPgto || '';
-
-    const wppBtn = document.getElementById('btn-arq-whatsapp');
-    const wppUrl = formatarLinkWhatsApp(arq.whatsapp);
-    if (wppUrl) {
-      wppBtn.href = wppUrl;
-      wppBtn.innerText = `📲 WhatsApp (${arq.whatsapp})`;
-      wppBtn.classList.remove('hidden');
+  /* ===== CHIPS DE MÚLTIPLA ESCOLHA: EQUIPE & EQUIPAMENTOS ===== */
+  function obterOpcoesCatalogoRdo(db, tipo) {
+    const set = new Set();
+    if (tipo === 'equipe') {
+      ['Odaí', 'Odaci', 'Basto Cisternas', 'Erisson Retro', 'Sidney', 'Mavi'].forEach(n => set.add(n));
+      (db.equipeRdoCatalogo || []).forEach(n => { if (n) set.add(n.trim()); });
+      (db.rdo || []).forEach(r => {
+        String(r.equipe || '').split(/[,;/]+/).forEach(p => { if (p.trim()) set.add(p.trim()); });
+      });
+      rdoEquipeSelecionada.forEach(n => set.add(n));
     } else {
-      wppBtn.classList.add('hidden');
+      ['Retroescavadeira', 'Betoneira', 'Compactador', 'Nível a Laser', 'Serra Mármore', 'Furadeira / Martelete', 'Andaime'].forEach(n => set.add(n));
+      (db.equipRdoCatalogo || []).forEach(n => { if (n) set.add(n.trim()); });
+      (db.rdo || []).forEach(r => {
+        String(r.equipamentos || '').split(/[,;/]+/).forEach(p => { if (p.trim()) set.add(p.trim()); });
+      });
+      rdoEquipSelecionado.forEach(n => set.add(n));
     }
-
-    const chatBtn = document.getElementById('btn-arq-chat-ia');
-    if (arq.chatUrl && isAdmin()) {
-      chatBtn.href = arq.chatUrl;
-      chatBtn.classList.remove('hidden');
-    } else {
-      chatBtn.classList.add('hidden');
-    }
-
-    if (arq.imagem) document.getElementById('arq-projeto-img').src = arq.imagem;
-    document.getElementById('arq-auditoria-stamp').innerHTML = arq.atualizadoPor
-      ? `<span style="font-size:0.72rem; color:var(--muted);">🕒 Atualizado por <strong>${arq.atualizadoPor}</strong> em ${arq.atualizadoEm}</span>`
-      : '';
-
-    renderPagamentosArquitetura(db);
-    renderPDFsArquitetura(db);
-    renderGaleriaArquitetura(db);
+    return ordenarAlfabetico(Array.from(set));
   }
 
-  function renderPagamentosArquitetura(db) {
-    const arq = db.projetoArquitetonico || {};
-    const pgtos = (Array.isArray(arq.pagamentos) ? arq.pagamentos : [])
-      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-    const el = document.getElementById('tabela-arq-pagamentos');
-    if (!pgtos.length) {
-      el.innerHTML = '<div class="empty-state">Nenhum pagamento com comprovante lançado ainda.</div>';
-      return;
+  function renderChipsEquipeEquipRdo() {
+    const db = loadDB();
+    const eqContainer = document.getElementById('rdo-equipe-chips');
+    const maqContainer = document.getElementById('rdo-equip-chips');
+
+    if (eqContainer) {
+      const listaEq = obterOpcoesCatalogoRdo(db, 'equipe');
+      eqContainer.innerHTML = listaEq.map(nome => {
+        const ativo = rdoEquipeSelecionada.has(nome);
+        return `
+          <label class="chip-check ${ativo ? 'active' : ''}">
+            <input type="checkbox" ${ativo ? 'checked' : ''} onchange="toggleChipRdo('equipe', '${nome.replace(/'/g, "\\'")}', this)">
+            <span>${nome}</span>
+          </label>
+        `;
+      }).join('');
     }
-    el.innerHTML = `
-      <table>
-        <thead><tr><th>Data</th><th>Referência / Parcela</th><th>Valor Pago</th><th>Comprovante</th><th class="admin-only"></th></tr></thead>
-        <tbody>
-          ${pgtos.map(p => `
-            <tr>
-              <td>${formatDate(p.data)}</td>
-              <td><strong>${p.desc || 'Parcela'}</strong>${p.criadoPor ? `<div style="font-size:0.7rem;color:var(--muted)">👤 ${p.criadoPor}</div>` : ''}</td>
-              <td style="font-weight:700; color:var(--forest);">${fmtBRL(p.valor)}</td>
-              <td>
-                ${p.comprovante
-                  ? `<button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirFotoModal('${p.comprovante}', 'Comprovante • ${formatDate(p.data)}', '${(p.desc || '').replace(/'/g, '')} • ${fmtBRL(p.valor)}')">🧾 Ver Comprovante</button>`
-                  : '<span style="color:var(--muted); font-size:0.78rem;">Sem anexo</span>'}
-              </td>
-              <td class="admin-only"><button type="button" class="action-btn del-link" onclick="removerPgtoArquitetura('${p.id}')">✕</button></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
+
+    if (maqContainer) {
+      const listaMaq = obterOpcoesCatalogoRdo(db, 'equip');
+      maqContainer.innerHTML = listaMaq.map(nome => {
+        const ativo = rdoEquipSelecionado.has(nome);
+        return `
+          <label class="chip-check ${ativo ? 'active' : ''}">
+            <input type="checkbox" ${ativo ? 'checked' : ''} onchange="toggleChipRdo('equip', '${nome.replace(/'/g, "\\'")}', this)">
+            <span>${nome}</span>
+          </label>
+        `;
+      }).join('');
+    }
+  }
+
+  function toggleChipRdo(tipo, nome, chk) {
+    const targetSet = tipo === 'equipe' ? rdoEquipeSelecionada : rdoEquipSelecionado;
+    if (chk.checked) targetSet.add(nome);
+    else targetSet.delete(nome);
+    chk.parentElement?.classList.toggle('active', chk.checked);
+  }
+
+  function adicionarOpcaoChipRdo(tipo) {
+    const label = tipo === 'equipe' ? 'Nome do profissional / equipe:' : 'Nome do equipamento / máquina:';
+    const val = prompt(label);
+    if (!val || !val.trim()) return;
+    const nome = val.trim();
+    const db = loadDB();
+    if (tipo === 'equipe') {
+      db.equipeRdoCatalogo = Array.from(new Set([...(db.equipeRdoCatalogo || []), nome]));
+      rdoEquipeSelecionada.add(nome);
+    } else {
+      db.equipRdoCatalogo = Array.from(new Set([...(db.equipRdoCatalogo || []), nome]));
+      rdoEquipSelecionado.add(nome);
+    }
+    saveDB(db);
+    renderChipsEquipeEquipRdo();
+  }
+
+  /* ===== LANÇAMENTOS FINANCEIROS DIRETOS NO REGISTRO ÚNICO ===== */
+  function adicionarLinhaFinanceiraRdo(tipo = 'PRODUTO', forn = '', item = '', qtd = 1, valor = '', status = 'Pago') {
+    const wrap = document.getElementById('rdo-fin-linhas-wrap');
+    const container = document.getElementById('rdo-fin-linhas-container');
+    if (!wrap || !container) return;
+    wrap.classList.remove('hidden');
+
+    const db = loadDB();
+    const fornOpts = renderFornecedoresSelectOptions(db, forn);
+
+    const row = document.createElement('div');
+    row.className = 'rdo-fin-row';
+    row.innerHTML = `
+      <select class="rdo-fin-tipo">
+        <option value="PRODUTO" ${tipo === 'PRODUTO' ? 'selected' : ''}>📦 Material</option>
+        <option value="SERVICO" ${tipo === 'SERVICO' ? 'selected' : ''}>🛠️ Serviço / Diária</option>
+      </select>
+      <input type="text" class="rdo-fin-item" value="${String(item).replace(/"/g, '&quot;')}" placeholder="Descrição (ex.: Diária pedreiro, 5h máquina)">
+      <select class="rdo-fin-forn">${fornOpts}</select>
+      <input type="number" step="0.01" class="rdo-fin-qtd" value="${qtd}" placeholder="Qtd" oninput="atualizarCustoEstimadoDiaRdo()">
+      <input type="number" step="0.01" class="rdo-fin-valor" value="${valor}" placeholder="Total (R$)" oninput="atualizarCustoEstimadoDiaRdo()">
+      <select class="rdo-fin-status">
+        <option value="Pago" ${status === 'Pago' ? 'selected' : ''}>✅ Pago</option>
+        <option value="A Pagar" ${status === 'A Pagar' ? 'selected' : ''}>⏳ A Pagar</option>
+      </select>
+      <button type="button" class="action-btn del-link" title="Remover" onclick="this.parentElement.remove(); verificarLinhasFinRdo(); atualizarCustoEstimadoDiaRdo();">✕</button>
     `;
+    container.appendChild(row);
+    atualizarCustoEstimadoDiaRdo();
   }
 
-  function abrirModalNovoPgtoArq() {
-    document.getElementById('pgto-arq-data').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('pgto-arq-valor').value = '';
-    document.getElementById('pgto-arq-desc').value = '';
-    document.getElementById('pgto-arq-file').value = '';
-    document.getElementById('modal-pgto-arq').classList.remove('hidden');
+  function verificarLinhasFinRdo() {
+    const wrap = document.getElementById('rdo-fin-linhas-wrap');
+    const container = document.getElementById('rdo-fin-linhas-container');
+    if (wrap && container && !container.children.length) wrap.classList.add('hidden');
   }
 
-  async function salvarPgtoArquitetura() {
-    const data = document.getElementById('pgto-arq-data').value;
-    const valor = parseFloat(document.getElementById('pgto-arq-valor').value) || 0;
-    const desc = document.getElementById('pgto-arq-desc').value.trim();
-    const file = document.getElementById('pgto-arq-file').files[0];
-    if (!data || valor <= 0) return alert('Informe a data e o valor pago.');
-
-    const comprovante = file ? await compressImageFile(file, 1920, 0.90) : '';
-    const db = loadDB();
-    db.projetoArquitetonico = db.projetoArquitetonico || {};
-    if (!Array.isArray(db.projetoArquitetonico.pagamentos)) db.projetoArquitetonico.pagamentos = [];
-    db.projetoArquitetonico.pagamentos.unshift({
-      id: 'pgarq_' + Date.now(),
-      data, valor,
-      desc: desc || 'Honorários Arquitetura',
-      comprovante,
-      criadoPor: getCarimboUsuarioAtual(),
-      criadoEm: getCarimboDataHora().texto
+  function atualizarCustoEstimadoDiaRdo() {
+    let total = 0;
+    // Soma custo unitário dos materiais marcados do estoque
+    document.querySelectorAll('.rdo-mat-check:checked').forEach(chk => {
+      const idx = chk.dataset.idx;
+      const qtd = parseFloat(document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`)?.value || 0);
+      const unit = parseFloat(chk.dataset.unit || 0);
+      if (qtd > 0 && unit > 0) total += qtd * unit;
     });
-    if (saveDB(db)) {
-      document.getElementById('modal-pgto-arq').classList.add('hidden');
-      renderProjetoArquitetonico(db);
-    }
-  }
-
-  function removerPgtoArquitetura(id) {
-    if (!confirm('Remover este registro de pagamento?')) return;
-    const db = loadDB();
-    db.projetoArquitetonico.pagamentos = (db.projetoArquitetonico.pagamentos || []).filter(p => p.id !== id);
-    if (saveDB(db)) renderProjetoArquitetonico(db);
-  }
-
-  function renderPDFsArquitetura(db) {
-    const arq = db.projetoArquitetonico || {};
-    const pdfs = Array.isArray(arq.pdfs) ? arq.pdfs : [];
-    const el = document.getElementById('lista-arq-pdfs');
-    if (!pdfs.length) {
-      el.innerHTML = '<div class="empty-state">Nenhum arquivo PDF ou prancha anexada ainda. Clique em <strong>+ Anexar PDF / Prancha</strong>.</div>';
-      return;
-    }
-    el.innerHTML = `<div class="pdf-grid">${pdfs.map((p, idx) => {
-      const href = p.dataUrl || p.url || '#';
-      return `
-        <div class="pdf-card">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-              <span class="pdf-tag">${p.tipo || 'PDF'}</span>
-              <small style="color:var(--muted); font-size:0.73rem;">${p.data ? formatDate(p.data) : ''}</small>
-            </div>
-            <strong style="display:block; font-size:0.9rem; color:var(--primary);">📄 ${p.titulo}</strong>
-            ${p.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${p.criadoPor}</small>` : ''}
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--bg-soft);">
-            <div style="display:flex; gap:10px;">
-              <a href="${href}" target="_blank" rel="noopener" style="color:var(--water); font-weight:700; font-size:0.8rem; text-decoration:none;">👁️ Abrir PDF</a>
-              ${p.dataUrl ? `<a href="${p.dataUrl}" download="${(p.titulo || 'projeto').replace(/\s+/g, '_')}.pdf" style="color:var(--corten); font-weight:700; font-size:0.8rem; text-decoration:none;">⬇ Baixar</a>` : ''}
-            </div>
-            <button type="button" class="action-btn del-link" onclick="removerPDFArquitetura(${idx})">✕</button>
-          </div>
-        </div>
-      `;
-    }).join('')}</div>`;
-  }
-
-  function abrirModalNovoPDFArq() {
-    document.getElementById('pdf-arq-titulo').value = '';
-    document.getElementById('pdf-arq-data').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('pdf-arq-file').value = '';
-    document.getElementById('pdf-arq-url').value = '';
-    document.getElementById('modal-novo-pdf-arq').classList.remove('hidden');
-  }
-
-  function salvarPDFArquitetura() {
-    const titulo = document.getElementById('pdf-arq-titulo').value.trim();
-    const data = document.getElementById('pdf-arq-data').value;
-    const tipo = document.getElementById('pdf-arq-tipo').value;
-    const url = document.getElementById('pdf-arq-url').value.trim();
-    const file = document.getElementById('pdf-arq-file').files[0];
-    if (!titulo) return alert('Informe o título do documento PDF.');
-    if (!file && !url) return alert('Selecione um arquivo PDF ou cole o link externo dele.');
-
-    const concluir = (dataUrl) => {
-      const db = loadDB();
-      db.projetoArquitetonico = db.projetoArquitetonico || {};
-      if (!Array.isArray(db.projetoArquitetonico.pdfs)) db.projetoArquitetonico.pdfs = [];
-      db.projetoArquitetonico.pdfs.unshift({
-        id: 'pdf_' + Date.now(),
-        titulo, data, tipo, url,
-        dataUrl: dataUrl || '',
-        criadoPor: getCarimboUsuarioAtual(),
-        criadoEm: getCarimboDataHora().texto
-      });
-      if (saveDB(db)) {
-        document.getElementById('modal-novo-pdf-arq').classList.add('hidden');
-        renderPDFsArquitetura(db);
-      }
-    };
-
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = async ev => {
-        const finalUrl = typeof uploadDataUrlToR2 === 'function'
-          ? await uploadDataUrlToR2(ev.target.result)
-          : ev.target.result;
-        concluir(finalUrl);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      concluir('');
-    }
-  }
-
-  function removerPDFArquitetura(idx) {
-    if (!confirm('Remover este PDF do projeto?')) return;
-    const db = loadDB();
-    db.projetoArquitetonico.pdfs.splice(idx, 1);
-    if (saveDB(db)) renderPDFsArquitetura(db);
-  }
-
-  async function prepararPreviewLoteArq(ev) {
-    const files = Array.from(ev.target.files || []);
-    const box = document.getElementById('arq-gal-preview');
-    if (!files.length) { arqBatchItems = []; box.classList.add('hidden'); return; }
-    box.classList.remove('hidden');
-    arqBatchItems = [];
-    for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
-    box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">${arqBatchItems.map((it, i) => `<div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border);"><img src="${it.src}" style="width:100%;height:95px;object-fit:cover;border-radius:6px;"><input type="text" placeholder="Legenda da foto ${i + 1}..." style="margin-top:4px;padding:6px;font-size:0.78rem;" oninput="arqBatchItems[${i}].obs=this.value"></div>`).join('')}</div>`;
-  }
-
-  async function salvarImagensArquitetura() {
-    const categoria = document.getElementById('arq-gal-cat').value;
-    const data = document.getElementById('arq-gal-data').value || new Date().toISOString().slice(0, 10);
-    const legGeral = document.getElementById('arq-gal-legenda').value.trim();
-    if (!arqBatchItems.length) {
-      const files = Array.from(document.getElementById('arq-gal-files').files || []);
-      if (!files.length) return alert('Selecione ou cole (Ctrl+V) pelo menos uma imagem.');
-      for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
-    }
-    const db = loadDB();
-    db.projetoArquitetonico = db.projetoArquitetonico || {};
-    if (!Array.isArray(db.projetoArquitetonico.galeria)) db.projetoArquitetonico.galeria = [];
-    const autor = getCarimboUsuarioAtual();
-    const hora = getCarimboDataHora().texto;
-    [...arqBatchItems].reverse().forEach((it, idx) => {
-      db.projetoArquitetonico.galeria.unshift({
-        id: 'arqimg_' + Date.now() + '_' + idx,
-        categoria, data,
-        legenda: it.obs.trim() || legGeral || categoria,
-        src: it.src,
-        criadoPor: autor,
-        criadoEm: hora
-      });
+    // Soma lançamentos financeiros diretos do dia
+    document.querySelectorAll('#rdo-fin-linhas-container .rdo-fin-row').forEach(row => {
+      total += parseFloat(row.querySelector('.rdo-fin-valor')?.value || 0);
     });
-    if (saveDB(db)) {
-      arqBatchItems = [];
-      document.getElementById('arq-gal-legenda').value = '';
-      document.getElementById('arq-gal-files').value = '';
-      document.getElementById('arq-gal-preview').classList.add('hidden');
-      toggleFormBox('box-form-arq-fotos', false);
-      renderGaleriaArquitetura(db);
-    }
+    const badge = document.getElementById('rdo-custo-dia-badge');
+    if (badge) badge.innerText = `Custo estimado do dia: ${fmtBRL(total)}`;
   }
 
-  function renderGaleriaArquitetura(db) {
-    const arq = db.projetoArquitetonico || {};
-    const filtroCat = document.getElementById('filtro-arq-gal-cat')?.value || 'TODAS';
-    const todas = (Array.isArray(arq.galeria) ? arq.galeria : [])
-      .filter(g => filtroCat === 'TODAS' || g.categoria === filtroCat)
-      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-    const el = document.getElementById('timeline-arq-galeria');
-    if (!todas.length) {
-      el.innerHTML = '<div class="empty-state">Nenhuma imagem de drone, render de IA ou prancha publicada nesta categoria ainda.</div>';
-      return;
-    }
-
-    const grupos = new Map();
-    todas.forEach(item => {
-      const k = `${item.data || '0000-00-00'}__${item.categoria || 'Geral'}`;
-      if (!grupos.has(k)) grupos.set(k, { data: item.data, categoria: item.categoria, fotos: [] });
-      grupos.get(k).fotos.push(item);
-    });
-
-    const lightboxFlat = todas.map(x => ({
-      src: x.src,
-      titulo: `${x.categoria} • ${formatDate(x.data)}`,
-      legenda: `${x.legenda || ''}${x.criadoPor ? ` (Por ${x.criadoPor})` : ''}`
-    }));
-
-    el.innerHTML = `<div class="rdo-timeline">${Array.from(grupos.values()).map(grp => `
-      <div class="rdo-card" style="cursor:default;">
-        <div class="rdo-head">
-          <div>
-            <strong style="color:var(--primary); font-size:0.95rem;">${grp.categoria}</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(grp.data)} • 📷 ${grp.fotos.length} imagem(ns)</div>
-          </div>
-        </div>
-        <div class="obra-gallery-grid">
-          ${grp.fotos.map(f => {
-            const globalIdx = todas.findIndex(t => t.id === f.id);
-            return `
-              <div class="obra-photo-card">
-                <img src="${f.src}" onclick="abrirLightboxLista(${JSON.stringify(lightboxFlat).replace(/"/g, '&quot;')}, ${globalIdx})">
-                <div class="obra-photo-meta">
-                  <div>
-                    <strong style="display:block; color:var(--primary); font-size:0.83rem; white-space:pre-line;">${f.legenda || ''}</strong>
-                    ${f.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${f.criadoPor}</small>` : ''}
-                  </div>
-                  <button type="button" class="action-btn del-link" style="margin-top:6px; align-self:flex-start;" onclick="removerImagemArquitetura('${f.id}')">✕ Excluir</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `).join('')}</div>`;
-  }
-
-  function removerImagemArquitetura(imgId) {
-    if (!confirm('Excluir esta imagem do projeto?')) return;
-    const db = loadDB();
-    db.projetoArquitetonico.galeria = (db.projetoArquitetonico.galeria || []).filter(g => g.id !== imgId);
-    if (saveDB(db)) renderGaleriaArquitetura(db);
-  }
-
-  function abrirModalEditarArquiteto() {
-    const arq = loadDB().projetoArquitetonico || {};
-    document.getElementById('edit-arq-nome').value = arq.nome || 'Sidney';
-    document.getElementById('edit-arq-wpp').value = arq.whatsapp || '';
-    document.getElementById('edit-arq-chat-url').value = arq.chatUrl || '';
-    document.getElementById('edit-arq-dados').value = arq.dados || '';
-    document.getElementById('edit-arq-escopo').value = arq.escopo || '';
-    document.getElementById('edit-arq-valor').value = arq.valorTotal || '';
-    document.getElementById('edit-arq-status').value = arq.statusPgto || '';
-    document.getElementById('edit-arq-file').value = '';
-    document.getElementById('modal-editar-arquiteto').classList.remove('hidden');
-  }
-
-  async function salvarProjetoArquitetonico() {
-    const file = document.getElementById('edit-arq-file').files[0];
-    const novaImg = file ? await compressImageFile(file, 1920, 0.90) : '';
-    const db = loadDB();
-    const atual = db.projetoArquitetonico || {};
-    db.projetoArquitetonico = {
-      ...atual,
-      nome: document.getElementById('edit-arq-nome').value.trim() || 'Sidney',
-      whatsapp: document.getElementById('edit-arq-wpp').value.trim(),
-      chatUrl: document.getElementById('edit-arq-chat-url').value.trim(),
-      dados: document.getElementById('edit-arq-dados').value.trim(),
-      escopo: document.getElementById('edit-arq-escopo').value.trim(),
-      valorTotal: parseFloat(document.getElementById('edit-arq-valor').value) || 0,
-      statusPgto: document.getElementById('edit-arq-status').value.trim(),
-      imagem: novaImg || atual.imagem || 'icon-512.png',
-      atualizadoPor: getCarimboUsuarioAtual(),
-      atualizadoEm: getCarimboDataHora().texto
-    };
-    if (saveDB(db)) {
-      document.getElementById('modal-editar-arquiteto').classList.add('hidden');
-      renderProjetoArquitetonico(db);
-    }
-  }
-
-  /* ===== LIGHTBOX ===== */
+  /* ===== LIGHTBOX & RESOLUÇÃO DE FOTOS ===== */
   function abrirLightboxLista(items, startIndex = 0) {
     if (!items || !items.length) return;
     lightboxItems = items;
@@ -1376,7 +1151,6 @@
     }
   });
 
-  // Resolve todas as fotos de um RDO unindo os IDs vinculados da Galeria + eventuais fotos antigas
   function resolverFotosDeUmRdo(db, r) {
     const galMap = new Map((db.galeriaEtapas || []).map(g => [String(g.id), g]));
     const resultado = [];
@@ -1432,7 +1206,7 @@
     return items.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
   }
 
-  /* ===== ETAPAS & FVS ===== */
+  /* ===== KPIs & ETAPAS ===== */
   function calcularResumoFinanceiroLista(lista) {
     let pago = 0, aPagar = 0, desconto = 0, qtdPendentes = 0;
     (lista || []).forEach(c => {
@@ -1450,7 +1224,7 @@
     const fin = calcularResumoFinanceiroLista(db.compras || []);
     const abertas = (db.pendenciasObra || []).filter(p => p.status !== 'Resolvida').length;
     document.getElementById('obras-kpis').innerHTML = `
-      <div class="kpi-box"><span>Avanço Físico Médio</span><strong>${avanco}%</strong><small>${db.etapas.length} etapas • ${db.rdo.length} RDOs</small></div>
+      <div class="kpi-box"><span>Avanço Físico Médio</span><strong>${avanco}%</strong><small>${db.etapas.length} etapas • ${db.rdo.length} registros</small></div>
       <div class="kpi-box"><span>Orçamento Previsto</span><strong>${fmtBRL(orcado)}</strong><small>Utilizado: ${orcado > 0 ? ((fin.total / orcado) * 100).toFixed(1) + '%' : '—'}</small></div>
       <div class="kpi-box"><span>Investimento Realizado</span><strong style="color:var(--corten)">${fmtBRL(fin.total)}</strong><small>Pago: ${fmtBRL(fin.pago)}</small></div>
       <div class="kpi-box"><span>Pendências &amp; Acervo</span><strong style="color:${abertas > 0 ? 'var(--danger)' : 'var(--forest)'}">${abertas} abertas</strong><small>${getChronologicalPhotoListForEtapa(db).length} fotos</small></div>
@@ -1563,8 +1337,8 @@
     const fotos = getChronologicalPhotoListForEtapa(db, et.nome);
     document.getElementById('modal-etapa-titulo').innerText = `🏗️ ${et.nome}`;
     document.getElementById('modal-etapa-subtitulo').innerText = `Avanço: ${et.pct}% • ${comprasEtapa.length} item(ns) • ${fotos.length} foto(s)`;
-    document.getElementById('btn-modal-etapa-add-compra').onclick = () => { document.getElementById('modal-etapa-detalhe').classList.add('hidden'); atalhoCompraNaEtapa(et.nome); };
     document.getElementById('btn-modal-etapa-add-rdo').onclick = () => { document.getElementById('modal-etapa-detalhe').classList.add('hidden'); atalhoRdoNaEtapa(et.nome); };
+    document.getElementById('btn-modal-etapa-add-compra').onclick = () => { document.getElementById('modal-etapa-detalhe').classList.add('hidden'); atalhoCompraNaEtapa(et.nome); };
     document.getElementById('modal-etapa-kpis').innerHTML = `
       <div class="kpi-box"><span>Previsto</span><strong>${fmtBRL(et.orcamento)}</strong></div>
       <div class="kpi-box"><span>Realizado</span><strong style="color:var(--corten)">${fmtBRL(fin.total)}</strong></div>
@@ -1624,7 +1398,7 @@
     if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
   }
 
-  /* ===== RDO UNIFICADO (AVANÇO + MATERIAIS + COMPRA RÁPIDA + FOTOS/GALERIA + GPS) ===== */
+  /* ===== LÓGICA DO REGISTRO ÚNICO (RDO) ===== */
   function syncAvancoSliderRdo() {
     const db = loadDB();
     const frente = document.getElementById('rdo-frente')?.value || '';
@@ -1641,56 +1415,10 @@
     renderChecklistMateriaisRdo();
   }
 
-  function salvarCompraRapidaPeloRdo() {
-    const tipoItem = document.getElementById('rdo-quick-comp-tipo').value;
-    const frente = document.getElementById('rdo-frente').value;
-    const data = document.getElementById('rdo-data').value || new Date().toISOString().slice(0, 10);
-    const forn = document.getElementById('rdo-quick-comp-forn').value.trim();
-    const item = document.getElementById('rdo-quick-comp-item').value.trim();
-    const qtdNum = parseFloat(document.getElementById('rdo-quick-comp-qtd').value) || 1;
-    const valor = parseFloat(document.getElementById('rdo-quick-comp-valor').value) || 0;
-    const status = document.getElementById('rdo-quick-comp-status').value || 'Pago';
-    if (!item) return alert('Informe a descrição do item ou serviço.');
-
-    const db = loadDB();
-    const et = (db.etapas || []).find(e => e.nome === frente);
-    const rateioId = et?.rateioId || 'rat_mavi_100';
-    const unit = qtdNum > 0 ? +(valor / qtdNum).toFixed(2) : valor;
-
-    db.compras.unshift({
-      id: Date.now(),
-      tipoItem, data, etapa: frente, rateioId, forn, item,
-      qtd: `${qtdNum}`, qtdNum, unit, frete: 0, desconto: 0,
-      status, pago: status === 'Pago', valor, marca: 'Lançado via RDO', notaFotos: []
-    });
-
-    if (tipoItem === 'PRODUTO') {
-      let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === item.toLowerCase());
-      if (!prod) {
-        prod = { id: Date.now() + 1, nome: item, marca: '', categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: qtdNum, preco: unit, origem: 'Comprado', historico: [] };
-        db.produtos.unshift(prod);
-      } else {
-        prod.origem = 'Comprado';
-        if (unit > 0) prod.preco = unit;
-      }
-      prod.historico = prod.historico || [];
-      prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: '', qtd: qtdNum, unit, total: valor });
-      rdoMateriaisPreSelecionados.set(item.toLowerCase(), qtdNum);
-    }
-
-    if (saveDB(db)) {
-      document.getElementById('rdo-quick-comp-item').value = '';
-      document.getElementById('rdo-quick-comp-qtd').value = '1';
-      document.getElementById('rdo-quick-comp-valor').value = '';
-      toggleFormBox('box-rdo-compra-rapida', false);
-      renderAllObras();
-    }
-  }
-
   function obterMateriaisDisponiveisRdo(db, frenteSelecionada, mostrarTodas) {
-    const prodUnMap = new Map();
+    const prodMap = new Map();
     (db.produtos || []).forEach(p => {
-      if (p && p.nome) prodUnMap.set(p.nome.trim().toLowerCase(), p.un || 'un');
+      if (p && p.nome) prodMap.set(p.nome.trim().toLowerCase(), { un: p.un || 'un', preco: Number(p.preco) || 0 });
     });
 
     const mapa = new Map();
@@ -1702,18 +1430,24 @@
       if (!nome) return;
       const chave = nome.toLowerCase();
       const etapaCompra = (c.etapa || '').trim();
+      const qtd = Number(c.qtdNum ?? c.qtd) || 0;
+      const val = Number(c.valor) || 0;
+      const unitCalc = Number(c.unit) > 0 ? Number(c.unit) : (qtd > 0 && val > 0 ? val / qtd : (prodMap.get(chave)?.preco || 0));
+
       if (!mapa.has(chave)) {
         mapa.set(chave, {
           chave,
           nome,
-          unidade: c.unidade || prodUnMap.get(chave) || 'un',
+          unidade: c.unidade || prodMap.get(chave)?.un || 'un',
+          unitPreco: unitCalc,
           comprado: 0,
           consumido: 0,
           etapas: new Set()
         });
       }
       const reg = mapa.get(chave);
-      reg.comprado += Number(c.qtdNum ?? c.qtd) || 0;
+      reg.comprado += qtd;
+      if (unitCalc > 0) reg.unitPreco = unitCalc;
       if (etapaCompra) reg.etapas.add(etapaCompra);
     });
 
@@ -1730,13 +1464,13 @@
     rdoMateriaisAvulsos.forEach(av => {
       const chave = av.nome.trim().toLowerCase();
       if (!mapa.has(chave)) {
-        mapa.set(chave, { chave, nome: av.nome.trim(), unidade: av.unidade || 'un', comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
+        mapa.set(chave, { chave, nome: av.nome.trim(), unidade: av.unidade || 'un', unitPreco: 0, comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
       }
     });
 
     rdoMateriaisPreSelecionados.forEach((qtd, chave) => {
       if (!mapa.has(chave)) {
-        mapa.set(chave, { chave, nome: chave, unidade: prodUnMap.get(chave) || 'un', comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
+        mapa.set(chave, { chave, nome: chave, unidade: prodMap.get(chave)?.un || 'un', unitPreco: prodMap.get(chave)?.preco || 0, comprado: null, consumido: 0, etapas: new Set([frenteSelecionada]) });
       }
     });
 
@@ -1766,7 +1500,7 @@
     const lista = obterMateriaisDisponiveisRdo(db, frente, mostrarTodas);
 
     if (!lista.length) {
-      container.innerHTML = '<span style="font-size:0.8rem; color:var(--muted);">Nenhum material comprado nesta frente ainda. Marque <strong>Mostrar todas as etapas</strong> ou clique em <strong>+ Item Avulso</strong>.</span>';
+      container.innerHTML = '<span style="font-size:0.8rem; color:var(--muted);">Nenhum material comprado nesta frente ainda. Marque <strong>Todas as etapas</strong> ou use <strong>+ Lançar Compra / Serviço Pago</strong>.</span>';
       sincronizarResumoMateriaisRdo();
       return;
     }
@@ -1775,14 +1509,15 @@
       const marcado = rdoMateriaisPreSelecionados.has(m.chave);
       const qtdAtual = marcado ? rdoMateriaisPreSelecionados.get(m.chave) : '';
       const saldo = m.comprado !== null ? Math.max(0, +(m.comprado - m.consumido).toFixed(2)) : null;
+      const precoInfo = m.unitPreco > 0 ? ` • ${fmtBRL(m.unitPreco)}/${m.unidade}` : '';
       const infoSaldo = saldo !== null
-        ? `<small style="display:block; font-size:0.71rem; color:${saldo > 0 ? 'var(--forest)' : 'var(--danger)'};">Comprado: ${m.comprado} • Saldo: ${saldo} ${m.unidade}</small>`
+        ? `<small style="display:block; font-size:0.71rem; color:${saldo > 0 ? 'var(--forest)' : 'var(--danger)'};">Saldo: ${saldo}/${m.comprado} ${m.unidade}${precoInfo}</small>`
         : `<small style="display:block; font-size:0.71rem; color:var(--muted);">Item avulso (${m.unidade})</small>`;
 
       return `
         <div class="rdo-mat-item ${marcado ? 'checked' : ''}" id="rdo-mat-card-${i}">
           <label style="display:flex; align-items:center; gap:8px; margin:0; min-width:0; flex:1; cursor:pointer;">
-            <input type="checkbox" class="rdo-mat-check" data-idx="${i}" data-chave="${m.chave}" data-nome="${m.nome.replace(/"/g, '&quot;')}" data-unidade="${m.unidade.replace(/"/g, '&quot;')}" ${marcado ? 'checked' : ''} onchange="toggleQtdMaterialRdo(this)">
+            <input type="checkbox" class="rdo-mat-check" data-idx="${i}" data-chave="${m.chave}" data-nome="${m.nome.replace(/"/g, '&quot;')}" data-unidade="${m.unidade.replace(/"/g, '&quot;')}" data-unit="${m.unitPreco || 0}" ${marcado ? 'checked' : ''} onchange="toggleQtdMaterialRdo(this)">
             <div style="min-width:0;">
               <strong style="font-size:0.82rem; color:var(--primary); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.nome}</strong>
               ${infoSaldo}
@@ -1831,18 +1566,25 @@
     document.querySelectorAll('.rdo-mat-check:checked').forEach(chk => {
       const idx = chk.dataset.idx;
       const qtd = parseFloat(document.querySelector(`.rdo-mat-qtd[data-idx="${idx}"]`)?.value || 0);
+      const unit = parseFloat(chk.dataset.unit || 0);
       if (qtd > 0) {
         rdoMateriaisPreSelecionados.set(chk.dataset.chave, qtd);
         detalhados.push({
           nome: chk.dataset.nome,
           qtd,
-          unidade: chk.dataset.unidade
+          unidade: chk.dataset.unidade,
+          unit,
+          subtotal: +(qtd * unit).toFixed(2)
         });
       }
     });
-    const textoResumo = detalhados.map(d => `${d.qtd} ${d.unidade} de ${d.nome}`).join(', ');
+    const textoResumo = detalhados.map(d => {
+      const valTxt = d.subtotal > 0 ? ` (${fmtBRL(d.subtotal)})` : '';
+      return `${d.qtd} ${d.unidade} de ${d.nome}${valTxt}`;
+    }).join(', ');
     const hidden = document.getElementById('rdo-mat-usado');
     if (hidden) hidden.value = textoResumo;
+    atualizarCustoEstimadoDiaRdo();
     return { detalhados, textoResumo };
   }
 
@@ -1850,12 +1592,12 @@
     coletarMateriaisMarcadosRdo();
   }
 
-  /* ===== VÍNCULO BIDIRECIONAL ENTRE GALERIA E RDO ===== */
+  /* ===== FOTOS DO REGISTRO ÚNICO <-> GALERIA ===== */
   function atualizarContadorFotosRdo() {
     const badge = document.getElementById('rdo-fotos-count-badge');
     if (!badge) return;
     const total = rdoGaleriaLinkedIds.size + rdoLegacyFotosEdit.length + rdoFotosBuffer.length;
-    badge.innerText = `${total} foto(s) vinculada(s)`;
+    badge.innerText = `${total} foto(s)`;
   }
 
   function renderFotosVinculadasNoFormRdo() {
@@ -1870,7 +1612,7 @@
       if (!g) return;
       cards.push(`
         <div class="rdo-preview-card" style="border-color:var(--forest);">
-          <button type="button" class="rdo-preview-del" title="Desvincular foto deste RDO" onclick="desvincularFotoGaleriaDoRdo('${g.id}')">✕</button>
+          <button type="button" class="rdo-preview-del" title="Desvincular foto deste registro" onclick="desvincularFotoGaleriaDoRdo('${g.id}')">✕</button>
           <img src="${g.src}">
           <small style="display:block; margin-top:5px; font-size:0.71rem; color:var(--forest); font-weight:700;">🖼️ Galeria • ${formatDate(g.data)}</small>
           <small style="display:block; font-size:0.72rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${String(g.legenda || '').replace(/"/g, '&quot;')}">${g.legenda || g.etapa}</small>
@@ -1881,9 +1623,9 @@
     rdoLegacyFotosEdit.forEach((item, i) => {
       cards.push(`
         <div class="rdo-preview-card">
-          <button type="button" class="rdo-preview-del" title="Remover foto deste RDO" onclick="removerFotoLegadaDoRdo(${i})">✕</button>
+          <button type="button" class="rdo-preview-del" title="Remover foto deste registro" onclick="removerFotoLegadaDoRdo(${i})">✕</button>
           <img src="${item.src}">
-          <small style="display:block; margin-top:5px; font-size:0.71rem; color:var(--muted);">📎 Foto anexa ao RDO</small>
+          <small style="display:block; margin-top:5px; font-size:0.71rem; color:var(--muted);">📎 Foto anexa</small>
           <small style="display:block; font-size:0.72rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.legenda || 'Sem legenda'}</small>
         </div>
       `);
@@ -2019,13 +1761,15 @@
 
   function duplicarUltimoRDO() {
     const db = loadDB();
-    if (!db.rdo.length) return alert('Não há RDO anterior.');
+    if (!db.rdo.length) return alert('Não há registro anterior.');
     const last = db.rdo[0];
     document.getElementById('rdo-frente').value = last.frente;
     document.getElementById('rdo-data').value = new Date().toISOString().slice(0, 10);
     document.getElementById('rdo-horas').value = last.horas || '';
-    document.getElementById('rdo-equipe').value = last.equipe || '';
-    document.getElementById('rdo-equip').value = last.equipamentos || '';
+
+    rdoEquipeSelecionada = new Set(String(last.equipe || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    rdoEquipSelecionado = new Set(String(last.equipamentos || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    renderChipsEquipeEquipRdo();
     onChangeFrenteRdo();
   }
 
@@ -2044,17 +1788,24 @@
 
   function cancelarEdicaoRDO() {
     document.getElementById('rdo-edit-id').value = '';
-    document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução (RDO + Galeria + Avanço)';
-    document.getElementById('btn-salvar-rdo').innerText = 'Salvar Registro & Sincronizar Tudo';
+    document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução';
+    document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro Único & Sincronizar Tudo';
     document.getElementById('btn-cancelar-edicao-rdo').classList.add('hidden');
-    ['rdo-horas', 'rdo-equip', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
+    ['rdo-horas', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
+    const finCont = document.getElementById('rdo-fin-linhas-container');
+    if (finCont) finCont.innerHTML = '';
+    verificarLinhasFinRdo();
+
     rdoFotosBuffer = [];
     rdoGaleriaLinkedIds.clear();
     rdoLegacyFotosEdit = [];
     rdoMateriaisPreSelecionados.clear();
+    rdoEquipeSelecionada.clear();
+    rdoEquipSelecionado.clear();
+    renderChipsEquipeEquipRdo();
     renderPreviewFotosRdo();
     renderFotosVinculadasNoFormRdo();
     onChangeFrenteRdo();
@@ -2065,8 +1816,8 @@
     const data = document.getElementById('rdo-data').value;
     const horas = parseFloat(document.getElementById('rdo-horas').value) || 0;
     const clima = document.getElementById('rdo-clima').value;
-    const equipe = document.getElementById('rdo-equipe').value.trim();
-    const equipamentos = document.getElementById('rdo-equip').value.trim();
+    const equipe = Array.from(rdoEquipeSelecionada).join(', ');
+    const equipamentos = Array.from(rdoEquipSelecionado).join(', ');
     const { detalhados: materiaisDetalhados, textoResumo: materiaisUsados } = coletarMateriaisMarcadosRdo();
     const atividades = document.getElementById('rdo-atividades').value.trim();
     const proximo = document.getElementById('rdo-proximo').value.trim();
@@ -2075,7 +1826,8 @@
     const lat = parseFloat(document.getElementById('rdo-lat').value);
     const lon = parseFloat(document.getElementById('rdo-lon').value);
     const novoPctEtapa = parseInt(document.getElementById('rdo-etapa-pct-range')?.value, 10);
-    if (!data || !atividades) return alert('Preencha data e atividades.');
+
+    if (!data || !atividades) return alert('Preencha a data e a descrição das atividades executadas.');
 
     const inputFiles = Array.from(document.getElementById('rdo-fotos-input').files || []);
     for (const f of inputFiles) {
@@ -2086,23 +1838,65 @@
     db.galeriaEtapas = db.galeriaEtapas || [];
     const editId = document.getElementById('rdo-edit-id').value;
     const rdoRegistroId = editId ? (Number(editId) || editId) : Date.now();
+    const etObj = (db.etapas || []).find(e => e.nome === frente);
+    const rateioId = etObj?.rateioId || 'rat_mavi_100';
 
-    // 1. Atualiza o percentual da etapa selecionada automaticamente
-    if (!isNaN(novoPctEtapa)) {
-      const etObj = (db.etapas || []).find(e => e.nome === frente);
-      if (etObj) etObj.pct = Math.min(100, Math.max(0, novoPctEtapa));
+    // 1. Atualiza o percentual da Etapa automaticamente
+    if (!isNaN(novoPctEtapa) && etObj) {
+      etObj.pct = Math.min(100, Math.max(0, novoPctEtapa));
     }
 
-    // 2. Se preencheu ponto GPS no RDO, salva marco automaticamente em db.gpsPoints
+    // 2. Grava eventuais Compras ou Serviços lançados neste dia direto em db.compras
+    const lancamentosDiaResumo = [];
+    document.querySelectorAll('#rdo-fin-linhas-container .rdo-fin-row').forEach((row, idx) => {
+      const tipoItem = row.querySelector('.rdo-fin-tipo').value;
+      const item = row.querySelector('.rdo-fin-item').value.trim();
+      const forn = row.querySelector('.rdo-fin-forn').value.trim();
+      const qtdNum = parseFloat(row.querySelector('.rdo-fin-qtd').value) || 1;
+      const valor = parseFloat(row.querySelector('.rdo-fin-valor').value) || 0;
+      const status = row.querySelector('.rdo-fin-status').value || 'Pago';
+      if (!item) return;
+
+      const unit = qtdNum > 0 ? +(valor / qtdNum).toFixed(2) : valor;
+      db.compras.unshift({
+        id: Date.now() + 200 + idx,
+        rdoId: rdoRegistroId,
+        tipoItem, data, etapa: frente, rateioId, forn, item,
+        qtd: `${qtdNum}`, qtdNum, unit, frete: 0, desconto: 0,
+        status, pago: status === 'Pago', valor, marca: 'Lançado via Registro Único', notaFotos: []
+      });
+
+      if (tipoItem === 'PRODUTO') {
+        let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === item.toLowerCase());
+        if (!prod) {
+          prod = { id: Date.now() + 300 + idx, nome: item, marca: '', categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: qtdNum, preco: unit, origem: 'Comprado', historico: [] };
+          db.produtos.unshift(prod);
+        } else {
+          prod.origem = 'Comprado';
+          if (unit > 0) prod.preco = unit;
+        }
+        prod.historico = prod.historico || [];
+        prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: '', qtd: qtdNum, unit, total: valor });
+        materiaisDetalhados.push({ nome: item, qtd: qtdNum, unidade: 'un', unit, subtotal: valor });
+      }
+      lancamentosDiaResumo.push(`${item}${valor > 0 ? ` (${fmtBRL(valor)} • ${status})` : ''}`);
+    });
+
+    const resumoMateriaisFinal = [
+      materiaisDetalhados.map(d => `${d.qtd} ${d.unidade} de ${d.nome}${d.subtotal > 0 ? ` (${fmtBRL(d.subtotal)})` : ''}`).join(', '),
+      lancamentosDiaResumo.filter(x => !materiaisDetalhados.some(m => x.startsWith(m.nome))).join(', ')
+    ].filter(Boolean).join(' • ');
+
+    // 3. Se preencheu ponto GPS, registra automaticamente em db.gpsPoints
     if (localDesc && !isNaN(lat) && !isNaN(lon)) {
       db.gpsPoints = db.gpsPoints || [];
-      const jaExiste = db.gpsPoints.some(p => p.nome.toLowerCase() === localDesc.toLowerCase() && Math.abs(p.lat - lat) < 0.00001);
+      const jaExiste = db.gpsPoints.some(p => p.nome.toLowerCase().includes(localDesc.toLowerCase()) && Math.abs(p.lat - lat) < 0.00001);
       if (!jaExiste) {
         db.gpsPoints.push({ id: Date.now() + 99, nome: `${localDesc} (${frente})`, lat, lon });
       }
     }
 
-    // 3. Novas fotos enviadas no RDO vão para a Galeria & GPS e ganham IDs para vínculo
+    // 4. Novas fotos vão para a Galeria & GPS e ficam vinculadas ao RDO
     const idsFinaisGaleria = Array.from(rdoGaleriaLinkedIds);
     [...rdoFotosBuffer].reverse().forEach((itemFoto, idx) => {
       const novoGalId = Date.now() + idx + 1;
@@ -2117,7 +1911,7 @@
       idsFinaisGaleria.push(String(novoGalId));
     });
 
-    // 4. Migra eventuais fotos antigas do RDO para a Galeria & GPS para ficarem 100% unificadas
+    // 5. Migra fotos antigas do RDO para a Galeria & GPS (unificação total)
     rdoLegacyFotosEdit.forEach((legItem, idx) => {
       const existente = db.galeriaEtapas.find(g => g.src === legItem.src);
       if (existente) {
@@ -2146,7 +1940,8 @@
         db.rdo[idx] = {
           ...db.rdo[idx],
           frente, data, horas, clima, equipe, equipamentos,
-          materiaisUsados, materiaisDetalhados,
+          materiaisUsados: resumoMateriaisFinal,
+          materiaisDetalhados,
           atividades, proximo, problemas, localDesc,
           lat: isNaN(lat) ? null : lat,
           lon: isNaN(lon) ? null : lon,
@@ -2156,13 +1951,14 @@
         };
       }
       document.getElementById('rdo-edit-id').value = '';
-      document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução (RDO + Galeria + Avanço)';
-      document.getElementById('btn-salvar-rdo').innerText = 'Salvar Registro & Sincronizar Tudo';
+      document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução';
+      document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro Único & Sincronizar Tudo';
       document.getElementById('btn-cancelar-edicao-rdo').classList.add('hidden');
     } else {
       db.rdo.unshift({
         id: rdoRegistroId, frente, data, horas, clima, equipe, equipamentos,
-        materiaisUsados, materiaisDetalhados,
+        materiaisUsados: resumoMateriaisFinal,
+        materiaisDetalhados,
         atividades, proximo, problemas, localDesc,
         lat: isNaN(lat) ? null : lat,
         lon: isNaN(lon) ? null : lon,
@@ -2173,14 +1969,20 @@
     }
 
     if (saveDB(db)) {
-      ['rdo-horas', 'rdo-equip', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
+      ['rdo-horas', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      const finCont = document.getElementById('rdo-fin-linhas-container');
+      if (finCont) finCont.innerHTML = '';
+      verificarLinhasFinRdo();
+
       rdoFotosBuffer = [];
       rdoGaleriaLinkedIds.clear();
       rdoLegacyFotosEdit = [];
       rdoMateriaisPreSelecionados.clear();
+      rdoEquipeSelecionada.clear();
+      rdoEquipSelecionado.clear();
       renderPreviewFotosRdo();
       renderFotosVinculadasNoFormRdo();
       renderAllObras();
@@ -2190,9 +1992,9 @@
   function renderRDO() {
     const db = loadDB();
     const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
-    const list = (db.rdo || []).filter(r => !q || `${r.frente} ${r.equipe} ${r.materiaisUsados || ''} ${r.atividades} ${r.data}`.toLowerCase().includes(q));
+    const list = (db.rdo || []).filter(r => !q || `${r.frente} ${r.equipe} ${r.equipamentos || ''} ${r.materiaisUsados || ''} ${r.atividades} ${r.data}`.toLowerCase().includes(q));
     const el = document.getElementById('lista-rdo');
-    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum RDO registrado.</div>'; return; }
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro encontrado.</div>'; return; }
     el.innerHTML = `<div class="rdo-timeline">${list.map(r => {
       const fotosResolvidas = resolverFotosDeUmRdo(db, r);
       const lightboxLista = fotosResolvidas.map(f => ({
@@ -2205,7 +2007,12 @@
           <div class="rdo-head">
             <div>
               <strong>${r.frente}</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h • ${r.clima || ''} ${r.equipe ? `• 👷 ${r.equipe}` : ''} ${r.criadoPor ? `• 👤 ${r.criadoPor}` : ''}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">
+                📅 ${formatDate(r.data)} • ⏱️ ${r.horas || 0}h • ${r.clima || ''}
+                ${r.equipe ? `• 👷 ${r.equipe}` : ''}
+                ${r.equipamentos ? `• 🚜 ${r.equipamentos}` : ''}
+                ${r.criadoPor ? `• 👤 ${r.criadoPor}` : ''}
+              </div>
             </div>
             <div style="display:flex; gap:8px;">
               <button class="action-btn edit-link" onclick="editarRDO(${r.id})">✏️ Editar</button>
@@ -2213,7 +2020,7 @@
             </div>
           </div>
           <p style="margin:0 0 6px; font-size:0.88rem;">${r.atividades}</p>
-          ${r.materiaisUsados ? `<div style="font-size:0.8rem; color:var(--primary); background:var(--bg); padding:6px 10px; border-radius:8px; margin-bottom:6px;">🧱 <strong>Materiais consumidos:</strong> ${r.materiaisUsados}</div>` : ''}
+          ${r.materiaisUsados ? `<div style="font-size:0.8rem; color:var(--primary); background:var(--bg); padding:6px 10px; border-radius:8px; margin-bottom:6px;">🧱 <strong>Materiais &amp; Serviços:</strong> ${r.materiaisUsados}</div>` : ''}
           ${r.problemas ? `<div style="font-size:0.8rem; color:var(--danger); margin-bottom:6px;">⚠️ <strong>Ocorrências:</strong> ${r.problemas}</div>` : ''}
           ${r.proximo ? `<div style="font-size:0.8rem; color:var(--forest); margin-bottom:6px;">➡️ <strong>Próximos passos:</strong> ${r.proximo}</div>` : ''}
           ${fotosResolvidas.length ? `<div class="rdo-photos">${fotosResolvidas.map((f, i) => `
@@ -2236,8 +2043,6 @@
     document.getElementById('rdo-data').value = r.data;
     document.getElementById('rdo-horas').value = r.horas || '';
     document.getElementById('rdo-clima').value = r.clima || '☀️ Sol / Tempo Aberto';
-    document.getElementById('rdo-equipe').value = r.equipe || '';
-    document.getElementById('rdo-equip').value = r.equipamentos || '';
     document.getElementById('rdo-mat-usado').value = r.materiaisUsados || '';
     document.getElementById('rdo-atividades').value = r.atividades || '';
     document.getElementById('rdo-proximo').value = r.proximo || '';
@@ -2245,6 +2050,10 @@
     document.getElementById('rdo-local-desc').value = r.localDesc || '';
     document.getElementById('rdo-lat').value = r.lat ?? '';
     document.getElementById('rdo-lon').value = r.lon ?? '';
+
+    rdoEquipeSelecionada = new Set(String(r.equipe || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    rdoEquipSelecionado = new Set(String(r.equipamentos || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    renderChipsEquipeEquipRdo();
 
     syncAvancoSliderRdo();
 
@@ -2273,14 +2082,14 @@
     renderPreviewFotosRdo();
     renderFotosVinculadasNoFormRdo();
 
-    document.getElementById('rdo-form-title').innerText = '✏️ Editando RDO';
+    document.getElementById('rdo-form-title').innerText = '✏️ Editando Registro Único';
     document.getElementById('btn-salvar-rdo').innerText = 'Salvar Alterações';
     document.getElementById('btn-cancelar-edicao-rdo').classList.remove('hidden');
     document.getElementById('tab-rdo').scrollIntoView({ behavior: 'smooth' });
   }
 
   function removerRDO(id) {
-    if (!confirm('Excluir RDO? (As fotos vinculadas continuarão salvas na Galeria & GPS)')) return;
+    if (!confirm('Excluir este registro? (As fotos vinculadas continuarão salvas na Galeria & GPS)')) return;
     const db = loadDB();
     db.rdo = db.rdo.filter(r => r.id !== id);
     if (saveDB(db)) renderAllObras();
@@ -2328,7 +2137,7 @@
         db.compras[idx] = { ...db.compras[idx], tipoItem, data, etapa, rateioId, forn, item, qtd: `${qtdNum}`, qtdNum, unit, frete, desconto, status, pago: status === 'Pago', valor, marca, notaFotos: merged };
       }
       document.getElementById('comp-edit-id').value = '';
-      document.getElementById('comp-form-title').innerText = 'Lançar Compra de Material ou Serviço Executado';
+      document.getElementById('comp-form-title').innerText = 'Lançar Nota Fiscal, Compra de Material ou Serviço';
       document.getElementById('btn-salvar-comp').innerText = 'Registrar Despesa & Atualizar Catálogo';
     } else {
       db.compras.unshift({ id: Date.now(), tipoItem, data, etapa, rateioId, forn, item, qtd: `${qtdNum}`, qtdNum, unit, frete, desconto, status, pago: status === 'Pago', valor, marca, notaFotos: novasFotos });
@@ -2426,7 +2235,7 @@
     if (saveDB(db)) renderAllObras();
   }
 
-  /* ===== GALERIA AUTOMÁTICA (COM EDIÇÃO DE LEGENDA/ETAPA) & GPS ===== */
+  /* ===== GALERIA AUTOMÁTICA (COM EDIÇÃO) & GPS ===== */
   function abrirModalEditarFotoGaleria(id) {
     const db = loadDB();
     const g = (db.galeriaEtapas || []).find(x => String(x.id) === String(id));
@@ -2489,7 +2298,7 @@
             <div>
               <small style="color:var(--corten); font-weight:700;">📅 ${formatDate(g.data)} • ${g.etapa}</small>
               <strong style="display:block; margin-top:2px;">${g.legenda}</strong>
-              ${qtdRdos > 0 ? `<span style="display:inline-block; margin-top:4px; font-size:0.7rem; background:#e6f2ea; color:var(--forest); padding:2px 8px; border-radius:999px; font-weight:700;">📋 Vinculada a ${qtdRdos} RDO(s)</span>` : ''}
+              ${qtdRdos > 0 ? `<span style="display:inline-block; margin-top:4px; font-size:0.7rem; background:#e6f2ea; color:var(--forest); padding:2px 8px; border-radius:999px; font-weight:700;">📋 Vinculada a ${qtdRdos} registro(s)</span>` : ''}
             </div>
             <div style="display:flex; gap:10px; margin-top:8px; padding-top:6px; border-top:1px solid var(--bg-soft);">
               <button type="button" class="action-btn edit-link" onclick="abrirModalEditarFotoGaleria('${g.id}')">✏️ Editar</button>
@@ -2502,7 +2311,7 @@
   }
 
   function removerFotoGaleria(id) {
-    if (!confirm('Excluir foto da Galeria e desvincular dos RDOs?')) return;
+    if (!confirm('Excluir foto da Galeria e desvincular dos registros?')) return;
     const db = loadDB();
     db.galeriaEtapas = db.galeriaEtapas.filter(g => String(g.id) !== String(id));
     (db.rdo || []).forEach(r => {
@@ -2560,7 +2369,358 @@
     if (saveDB(db)) renderGPS(db);
   }
 
-  /* ===== ORÇAMENTOS & SOBRAS ===== */
+  /* ===== PROJETO ARQUITETÔNICO, ORÇAMENTOS, SOBRAS & PENDÊNCIAS ===== */
+  function formatarLinkWhatsApp(numRaw) {
+    const digits = String(numRaw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    return digits.startsWith('55') ? `https://wa.me/${digits}` : `https://wa.me/55${digits}`;
+  }
+
+  function renderProjetoArquitetonico(db) {
+    const arq = db.projetoArquitetonico || {};
+    const pgtos = Array.isArray(arq.pagamentos) ? arq.pagamentos : [];
+    const totalAcordado = Number(arq.valorTotal) || 0;
+    const totalPago = pgtos.length
+      ? pgtos.reduce((s, p) => s + (Number(p.valor) || 0), 0)
+      : (Number(arq.valorPago) || 0);
+    const saldoRestante = Math.max(0, totalAcordado - totalPago);
+
+    document.getElementById('arq-nome').innerText = arq.nome || 'Sidney';
+    document.getElementById('arq-dados').innerText = arq.dados || 'Arquiteto responsável pelo projeto • Mirante Amay';
+    document.getElementById('arq-escopo').innerText = arq.escopo || 'Projeto arquitetônico da casa no platô.';
+    document.getElementById('arq-valor-total').innerText = fmtBRL(totalAcordado);
+    document.getElementById('arq-valor-pago').innerText = fmtBRL(totalPago);
+    document.getElementById('arq-valor-saldo').innerText = fmtBRL(saldoRestante);
+    document.getElementById('arq-status-pgto').innerText = arq.statusPgto || '';
+
+    const wppBtn = document.getElementById('btn-arq-whatsapp');
+    const wppUrl = formatarLinkWhatsApp(arq.whatsapp);
+    if (wppUrl) {
+      wppBtn.href = wppUrl;
+      wppBtn.innerText = `📲 WhatsApp (${arq.whatsapp})`;
+      wppBtn.classList.remove('hidden');
+    } else {
+      wppBtn.classList.add('hidden');
+    }
+
+    const chatBtn = document.getElementById('btn-arq-chat-ia');
+    if (arq.chatUrl && isAdmin()) {
+      chatBtn.href = arq.chatUrl;
+      chatBtn.classList.remove('hidden');
+    } else {
+      chatBtn.classList.add('hidden');
+    }
+
+    if (arq.imagem) document.getElementById('arq-projeto-img').src = arq.imagem;
+    document.getElementById('arq-auditoria-stamp').innerHTML = arq.atualizadoPor
+      ? `<span style="font-size:0.72rem; color:var(--muted);">🕒 Atualizado por <strong>${arq.atualizadoPor}</strong> em ${arq.atualizadoEm}</span>`
+      : '';
+
+    renderPagamentosArquitetura(db);
+    renderPDFsArquitetura(db);
+    renderGaleriaArquitetura(db);
+  }
+
+  function renderPagamentosArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const pgtos = (Array.isArray(arq.pagamentos) ? arq.pagamentos : [])
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const el = document.getElementById('tabela-arq-pagamentos');
+    if (!pgtos.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum pagamento com comprovante lançado ainda.</div>';
+      return;
+    }
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>Data</th><th>Referência / Parcela</th><th>Valor Pago</th><th>Comprovante</th><th class="admin-only"></th></tr></thead>
+        <tbody>
+          ${pgtos.map(p => `
+            <tr>
+              <td>${formatDate(p.data)}</td>
+              <td><strong>${p.desc || 'Parcela'}</strong>${p.criadoPor ? `<div style="font-size:0.7rem;color:var(--muted)">👤 ${p.criadoPor}</div>` : ''}</td>
+              <td style="font-weight:700; color:var(--forest);">${fmtBRL(p.valor)}</td>
+              <td>
+                ${p.comprovante
+                  ? `<button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirFotoModal('${p.comprovante}', 'Comprovante • ${formatDate(p.data)}', '${(p.desc || '').replace(/'/g, '')} • ${fmtBRL(p.valor)}')">🧾 Ver Comprovante</button>`
+                  : '<span style="color:var(--muted); font-size:0.78rem;">Sem anexo</span>'}
+              </td>
+              <td class="admin-only"><button type="button" class="action-btn del-link" onclick="removerPgtoArquitetura('${p.id}')">✕</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function abrirModalNovoPgtoArq() {
+    document.getElementById('pgto-arq-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pgto-arq-valor').value = '';
+    document.getElementById('pgto-arq-desc').value = '';
+    document.getElementById('pgto-arq-file').value = '';
+    document.getElementById('modal-pgto-arq').classList.remove('hidden');
+  }
+
+  async function salvarPgtoArquitetura() {
+    const data = document.getElementById('pgto-arq-data').value;
+    const valor = parseFloat(document.getElementById('pgto-arq-valor').value) || 0;
+    const desc = document.getElementById('pgto-arq-desc').value.trim();
+    const file = document.getElementById('pgto-arq-file').files[0];
+    if (!data || valor <= 0) return alert('Informe a data e o valor pago.');
+
+    const comprovante = file ? await compressImageFile(file, 1920, 0.90) : '';
+    const db = loadDB();
+    db.projetoArquitetonico = db.projetoArquitetonico || {};
+    if (!Array.isArray(db.projetoArquitetonico.pagamentos)) db.projetoArquitetonico.pagamentos = [];
+    db.projetoArquitetonico.pagamentos.unshift({
+      id: 'pgarq_' + Date.now(),
+      data, valor,
+      desc: desc || 'Honorários Arquitetura',
+      comprovante,
+      criadoPor: getCarimboUsuarioAtual(),
+      criadoEm: getCarimboDataHora().texto
+    });
+    if (saveDB(db)) {
+      document.getElementById('modal-pgto-arq').classList.add('hidden');
+      renderProjetoArquitetonico(db);
+    }
+  }
+
+  function removerPgtoArquitetura(id) {
+    if (!confirm('Remover este registro de pagamento?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.pagamentos = (db.projetoArquitetonico.pagamentos || []).filter(p => p.id !== id);
+    if (saveDB(db)) renderProjetoArquitetonico(db);
+  }
+
+  function renderPDFsArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const pdfs = Array.isArray(arq.pdfs) ? arq.pdfs : [];
+    const el = document.getElementById('lista-arq-pdfs');
+    if (!pdfs.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum arquivo PDF ou prancha anexada ainda.</div>';
+      return;
+    }
+    el.innerHTML = `<div class="pdf-grid">${pdfs.map((p, idx) => {
+      const href = p.dataUrl || p.url || '#';
+      return `
+        <div class="pdf-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <span class="pdf-tag">${p.tipo || 'PDF'}</span>
+              <small style="color:var(--muted); font-size:0.73rem;">${p.data ? formatDate(p.data) : ''}</small>
+            </div>
+            <strong style="display:block; font-size:0.9rem; color:var(--primary);">📄 ${p.titulo}</strong>
+            ${p.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${p.criadoPor}</small>` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--bg-soft);">
+            <div style="display:flex; gap:10px;">
+              <a href="${href}" target="_blank" rel="noopener" style="color:var(--water); font-weight:700; font-size:0.8rem; text-decoration:none;">👁️ Abrir PDF</a>
+              ${p.dataUrl ? `<a href="${p.dataUrl}" download="${(p.titulo || 'projeto').replace(/\s+/g, '_')}.pdf" style="color:var(--corten); font-weight:700; font-size:0.8rem; text-decoration:none;">⬇ Baixar</a>` : ''}
+            </div>
+            <button type="button" class="action-btn del-link" onclick="removerPDFArquitetura(${idx})">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('')}</div>`;
+  }
+
+  function abrirModalNovoPDFArq() {
+    document.getElementById('pdf-arq-titulo').value = '';
+    document.getElementById('pdf-arq-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pdf-arq-file').value = '';
+    document.getElementById('pdf-arq-url').value = '';
+    document.getElementById('modal-novo-pdf-arq').classList.remove('hidden');
+  }
+
+  function salvarPDFArquitetura() {
+    const titulo = document.getElementById('pdf-arq-titulo').value.trim();
+    const data = document.getElementById('pdf-arq-data').value;
+    const tipo = document.getElementById('pdf-arq-tipo').value;
+    const url = document.getElementById('pdf-arq-url').value.trim();
+    const file = document.getElementById('pdf-arq-file').files[0];
+    if (!titulo) return alert('Informe o título do documento PDF.');
+    if (!file && !url) return alert('Selecione um arquivo PDF ou cole o link externo dele.');
+
+    const concluir = (dataUrl) => {
+      const db = loadDB();
+      db.projetoArquitetonico = db.projetoArquitetonico || {};
+      if (!Array.isArray(db.projetoArquitetonico.pdfs)) db.projetoArquitetonico.pdfs = [];
+      db.projetoArquitetonico.pdfs.unshift({
+        id: 'pdf_' + Date.now(),
+        titulo, data, tipo, url,
+        dataUrl: dataUrl || '',
+        criadoPor: getCarimboUsuarioAtual(),
+        criadoEm: getCarimboDataHora().texto
+      });
+      if (saveDB(db)) {
+        document.getElementById('modal-novo-pdf-arq').classList.add('hidden');
+        renderPDFsArquitetura(db);
+      }
+    };
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        const finalUrl = typeof uploadDataUrlToR2 === 'function'
+          ? await uploadDataUrlToR2(ev.target.result)
+          : ev.target.result;
+        concluir(finalUrl);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      concluir('');
+    }
+  }
+
+  function removerPDFArquitetura(idx) {
+    if (!confirm('Remover este PDF do projeto?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.pdfs.splice(idx, 1);
+    if (saveDB(db)) renderPDFsArquitetura(db);
+  }
+
+  async function prepararPreviewLoteArq(ev) {
+    const files = Array.from(ev.target.files || []);
+    const box = document.getElementById('arq-gal-preview');
+    if (!files.length) { arqBatchItems = []; box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    arqBatchItems = [];
+    for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
+    box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">${arqBatchItems.map((it, i) => `<div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border);"><img src="${it.src}" style="width:100%;height:95px;object-fit:cover;border-radius:6px;"><input type="text" placeholder="Legenda da foto ${i + 1}..." style="margin-top:4px;padding:6px;font-size:0.78rem;" oninput="arqBatchItems[${i}].obs=this.value"></div>`).join('')}</div>`;
+  }
+
+  async function salvarImagensArquitetura() {
+    const categoria = document.getElementById('arq-gal-cat').value;
+    const data = document.getElementById('arq-gal-data').value || new Date().toISOString().slice(0, 10);
+    const legGeral = document.getElementById('arq-gal-legenda').value.trim();
+    if (!arqBatchItems.length) {
+      const files = Array.from(document.getElementById('arq-gal-files').files || []);
+      if (!files.length) return alert('Selecione ou cole (Ctrl+V) pelo menos uma imagem.');
+      for (const f of files) arqBatchItems.push({ src: await compressImageFile(f, 1920, 0.90), obs: '' });
+    }
+    const db = loadDB();
+    db.projetoArquitetonico = db.projetoArquitetonico || {};
+    if (!Array.isArray(db.projetoArquitetonico.galeria)) db.projetoArquitetonico.galeria = [];
+    const autor = getCarimboUsuarioAtual();
+    const hora = getCarimboDataHora().texto;
+    [...arqBatchItems].reverse().forEach((it, idx) => {
+      db.projetoArquitetonico.galeria.unshift({
+        id: 'arqimg_' + Date.now() + '_' + idx,
+        categoria, data,
+        legenda: it.obs.trim() || legGeral || categoria,
+        src: it.src,
+        criadoPor: autor,
+        criadoEm: hora
+      });
+    });
+    if (saveDB(db)) {
+      arqBatchItems = [];
+      document.getElementById('arq-gal-legenda').value = '';
+      document.getElementById('arq-gal-files').value = '';
+      document.getElementById('arq-gal-preview').classList.add('hidden');
+      toggleFormBox('box-form-arq-fotos', false);
+      renderGaleriaArquitetura(db);
+    }
+  }
+
+  function renderGaleriaArquitetura(db) {
+    const arq = db.projetoArquitetonico || {};
+    const filtroCat = document.getElementById('filtro-arq-gal-cat')?.value || 'TODAS';
+    const todas = (Array.isArray(arq.galeria) ? arq.galeria : [])
+      .filter(g => filtroCat === 'TODAS' || g.categoria === filtroCat)
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const el = document.getElementById('timeline-arq-galeria');
+    if (!todas.length) {
+      el.innerHTML = '<div class="empty-state">Nenhuma imagem publicada nesta categoria ainda.</div>';
+      return;
+    }
+
+    const grupos = new Map();
+    todas.forEach(item => {
+      const k = `${item.data || '0000-00-00'}__${item.categoria || 'Geral'}`;
+      if (!grupos.has(k)) grupos.set(k, { data: item.data, categoria: item.categoria, fotos: [] });
+      grupos.get(k).fotos.push(item);
+    });
+
+    const lightboxFlat = todas.map(x => ({
+      src: x.src,
+      titulo: `${x.categoria} • ${formatDate(x.data)}`,
+      legenda: `${x.legenda || ''}${x.criadoPor ? ` (Por ${x.criadoPor})` : ''}`
+    }));
+
+    el.innerHTML = `<div class="rdo-timeline">${Array.from(grupos.values()).map(grp => `
+      <div class="rdo-card" style="cursor:default;">
+        <div class="rdo-head">
+          <div>
+            <strong style="color:var(--primary); font-size:0.95rem;">${grp.categoria}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">📅 ${formatDate(grp.data)} • 📷 ${grp.fotos.length} imagem(ns)</div>
+          </div>
+        </div>
+        <div class="obra-gallery-grid">
+          ${grp.fotos.map(f => {
+            const globalIdx = todas.findIndex(t => t.id === f.id);
+            return `
+              <div class="obra-photo-card">
+                <img src="${f.src}" onclick="abrirLightboxLista(${JSON.stringify(lightboxFlat).replace(/"/g, '&quot;')}, ${globalIdx})">
+                <div class="obra-photo-meta">
+                  <div>
+                    <strong style="display:block; color:var(--primary); font-size:0.83rem; white-space:pre-line;">${f.legenda || ''}</strong>
+                    ${f.criadoPor ? `<small style="color:var(--muted); font-size:0.71rem;">👤 ${f.criadoPor}</small>` : ''}
+                  </div>
+                  <button type="button" class="action-btn del-link" style="margin-top:6px; align-self:flex-start;" onclick="removerImagemArquitetura('${f.id}')">✕ Excluir</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function removerImagemArquitetura(imgId) {
+    if (!confirm('Excluir esta imagem do projeto?')) return;
+    const db = loadDB();
+    db.projetoArquitetonico.galeria = (db.projetoArquitetonico.galeria || []).filter(g => g.id !== imgId);
+    if (saveDB(db)) renderGaleriaArquitetura(db);
+  }
+
+  function abrirModalEditarArquiteto() {
+    const arq = loadDB().projetoArquitetonico || {};
+    document.getElementById('edit-arq-nome').value = arq.nome || 'Sidney';
+    document.getElementById('edit-arq-wpp').value = arq.whatsapp || '';
+    document.getElementById('edit-arq-chat-url').value = arq.chatUrl || '';
+    document.getElementById('edit-arq-dados').value = arq.dados || '';
+    document.getElementById('edit-arq-escopo').value = arq.escopo || '';
+    document.getElementById('edit-arq-valor').value = arq.valorTotal || '';
+    document.getElementById('edit-arq-status').value = arq.statusPgto || '';
+    document.getElementById('edit-arq-file').value = '';
+    document.getElementById('modal-editar-arquiteto').classList.remove('hidden');
+  }
+
+  async function salvarProjetoArquitetonico() {
+    const file = document.getElementById('edit-arq-file').files[0];
+    const novaImg = file ? await compressImageFile(file, 1920, 0.90) : '';
+    const db = loadDB();
+    const atual = db.projetoArquitetonico || {};
+    db.projetoArquitetonico = {
+      ...atual,
+      nome: document.getElementById('edit-arq-nome').value.trim() || 'Sidney',
+      whatsapp: document.getElementById('edit-arq-wpp').value.trim(),
+      chatUrl: document.getElementById('edit-arq-chat-url').value.trim(),
+      dados: document.getElementById('edit-arq-dados').value.trim(),
+      escopo: document.getElementById('edit-arq-escopo').value.trim(),
+      valorTotal: parseFloat(document.getElementById('edit-arq-valor').value) || 0,
+      statusPgto: document.getElementById('edit-arq-status').value.trim(),
+      imagem: novaImg || atual.imagem || 'icon-512.png',
+      atualizadoPor: getCarimboUsuarioAtual(),
+      atualizadoEm: getCarimboDataHora().texto
+    };
+    if (saveDB(db)) {
+      document.getElementById('modal-editar-arquiteto').classList.add('hidden');
+      renderProjetoArquitetonico(db);
+    }
+  }
+
   function setModoVisaoOrcamento(modo, btn) {
     modoVisaoOrcamento = modo;
     document.querySelectorAll('.view-switch-pill button').forEach(b => b.classList.remove('active'));
@@ -2745,7 +2905,7 @@
     });
 
     if (!filtradas.length) {
-      container.innerHTML = '<div class="empty-state">Nenhum orçamento incluído ainda. Clique em <strong>+ Novo Orçamento (1 ou Vários Produtos)</strong> para cadastrar.</div>';
+      container.innerHTML = '<div class="empty-state">Nenhum orçamento incluído ainda.</div>';
       document.getElementById('resumo-economia-orcamentos').innerText = '';
       return;
     }
@@ -2772,7 +2932,7 @@
                   ${prop.descontoPct > 0 ? `<small style="display:block; font-size:0.72rem; color:var(--muted);">Bruto: ${fmtBRL(bruto)} (-${prop.descontoPct}% à vista)</small>` : ''}
                   <strong style="font-size:1.05rem; color:var(--forest);">Total: ${fmtBRL(liquido)}</strong>
                 </div>
-                <button type="button" class="btn-outline-corten perm-create" style="padding:5px 10px; font-size:0.76rem;" onclick="abrirModalNovoOrcamento('${prop.id}')">✏️ Editar / Incluir Itens</button>
+                <button type="button" class="btn-outline-corten perm-create" style="padding:5px 10px; font-size:0.76rem;" onclick="abrirModalNovoOrcamento('${prop.id}')">✏️ Editar</button>
                 <button type="button" class="action-btn del-link" onclick="excluirOrcamentoProposta('${prop.id}')">✕</button>
               </div>
             </div>
@@ -2906,7 +3066,6 @@
     if (saveDB(db)) renderSobras(db);
   }
 
-  /* ===== PENDÊNCIAS ===== */
   async function salvarPendenciaObra() {
     const desc = document.getElementById('pd-desc').value.trim();
     if (!desc) return alert('Descreva a pendência.');
@@ -2961,7 +3120,7 @@
     const ratOpts = (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
     ['nova-etapa-rateio', 'comp-rateio'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ratOpts; });
 
-    ['comp-forn', 'orc-empresa', 'rdo-quick-comp-forn'].forEach(id => {
+    ['comp-forn', 'orc-empresa'].forEach(id => {
       const sel = document.getElementById(id);
       if (sel) {
         const atual = sel.value;
@@ -3059,6 +3218,7 @@
     renderProjetoArquitetonico(db);
     renderEtapas(db);
     syncAvancoSliderRdo();
+    renderChipsEquipeEquipRdo();
     renderChecklistMateriaisRdo();
     renderFotosVinculadasNoFormRdo();
     renderRDO();
@@ -3076,7 +3236,7 @@
     renderAllObras();
 
     const hashTab = (window.location.hash || '').replace('#tab-', '').replace('#', '').trim();
-    if (hashTab && document.getElementById(`tab-${hashTab}`)) {
+    if (hashTab) {
       switchObraTab(hashTab);
     }
   }
