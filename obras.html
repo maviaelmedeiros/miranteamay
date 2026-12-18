@@ -318,6 +318,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-outline-corten" onclick="baixarModeloImportacaoCompras()">📋 Modelo Compras (.json)</button>
+          <button type="button" class="btn-outline-corten perm-create" onclick="colarComprasDaAreaTransferencia()">📥 Colar Compras</button>
           <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="document.getElementById('inp-add-compras-json').click()">📂 Incluir Compras (.json)</button>
           <input type="file" id="inp-add-compras-json" accept=".json,application/json" class="hidden" onchange="importarComprasIncremental(event)">
           <button type="button" id="btn-sync-notas-brazao" class="btn-outline-corten" onclick="sincronizarNotasBrazaoPendentes()">🔄 Sincronizar Notas Brazão (R$ 8.117,85)</button>
@@ -587,6 +588,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
           <button type="button" class="btn-outline-corten" onclick="baixarModeloImportacaoOrcamento()">📋 Modelo Orçamento (.json)</button>
+          <button type="button" class="btn-outline-corten perm-create" onclick="colarOrcamentoDaAreaTransferencia()">📥 Colar Orçamento</button>
           <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="document.getElementById('inp-add-orcamento-json').click()">📂 Incluir Orçamento (.json)</button>
           <input type="file" id="inp-add-orcamento-json" accept=".json,application/json" class="hidden" onchange="importarOrcamentoIncremental(event)">
           <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:9px 16px;" onclick="abrirModalNovoOrcamento()">+ Novo Orçamento</button>
@@ -3709,6 +3711,55 @@
       ev.target.value = '';
     };
     reader.readAsText(file);
+  }
+
+  /* ===== COLAR JSON DA ÁREA DE TRANSFERÊNCIA (COMPRAS & ORÇAMENTOS) ===== */
+  function _processarTextoImportacao(texto, modo) {
+    const raw = String(texto || '').trim();
+    if (!raw) return alert('Área de transferência vazia.');
+
+    const matchFence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const jsonStr = matchFence ? matchFence[1].trim() : raw;
+    const payload = JSON.parse(jsonStr);
+
+    const fakeEvent = {
+      target: {
+        value: '',
+        files: [new File([JSON.stringify(payload)], 'clipboard.json', { type: 'application/json' })]
+      }
+    };
+    if (modo === 'compras') importarComprasIncremental(fakeEvent);
+    else importarOrcamentoIncremental(fakeEvent);
+  }
+
+  async function colarComprasDaAreaTransferencia() {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        throw new Error('Clipboard API indisponível');
+      }
+      const txt = await navigator.clipboard.readText();
+      _processarTextoImportacao(txt, 'compras');
+    } catch {
+      const manual = prompt('Cole aqui o JSON de inclusão de compras (MIRANTE_AMAY_ADD_COMPRAS):');
+      if (!manual) return;
+      try { _processarTextoImportacao(manual, 'compras'); }
+      catch { alert('JSON inválido na área de transferência.'); }
+    }
+  }
+
+  async function colarOrcamentoDaAreaTransferencia() {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        throw new Error('Clipboard API indisponível');
+      }
+      const txt = await navigator.clipboard.readText();
+      _processarTextoImportacao(txt, 'orcamento');
+    } catch {
+      const manual = prompt('Cole aqui o JSON de inclusão de orçamento (MIRANTE_AMAY_ADD_ORCAMENTO):');
+      if (!manual) return;
+      try { _processarTextoImportacao(manual, 'orcamento'); }
+      catch { alert('JSON inválido na área de transferência.'); }
+    }
   }
 </script>
 </body>
