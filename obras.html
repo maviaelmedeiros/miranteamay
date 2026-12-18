@@ -317,6 +317,9 @@
           <small style="color:var(--muted);">Lance todos os itens de uma mesma nota ou ida à loja de uma só vez. Alimenta automaticamente o estoque do RDO e o orçamento das etapas.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline-corten" onclick="baixarModeloImportacaoCompras()">📋 Modelo Compras (.json)</button>
+          <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="document.getElementById('inp-add-compras-json').click()">📂 Incluir Compras (.json)</button>
+          <input type="file" id="inp-add-compras-json" accept=".json,application/json" class="hidden" onchange="importarComprasIncremental(event)">
           <button type="button" id="btn-sync-notas-brazao" class="btn-outline-corten" onclick="sincronizarNotasBrazaoPendentes()">🔄 Sincronizar Notas Brazão (R$ 8.117,85)</button>
           <button type="button" class="btn-outline-corten" onclick="adicionarLinhaItemCompraLote()">+ Adicionar Item na Nota</button>
         </div>
@@ -583,6 +586,9 @@
           <small style="color:var(--muted);">Propostas de fornecedores com comparação por proposta ou por produto</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
+          <button type="button" class="btn-outline-corten" onclick="baixarModeloImportacaoOrcamento()">📋 Modelo Orçamento (.json)</button>
+          <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="document.getElementById('inp-add-orcamento-json').click()">📂 Incluir Orçamento (.json)</button>
+          <input type="file" id="inp-add-orcamento-json" accept=".json,application/json" class="hidden" onchange="importarOrcamentoIncremental(event)">
           <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:9px 16px;" onclick="abrirModalNovoOrcamento()">+ Novo Orçamento</button>
         </div>
       </div>
@@ -3403,6 +3409,306 @@
     if (hashTab) {
       switchObraTab(hashTab);
     }
+  }
+  /* ===== IMPORTAÇÃO INCREMENTAL (COMPRAS & ORÇAMENTOS) — NÃO APAGA DADOS ===== */
+  function _normInc(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  function _baixarJsonInc(obj, nomeArquivo) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+
+  // --- COMPRAS: GERAR MODELO ---
+  function baixarModeloImportacaoCompras() {
+    const db = loadDB();
+    const etapas = (db.etapas || []).map(e => e.nome);
+    const forns = (db.fornecedores || []).map(f => f.nome).filter(Boolean);
+    const rateios = (db.rateioRegras || []).map(r => ({ id: r.id, nome: r.nome }));
+    const hoje = new Date().toISOString().slice(0, 10);
+
+    _baixarJsonInc({
+      tipo: "MIRANTE_AMAY_ADD_COMPRAS",
+      versao: "1.0",
+      instrucoes_ia: [
+        "Gere SEMPRE um JSON com esta estrutura exata para inclusão incremental de compras no Portal Mirante Amay.",
+        "NUNCA gere backup completo. Este formato apenas adiciona itens sem apagar nada.",
+        "Se algum item não tiver preço no áudio/foto, coloque unit: 0, valor: 0, status: 'A Pagar' e registre uma pendência em 'pendencias'.",
+        "Use etapas, fornecedores e rateioId listados em 'contexto_atual'."
+      ],
+      contexto_atual: { etapas, fornecedores: forns, rateios },
+      lotes: [
+        {
+          data: hoje,
+          hora: "10:30",
+          forn: forns[0] || "Deposito do Brazão",
+          etapa: etapas[0] || "Casa Principal no Platô",
+          rateioId: (rateios[0] && rateios[0].id) || "rat_mavi_100",
+          status: "A Pagar",
+          frete: 0,
+          desconto: 0,
+          itens: [
+            {
+              tipoItem: "PRODUTO",
+              item: "Parafuso para tábua (madeira)",
+              qtdNum: 100,
+              unit: 0.35,
+              valor: 35.00,
+              marca: "Retirado no balcão"
+            }
+          ]
+        }
+      ],
+      pendencias: [
+        {
+          desc: "Conferir preço unitário de itens entregues sem nota",
+          etapa: etapas[0] || "Casa Principal no Platô",
+          resp: "Mavi",
+          prazo: hoje
+        }
+      ]
+    }, "MODELO_IA_INCLUIR_COMPRAS.json");
+  }
+
+  // --- COMPRAS: IMPORTAR (MODO INCLUSÃO / MERGE) ---
+  function importarComprasIncremental(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const payload = JSON.parse(e.target.result);
+        if (payload.usuarios && payload.etapas && payload.tipo !== 'MIRANTE_AMAY_ADD_COMPRAS') {
+          alert('⛔ Este arquivo é um BACKUP COMPLETO. Use apenas arquivo de inclusão (MIRANTE_AMAY_ADD_COMPRAS).');
+          ev.target.value = '';
+          return;
+        }
+        if (payload.tipo !== 'MIRANTE_AMAY_ADD_COMPRAS' || !Array.isArray(payload.lotes)) {
+          alert('⚠️ Formato inválido. Baixe o botão "Modelo Compras (.json)" para usar como padrão.');
+          ev.target.value = '';
+          return;
+        }
+
+        const db = loadDB();
+        db.compras = db.compras || [];
+        db.fornecedores = db.fornecedores || [];
+        db.pendenciasObra = db.pendenciasObra || [];
+
+        let adicionados = 0, duplicados = 0, somaAdd = 0;
+        const ts = Date.now();
+
+        payload.lotes.forEach((lote, li) => {
+          const data = lote.data || new Date().toISOString().slice(0, 10);
+          const hora = lote.hora || '';
+          const fornRaw = (lote.forn || 'Fornecedor Diverso').trim();
+          const fornCad = db.fornecedores.find(f => _normInc(f.nome) === _normInc(fornRaw) || _normInc(f.nome).includes(_normInc(fornRaw)));
+          const fornFinal = fornCad ? fornCad.nome : fornRaw;
+          if (!fornCad && fornFinal) {
+            db.fornecedores.unshift({ id: ts + li, nome: fornFinal, grupo: 'Construção Civil', esp: '', tel: '', conversas: [] });
+          }
+
+          const etapaFinal = lote.etapa || (db.etapas[0] && db.etapas[0].nome) || 'Geral';
+          const etObj = (db.etapas || []).find(et => et.nome === etapaFinal);
+          const rateioFinal = lote.rateioId || (etObj && etObj.rateioId) || 'rat_mavi_100';
+          const statusLote = lote.status || 'A Pagar';
+          const loteId = `lote_${data}_${_normInc(fornFinal).replace(/[^a-z0-9]/g, '_')}_${li}`;
+
+          (lote.itens || []).forEach((it, ii) => {
+            const qtdNum = Number(it.qtdNum ?? it.qtd) || 1;
+            const unit = Number(it.unit ?? it.valorUnit) || 0;
+            const frete = ii === 0 ? (Number(lote.frete) || Number(it.frete) || 0) : (Number(it.frete) || 0);
+            const desconto = ii === 0 ? (Number(lote.desconto) || Number(it.desconto) || 0) : (Number(it.desconto) || 0);
+            const valor = (it.valor !== undefined && Number(it.valor) >= 0 && (Number(it.valor) > 0 || unit === 0))
+              ? Number(it.valor)
+              : Math.max(0, Number((qtdNum * unit + frete - desconto).toFixed(2)));
+
+            const jaExiste = db.compras.some(c =>
+              c.data === data &&
+              _normInc(c.forn) === _normInc(fornFinal) &&
+              _normInc(c.item) === _normInc(it.item) &&
+              Number(c.qtdNum ?? c.qtd) === qtdNum &&
+              Number(c.valor) === valor
+            );
+            if (jaExiste) { duplicados++; return; }
+
+            db.compras.unshift({
+              id: ts + li * 100 + ii,
+              loteId,
+              tipoItem: it.tipoItem || 'PRODUTO',
+              data,
+              hora,
+              etapa: it.etapa || etapaFinal,
+              rateioId: rateioFinal,
+              forn: fornFinal,
+              item: String(it.item || 'Material').trim(),
+              qtd: String(qtdNum),
+              qtdNum,
+              unit,
+              frete,
+              desconto,
+              status: it.status || statusLote,
+              pago: (it.status || statusLote) === 'Pago',
+              valor,
+              marca: it.marca || it.obs || '',
+              notaFotos: []
+            });
+            adicionados++;
+            somaAdd += valor;
+          });
+        });
+
+        let pendAdd = 0;
+        (payload.pendencias || []).forEach((p, pi) => {
+          if (!p.desc) return;
+          db.pendenciasObra.unshift({
+            id: ts + 9000 + pi,
+            desc: p.desc,
+            etapa: p.etapa || (db.etapas[0] && db.etapas[0].nome) || 'Geral',
+            resp: p.resp || 'Mavi',
+            prazo: p.prazo || new Date().toISOString().slice(0, 10),
+            status: 'Aberta',
+            foto: ''
+          });
+          pendAdd++;
+        });
+
+        if (adicionados === 0 && pendAdd === 0) {
+          alert(`ℹ️ Nenhum item novo para incluir (${duplicados} já existiam).`);
+        } else if (saveDB(db)) {
+          indiceLoteCompraAtual = 0;
+          renderAllObras();
+          alert(`✅ Inclusão concluída sem apagar dados!\n• ${adicionados} item(ns) adicionado(s) (${fmtBRL(somaAdd)})\n• ${pendAdd} pendência(s) criada(s)\n• ${duplicados} duplicado(s) ignorado(s)`);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('❌ Erro ao ler o arquivo JSON de compras.');
+      }
+      ev.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  // --- ORÇAMENTOS: GERAR MODELO ---
+  function baixarModeloImportacaoOrcamento() {
+    const db = loadDB();
+    const etapas = (db.etapas || []).map(e => e.nome);
+    const forns = (db.fornecedores || []).map(f => f.nome).filter(Boolean);
+    const hoje = new Date().toISOString().slice(0, 10);
+
+    _baixarJsonInc({
+      tipo: "MIRANTE_AMAY_ADD_ORCAMENTO",
+      versao: "1.0",
+      instrucoes_ia: [
+        "Gere SEMPRE um JSON com esta estrutura exata para inclusão incremental de orçamentos no Portal Mirante Amay.",
+        "NUNCA gere backup completo. Este formato apenas adiciona propostas em db.orcamentosPropostas sem apagar nada.",
+        "Preencha unitBruto com o valor unitário antes do desconto. Se o desconto for percentual à vista, informe em descontoPct.",
+        "Status aceitos: 'Em Análise', 'Aguardando Unitário', 'Aprovado' ou 'Descartado'."
+      ],
+      contexto_atual: { etapas, fornecedores: forns },
+      propostas: [
+        {
+          empresa: forns[0] || "Exemplo Fornecedor",
+          data: hoje,
+          etapa: etapas[0] || "Casa Principal no Platô",
+          status: "Em Análise",
+          descontoPct: 0,
+          frete: 0,
+          obs: "Entrega na Serra João do Vale • Prazo 15 dias úteis",
+          itens: [
+            {
+              nome: "Exemplo: Telha Sanduíche Termoacústica",
+              un: "m²",
+              qtd: 120,
+              unitBruto: 95.00
+            }
+          ]
+        }
+      ]
+    }, "MODELO_IA_INCLUIR_ORCAMENTO.json");
+  }
+
+  // --- ORÇAMENTOS: IMPORTAR (MODO INCLUSÃO / MERGE) ---
+  function importarOrcamentoIncremental(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const payload = JSON.parse(e.target.result);
+        if (payload.usuarios && payload.etapas && payload.tipo !== 'MIRANTE_AMAY_ADD_ORCAMENTO') {
+          alert('⛔ Este arquivo é um BACKUP COMPLETO. Use apenas arquivo de inclusão (MIRANTE_AMAY_ADD_ORCAMENTO).');
+          ev.target.value = '';
+          return;
+        }
+        if (payload.tipo !== 'MIRANTE_AMAY_ADD_ORCAMENTO' || !Array.isArray(payload.propostas)) {
+          alert('⚠️ Formato inválido. Baixe o botão "Modelo Orçamento (.json)" para usar como padrão.');
+          ev.target.value = '';
+          return;
+        }
+
+        const db = loadDB();
+        getOrcamentosEstruturados(db);
+        db.fornecedores = db.fornecedores || [];
+
+        const ts = Date.now();
+        let addProps = 0, dupProps = 0;
+
+        payload.propostas.forEach((p, idx) => {
+          const emp = String(p.empresa || 'Fornecedor').trim();
+          const data = p.data || new Date().toISOString().slice(0, 10);
+          const itens = Array.isArray(p.itens) ? p.itens.map(it => ({
+            nome: String(it.nome || 'Item').trim(),
+            un: String(it.un || 'Unidade').trim(),
+            qtd: Number(it.qtd) || 1,
+            unitBruto: Number(it.unitBruto ?? it.unit) || 0
+          })) : [];
+
+          if (!itens.length) return;
+
+          const jaExiste = db.orcamentosPropostas.some(ex =>
+            ex.data === data &&
+            _normInc(ex.empresa) === _normInc(emp) &&
+            (ex.itens || []).length === itens.length
+          );
+          if (jaExiste) { dupProps++; return; }
+
+          if (!db.fornecedores.some(f => _normInc(f.nome) === _normInc(emp))) {
+            db.fornecedores.unshift({ id: ts + idx, nome: emp, grupo: 'Construção Civil', esp: '', tel: '', conversas: [] });
+          }
+
+          db.orcamentosPropostas.unshift({
+            id: `prop_${ts}_${idx}`,
+            empresa: emp,
+            data,
+            etapa: p.etapa || '',
+            status: p.status || 'Em Análise',
+            descontoPct: Number(p.descontoPct) || 0,
+            frete: Number(p.frete) || 0,
+            obs: p.obs || '',
+            itens
+          });
+          addProps++;
+        });
+
+        if (addProps === 0) {
+          alert(`ℹ️ Nenhuma proposta nova para incluir (${dupProps} já existiam).`);
+        } else if (saveDB(db)) {
+          renderComparativoOrcamentos();
+          alert(`✅ Orçamento incluído sem apagar dados!\n• ${addProps} proposta(s) adicionada(s)\n• ${dupProps} duplicada(s) ignorada(s)`);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('❌ Erro ao ler o arquivo JSON de orçamento.');
+      }
+      ev.target.value = '';
+    };
+    reader.readAsText(file);
   }
 </script>
 </body>
