@@ -106,6 +106,44 @@
     .nota-resumo-card { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--forest); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
     .nota-resumo-card.pendente { border-left-color: var(--danger); }
     .nota-resumo-card:hover { border-color: var(--corten); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+
+    /* Revisão de impacto antes de gravar o RDO */
+    .rdo-intro-note {
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+      margin: 0 0 14px; border: 1px solid var(--border); border-left: 4px solid var(--water);
+      border-radius: 12px; background: #f3f8fb; color: var(--text); font-size: 0.88rem;
+    }
+    .rdo-intro-note strong { display: block; margin-bottom: 3px; }
+    .rdo-required { color: var(--danger); font-size: 0.75rem; font-weight: 700; }
+    .rdo-review-dialog {
+      width: min(620px, calc(100vw - 28px)); max-height: min(88vh, 760px); overflow: auto;
+      border: 1px solid var(--border); border-radius: 18px; padding: 0;
+      color: var(--text); background: var(--surface); box-shadow: 0 24px 80px rgba(0,0,0,.28);
+    }
+    .rdo-review-dialog::backdrop { background: rgba(20, 14, 10, .62); backdrop-filter: blur(2px); }
+    .rdo-review-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--border); }
+    .rdo-review-head h2 { margin: 0 0 5px; font-size: 1.18rem; }
+    .rdo-review-head p { margin: 0; color: var(--muted); font-size: .86rem; }
+    .rdo-review-body { padding: 18px 22px; }
+    .rdo-review-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+    .rdo-review-list li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    .rdo-review-warning { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; border: 1px solid #e6c992; background: #fff8e9; color: #60420c; font-size: .86rem; }
+    .rdo-review-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 14px 22px 20px; }
+    .rdo-review-actions button { min-height: 44px; }
+    .rdo-save-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .rdo-save-actions .btn-primary { flex: 1; min-width: 220px; margin-top: 0; }
+    .rdo-save-actions .btn-outline-corten { min-height: 44px; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #1d638a; outline-offset: 2px;
+    }
+    @media (max-width: 600px) {
+      .rdo-save-actions { flex-direction: column; }
+      .rdo-save-actions .btn-primary { width: 100%; }
+      .rdo-review-actions { flex-direction: column-reverse; }
+      .rdo-review-actions button { width: 100%; }
+      .rdo-review-head, .rdo-review-body { padding-left: 16px; padding-right: 16px; }
+      .rdo-review-actions { padding-left: 16px; padding-right: 16px; }
+    }
   </style>
 </head>
 <body class="guest-mode">
@@ -115,18 +153,18 @@
   <div class="page-top-bar">
     <div>
       <h2>🏗️ Engenharia &amp; Obras</h2>
-      <p>Rotina única: registre o dia em 1 tela e atualize automaticamente Etapas, Compras, Galeria e GPS</p>
+      <p>Registre o que aconteceu, acompanhe as frentes e revise os efeitos antes de salvar.</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
       <button type="button" class="btn-outline-corten" onclick="switchObraTab('etapas')">📊 Ver Etapas</button>
-      <button type="button" class="btn-new-toggle" onclick="switchObraTab('rdo')">+ Novo Registro Único</button>
+      <button type="button" class="btn-new-toggle" onclick="switchObraTab('rdo')">+ Registrar dia de obra</button>
     </div>
   </div>
 
   <div class="kpi-grid" id="obras-kpis"></div>
 
   <div class="sub-tabs">
-    <button class="sub-tab-btn active" onclick="switchObraTab('rdo', this)">📋 Registro Único (Obra &amp; Dia)</button>
+    <button class="sub-tab-btn active" onclick="switchObraTab('rdo', this)">📋 Diário de obra (RDO)</button>
     <button class="sub-tab-btn" onclick="switchObraTab('etapas', this)">📊 Etapas &amp; FVS</button>
     <button class="sub-tab-btn" onclick="switchObraTab('compras', this)">🧱 Compras &amp; Serviços</button>
     <button class="sub-tab-btn" onclick="switchObraTab('galeria', this)">📷 Galeria &amp; GPS</button>
@@ -139,10 +177,10 @@
       <div class="card-header">
         <div>
           <h2 id="rdo-form-title">📋 Registro Único de Execução</h2>
-          <small style="color:var(--muted);">Preencha em sequência: tudo aqui alimenta automaticamente Etapas, Compras, Galeria e GPS.</small>
+          <small style="color:var(--muted);">Registre o trabalho do dia. Compras, progresso da etapa, fotos e GPS podem gerar atualizações em outras áreas; revise o resumo antes de confirmar.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-outline-corten" onclick="duplicarUltimoRDO()">📋 Repetir Último Dia</button>
+          <button type="button" class="btn-outline-corten" onclick="duplicarUltimoRDO()">📋 Reutilizar último registro</button>
         </div>
       </div>
 
@@ -153,13 +191,13 @@
         </div>
         <div class="form-grid">
           <div>
-            <label>Etapa / Frente Trabalhada</label>
+            <label for="rdo-frente">Etapa / frente trabalhada</label>
             <div class="select-add-wrap">
               <select id="rdo-frente" onchange="onChangeFrenteRdo()"></select>
               <button type="button" class="btn-select-add" onclick="quickAddEtapaObra('rdo-frente')">+</button>
             </div>
           </div>
-          <div><label>Data da Execução</label><input type="date" id="rdo-data"></div>
+          <div>            <label for="rdo-data">Data da execução <span class="rdo-required">Obrigatória</span></label><input type="date" id="rdo-data" aria-required="true"></div>
           <div><label>Horas Trabalhadas</label><input type="number" id="rdo-horas" step="0.5" placeholder="Ex.: 8"></div>
           <div>
             <label>Clima</label>
@@ -216,7 +254,7 @@
         <div id="rdo-materiais-checklist" class="rdo-mat-box" style="margin-bottom:10px;"></div>
         <input type="hidden" id="rdo-mat-usado">
         <div id="rdo-fin-linhas-wrap" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
-          <label style="font-size:0.78rem; color:var(--primary); margin-bottom:6px;">💳 Compras de Materiais ou Serviços/Diárias deste dia (salva direto em Compras &amp; Serviços):</label>
+          <label style="font-size:0.78rem; color:var(--primary); margin-bottom:6px;">Compras ou serviços novos deste dia. Cada linha confirmada será criada como lançamento em Compras &amp; Serviços:</label>
           <div id="rdo-fin-linhas-container"></div>
         </div>
       </div>
@@ -226,8 +264,9 @@
           <span class="step-badge"><span class="step-num">4</span> O que foi feito, Próximos Passos &amp; Ocorrências</span>
         </div>
         <div style="margin-bottom:10px;">
-          <label>Descrição das Atividades Executadas</label>
-          <textarea id="rdo-atividades" rows="3" placeholder="Descreva de forma objetiva o serviço executado no dia..."></textarea>
+          <label for="rdo-atividades">O que foi feito? <span class="rdo-required">Obrigatório</span></label>
+          <textarea id="rdo-atividades" rows="3" aria-required="true" aria-describedby="rdo-atividades-ajuda" placeholder="Ex.: concretagem da base da cisterna, com preparação e limpeza da área."></textarea>
+          <small id="rdo-atividades-ajuda" style="color:var(--muted);">Descreva o serviço realizado. Você poderá detalhar ocorrências e próximos passos nos campos abaixo.</small>
         </div>
         <div class="form-grid">
           <div><label>Próximos Passos</label><input type="text" id="rdo-proximo" placeholder="Ex.: Iniciar alvenaria após cura do baldrame"></div>
@@ -261,7 +300,10 @@
 
       <input type="hidden" id="rdo-edit-id">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn-primary" id="btn-salvar-rdo" onclick="salvarRDO()" style="flex:1; margin-top:0;">✅ Salvar Registro Único &amp; Sincronizar Tudo</button>
+        <div class="rdo-intro-note" style="flex-basis:100%; margin:0;">
+          <div><strong>Antes de gravar, você verá o que será atualizado.</strong> Se estiver editando um RDO, uma compra adicionada agora será um novo lançamento; ela não substituirá automaticamente compras anteriores.</div>
+        </div>
+        <button class="btn-primary" type="button" id="btn-salvar-rdo" onclick="abrirRevisaoRDO()" style="flex:1; margin-top:0;">Revisar e salvar RDO</button>
         <button type="button" class="btn-outline-corten hidden" id="btn-cancelar-edicao-rdo" onclick="cancelarEdicaoRDO()">Cancelar Edição</button>
       </div>
     </div>
@@ -278,7 +320,22 @@
     </div>
   </div>
 
-  <!-- ABA 2: ETAPAS, RATEIO & FVS -->
+  <dialog id="rdo-review-dialog" class="rdo-review-dialog" aria-labelledby="rdo-review-title" aria-describedby="rdo-review-desc">
+    <div class="rdo-review-head">
+      <h2 id="rdo-review-title">Revise antes de salvar</h2>
+      <p id="rdo-review-desc">Confira o registro e os dados relacionados que serão atualizados.</p>
+    </div>
+    <div class="rdo-review-body">
+      <ul id="rdo-review-list" class="rdo-review-list"></ul>
+      <p id="rdo-review-warning" class="rdo-review-warning hidden"></p>
+    </div>
+    <div class="rdo-review-actions">
+      <button type="button" class="btn-outline-corten" onclick="fecharRevisaoRDO()">Voltar e revisar</button>
+      <button type="button" class="btn-primary" id="btn-confirmar-rdo" onclick="confirmarSalvarRDO()">Confirmar e salvar</button>
+    </div>
+  </dialog>
+
+  <!-- ABA 2: ETAPAS, RATEIO &amp; FVS -->
   <div id="tab-etapas" class="obra-tab-panel hidden">
     <div class="card perm-create" style="margin-bottom:20px;">
       <div class="card-header"><h2 id="etapa-form-title">Cadastrar Nova Etapa / Frente de Obra</h2></div>
@@ -1611,16 +1668,39 @@
     renderFotosVinculadasNoFormRdo();
   }
 
+  let rdoFotosEmProcessamento = 0;
+  function atualizarBotaoSalvarRDO() {
+    const btn = document.getElementById('btn-salvar-rdo');
+    if (!btn) return;
+    const emEdicao = !!document.getElementById('rdo-edit-id')?.value;
+    btn.disabled = rdoFotosEmProcessamento > 0;
+    btn.textContent = rdoFotosEmProcessamento > 0
+      ? 'Preparando fotos…'
+      : (emEdicao ? 'Revisar alterações' : 'Revisar e salvar RDO');
+  }
+
   async function adicionarArquivosFotosRdo(fileList) {
     const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
     if (!files.length) return;
-    for (const f of files) {
-      const src = await compressImageFile(f, 1920, 0.90);
-      rdoFotosBuffer.push({ src, legenda: '' });
+    rdoFotosEmProcessamento += 1;
+    atualizarBotaoSalvarRDO();
+    try {
+      const fotosPreparadas = [];
+      for (const f of files) {
+        const src = await compressImageFile(f, 1920, 0.90);
+        fotosPreparadas.push({ src, legenda: '' });
+      }
+      rdoFotosBuffer.push(...fotosPreparadas);
+      const inp = document.getElementById('rdo-fotos-input');
+      if (inp) inp.value = '';
+      renderPreviewFotosRdo();
+    } catch (err) {
+      console.error('Falha ao preparar fotos do RDO', err);
+      alert('Não foi possível preparar uma ou mais fotos. Tente novamente com arquivos menores.');
+    } finally {
+      rdoFotosEmProcessamento = Math.max(0, rdoFotosEmProcessamento - 1);
+      atualizarBotaoSalvarRDO();
     }
-    const inp = document.getElementById('rdo-fotos-input');
-    if (inp) inp.value = '';
-    renderPreviewFotosRdo();
   }
 
   function renderPreviewFotosRdo() {
@@ -1684,7 +1764,7 @@
   function cancelarEdicaoRDO() {
     document.getElementById('rdo-edit-id').value = '';
     document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução';
-    document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro Único & Sincronizar Tudo';
+    atualizarBotaoSalvarRDO();
     document.getElementById('btn-cancelar-edicao-rdo').classList.add('hidden');
     ['rdo-horas', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
       const el = document.getElementById(id);
@@ -1703,6 +1783,78 @@
     renderPreviewFotosRdo();
     renderFotosVinculadasNoFormRdo();
     onChangeFrenteRdo();
+  }
+
+
+  function abrirRevisaoRDO() {
+    if (rdoFotosEmProcessamento > 0) {
+      alert('Aguarde o preparo das fotos terminar antes de revisar e salvar.');
+      return;
+    }
+    const data = document.getElementById('rdo-data')?.value || '';
+    const atividades = document.getElementById('rdo-atividades')?.value.trim() || '';
+    if (!data) {
+      alert('Informe a data da execução.');
+      document.getElementById('rdo-data')?.focus();
+      return;
+    }
+    if (!atividades) {
+      alert('Descreva o que foi feito antes de salvar o RDO.');
+      document.getElementById('rdo-atividades')?.focus();
+      return;
+    }
+
+    const editing = !!document.getElementById('rdo-edit-id')?.value;
+    const frente = document.getElementById('rdo-frente')?.value || '';
+    const pct = document.getElementById('rdo-etapa-pct-range')?.value;
+    const compraRows = Array.from(document.querySelectorAll('#rdo-fin-linhas-container .rdo-fin-row'))
+      .filter(row => (row.querySelector('.rdo-fin-item')?.value || '').trim());
+    const materialCount = document.querySelectorAll('#rdo-materiais-checklist input[type="checkbox"]:checked').length;
+    const fileInput = document.getElementById('rdo-fotos-input');
+    const newPhotoCount = rdoFotosBuffer.length + (fileInput?.files?.length || 0);
+    const linkedPhotoCount = rdoGaleriaLinkedIds.size;
+    const gpsName = document.getElementById('rdo-local-desc')?.value.trim() || '';
+    const lat = document.getElementById('rdo-lat')?.value || '';
+    const lon = document.getElementById('rdo-lon')?.value || '';
+    const gpsWillBeAdded = !!(gpsName && lat && lon);
+
+    const when = new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR');
+    const lines = [
+      `${editing ? 'Atualizar RDO' : 'Criar RDO'} de ${when}.`,
+      frente ? `Etapa/frente: ${frente}.` : 'Nenhuma etapa/frente selecionada; o andamento de etapas não será alterado.',
+      `Atividades: ${atividades.length > 180 ? atividades.slice(0, 177) + '…' : atividades}.`,
+      `${materialCount} material(is) marcado(s) para este dia.`,
+      `${compraRows.length} nova(s) linha(s) de compra/serviço serão incluídas em Compras & Serviços.`,
+      `${newPhotoCount} foto(s) nova(s) e ${linkedPhotoCount} foto(s) existente(s) vinculada(s) ao RDO.`,
+      gpsWillBeAdded ? `Um ponto GPS poderá ser adicionado: ${gpsName}.` : 'Nenhum novo ponto GPS será adicionado.',
+      ...(frente ? [`O andamento da etapa ficará em ${pct || 0}%.`] : [])
+    ];
+    const list = document.getElementById('rdo-review-list');
+    list.replaceChildren();
+    lines.forEach(text => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      list.appendChild(li);
+    });
+
+    const warning = document.getElementById('rdo-review-warning');
+    warning.textContent = editing && compraRows.length
+      ? 'Atenção: as linhas de compra preenchidas durante esta edição serão lançamentos novos. Compras já associadas ao RDO não serão substituídas automaticamente.'
+      : 'Confira os itens acima. As compras e alterações de etapa serão registradas além do texto do RDO.';
+    warning.classList.remove('hidden');
+
+    const dialog = document.getElementById('rdo-review-dialog');
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  function fecharRevisaoRDO() {
+    const dialog = document.getElementById('rdo-review-dialog');
+    if (dialog?.open) dialog.close();
+  }
+
+  async function confirmarSalvarRDO() {
+    fecharRevisaoRDO();
+    await salvarRDO();
   }
 
   async function salvarRDO() {
@@ -1817,7 +1969,7 @@
       }
       document.getElementById('rdo-edit-id').value = '';
       document.getElementById('rdo-form-title').innerText = '📋 Registro Único de Execução';
-      document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro Único & Sincronizar Tudo';
+      atualizarBotaoSalvarRDO();
       document.getElementById('btn-cancelar-edicao-rdo').classList.add('hidden');
     } else {
       db.rdo.unshift({
@@ -1934,7 +2086,7 @@
     renderFotosVinculadasNoFormRdo();
 
     document.getElementById('rdo-form-title').innerText = '✏️ Editando Registro Único';
-    document.getElementById('btn-salvar-rdo').innerText = 'Salvar Alterações';
+    atualizarBotaoSalvarRDO();
     document.getElementById('btn-cancelar-edicao-rdo').classList.remove('hidden');
     document.getElementById('tab-rdo').scrollIntoView({ behavior: 'smooth' });
   }
