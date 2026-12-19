@@ -1055,6 +1055,97 @@
       db.trabalhadores.unshift(novo);
       return novo;
     };
+    /* ===== UNIFICAÇÃO BIDIRECIONAL: FORNECEDORES <-> TRABALHADORES ===== */
+  window.sincronizarContatoUnificado = function (db, registro, origem = 'fornecedor') {
+    if (!db || !registro || !registro.nome) return null;
+    db.fornecedores = db.fornecedores || [];
+    db.trabalhadores = db.trabalhadores || [];
+    const chave = normalizarChaveCadastro(registro.nome);
+    if (chave === 'adutora') return null; // Evita recriar duplicata da Associação
+
+    let forn = db.fornecedores.find(f => f && (String(f.id) === String(registro.id) || normalizarChaveCadastro(f.nome) === chave));
+    let trab = db.trabalhadores.find(t => t && (String(t.id) === String(registro.id) || normalizarChaveCadastro(t.nome) === chave));
+
+    const idUnico = forn?.id ?? trab?.id ?? registro.id ?? Date.now();
+    const cid = `contato_${idUnico}`;
+    const nomeFinal = String(registro.nome).trim();
+    const telFinal = String(registro.tel || forn?.tel || trab?.tel || '').trim();
+    const pixFinal = String(registro.pix || trab?.pix || forn?.pix || '').trim();
+    const endFinal = String(registro.endereco || forn?.endereco || trab?.endereco || '').trim();
+    const espFinal = String(registro.esp || registro.funcao || forn?.esp || trab?.funcao || '').trim();
+
+    if (!forn) {
+      forn = {
+        id: idUnico, nome: nomeFinal, grupo: registro.grupo || 'Construção Civil',
+        esp: espFinal, tel: telFinal, endereco: endFinal, mapsUrl: registro.mapsUrl || '',
+        pix: pixFinal, conversas: [], ativo: registro.ativo !== false, statusCadastro: 'ATIVO', contatoId: cid
+      };
+      db.fornecedores.push(forn);
+    } else {
+      forn.id = idUnico; forn.nome = nomeFinal;
+      if (telFinal) forn.tel = telFinal;
+      if (pixFinal) forn.pix = pixFinal;
+      if (endFinal) forn.endereco = endFinal;
+      if (espFinal && !forn.esp) forn.esp = espFinal;
+      forn.contatoId = cid;
+      if (registro.ativo !== undefined) forn.ativo = registro.ativo;
+    }
+
+    const ehPessoaOuServico = origem === 'trabalhador' || !!trab || !!registro.papelEquipe;
+    if (ehPessoaOuServico) {
+      if (!trab) {
+        trab = {
+          id: idUnico, nome: nomeFinal, vinculo: registro.vinculo || 'Diária / Empreita',
+          funcao: espFinal, base: Number(registro.base) || 0, tel: telFinal,
+          endereco: endFinal, pix: pixFinal, ativo: registro.ativo !== false, statusCadastro: 'ATIVO', contatoId: cid
+        };
+        db.trabalhadores.push(trab);
+      } else {
+        trab.id = idUnico; trab.nome = nomeFinal;
+        if (telFinal) trab.tel = telFinal;
+        if (pixFinal) trab.pix = pixFinal;
+        if (endFinal) trab.endereco = endFinal;
+        if (espFinal && !trab.funcao) trab.funcao = espFinal;
+        trab.contatoId = cid;
+        if (registro.ativo !== undefined) trab.ativo = registro.ativo;
+      }
+    }
+    return origem === 'trabalhador' ? (trab || forn) : forn;
+  };
+
+  if (typeof window.garantirFornecedorCadastro !== 'function') {
+    window.garantirFornecedorCadastro = (db, obj) => window.sincronizarContatoUnificado(db, obj, 'fornecedor');
+  }
+  if (typeof window.garantirTrabalhadorCadastro !== 'function') {
+    window.garantirTrabalhadorCadastro = (db, obj) => window.sincronizarContatoUnificado(db, { ...obj, papelEquipe: true }, 'trabalhador');
+  }
+  if (typeof window.renomearFornecedorCadastro !== 'function') {
+    window.renomearFornecedorCadastro = (db, id, novoNome) => {
+      const alvo = (db.fornecedores || []).find(x => String(x.id) === String(id));
+      if (!alvo) return false;
+      const antigo = alvo.nome;
+      alvo.nome = novoNome;
+      const t = (db.trabalhadores || []).find(x => String(x.id) === String(id) || normalizarChaveCadastro(x.nome) === normalizarChaveCadastro(antigo));
+      if (t) t.nome = novoNome;
+      (db.compras || []).forEach(c => { if (normalizarChaveCadastro(c.forn) === normalizarChaveCadastro(antigo)) c.forn = novoNome; });
+      (db.pagamentosTrab || []).forEach(p => {
+        if (normalizarChaveCadastro(p.trabalhador || p.nome) === normalizarChaveCadastro(antigo)) { p.trabalhador = novoNome; p.nome = novoNome; }
+      });
+      return true;
+    };
+  }
+  if (typeof window.renomearTrabalhadorCadastro !== 'function') {
+    window.renomearTrabalhadorCadastro = (db, id, novoNome) => window.renomearFornecedorCadastro(db, id, novoNome);
+  }
+  if (typeof window.arquivarFornecedorCadastro !== 'function') {
+    window.arquivarFornecedorCadastro = (db, id) => {
+      (db.fornecedores || []).forEach(x => { if (String(x.id) === String(id)) x.ativo = false; });
+      (db.trabalhadores || []).forEach(x => { if (String(x.id) === String(id)) x.ativo = false; });
+    };
+  }
+  if (typeof window.arquivarTrabalhadorCadastro !== 'function') {
+    window.arquivarTrabalhadorCadastro = (db, id) => window.arquivarFornecedorCadastro(db, id);
+  }
   }
 if (typeof window.garantirFornecedorCadastro !== 'function') {
     window.garantirFornecedorCadastro = (db, obj) => garantirFornecedorPorNome(db, obj?.nome, obj);
