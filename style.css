@@ -1,4 +1,64 @@
-STYLE
+:root {
+  --primary: #221812;
+  --primary-soft: #36271e;
+  --corten: #b85d3b;
+  --corten-dark: #96472a;
+  --corten-soft: #f9ece6;
+  --forest: #2d5a3c;
+  --forest-soft: #e6f2ea;
+  --danger: #c0392b;
+  --danger-soft: #fae8e6;
+  --water: #1d6f93;
+  --bg: #f5f0ea;
+  --bg-soft: #ebe3d9;
+  --surface: #ffffff;
+  --border: #dfd5c8;
+  --text: #2b211b;
+  --muted: #7a6b60;
+  --shadow: 0 4px 16px rgba(34, 24, 18, 0.06);
+  --shadow-lg: 0 12px 32px rgba(34, 24, 18, 0.16);
+  --radius: 14px;
+}
+
+/* Blindagem de contraste nos botões principais e abas (nunca ficam branco no branco) */
+.btn-primary {
+  background: var(--primary, #221812);
+  color: #ffffff;
+  border: 1px solid var(--primary, #221812);
+}
+.btn-primary:hover {
+  background: var(--primary-soft, #36271e);
+}
+
+.btn-new-toggle {
+  background: var(--corten, #b85d3b);
+  color: #ffffff;
+  border: 1px solid var(--corten, #b85d3b);
+}
+.btn-new-toggle:hover {
+  background: var(--corten-dark, #96472a);
+}
+
+.btn-outline-corten {
+  background: #ffffff;
+  color: var(--corten, #b85d3b);
+  border: 1px solid var(--corten, #b85d3b);
+}
+.btn-outline-corten:hover {
+  background: var(--corten-soft, #f9ece6);
+  color: var(--corten-dark, #96472a);
+}
+
+.sub-tab-btn {
+  background: #ffffff;
+  color: var(--primary, #221812);
+  border: 1px solid var(--border, #dfd5c8);
+}
+.sub-tab-btn.active {
+  background: var(--primary, #221812);
+  color: #ffffff;
+  border-color: var(--primary, #221812);
+}STYLE
 :root {
   --bg: #f5efe6;
   --bg-soft: #ece3d5;
