@@ -10,7 +10,17 @@
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css?v=43">
   <style>
-    input[type="range"] { padding: 0; accent-color: var(--corten); cursor: pointer; }
+    :root {
+      --primary: #221812; --corten: #b85d3b; --corten-soft: #f9ece6;
+      --forest: #2d5a3c; --danger: #c0392b; --water: #1d6f93;
+      --bg: #f5f0ea; --bg-soft: #ebe3d9; --surface: #ffffff;
+      --border: #dfd5c8; --text: #2b211b; --muted: #7a6b60;
+    }
+    .btn-new-toggle { background: var(--corten, #b85d3b); color: #fff; }
+    .btn-primary { background: var(--primary, #221812); color: #fff; }
+    .btn-outline-corten { background: #fff; color: var(--corten, #b85d3b); border: 1px solid var(--corten, #b85d3b); }
+    .sub-tab-btn.active { background: var(--primary, #221812); color: #fff; }
+    input[type="range"] { padding: 0; accent-color: var(--corten, #b85d3b); cursor: pointer; }
     body.viewer-mode input[type="range"] { pointer-events: none; opacity: 0.65; }
     .step-block { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
     .step-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--bg-soft); }
