@@ -1056,7 +1056,36 @@
       return novo;
     };
   }
-
+if (typeof window.garantirFornecedorCadastro !== 'function') {
+    window.garantirFornecedorCadastro = (db, obj) => garantirFornecedorPorNome(db, obj?.nome, obj);
+  }
+  if (typeof window.renomearFornecedorCadastro !== 'function') {
+    window.renomearFornecedorCadastro = (db, id, novoNome) => {
+      const f = (db.fornecedores || []).find(x => String(x.id) === String(id));
+      if (f) f.nome = novoNome;
+    };
+  }
+  if (typeof window.arquivarFornecedorCadastro !== 'function') {
+    window.arquivarFornecedorCadastro = (db, id) => {
+      const f = (db.fornecedores || []).find(x => String(x.id) === String(id));
+      if (f) f.ativo = false;
+    };
+  }
+  if (typeof window.garantirTrabalhadorCadastro !== 'function') {
+    window.garantirTrabalhadorCadastro = (db, obj) => garantirTrabalhadorPorNome(db, obj?.nome, obj);
+  }
+  if (typeof window.renomearTrabalhadorCadastro !== 'function') {
+    window.renomearTrabalhadorCadastro = (db, id, novoNome) => {
+      const t = (db.trabalhadores || []).find(x => String(x.id) === String(id));
+      if (t) t.nome = novoNome;
+    };
+  }
+  if (typeof window.arquivarTrabalhadorCadastro !== 'function') {
+    window.arquivarTrabalhadorCadastro = (db, id) => {
+      const t = (db.trabalhadores || []).find(x => String(x.id) === String(id));
+      if (t) t.ativo = false;
+    };
+  }
   document.addEventListener('click', (ev) => {
     document.querySelectorAll('details.json-menu-details[open]').forEach(d => {
       if (!d.contains(ev.target) || ev.target.closest('button')) d.removeAttribute('open');
@@ -3481,9 +3510,13 @@
     });
   }
 
-  function atalhoCompraNaEtapa(etapaNome = null, dataIso = null) {
+ function atalhoCompraNaEtapa(etapaNome = null, dataIso = null) {
     switchObraTab('compras');
-    if (etapaNome) document.getElementById('comp-etapa').value = etapaNome;
+    toggleFormBox('box-form-compra', true);
+    if (etapaNome) {
+      document.getElementById('comp-etapa').value = etapaNome;
+      syncRateioFromEtapa();
+    }
     if (dataIso) document.getElementById('comp-data').value = dataIso;
   }
 
