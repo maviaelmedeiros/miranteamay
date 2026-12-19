@@ -167,7 +167,7 @@
   <!-- ABA 4: FORNECEDORES -->
   <div id="tab-fornecedores" class="cad-tab-panel hidden">
     <div class="card" style="margin-bottom:20px;">
-      <div class="card-header"><h2>Cadastrar Fornecedor / Prestador</h2></div>
+      <div class="card-header"><div><h2>Cadastro central de fornecedores e prestadores</h2><small style="color:var(--muted);">Esta mesma lista é usada em Compras, Orçamentos e no RDO. Cadastre aqui ou pelo atalho; não crie outro registro para o mesmo fornecedor.</small></div></div>
       <input type="hidden" id="forn-edit-id">
       <div class="form-grid">
         <div><label>Nome</label><input type="text" id="forn-nome"></div>
@@ -175,9 +175,9 @@
         <div><label>Especialidade</label><input type="text" id="forn-esp"></div>
         <div><label>WhatsApp</label><input type="text" id="forn-tel"></div>
       </div>
-      <button class="btn-primary" onclick="salvarFornecedor()">+ Salvar Fornecedor</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary" id="btn-salvar-forn" onclick="salvarFornecedor()">Salvar fornecedor</button><button type="button" class="btn-outline-corten hidden" id="btn-cancelar-forn" onclick="limparFormFornecedor()">Cancelar edição</button></div>
     </div>
-    <div class="card"><div class="card-header"><h2>Fornecedores Cadastrados</h2></div><div class="table-wrap" id="tabela-fornecedores"></div></div>
+    <div class="card"><div class="card-header"><div><h2>Fornecedores cadastrados</h2><small style="color:var(--muted);">Arquive quem não atua mais; o histórico de compras e orçamentos será preservado.</small></div><input type="search" id="busca-forn" placeholder="Buscar fornecedor..." oninput="renderFornecedores()" style="max-width:260px;"></div><div id="forn-alertas" aria-live="polite"></div><div class="table-wrap" id="tabela-fornecedores"></div></div>
   </div>
 
   <!-- ABA 5: RATEIOS -->
@@ -500,26 +500,70 @@
     if (saveDB(db)) renderAllCadastros();
   }
 
+  function limparFormFornecedor() {
+    document.getElementById('forn-edit-id').value = '';
+    ['forn-nome','forn-esp','forn-tel'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('forn-grupo').selectedIndex = 0;
+    document.getElementById('btn-salvar-forn').innerText = 'Salvar fornecedor';
+    document.getElementById('btn-cancelar-forn').classList.add('hidden');
+  }
+
   function salvarFornecedor() {
+    const editId = document.getElementById('forn-edit-id').value;
     const nome = document.getElementById('forn-nome').value.trim();
-    if (!nome) return alert('Informe o nome.');
+    const grupo = document.getElementById('forn-grupo').value;
+    const esp = document.getElementById('forn-esp').value.trim();
+    const tel = document.getElementById('forn-tel').value.replace(/\D/g, '');
+    if (!nome) return alert('Informe o nome do fornecedor ou prestador.');
     const db = loadDB();
-    db.fornecedores.unshift({ id: Date.now(), nome, grupo: document.getElementById('forn-grupo').value, esp: document.getElementById('forn-esp').value.trim(), tel: document.getElementById('forn-tel').value.replace(/\D/g, ''), conversas: [] });
-    if (saveDB(db)) { ['forn-nome', 'forn-esp', 'forn-tel'].forEach(id => document.getElementById(id).value = ''); renderAllCadastros(); }
+    let fornecedor;
+    if (editId) {
+      if (!renomearFornecedorCadastro(db, editId, nome)) return;
+      fornecedor = db.fornecedores.find(f => String(f.id) === String(editId));
+      if (!fornecedor) return;
+      fornecedor.grupo = grupo; fornecedor.esp = esp; fornecedor.tel = tel;
+      fornecedor.ativo = true; fornecedor.statusCadastro = 'ATIVO';
+    } else {
+      const existente = db.fornecedores.find(f => normalizarChaveCadastro(f.nome) === normalizarChaveCadastro(nome));
+      if (existente) return alert(`“${existente.nome}” já está no cadastro. Use Editar para ajustar o registro existente.`);
+      fornecedor = garantirFornecedorCadastro(db, { nome, grupo, esp, tel });
+      if (!fornecedor) return alert('Não foi possível criar o fornecedor. Confira possíveis duplicidades.');
+    }
+    if (saveDB(db)) { limparFormFornecedor(); renderAllCadastros(); }
+  }
+
+  function editarFornecedor(id) {
+    const db = loadDB(); const f = db.fornecedores.find(x => String(x.id) === String(id));
+    if (!f) return;
+    document.getElementById('forn-edit-id').value = f.id;
+    document.getElementById('forn-nome').value = f.nome || '';
+    document.getElementById('forn-grupo').value = f.grupo || '';
+    document.getElementById('forn-esp').value = f.esp || '';
+    document.getElementById('forn-tel').value = f.tel || '';
+    document.getElementById('btn-salvar-forn').innerText = 'Salvar alterações';
+    document.getElementById('btn-cancelar-forn').classList.remove('hidden');
+    switchCadTab('fornecedores', Array.from(document.querySelectorAll('.sub-tab-btn')).find(b => (b.getAttribute('onclick') || '').includes("'fornecedores'")));
+    document.getElementById('forn-nome').focus();
   }
 
   function renderFornecedores() {
-    const list = loadDB().fornecedores || [];
-    document.getElementById('tabela-fornecedores').innerHTML = list.length ? `
-      <table><thead><tr><th>Nome</th><th>Área</th><th>Especialidade</th><th></th></tr></thead><tbody>
-        ${list.map(f => `<tr><td><strong>${f.nome}</strong></td><td>${f.grupo}</td><td>${f.esp || '—'}</td><td><button class="action-btn del-link" onclick="removerFornecedor(${f.id})">✕</button></td></tr>`).join('')}
-      </tbody></table>
-    ` : '<div class="empty-state">Sem fornecedores.</div>';
+    const db = loadDB();
+    const busca = normalizarChaveCadastro(document.getElementById('busca-forn')?.value || '');
+    const todos = db.fornecedores || [];
+    const list = todos.filter(f => !busca || normalizarChaveCadastro(`${f.nome} ${f.grupo} ${f.esp} ${f.tel}`).includes(busca));
+    const dupeCount = Object.values(todos.reduce((acc,f) => { const k=normalizarChaveCadastro(f.nome); if(k)(acc[k]=acc[k]||[]).push(f); return acc; }, {})).filter(a=>a.length>1).length;
+    const comprasSemVinculo = (db.compras || []).filter(c => !c.fornecedorId).length;
+    const propostasSemVinculo = (db.orcamentosPropostas || []).filter(p => !p.fornecedorId).length;
+    document.getElementById('forn-alertas').innerHTML = (dupeCount || comprasSemVinculo || propostasSemVinculo) ? `<div class="rdo-review-warning" style="margin:0 0 12px;">${dupeCount ? `Existem ${dupeCount} nome(s) repetido(s) no cadastro de fornecedores. Confira o histórico antes de arquivar ou unir registros. ` : ''}${comprasSemVinculo ? `${comprasSemVinculo} compra(s)/serviço(s)` : ''}${comprasSemVinculo && propostasSemVinculo ? ' e ' : ''}${propostasSemVinculo ? `${propostasSemVinculo} proposta(s)` : ''}${comprasSemVinculo || propostasSemVinculo ? ' ainda sem vínculo automático; revise em Obras → Compras & Serviços.' : ''}</div>` : '';
+    document.getElementById('tabela-fornecedores').innerHTML = list.length ? `<table><thead><tr><th>Nome</th><th>Área</th><th>Especialidade</th><th>Situação</th><th class="admin-only">Ações</th></tr></thead><tbody>
+      ${list.map(f => `<tr><td><strong>${f.nome}</strong>${(db.contatosCadastro || []).some(c => String(c.fornecedorId || '') === String(f.id) && c.revisarVinculo) ? '<div style="font-size:.72rem;color:var(--corten)">Possível vínculo com trabalhador; conferir</div>' : ''}</td><td>${f.grupo || '—'}</td><td>${f.esp || '—'}</td><td>${f.ativo === false ? 'Inativo' : 'Ativo'}</td><td class="admin-only"><button class="action-btn edit-link" onclick="editarFornecedor('${String(f.id)}')">Editar</button> ${f.ativo === false ? '' : `<button class="action-btn del-link" onclick="removerFornecedor('${String(f.id)}')">Arquivar</button>`}</td></tr>`).join('')}
+      </tbody></table>` : '<div class="empty-state">Nenhum fornecedor encontrado.</div>';
   }
 
   function removerFornecedor(id) {
-    const db = loadDB();
-    db.fornecedores = db.fornecedores.filter(f => f.id !== id);
+    const f = loadDB().fornecedores.find(x => String(x.id) === String(id));
+    if (!f || !confirm(`Arquivar ${f.nome}? Compras e orçamentos antigos continuarão vinculados.`)) return;
+    const db = loadDB(); arquivarFornecedorCadastro(db, id);
     if (saveDB(db)) renderAllCadastros();
   }
 
@@ -583,7 +627,7 @@
       <div class="kpi-box"><span>Usuários Ativos</span><strong>${(db.usuarios || []).length}</strong><small>Controle de poderes</small></div>
       <div class="kpi-box"><span>Eventos Auditados</span><strong>${(db.auditLog || []).length}</strong><small>Trilha de alterações</small></div>
       <div class="kpi-box"><span>Produtos Catálogo</span><strong>${(db.produtos || []).length}</strong><small>Comprados &amp; futuros</small></div>
-      <div class="kpi-box"><span>Fornecedores</span><strong>${(db.fornecedores || []).length}</strong><small>Agenda cadastrada</small></div>
+      <div class="kpi-box"><span>Fornecedores ativos</span><strong>${(db.fornecedores || []).filter(f => f.ativo !== false).length}</strong><small>Cadastro central de compras e serviços</small></div>
     `;
     renderTabelaUsuariosPoderes(db);
     renderTabelaAuditoria();

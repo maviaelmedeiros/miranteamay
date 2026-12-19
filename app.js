@@ -195,6 +195,209 @@ function clearAuthCookie() {
   } catch {}
 }
 
+function normalizarChaveCadastro(valor) {
+  return String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function hashCadastro(valor) {
+  let h = 2166136261;
+  for (const ch of normalizarChaveCadastro(valor)) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+function novoIdCadastro(prefixo) {
+  return `${prefixo}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function vincularEntidadeCadastro(db, papel, registro) {
+  db.contatosCadastro = db.contatosCadastro || [];
+  const campoId = papel === 'trabalhador' ? 'trabalhadorId' : 'fornecedorId';
+  const chave = normalizarChaveCadastro(registro.nome);
+  let entidade = db.contatosCadastro.find(c => String(c[campoId] || '') === String(registro.id));
+  if (!entidade && registro.contatoId) entidade = db.contatosCadastro.find(c => String(c.id) === String(registro.contatoId));
+  if (!entidade && chave) {
+    const candidatas = db.contatosCadastro.filter(c => normalizarChaveCadastro(c.nome) === chave && !c[campoId]);
+    if (candidatas.length === 1) {
+      entidade = candidatas[0];
+      entidade.revisarVinculo = true;
+    }
+  }
+  if (!entidade) {
+    const mesmoNome = db.contatosCadastro.some(c => normalizarChaveCadastro(c.nome) === chave);
+    entidade = {
+      id: `contato_${papel}_${hashCadastro(chave)}_${String(registro.id)}`,
+      nome: registro.nome,
+      papeis: [],
+      revisarVinculo: !!mesmoNome,
+      origem: 'cadastro'
+    };
+    db.contatosCadastro.push(entidade);
+  }
+  entidade.nome = registro.nome || entidade.nome;
+  entidade.papeis = Array.from(new Set([...(entidade.papeis || []), papel]));
+  entidade[campoId] = registro.id;
+  registro.contatoId = entidade.id;
+  return entidade;
+}
+
+function garantirTrabalhadorCadastro(db, dados = {}) {
+  db.trabalhadores = db.trabalhadores || [];
+  const nome = String(dados.nome || '').trim();
+  const chave = normalizarChaveCadastro(nome);
+  if (!chave) return null;
+  const encontrados = db.trabalhadores.filter(t => normalizarChaveCadastro(t.nome) === chave);
+  if (encontrados.length > 1) return null;
+  if (encontrados.length === 1) return encontrados[0];
+  const trabalhador = {
+    id: dados.id || novoIdCadastro('trab'), nome,
+    vinculo: dados.vinculo || 'A confirmar',
+    funcao: dados.funcao || '', base: Number(dados.base) || 0, pix: dados.pix || '',
+    statusCadastro: dados.statusCadastro || 'REVISAR', ativo: true,
+    criadoEm: new Date().toISOString()
+  };
+  db.trabalhadores.unshift(trabalhador);
+  vincularEntidadeCadastro(db, 'trabalhador', trabalhador);
+  db.equipeRdoCatalogo = Array.from(new Set([...(db.equipeRdoCatalogo || []), nome]));
+  return trabalhador;
+}
+
+function renomearTrabalhadorCadastro(db, id, novoNome) {
+  const trabalhador = (db.trabalhadores || []).find(t => String(t.id) === String(id));
+  const nome = String(novoNome || '').trim();
+  if (!trabalhador || !nome) return false;
+  const chave = normalizarChaveCadastro(nome);
+  if ((db.trabalhadores || []).some(t => String(t.id) !== String(id) && normalizarChaveCadastro(t.nome) === chave)) {
+    alert('Já existe um trabalhador com esse nome. Confira o cadastro antes de alterar.');
+    return false;
+  }
+  const antigo = trabalhador.nome;
+  trabalhador.nome = nome;
+  (db.pagamentosTrab || []).forEach(p => {
+    if (String(p.trabalhadorId || '') === String(id)) p.trabalhador = nome;
+  });
+  (db.contatosCadastro || []).forEach(c => {
+    if (String(c.trabalhadorId || '') === String(id)) c.nome = nome;
+  });
+  db.equipeRdoCatalogo = Array.from(new Set((db.trabalhadores || []).map(t => t.nome).filter(Boolean)));
+  return true;
+}
+
+function arquivarTrabalhadorCadastro(db, id) {
+  const trabalhador = (db.trabalhadores || []).find(t => String(t.id) === String(id));
+  if (!trabalhador) return false;
+  trabalhador.ativo = false;
+  trabalhador.statusCadastro = 'INATIVO';
+  return true;
+}
+
+function garantirFornecedorCadastro(db, dados = {}) {
+  db.fornecedores = db.fornecedores || [];
+  const nome = String(dados.nome || '').trim();
+  const chave = normalizarChaveCadastro(nome);
+  if (!chave) return null;
+  const encontrados = db.fornecedores.filter(f => normalizarChaveCadastro(f.nome) === chave);
+  if (encontrados.length > 1) return null;
+  if (encontrados.length === 1) return encontrados[0];
+  const fornecedor = {
+    id: dados.id || novoIdCadastro('forn'), nome,
+    grupo: dados.grupo || 'Construção Civil', esp: dados.esp || '', tel: String(dados.tel || '').replace(/\D/g, ''),
+    conversas: [], ativo: true, statusCadastro: 'ATIVO', criadoEm: new Date().toISOString()
+  };
+  db.fornecedores.unshift(fornecedor);
+  vincularEntidadeCadastro(db, 'fornecedor', fornecedor);
+  return fornecedor;
+}
+
+function renomearFornecedorCadastro(db, id, novoNome) {
+  const fornecedor = (db.fornecedores || []).find(f => String(f.id) === String(id));
+  const nome = String(novoNome || '').trim();
+  if (!fornecedor || !nome) return false;
+  const chave = normalizarChaveCadastro(nome);
+  if ((db.fornecedores || []).some(f => String(f.id) !== String(id) && normalizarChaveCadastro(f.nome) === chave)) {
+    alert('Já existe um fornecedor com esse nome. Confira o cadastro antes de alterar.');
+    return false;
+  }
+  const antigo = fornecedor.nome;
+  fornecedor.nome = nome;
+  (db.compras || []).forEach(c => {
+    if (String(c.fornecedorId || '') === String(id)) c.forn = nome;
+  });
+  (db.orcamentosPropostas || []).forEach(p => {
+    if (String(p.fornecedorId || '') === String(id)) p.empresa = nome;
+  });
+  (db.contatosCadastro || []).forEach(c => {
+    if (String(c.fornecedorId || '') === String(id)) c.nome = nome;
+  });
+  return true;
+}
+
+function arquivarFornecedorCadastro(db, id) {
+  const fornecedor = (db.fornecedores || []).find(f => String(f.id) === String(id));
+  if (!fornecedor) return false;
+  fornecedor.ativo = false;
+  fornecedor.statusCadastro = 'INATIVO';
+  return true;
+}
+
+function normalizarCadastrosObra(db) {
+  db.trabalhadores = (db.trabalhadores || []).map(t => ({ ...t, ativo: t.ativo !== false && t.statusCadastro !== 'INATIVO', statusCadastro: t.statusCadastro || 'ATIVO' }));
+  db.fornecedores = (db.fornecedores || []).map(f => ({ ...f, ativo: f.ativo !== false && f.statusCadastro !== 'INATIVO', statusCadastro: f.statusCadastro || 'ATIVO', conversas: f.conversas || [] }));
+  db.contatosCadastro = db.contatosCadastro || [];
+  db.equipeRdoCatalogo = db.equipeRdoCatalogo || [];
+
+  const nomesLegados = new Set(db.equipeRdoCatalogo.map(n => String(n || '').trim()).filter(Boolean));
+  (db.rdo || []).forEach(r => String(r.equipe || '').split(/[,;/]+/).map(n => n.trim()).filter(Boolean).forEach(n => nomesLegados.add(n)));
+  for (const nome of nomesLegados) {
+    const chave = normalizarChaveCadastro(nome);
+    if (!chave || db.trabalhadores.some(t => normalizarChaveCadastro(t.nome) === chave)) continue;
+    const id = `legado_${hashCadastro(chave)}`;
+    const pendente = { id, nome, vinculo: 'A confirmar', funcao: 'Cadastro recuperado do RDO; conferir', base: 0, pix: '', statusCadastro: 'REVISAR', ativo: true, legadoRdo: true };
+    db.trabalhadores.push(pendente);
+  }
+  db.equipeRdoCatalogo = Array.from(new Set(db.trabalhadores.map(t => String(t.nome || '').trim()).filter(Boolean)));
+  db.trabalhadores.forEach(t => vincularEntidadeCadastro(db, 'trabalhador', t));
+  db.fornecedores.forEach(f => vincularEntidadeCadastro(db, 'fornecedor', f));
+
+  db.pagamentosTrab = (db.pagamentosTrab || []).map(p => {
+    const trabalhadorNome = String(p.trabalhador || p.nome || p.profissional || '').trim();
+    const matches = db.trabalhadores.filter(t => normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(trabalhadorNome));
+    const trabalhador = matches.length === 1 ? matches[0] : null;
+    const valor = p.valor !== undefined && p.valor !== null ? Number(p.valor) || 0 : (Number(p.dias) || 0) * (Number(p.valorUnit) || 0);
+    const situacaoOriginal = String(p.status || p.pgto || '').trim();
+    const chaveSituacao = normalizarChaveCadastro(situacaoOriginal);
+    const status = chaveSituacao === 'a pagar' ? 'A Pagar' : ['pago', 'paga'].includes(chaveSituacao) ? 'Pago' : 'A confirmar';
+    const formasConhecidas = new Set(['pix', 'dinheiro', 'transferencia', 'ted', 'doc', 'cartao', 'cheque', 'deposito']);
+    const formaLegada = String(p.pgto || '').trim();
+    const formaPagamento = p.formaPagamento || p.meioPagamento ||
+      (formasConhecidas.has(normalizarChaveCadastro(formaLegada)) ? formaLegada :
+      (formasConhecidas.has(chaveSituacao) ? situacaoOriginal : ''));
+    const statusLegadoOriginal = p.statusLegadoOriginal ||
+      (situacaoOriginal && !['a pagar', 'pago', 'paga', 'a confirmar'].includes(chaveSituacao) ? situacaoOriginal : '');
+    return { ...p, trabalhador: trabalhadorNome, trabalhadorId: p.trabalhadorId || trabalhador?.id || '', servico: p.servico || p.etapa || 'Mão de obra', valor, ...(formaPagamento ? { formaPagamento } : {}), ...(statusLegadoOriginal ? { statusLegadoOriginal } : {}), status, pgto: status };
+  });
+
+  db.compras = (db.compras || []).map(c => {
+    if (c.fornecedorId) return c;
+    const matches = db.fornecedores.filter(f => normalizarChaveCadastro(f.nome) === normalizarChaveCadastro(c.forn || ''));
+    return matches.length === 1 ? { ...c, fornecedorId: matches[0].id } : c;
+  });
+  db.orcamentosPropostas = (db.orcamentosPropostas || []).map(p => {
+    if (p.fornecedorId) return p;
+    const matches = db.fornecedores.filter(f => normalizarChaveCadastro(f.nome) === normalizarChaveCadastro(p.empresa || ''));
+    return matches.length === 1 ? { ...p, fornecedorId: matches[0].id } : p;
+  });
+  db.rdo = (db.rdo || []).map(r => {
+    const nomes = String(r.equipe || '').split(/[,;/]+/).map(n => n.trim()).filter(Boolean);
+    const ids = nomes.map(n => db.trabalhadores.find(t => normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(n))?.id).filter(Boolean);
+    return { ...r, equipeIds: Array.from(new Set([...(r.equipeIds || []), ...ids])) };
+  });
+  return db;
+}
+
 function normalizeDBStructure(db) {
   db.siteLogo = db.siteLogo || 'logo.png';
   db.siteIcon = db.siteIcon || 'icon-192.png';
@@ -288,6 +491,9 @@ function normalizeDBStructure(db) {
   db.vacinasLista = db.vacinasLista || ['BCG', 'Hepatite B', 'Penta / DTP', 'VIP / VOP (Poliomielite)', 'Rotavírus', 'Pneumocócica 10/13', 'Meningocócica C / ACWY', 'Febre Amarela', 'Tríplice Viral (SCR)', 'Varicela', 'Hepatite A', 'HPV', 'Influenza (Gripe)', 'COVID-19', 'dTpa (Tétano/Difteria)'];
   db.finCategorias = db.finCategorias || ['Moradia & Contas Fixas', 'Alimentação & Supermercado', 'Educação & Filhos', 'Saúde & Bem-estar', 'Lazer & Expedições', 'Investimentos / Reserva', 'Salário & Rendimentos'];
   db.trabalhadores = db.trabalhadores || [];
+  db.equipeRdoCatalogo = db.equipeRdoCatalogo || [];
+  db.equipRdoCatalogo = db.equipRdoCatalogo || [];
+  db.contatosCadastro = db.contatosCadastro || [];
   db.rdo = db.rdo || [];
   db.compras = db.compras || [];
   db.plantas = db.plantas || [];
@@ -298,6 +504,7 @@ function normalizeDBStructure(db) {
   db.saudeRegistros = db.saudeRegistros || [];
   db.vacinas = db.vacinas || {};
   db.financas = db.financas || [];
+  normalizarCadastrosObra(db);
   return db;
 }
 
@@ -316,7 +523,7 @@ function loadDB() {
 }
 
 const TABELAS_RASTREADAS = [
-  'compras', 'rdo', 'etapas', 'galeriaEtapas', 'cronologiaPosts',
+  'compras', 'rdo', 'etapas', 'galeriaEtapas', 'cronologiaPosts', 'fornecedores', 'contatosCadastro',
   'plantas', 'agua', 'trabalhadores', 'pagamentosTrab', 'casa',
   'carros', 'abastecimentos', 'saudeRegistros', 'ideias',
   'produtos', 'orcamentosItens', 'orcamentosPropostas', 'usuarios', 'pendenciasObra', 'listaComprasObra', 'sobrasObra'
@@ -435,6 +642,7 @@ function saveDB(db) {
     alert('Seu perfil é apenas de visualização. Solicite permissão de edição ao administrador.');
     return false;
   }
+  normalizarCadastrosObra(db);
   registrarAuditoriaGlobal(db);
   persistMasterDB(db);
   scheduleCloudPush();

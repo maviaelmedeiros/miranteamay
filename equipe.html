@@ -1,3 +1,4 @@
+EQUIPE
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -59,7 +60,7 @@
   <div class="page-top-bar">
     <div>
       <h2>👷 Equipe</h2>
-      <p>Trabalhadores fixos e diaristas, chaves PIX e pagamentos de mão de obra</p>
+      <p>Um cadastro de trabalhador alimenta o RDO e os pagamentos. Registre o trabalho no RDO e o dinheiro nesta página.</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;" class="admin-only">
       <button class="btn-new-toggle" style="background:var(--primary);" onclick="abrirNovoTrab()">+ Novo Trabalhador</button>
@@ -68,11 +69,12 @@
   </div>
 
   <div class="kpi-grid" id="equipe-kpis"></div>
+  <div id="equipe-alertas" aria-live="polite"></div>
 
   <!-- Form Trabalhador (recolhido por padrão) -->
   <div id="box-form-trab" class="card collapsible-form hidden admin-only">
     <div class="card-header">
-      <h2 id="tr-form-title">Novo Trabalhador / Prestador</h2>
+      <h2 id="tr-form-title">Novo trabalhador</h2>
       <button class="action-btn del-link" onclick="toggleFormBox('box-form-trab', false)">Fechar ✕</button>
     </div>
     <input type="hidden" id="tr-edit-id">
@@ -108,14 +110,16 @@
       </div>
       <div><label>Data</label><input type="date" id="pg-data"></div>
       <div><label>Serviço / Referência</label><input type="text" id="pg-serv" placeholder="Ex.: Mensalidade / Diária Cercas"></div>
-      <div><label>Valor (R$)</label><input type="number" id="pg-valor" step="0.01" placeholder="0,00"></div>
+      <div><label>Valor (R$)</label><input type="number" id="pg-valor" step="0.01" min="0.01" placeholder="0,00"></div>
+      <div><label>Situação</label><select id="pg-status"><option value="A Pagar">A pagar</option><option value="Pago">Pago</option><option value="A confirmar">A confirmar</option></select></div>
     </div>
+    <small style="display:block;margin:-3px 0 12px;color:var(--muted);">Use este registro para pagamentos de mão de obra. Compras de material e serviços de fornecedores ficam em Obras.</small>
     <div style="margin-bottom:10px;"><label>Observações</label><input type="text" id="pg-obs" placeholder="Ex.: Pix • 2 dias de trabalho"></div>
     <button class="btn-primary" id="btn-salvar-pg" onclick="salvarPagamentoTrab()">Salvar Pagamento</button>
   </div>
 
   <div class="card" style="margin-bottom:20px;">
-    <div class="card-header"><h2>Equipe Cadastrada &amp; Chaves PIX</h2></div>
+    <div class="card-header"><div><h2>Cadastro central de trabalhadores</h2><small style="color:var(--muted);">Os mesmos profissionais aparecem para seleção no RDO e nos pagamentos. Cadastros pendentes precisam de conferência.</small></div></div>
     <div class="table-wrap" id="tabela-trabalhadores"></div>
   </div>
 
@@ -145,8 +149,9 @@
   function abrirNovoTrab() {
     document.getElementById('tr-edit-id').value = '';
     ['tr-nome', 'tr-funcao', 'tr-pix'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('tr-form-title').innerText = 'Novo Trabalhador / Prestador';
-    document.getElementById('btn-salvar-tr').innerText = 'Salvar Trabalhador';
+    document.getElementById('tr-vinculo').value = '';
+    document.getElementById('tr-form-title').innerText = 'Novo trabalhador';
+    document.getElementById('btn-salvar-tr').innerText = 'Salvar trabalhador';
     toggleFormBox('box-form-trab', true);
   }
 
@@ -154,23 +159,26 @@
     document.getElementById('pg-edit-id').value = '';
     document.getElementById('pg-data').value = new Date().toISOString().slice(0, 10);
     ['pg-serv', 'pg-valor', 'pg-obs'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('pg-form-title').innerText = 'Novo Pagamento à Equipe';
-    document.getElementById('btn-salvar-pg').innerText = 'Salvar Pagamento';
+    document.getElementById('pg-status').value = 'A Pagar';
+    document.getElementById('pg-form-title').innerText = 'Novo pagamento de mão de obra';
+    document.getElementById('btn-salvar-pg').innerText = 'Salvar pagamento';
     toggleFormBox('box-form-pg', true);
   }
 
   function quickAddTrabalhadorSelect(selectId) {
     abrirQuickAdd({
-      title: 'Trabalhadores',
-      label: 'Nome do trabalhador',
-      extraLabel: 'Chave PIX (opcional)',
+      title: 'Cadastro central de trabalhadores', label: 'Nome do trabalhador',
+      placeholder: 'Digite o nome completo ou usado na obra', extraLabel: 'Função (opcional)',
       selectId,
-      onSave: (db, nome, pix) => {
-        if (!db.trabalhadores.some(t => t.nome.toLowerCase() === nome.toLowerCase())) {
-          db.trabalhadores.push({ id: Date.now(), nome, vinculo: 'Diária / Empreita', funcao: 'Campo', base: 0, pix });
-        }
-        return nome;
+      getItems: db => (db.trabalhadores || []).filter(t => t.ativo !== false).map(t => ({ id: t.id, label: `${t.nome}${t.statusCadastro === 'REVISAR' ? ' — conferir cadastro' : ''}`, value: String(t.id) })),
+      onSave: (db, nome, funcao) => {
+        const t = garantirTrabalhadorCadastro(db, { nome, funcao, statusCadastro: 'REVISAR' });
+        if (!t) { alert('Há mais de um trabalhador com nome semelhante. Confira o cadastro antes de continuar.'); return false; }
+        if (funcao && !t.funcao) t.funcao = funcao;
+        return String(t.id);
       },
+      onEdit: (db, item, novoNome) => renomearTrabalhadorCadastro(db, item.id, novoNome),
+      onDelete: (db, item) => arquivarTrabalhadorCadastro(db, item.id),
       onAfterRender: () => renderAllEquipe()
     });
   }
@@ -181,136 +189,137 @@
     const vinculo = document.getElementById('tr-vinculo').value;
     const funcao = document.getElementById('tr-funcao').value.trim();
     const pix = document.getElementById('tr-pix').value.trim();
-    if (!nome) return alert('Informe o nome.');
-
+    if (!nome) return alert('Informe o nome do trabalhador.');
     const db = loadDB();
+    let t;
     if (editId) {
-      const t = db.trabalhadores.find(x => String(x.id) === String(editId));
-      if (t) { t.nome = nome; t.vinculo = vinculo; t.funcao = funcao; t.pix = pix; }
+      if (!renomearTrabalhadorCadastro(db, editId, nome)) return;
+      t = db.trabalhadores.find(x => String(x.id) === String(editId));
+      if (!t) return;
+      t.vinculo = vinculo; t.funcao = funcao; t.pix = pix;
+      t.ativo = true; t.statusCadastro = 'ATIVO';
     } else {
-      db.trabalhadores.push({ id: Date.now(), nome, vinculo, funcao, base: 0, pix });
+      const existente = db.trabalhadores.find(x => normalizarChaveCadastro(x.nome) === normalizarChaveCadastro(nome));
+      if (existente) return alert(`“${existente.nome}” já está cadastrado. Abra esse registro para ajustar os dados, sem criar outro.`);
+      t = garantirTrabalhadorCadastro(db, { nome, vinculo, funcao, pix, statusCadastro: 'ATIVO' });
+      if (!t) return alert('Não foi possível criar o trabalhador. Confira possíveis duplicidades.');
+      t.vinculo = vinculo; t.funcao = funcao; t.pix = pix; t.ativo = true; t.statusCadastro = 'ATIVO';
     }
     if (saveDB(db)) { toggleFormBox('box-form-trab', false); renderAllEquipe(); }
   }
 
   function editarTrabalhador(id) {
-    const db = loadDB();
-    const t = db.trabalhadores.find(x => String(x.id) === String(id));
+    const db = loadDB(); const t = db.trabalhadores.find(x => String(x.id) === String(id));
     if (!t) return;
     document.getElementById('tr-edit-id').value = t.id;
     document.getElementById('tr-nome').value = t.nome;
-    document.getElementById('tr-vinculo').value = t.vinculo;
+    document.getElementById('tr-vinculo').value = t.vinculo || '';
     document.getElementById('tr-funcao').value = t.funcao || '';
     document.getElementById('tr-pix').value = t.pix || '';
-    document.getElementById('tr-form-title').innerText = 'Editando: ' + t.nome;
-    document.getElementById('btn-salvar-tr').innerText = 'Salvar Alterações';
+    document.getElementById('tr-form-title').innerText = `Conferir / editar: ${t.nome}`;
+    document.getElementById('btn-salvar-tr').innerText = 'Salvar e marcar cadastro conferido';
     toggleFormBox('box-form-trab', true);
   }
 
   function removerTrabalhador(id) {
-    if (!confirm('Remover trabalhador?')) return;
-    const db = loadDB();
-    db.trabalhadores = db.trabalhadores.filter(t => t.id !== id);
+    const t = loadDB().trabalhadores.find(x => String(x.id) === String(id));
+    if (!t || !confirm(`Arquivar ${t.nome}? O histórico de RDOs e pagamentos será preservado.`)) return;
+    const db = loadDB(); arquivarTrabalhadorCadastro(db, id);
     if (saveDB(db)) renderAllEquipe();
   }
 
   function salvarPagamentoTrab() {
     const editId = document.getElementById('pg-edit-id').value;
-    const trabalhador = document.getElementById('pg-trab').value;
+    const trabalhadorId = document.getElementById('pg-trab').value;
     const data = document.getElementById('pg-data').value;
     const servico = document.getElementById('pg-serv').value.trim();
     const valor = parseFloat(document.getElementById('pg-valor').value) || 0;
     const obs = document.getElementById('pg-obs').value.trim();
-    if (!data || valor <= 0) return alert('Informe data e valor.');
-
+    const pgto = document.getElementById('pg-status').value || 'A confirmar';
+    if (!trabalhadorId || !data || valor <= 0) return alert('Selecione o trabalhador e informe a data e o valor.');
     const db = loadDB();
+    const trabalhadorObj = db.trabalhadores.find(t => String(t.id) === String(trabalhadorId));
+    if (!trabalhadorObj) return alert('O trabalhador selecionado não está mais no cadastro. Atualize a lista.');
+    const trabalhador = trabalhadorObj.nome;
+    const payload = { trabalhadorId: trabalhadorObj.id, trabalhador, data, servico, valor, obs, pgto, status: pgto };
     if (editId) {
       const idx = db.pagamentosTrab.findIndex(x => String(x.id) === String(editId));
-      if (idx > -1) db.pagamentosTrab[idx] = { ...db.pagamentosTrab[idx], data, trabalhador, servico, valor, obs };
+      if (idx > -1) db.pagamentosTrab[idx] = { ...db.pagamentosTrab[idx], ...payload };
     } else {
-      db.pagamentosTrab.unshift({ id: Date.now(), data, trabalhador, servico, valor, pgto: '', obs });
+      db.pagamentosTrab.unshift({ id: novoIdCadastro('pgtrab'), ...payload });
     }
     if (saveDB(db)) { toggleFormBox('box-form-pg', false); renderAllEquipe(); }
   }
 
   function editarPgTrab(id) {
-    const db = loadDB();
-    const p = db.pagamentosTrab.find(x => String(x.id) === String(id));
+    const db = loadDB(); const p = db.pagamentosTrab.find(x => String(x.id) === String(id));
     if (!p) return;
+    const trabalhador = db.trabalhadores.find(t => String(t.id) === String(p.trabalhadorId || '') || normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(p.trabalhador || p.nome));
     document.getElementById('pg-edit-id').value = p.id;
-    document.getElementById('pg-trab').value = p.trabalhador;
-    document.getElementById('pg-data').value = p.data;
-    document.getElementById('pg-serv').value = p.servico || '';
-    document.getElementById('pg-valor').value = p.valor || 0;
+    document.getElementById('pg-trab').value = trabalhador ? String(trabalhador.id) : '';
+    document.getElementById('pg-data').value = p.data || '';
+    document.getElementById('pg-serv').value = p.servico || p.etapa || '';
+    document.getElementById('pg-valor').value = Number(p.valor) || 0;
     document.getElementById('pg-obs').value = p.obs || '';
-    document.getElementById('pg-form-title').innerText = 'Editando Pagamento (' + formatDate(p.data) + ')';
-    document.getElementById('btn-salvar-pg').innerText = 'Salvar Alterações';
+    document.getElementById('pg-status').value = p.pgto || p.status || 'A confirmar';
+    document.getElementById('pg-form-title').innerText = `Editar pagamento (${formatDate(p.data)})`;
+    document.getElementById('btn-salvar-pg').innerText = 'Salvar alterações';
     toggleFormBox('box-form-pg', true);
   }
 
   function removerPgTrab(id) {
-    if (!confirm('Excluir pagamento?')) return;
-    const db = loadDB();
-    db.pagamentosTrab = db.pagamentosTrab.filter(p => p.id !== id);
+    if (!confirm('Excluir este lançamento de pagamento?')) return;
+    const db = loadDB(); db.pagamentosTrab = db.pagamentosTrab.filter(p => String(p.id) !== String(id));
     if (saveDB(db)) renderAllEquipe();
   }
 
   function renderPagamentosTrab() {
     const db = loadDB();
-    const q = (document.getElementById('busca-pg-trab')?.value || '').toLowerCase();
-    const list = db.pagamentosTrab.filter(p => !q || (p.trabalhador || '').toLowerCase().includes(q) || (p.servico || '').toLowerCase().includes(q));
+    const q = normalizarChaveCadastro(document.getElementById('busca-pg-trab')?.value || '');
+    const list = db.pagamentosTrab.filter(p => !q || normalizarChaveCadastro(`${p.trabalhador || p.nome || ''} ${p.servico || p.etapa || ''}`).includes(q));
     const el = document.getElementById('tabela-pagamentos-trab');
     if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum pagamento registrado.</div>'; return; }
-    el.innerHTML = `
-      <table>
-        <thead><tr><th>Data</th><th>Profissional</th><th>Serviço</th><th>Valor</th><th class="admin-only"></th></tr></thead>
-        <tbody>
-          ${list.map(p => `
-            <tr>
-              <td>${formatDate(p.data)}</td>
-              <td><strong>${p.trabalhador}</strong></td>
-              <td>${p.servico || '—'}${p.obs ? `<div style="font-size:0.75rem;color:var(--muted);white-space:pre-line;">${p.obs}</div>` : ''}</td>
-              <td style="font-weight:700; color:var(--primary)">${fmtBRL(p.valor)}</td>
-              <td class="admin-only"><button class="action-btn edit-link" onclick="editarPgTrab(${p.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerPgTrab(${p.id})">✕</button></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
+    el.innerHTML = `<table><thead><tr><th>Data</th><th>Profissional</th><th>Serviço / período</th><th>Valor</th><th>Situação</th><th class="admin-only"></th></tr></thead><tbody>
+      ${list.map(p => {
+        const status = p.pgto || p.status || 'A confirmar';
+        const cor = status === 'Pago' ? 'var(--forest)' : (status === 'A Pagar' ? 'var(--danger)' : 'var(--corten)');
+        const forma = p.formaPagamento ? String(p.formaPagamento).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '';
+        return `<tr><td>${formatDate(p.data)}</td><td><strong>${p.trabalhador || p.nome || 'Trabalhador a vincular'}</strong></td><td>${p.servico || p.etapa || 'Mão de obra'}${p.dias ? `<div style="font-size:.75rem;color:var(--muted)">${p.dias} dia(s)${p.valorUnit ? ` • ${fmtBRL(p.valorUnit)} por dia` : ''}</div>` : ''}${p.obs ? `<div style="font-size:.75rem;color:var(--muted);white-space:pre-line;">${p.obs}</div>` : ''}</td><td style="font-weight:700;color:var(--primary)">${fmtBRL(p.valor)}</td><td><strong style="color:${cor}">${status}</strong>${forma ? `<div style="font-size:.75rem;color:var(--muted)">Forma registrada: ${forma}</div>` : ''}</td><td class="admin-only"><button class="action-btn edit-link" onclick="editarPgTrab('${String(p.id)}')">Editar</button> <button class="action-btn del-link" onclick="removerPgTrab('${String(p.id)}')">Excluir</button></td></tr>`;
+      }).join('')}
+    </tbody></table>`;
   }
 
   function renderAllEquipe() {
     const db = loadDB();
-    document.getElementById('tr-vinculo').innerHTML = (db.trabVinculos || []).map(v => `<option value="${v}">${v}</option>`).join('');
-    document.getElementById('pg-trab').innerHTML = (db.trabalhadores || []).length
-      ? db.trabalhadores.map(t => `<option value="${t.nome}">${t.nome} (${t.vinculo})</option>`).join('')
-      : '<option value="Equipe Campo">Equipe Campo</option>';
+    document.getElementById('tr-vinculo').innerHTML = `<option value="">Selecione o vínculo...</option>` + (db.trabVinculos || []).map(v => `<option value="${v}">${v}</option>`).join('');
+    const pgSelect = document.getElementById('pg-trab');
+    const current = pgSelect.value;
+    pgSelect.innerHTML = `<option value="">Selecione um trabalhador...</option>` + (db.trabalhadores || []).map(t => `<option value="${String(t.id)}">${t.nome}${t.ativo === false ? ' — inativo' : ''}${t.statusCadastro === 'REVISAR' ? ' — conferir cadastro' : ''}</option>`).join('');
+    if (current && Array.from(pgSelect.options).some(o => o.value === current)) pgSelect.value = current;
 
-    const custoEquipe = db.pagamentosTrab.reduce((s, p) => s + (Number(p.valor) || 0), 0);
+    const pagamentos = db.pagamentosTrab || [];
+    const pagos = pagamentos.filter(p => (p.pgto || p.status) === 'Pago').reduce((s,p) => s + (Number(p.valor) || 0), 0);
+    const revisar = pagamentos.filter(p => !(p.pgto || p.status) || (p.pgto || p.status) === 'A confirmar').length;
+    const semVinculo = pagamentos.filter(p => !p.trabalhadorId).length;
+    const pendentes = pagamentos.filter(p => (p.pgto || p.status) === 'A Pagar').reduce((s,p) => s + (Number(p.valor) || 0), 0);
+    const ativos = db.trabalhadores.filter(t => t.ativo !== false).length;
     document.getElementById('equipe-kpis').innerHTML = `
-      <div class="kpi-box"><span>Profissionais</span><strong>${db.trabalhadores.length}</strong><small>Fixos e diaristas</small></div>
-      <div class="kpi-box"><span>Total Pago à Equipe</span><strong style="color:var(--corten)">${fmtBRL(custoEquipe)}</strong><small>${db.pagamentosTrab.length} lançamento(s)</small></div>
-    `;
+      <div class="kpi-box"><span>Trabalhadores ativos</span><strong>${ativos}</strong><small>${db.trabalhadores.length - ativos} arquivado(s)</small></div>
+      <div class="kpi-box"><span>Pagamentos marcados como pagos</span><strong style="color:var(--forest)">${fmtBRL(pagos)}</strong><small>${pagamentos.filter(p => (p.pgto || p.status) === 'Pago').length} lançamento(s)</small></div>
+      <div class="kpi-box"><span>Em aberto</span><strong style="color:var(--danger)">${fmtBRL(pendentes)}</strong><small>${revisar} situação(ões) a confirmar</small></div>`;
+
+    const duplicados = Object.values((db.trabalhadores || []).reduce((acc,t) => { const k=normalizarChaveCadastro(t.nome); if(k)(acc[k]=acc[k]||[]).push(t); return acc; }, {})).filter(a=>a.length>1).length;
+    const pendentesCad = db.trabalhadores.filter(t => t.statusCadastro === 'REVISAR').length;
+    document.getElementById('equipe-alertas').innerHTML = (duplicados || pendentesCad || revisar || semVinculo) ? `<div class="rdo-review-warning" style="margin:0 0 16px;"><strong>Revisão recomendada:</strong> ${duplicados ? `${duplicados} nome(s) duplicado(s). ` : ''}${pendentesCad ? `${pendentesCad} cadastro(s) de trabalhador precisam de conferência. ` : ''}${semVinculo ? `${semVinculo} pagamento(s) sem vínculo com trabalhador; abra Editar para associar. ` : ''}${revisar ? `${revisar} pagamento(s) sem situação confirmada.` : ''} Não marque como pago sem conferir comprovante.</div>` : '';
 
     const elT = document.getElementById('tabela-trabalhadores');
-    elT.innerHTML = db.trabalhadores.length
-      ? `<table><thead><tr><th>Nome</th><th>Vínculo</th><th>Função</th><th>Chave PIX</th><th class="admin-only"></th></tr></thead><tbody>
-          ${db.trabalhadores.map(t => `
-            <tr>
-              <td><strong>${t.nome}</strong></td>
-              <td>${t.vinculo}</td>
-              <td>${t.funcao || '—'}</td>
-              <td>${t.pix ? `<code>${t.pix}</code> <button class="action-btn" style="color:var(--water);" onclick="navigator.clipboard.writeText('${t.pix}');alert('PIX copiado!')">Copiar</button>` : '—'}</td>
-              <td class="admin-only"><button class="action-btn edit-link" onclick="editarTrabalhador(${t.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerTrabalhador(${t.id})">✕</button></td>
-            </tr>
-          `).join('')}
-        </tbody></table>`
-      : '<div class="empty-state">Nenhum trabalhador cadastrado.</div>';
-
+    elT.innerHTML = db.trabalhadores.length ? `<table><thead><tr><th>Nome</th><th>Vínculo</th><th>Função</th><th>Situação cadastral</th><th>Chave PIX</th><th class="admin-only"></th></tr></thead><tbody>
+      ${db.trabalhadores.map(t => `<tr><td><strong>${t.nome}</strong></td><td>${t.vinculo || 'A confirmar'}</td><td>${t.funcao || '—'}</td><td>${t.ativo === false ? 'Inativo' : (t.statusCadastro === 'REVISAR' ? '<strong style="color:var(--corten)">Conferir dados</strong>' : 'Ativo')}</td><td>${t.pix ? `<code>${t.pix}</code> <button class="action-btn" onclick="navigator.clipboard.writeText(${JSON.stringify(t.pix)});alert('PIX copiado!')">Copiar</button>` : '—'}</td><td class="admin-only"><button class="action-btn edit-link" onclick="editarTrabalhador('${String(t.id)}')">Editar</button> ${t.ativo === false ? '' : `<button class="action-btn del-link" onclick="removerTrabalhador('${String(t.id)}')">Arquivar</button>`}</td></tr>`).join('')}
+      </tbody></table>` : '<div class="empty-state">Nenhum trabalhador cadastrado.</div>';
     renderPagamentosTrab();
   }
 
-  if (checkAuthSession(true, false)) { renderAllEquipe(); }
+  if (checkAuthSession(true, false)) renderAllEquipe();
 </script>
 </body>
 </html>
