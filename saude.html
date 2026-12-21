@@ -8,32 +8,67 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
-  <link rel="stylesheet" href="style.css?v=43">
+  <link rel="stylesheet" href="style.css?v=44">
   <style>
     :root {
-      --primary: #221812; --corten: #b85d3b; --corten-soft: #f9ece6;
-      --forest: #2d5a3c; --danger: #c0392b; --water: #1d6f93;
+      --primary: #221812; --primary-soft: #36271e;
+      --corten: #b85d3b; --corten-dark: #96472a; --corten-soft: #f9ece6;
+      --forest: #2d5a3c; --forest-soft: #e6f2ea;
+      --danger: #c0392b; --danger-soft: #fae8e6;
+      --water: #1d6f93;
       --amber: #c26b1d; --amber-soft: #fff4e6;
       --wine: #9d174d; --wine-soft: #fdf2f6;
       --indigo: #3f3cbb; --indigo-soft: #eef0ff;
       --plum: #6b3fa0; --plum-soft: #f6f0fc;
       --teal: #0f766e; --teal-soft: #ecfdf5;
       --gold: #a16207; --gold-soft: #fefce8;
+      --slate: #334155; --slate-soft: #f1f5f9;
       --bg: #f5f0ea; --bg-soft: #ebe3d9; --surface: #ffffff;
       --border: #dfd5c8; --text: #2b211b; --muted: #7a6b60;
+      --shadow: 0 4px 16px rgba(34, 24, 18, 0.06);
+      --radius: 14px;
     }
-    .btn-new-toggle { background: var(--corten); color: #fff; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-outline-corten { background: #fff; color: var(--corten); border: 1px solid var(--corten); }
 
-    /* Abas com identidade cromática própria */
-    .sub-tab-btn.active[data-tab="consultas"] { background: var(--corten); color: #fff; }
-    .sub-tab-btn.active[data-tab="exames"] { background: var(--water); color: #fff; }
-    .sub-tab-btn.active[data-tab="graficos"] { background: var(--teal); color: #fff; }
-    .sub-tab-btn.active[data-tab="medicacoes"] { background: var(--forest); color: #fff; }
-    .sub-tab-btn.active[data-tab="internacoes"] { background: var(--danger); color: #fff; }
-    .sub-tab-btn.active[data-tab="especialistas"] { background: var(--plum); color: #fff; }
-    .sub-tab-btn.active[data-tab="vacinas"] { background: var(--indigo); color: #fff; }
+    /* Blindagem total de contraste (nunca fica branco no branco se o cache do style.css falhar) */
+    .btn-primary {
+      background: var(--primary, #221812); color: #ffffff;
+      border: 1px solid var(--primary, #221812); border-radius: 10px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-soft, #36271e); }
+    .btn-new-toggle {
+      background: var(--corten, #b85d3b); color: #ffffff;
+      border: 1px solid var(--corten, #b85d3b); border-radius: 10px;
+      padding: 9px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-new-toggle:hover { background: var(--corten-dark, #96472a); }
+    .btn-outline-corten {
+      background: #ffffff; color: var(--corten, #b85d3b);
+      border: 1px solid var(--corten, #b85d3b); border-radius: 10px;
+      padding: 7px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    }
+    .btn-outline-corten:hover { background: var(--corten-soft, #f9ece6); }
+
+    .sub-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+      background: var(--surface, #ffffff); padding: 8px; border-radius: 14px;
+      border: 1px solid var(--border, #dfd5c8);
+    }
+    .sub-tab-btn {
+      background: #ffffff; color: var(--primary, #221812);
+      border: 1px solid var(--border, #dfd5c8); border-radius: 10px;
+      padding: 9px 13px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s;
+    }
+    .sub-tab-btn:hover { background: var(--bg, #f5f0ea); }
+    .sub-tab-btn.active[data-tab="consultas"] { background: var(--corten, #b85d3b); border-color: var(--corten, #b85d3b); color: #fff; }
+    .sub-tab-btn.active[data-tab="exames"] { background: var(--water, #1d6f93); border-color: var(--water, #1d6f93); color: #fff; }
+    .sub-tab-btn.active[data-tab="graficos"] { background: var(--teal, #0f766e); border-color: var(--teal, #0f766e); color: #fff; }
+    .sub-tab-btn.active[data-tab="medicacoes"] { background: var(--forest, #2d5a3c); border-color: var(--forest, #2d5a3c); color: #fff; }
+    .sub-tab-btn.active[data-tab="internacoes"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
+    .sub-tab-btn.active[data-tab="especialistas"] { background: var(--plum, #6b3fa0); border-color: var(--plum, #6b3fa0); color: #fff; }
+    .sub-tab-btn.active[data-tab="vacinas"] { background: var(--indigo, #3f3cbb); border-color: var(--indigo, #3f3cbb); color: #fff; }
 
     /* Banner do paciente clicável */
     .patient-banner {
@@ -42,7 +77,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
     }
     .patient-meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; cursor: pointer; }
-    .p-pill { background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22); padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; color: #f7eee6; }
+    .p-pill { background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22); padding: 4px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #f7eee6; }
     .p-pill.blood { background: rgba(192,57,43,0.38); border-color: #f5b7b1; color: #fff; }
     .p-pill.alert { background: rgba(217,119,6,0.38); border-color: #fcd34d; color: #fffbeb; }
 
@@ -51,87 +86,95 @@
       cursor: pointer; position: relative;
       transition: transform 0.13s ease, box-shadow 0.13s ease, border-color 0.13s ease;
     }
-    .clickable-record:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(34, 24, 18, 0.10);
-    }
+    .clickable-record:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(34, 24, 18, 0.10); }
     .click-hint {
       font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: rgba(34,24,18,0.06); color: var(--muted); opacity: 0.75; transition: all 0.13s;
+      background: rgba(34,24,18,0.06); color: var(--muted, #7a6b60); opacity: 0.85;
     }
-    .clickable-record:hover .click-hint { background: var(--corten-soft); color: var(--corten); opacity: 1; }
+    .clickable-record:hover .click-hint { background: var(--corten-soft, #f9ece6); color: var(--corten, #b85d3b); opacity: 1; }
     tr.clickable-row { cursor: pointer; transition: background 0.12s ease; }
     tr.clickable-row:hover td { background: #fdf6f0 !important; }
 
-    /* Linha do tempo e cartões coloridos por categoria */
+    /* Linha do tempo e cartões coloridos */
     .sd-timeline { position: relative; padding-left: 24px; }
-    .sd-timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+    .sd-timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border, #dfd5c8); }
     .sd-card {
-      position: relative; background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--corten);
-      border-radius: 14px; padding: 15px 17px; margin-bottom: 13px;
+      position: relative; background: #ffffff; border: 1px solid var(--border, #dfd5c8);
+      border-left: 5px solid var(--corten, #b85d3b); border-radius: 14px; padding: 15px 17px; margin-bottom: 13px;
     }
     .sd-timeline .sd-card::before {
       content: ""; position: absolute; left: -24px; top: 20px; width: 11px; height: 11px;
-      border-radius: 50%; background: var(--corten); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--corten);
+      border-radius: 50%; background: var(--corten, #b85d3b); border: 3px solid #ffffff; box-shadow: 0 0 0 1px var(--corten, #b85d3b);
     }
-    .sd-card.cor-consulta { border-left-color: var(--corten); background: linear-gradient(180deg, #fffdfb 0%, #ffffff 100%); }
-    .sd-card.cor-exame { border-left-color: var(--water); background: linear-gradient(180deg, #f7fbfe 0%, #ffffff 100%); }
-    .sd-card.cor-internacao { border-left-color: var(--danger); background: linear-gradient(180deg, #fff8f7 0%, #ffffff 100%); }
-    .sd-card.cor-esp { border-left-color: var(--plum); background: linear-gradient(180deg, #fbf9ff 0%, #ffffff 100%); }
-    .sd-card.cor-cotacao { border-left-color: var(--gold); background: linear-gradient(180deg, #fffef7 0%, #ffffff 100%); }
+    .sd-card.cor-consulta { border-left-color: var(--corten, #b85d3b); background: linear-gradient(180deg, #fffdfb 0%, #ffffff 100%); }
+    .sd-card.cor-exame { border-left-color: var(--water, #1d6f93); background: linear-gradient(180deg, #f7fbfe 0%, #ffffff 100%); }
+    .sd-card.cor-internacao { border-left-color: var(--danger, #c0392b); background: linear-gradient(180deg, #fff8f7 0%, #ffffff 100%); }
+    .sd-card.cor-esp { border-left-color: var(--plum, #6b3fa0); background: linear-gradient(180deg, #fbf9ff 0%, #ffffff 100%); }
+    .sd-card.cor-cotacao { border-left-color: var(--gold, #a16207); background: linear-gradient(180deg, #fffef7 0%, #ffffff 100%); }
 
-    /* Blocos internos coloridos para leitura rápida */
+    /* Blocos internos coloridos */
     .blk-info { border-radius: 10px; padding: 8px 12px; margin-top: 7px; font-size: 0.83rem; line-height: 1.45; }
-    .blk-sintomas { background: var(--amber-soft); border-left: 4px solid var(--amber); color: #6e370b; }
-    .blk-diag { background: var(--wine-soft); border-left: 4px solid var(--wine); color: #701037; }
-    .blk-transcricao { background: #eef6fb; border-left: 4px solid var(--water); color: #14364a; white-space: pre-line; }
-    .blk-conduta { background: var(--indigo-soft); border-left: 4px solid var(--indigo); color: #24216e; }
-    .blk-presc { background: #eaf6ee; border-left: 4px solid var(--forest); color: #173d24; }
+    .blk-sintomas { background: var(--amber-soft, #fff4e6); border-left: 4px solid var(--amber, #c26b1d); color: #6e370b; }
+    .blk-diag { background: var(--wine-soft, #fdf2f6); border-left: 4px solid var(--wine, #9d174d); color: #701037; }
+    .blk-transcricao { background: #eef6fb; border-left: 4px solid var(--water, #1d6f93); color: #14364a; white-space: pre-line; }
+    .blk-conduta { background: var(--indigo-soft, #eef0ff); border-left: 4px solid var(--indigo, #3f3cbb); color: #24216e; }
+    .blk-presc { background: #eaf6ee; border-left: 4px solid var(--forest, #2d5a3c); color: #173d24; }
+    .blk-pdfs { background: var(--slate-soft, #f1f5f9); border-left: 4px solid var(--slate, #334155); color: #1e293b; }
 
-    /* Badges cromáticos */
-    .badge-pac { background: var(--corten-soft); color: var(--corten); padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
-    .badge-med { background: #e5f2f9; color: var(--water); padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
-    .badge-plum { background: var(--plum-soft); color: var(--plum); padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
-    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid #fde047; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; }
+    /* Grid de PDFs fácil de visualizar */
+    .pdf-chips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 8px; margin-top: 8px; }
+    .pdf-chip-card {
+      background: #ffffff; border: 1px solid var(--border, #dfd5c8); border-radius: 10px;
+      padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    }
+    .pdf-chip-card.ready { border-left: 4px solid var(--forest, #2d5a3c); }
+    .pdf-chip-card.pending { border-left: 4px solid var(--amber, #c26b1d); background: #fffcf7; }
+
+    /* Badges */
+    .badge-pac { background: var(--corten-soft, #f9ece6); color: var(--corten, #b85d3b); padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .badge-med { background: #e5f2f9; color: var(--water, #1d6f93); padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .badge-plum { background: var(--plum-soft, #f6f0fc); color: var(--plum, #6b3fa0); padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .badge-gold { background: var(--gold-soft, #fefce8); color: var(--gold, #a16207); border: 1px solid #fde047; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; }
     .flag-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
-    .flag-ok { background: #e6f2ea; color: var(--forest); }
-    .flag-high { background: #fae8e6; color: var(--danger); }
+    .flag-ok { background: #e6f2ea; color: var(--forest, #2d5a3c); }
+    .flag-high { background: #fae8e6; color: var(--danger, #c0392b); }
     .flag-low { background: #fff4e5; color: #b96a00; }
 
-    /* Estrutura dos Modais Popups */
-    .modal-wide { max-width: 980px !important; width: 96vw; max-height: 92vh; overflow-y: auto; }
+    /* Modais */
+    .modal-wide { max-width: 1020px !important; width: 96vw; max-height: 92vh; overflow-y: auto; }
     .modal-med { max-width: 720px !important; width: 95vw; max-height: 92vh; overflow-y: auto; }
-    .step-block { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 13px; }
+    .step-block { background: var(--bg, #f5f0ea); border: 1px solid var(--border, #dfd5c8); border-radius: 14px; padding: 14px 16px; margin-bottom: 13px; }
     .step-block.theme-water { background: #f3f9fc; border-color: #c5dfed; }
     .step-block.theme-forest { background: #f1f8f3; border-color: #c2decb; }
     .step-block.theme-gold { background: #fffdf2; border-color: #ebd999; }
+    .step-block.theme-slate { background: #f4f7fa; border-color: #cbd5e1; }
     .step-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.07); }
-    .step-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 800; color: var(--primary); }
-    .step-num { width: 22px; height: 22px; border-radius: 999px; background: var(--corten); color: #fff; font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .step-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 800; color: var(--primary, #221812); }
+    .step-num { width: 22px; height: 22px; border-radius: 999px; background: var(--corten, #b85d3b); color: #fff; font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 
     .chip-check-grid { display: flex; flex-wrap: wrap; gap: 7px; }
-    .chip-check { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--border); border-radius: 999px; background: #fff; font-size: 0.78rem; font-weight: 600; color: var(--primary); cursor: pointer; user-select: none; }
-    .chip-check input { width: auto; margin: 0; accent-color: var(--amber); }
-    .chip-check.active { background: var(--amber-soft); border-color: var(--amber); color: #8a4308; font-weight: 700; }
+    .chip-check { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--border, #dfd5c8); border-radius: 999px; background: #fff; font-size: 0.78rem; font-weight: 600; color: var(--primary, #221812); cursor: pointer; user-select: none; }
+    .chip-check input { width: auto; margin: 0; accent-color: var(--amber, #c26b1d); }
+    .chip-check.active { background: var(--amber-soft, #fff4e6); border-color: var(--amber, #c26b1d); color: #8a4308; font-weight: 700; }
 
-    /* Sub-cartão de Medicação + Cotações dentro do Popup de Consulta */
-    .cons-med-box { background: #fff; border: 1px solid #b9d8c3; border-left: 4px solid var(--forest); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .cons-med-box { background: #fff; border: 1px solid #b9d8c3; border-left: 4px solid var(--forest, #2d5a3c); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .cons-cot-subbox { background: #fffdf5; border: 1px dashed #d6b656; border-radius: 10px; padding: 10px; margin-top: 8px; }
-    .cot-inline-row { display: grid; grid-template-columns: 1.3fr 1fr 0.6fr 0.85fr 0.75fr 0.85fr 1.1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; background: #fff; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); }
-    .bio-row-input { display: grid; grid-template-columns: 1.8fr 0.8fr 0.7fr 0.8fr 0.8fr auto; gap: 7px; align-items: center; background: #fff; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 7px; }
-    @media (max-width: 860px) { .cot-inline-row, .bio-row-input { grid-template-columns: 1fr 1fr; } }
+    .cot-inline-row { display: grid; grid-template-columns: 1.3fr 1fr 0.6fr 0.85fr 0.75fr 0.85fr 1.1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; background: #fff; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border, #dfd5c8); }
+    .bio-row-input { display: grid; grid-template-columns: 1.8fr 0.8fr 0.7fr 0.8fr 0.8fr auto; gap: 7px; align-items: center; background: #fff; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border, #dfd5c8); margin-bottom: 7px; }
+    .pdf-row-input { display: grid; grid-template-columns: 1.1fr 1.9fr 1.4fr auto auto; gap: 7px; align-items: center; background: #fff; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border, #dfd5c8); margin-bottom: 7px; }
+    @media (max-width: 860px) { .cot-inline-row, .bio-row-input, .pdf-row-input { grid-template-columns: 1fr 1fr; } }
 
     .btn-wpp { background: #1f7a44; color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
-    .chart-stage { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .chart-stage { background: #fff; border: 1px solid var(--border, #dfd5c8); border-radius: 14px; padding: 14px; }
     .vac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
-    .vac-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 11px 13px; border: 1px solid var(--border); border-left: 4px solid var(--muted); border-radius: 12px; background: #fff; }
-    .vac-card.checked { background: #eef9f2; border-color: #b7dfc5; border-left-color: var(--forest); }
-    .vac-card input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--forest); cursor: pointer; }
+    .vac-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 11px 13px; border: 1px solid var(--border, #dfd5c8); border-left: 4px solid var(--muted, #7a6b60); border-radius: 12px; background: #fff; }
+    .vac-card.checked { background: #eef9f2; border-color: #b7dfc5; border-left-color: var(--forest, #2d5a3c); }
+    .vac-card input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--forest, #2d5a3c); cursor: pointer; }
 
     .json-menu-details { position: relative; display: inline-block; }
-    .json-menu-details summary { list-style: none; cursor: pointer; background: #fff; color: var(--corten); border: 1px solid var(--corten); padding: 8px 12px; border-radius: 10px; font-size: 0.79rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .json-menu-details summary { list-style: none; cursor: pointer; background: #fff; color: var(--corten, #b85d3b); border: 1px solid var(--corten, #b85d3b); padding: 8px 12px; border-radius: 10px; font-size: 0.79rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
     .json-menu-details summary::-webkit-details-marker { display: none; }
-    .json-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 250px; background: #fffdf9; border: 1px solid var(--border); border-radius: 12px; padding: 8px; box-shadow: 0 12px 28px rgba(20,14,10,0.18); display: flex; flex-direction: column; gap: 6px; }
+    .json-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 250px; background: #fffdf9; border: 1px solid var(--border, #dfd5c8); border-radius: 12px; padding: 8px; box-shadow: 0 12px 28px rgba(20,14,10,0.18); display: flex; flex-direction: column; gap: 6px; }
     .json-menu-panel button { width: 100%; text-align: left; font-size: 0.78rem; padding: 7px 10px; }
     @media (max-width: 720px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
@@ -149,7 +192,7 @@
   <div class="page-top-bar">
     <div>
       <h2>🩺 Saúde da Família • Prontuário Rex</h2>
-      <p>Clique em qualquer registro para editar em popup • Consultas integradas com receitas e cotações de farmácia</p>
+      <p>Clique em qualquer cartão ou linha para editar em popup • Consultas integradas com PDFs, receitas e cotações</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <details class="json-menu-details perm-create">
@@ -168,14 +211,14 @@
   <!-- BANNER DO PACIENTE -->
   <div class="patient-banner">
     <div style="flex:1; min-width:240px;">
-      <span style="font-size:0.71rem; text-transform:uppercase; letter-spacing:0.6px; color:#d7c4b2; font-weight:700;">Paciente Selecionado (Clique nos dados abaixo para editar a ficha)</span>
+      <span style="font-size:0.71rem; text-transform:uppercase; letter-spacing:0.6px; color:#d7c4b2; font-weight:700;">Paciente Selecionado (Clique nas pílulas abaixo para editar a ficha clínica)</span>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
-        <div class="select-add-wrap" style="max-width:310px; flex:1;">
-          <select id="filtro-membro-saude" style="background:#fff; color:var(--primary); font-weight:700;" onchange="renderAllSaude()"></select>
+        <div class="select-add-wrap" style="max-width:320px; flex:1;">
+          <select id="filtro-membro-saude" style="background:#fff; color:var(--primary, #221812); font-weight:700;" onchange="renderAllSaude()"></select>
           <button type="button" class="btn-select-add perm-create" title="Novo integrante" onclick="quickAddFamiliarSaude('filtro-membro-saude')">+</button>
         </div>
       </div>
-      <div id="paciente-resumo-pills" class="patient-meta-pills" title="Clique para editar Ficha Clínica (Sangue, Alergias, Plano)" onclick="abrirModalFichaPaciente()"></div>
+      <div id="paciente-resumo-pills" class="patient-meta-pills" onclick="abrirModalFichaPaciente()"></div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
       <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px; border-color:#7ec3e6; color:#1d6f93;" onclick="abrirModalExame()">🧪 + Exame</button>
@@ -187,7 +230,7 @@
   <div class="kpi-grid" id="saude-kpis"></div>
 
   <div class="sub-tabs" role="tablist">
-    <button type="button" data-tab="consultas" class="sub-tab-btn active" onclick="switchSaudeTab('consultas', this)">📋 Consultas &amp; Transcrições</button>
+    <button type="button" data-tab="consultas" class="sub-tab-btn active" onclick="switchSaudeTab('consultas', this)">📋 Consultas, Receitas &amp; PDFs</button>
     <button type="button" data-tab="exames" class="sub-tab-btn" onclick="switchSaudeTab('exames', this)">🧪 Exames &amp; Biomarcadores</button>
     <button type="button" data-tab="graficos" class="sub-tab-btn" onclick="switchSaudeTab('graficos', this)">📈 Gráficos &amp; Sinais</button>
     <button type="button" data-tab="medicacoes" class="sub-tab-btn" onclick="switchSaudeTab('medicacoes', this)">💊 Medicações &amp; Cotações</button>
@@ -201,12 +244,12 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2>Cronologia de Consultas, Transcrições &amp; Receitas</h2>
-          <small style="color:var(--muted);">Clique em qualquer cartão para abrir o popup de edição com medicamentos e cotações</small>
+          <h2>Cronologia de Consultas, Transcrições, Receitas &amp; PDFs</h2>
+          <small style="color:var(--muted);">Clique em qualquer área do cartão para editar em popup ou abra os PDFs diretamente</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <input type="text" id="busca-consultas" placeholder="Buscar sintoma, médico, remédio..." style="max-width:260px;" oninput="renderConsultasTimeline()">
-          <button type="button" class="btn-new-toggle perm-create" style="padding:8px 13px; font-size:0.8rem;" onclick="abrirModalConsulta()">+ Nova Consulta</button>
+          <input type="text" id="busca-consultas" placeholder="Buscar sintoma, médico, remédio, PDF..." style="max-width:270px;" oninput="renderConsultasTimeline()">
+          <button type="button" class="btn-new-toggle perm-create" onclick="abrirModalConsulta()">+ Nova Consulta</button>
         </div>
       </div>
       <div id="timeline-consultas"></div>
@@ -219,11 +262,11 @@
       <div class="card-header">
         <div>
           <h2>Resultados de Exames &amp; Biomarcadores</h2>
-          <small style="color:var(--muted);">Clique em qualquer exame para editar laudo, anexos e parâmetros em popup</small>
+          <small style="color:var(--muted);">Clique em qualquer exame para editar laudo, PDF e parâmetros em popup</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="busca-exames" placeholder="Filtrar exame, marcador ou lab..." style="max-width:250px;" oninput="renderExamesSaude()">
-          <button type="button" class="btn-new-toggle perm-create" style="background:var(--water); padding:8px 13px; font-size:0.8rem;" onclick="abrirModalExame()">+ Novo Exame</button>
+          <button type="button" class="btn-new-toggle perm-create" style="background:var(--water); border-color:var(--water);" onclick="abrirModalExame()">+ Novo Exame</button>
         </div>
       </div>
       <div id="lista-exames"></div>
@@ -236,17 +279,16 @@
       <div class="card-header">
         <div>
           <h2>📈 Curva Evolutiva (Biomarcadores &amp; Sinais Vitais)</h2>
-          <small style="color:var(--muted);">Clique em qualquer linha da tabela abaixo do gráfico para editar a medição em popup</small>
+          <small style="color:var(--muted);">Clique nos pontos ou nas linhas da tabela abaixo do gráfico para editar em popup</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="sel-serie-grafico" style="max-width:290px; font-weight:700;" onchange="renderPainelGraficosSaude()"></select>
-          <button type="button" class="btn-new-toggle perm-create" style="background:var(--teal); padding:8px 13px; font-size:0.8rem;" onclick="abrirModalBiometria()">+ Medição / Sintoma</button>
+          <button type="button" class="btn-new-toggle perm-create" style="background:var(--teal); border-color:var(--teal);" onclick="abrirModalBiometria()">+ Medição / Sintoma</button>
         </div>
       </div>
       <div id="svg-chart-container" class="chart-stage"></div>
       <div id="tabela-pontos-grafico" class="table-wrap" style="margin-top:12px;"></div>
     </div>
-
     <div class="row">
       <div class="card"><div class="card-header"><h2>🌡️ Frequência de Sintomas</h2></div><div id="chart-sintomas-freq"></div></div>
       <div class="card"><div class="card-header"><h2>👨‍⚕️ Consultas por Especialidade</h2></div><div id="chart-consultas-esp"></div></div>
@@ -261,7 +303,7 @@
           <h2>💊 Histórico de Medicações Receitadas &amp; Em Uso</h2>
           <small style="color:var(--muted);">Clique em qualquer linha para editar a medicação e suas cotações de preço em popup</small>
         </div>
-        <button type="button" class="btn-new-toggle perm-create" style="background:var(--forest); padding:8px 13px; font-size:0.8rem;" onclick="abrirModalMedicacao()">+ Nova Medicação</button>
+        <button type="button" class="btn-new-toggle perm-create" style="background:var(--forest); border-color:var(--forest);" onclick="abrirModalMedicacao()">+ Nova Medicação</button>
       </div>
       <div class="table-wrap" id="tabela-medicacoes"></div>
     </div>
@@ -273,8 +315,8 @@
           <small style="color:var(--muted);">Clique em qualquer cotação para editar valores de site, frete, loja física e observações</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-outline-corten" style="font-size:0.78rem;" onclick="copiarCotacaoFarmaciaWhatsApp()">📲 Copiar Lista p/ Farmácia</button>
-          <button type="button" class="btn-new-toggle perm-create" style="background:var(--gold); padding:8px 13px; font-size:0.8rem;" onclick="abrirModalCotacaoMed()">+ Nova Cotação</button>
+          <button type="button" class="btn-outline-corten" onclick="copiarCotacaoFarmaciaWhatsApp()">📲 Copiar Lista p/ Farmácia</button>
+          <button type="button" class="btn-new-toggle perm-create" style="background:var(--gold); border-color:var(--gold);" onclick="abrirModalCotacaoMed()">+ Nova Cotação</button>
         </div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
@@ -293,7 +335,7 @@
           <h2>🏥 Histórico de Internações, Cirurgias &amp; Pronto-Socorro</h2>
           <small style="color:var(--muted);">Clique em qualquer cartão hospitalar para editar datas, alta e resumo em popup</small>
         </div>
-        <button type="button" class="btn-new-toggle perm-create" style="background:var(--danger); padding:8px 13px; font-size:0.8rem;" onclick="abrirModalInternacao()">+ Registrar Internação</button>
+        <button type="button" class="btn-new-toggle perm-create" style="background:var(--danger); border-color:var(--danger);" onclick="abrirModalInternacao()">+ Registrar Internação</button>
       </div>
       <div id="lista-internacoes"></div>
     </div>
@@ -307,7 +349,7 @@
           <h2>📅 Agenda de Consultas, Exames &amp; Retornos</h2>
           <small style="color:var(--muted);">Clique em qualquer linha para editar o agendamento em popup</small>
         </div>
-        <button type="button" class="btn-new-toggle perm-create" style="background:var(--plum); padding:8px 13px; font-size:0.8rem;" onclick="abrirModalAgenda()">+ Novo Agendamento</button>
+        <button type="button" class="btn-new-toggle perm-create" style="background:var(--plum); border-color:var(--plum);" onclick="abrirModalAgenda()">+ Novo Agendamento</button>
       </div>
       <div class="table-wrap" id="tabela-agenda-saude"></div>
     </div>
@@ -318,7 +360,7 @@
           <h2>👨‍⚕️ Médicos Especialistas da Família</h2>
           <small style="color:var(--muted);">Clique em qualquer cartão de médico para editar CRM, WhatsApp, clínica e valor</small>
         </div>
-        <button type="button" class="btn-new-toggle perm-create" style="background:var(--water); padding:8px 13px; font-size:0.8rem;" onclick="abrirModalEspecialista()">+ Cadastrar Especialista</button>
+        <button type="button" class="btn-new-toggle perm-create" style="background:var(--water); border-color:var(--water);" onclick="abrirModalEspecialista()">+ Cadastrar Especialista</button>
       </div>
       <div id="grid-especialistas" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px;"></div>
     </div>
@@ -339,15 +381,15 @@
   </div>
 </div>
 
-<!-- ==================== POPUPS / MODAIS DE EDIÇÃO E CRIAÇÃO ==================== -->
+<!-- ==================== POPUPS / MODAIS ==================== -->
 
-<!-- 1. MODAL CONSULTA + MEDICAMENTOS RECEITADOS + COTAÇÕES -->
+<!-- 1. MODAL CONSULTA + MEDICAMENTOS + COTAÇÕES + PDFS -->
 <div id="modal-consulta" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-consulta')">
   <div class="modal-card modal-wide">
     <div class="card-header">
       <div>
-        <h2 id="cons-modal-title">📋 Consulta, Transcrição, Receita &amp; Cotações</h2>
-        <small style="color:var(--muted);">Tudo sincronizado: cronologia, sinais vitais, medicações prescritas e comparativo de preços</small>
+        <h2 id="cons-modal-title">📋 Consulta, Transcrição, Receitas, Cotações &amp; PDFs</h2>
+        <small style="color:var(--muted);">Sincroniza cronologia, sinais vitais, financeiro (NFS-e), medicações, cotações, retorno e PDFs</small>
       </div>
       <button type="button" class="action-btn del-link" onclick="fecharModal('modal-consulta')">Fechar ✕</button>
     </div>
@@ -356,10 +398,10 @@
     <input type="hidden" id="cons-edit-legado">
 
     <div class="step-block">
-      <div class="step-block-head"><span class="step-badge"><span class="step-num">1</span> Paciente, Especialista &amp; Sinais Vitais</span></div>
+      <div class="step-block-head"><span class="step-badge"><span class="step-num">1</span> Paciente, Especialista, Valor/NFS-e &amp; Sinais Vitais</span></div>
       <div class="form-grid">
         <div><label>Paciente</label><select id="cons-membro"></select></div>
-        <div><label>Data</label><input type="date" id="cons-data"></div>
+        <div><label>Data da Consulta</label><input type="date" id="cons-data"></div>
         <div><label>Hora</label><input type="time" id="cons-hora"></div>
         <div>
           <label>Médico Especialista</label>
@@ -370,10 +412,16 @@
         </div>
       </div>
       <div class="form-grid">
-        <div><label>Especialidade / Título do Atendimento</label><input type="text" id="cons-esp" placeholder="Ex.: Endocrinologia • Retorno"></div>
-        <div><label>Clínica / Endereço / Telemedicina</label><input type="text" id="cons-local" placeholder="Ex.: Tirol - Natal/RN"></div>
-        <div><label>Peso (kg) &amp; Altura (cm)</label><div style="display:flex; gap:6px;"><input type="number" step="0.1" id="cons-peso" placeholder="Kg"><input type="number" step="0.1" id="cons-altura" placeholder="Cm"></div></div>
-        <div><label>PA (mmHg), FC (bpm) &amp; Temp (°C)</label><div style="display:flex; gap:6px;"><input type="text" id="cons-pa" placeholder="120/80"><input type="number" id="cons-fc" placeholder="BPM"><input type="number" step="0.1" id="cons-temp" placeholder="°C"></div></div>
+        <div><label>Especialidade / Título</label><input type="text" id="cons-esp" placeholder="Ex.: Endocrinologia • Consulta & Prescrição"></div>
+        <div><label>Clínica / Endereço / Telemedicina</label><input type="text" id="cons-local" placeholder="Ex.: Clínica Inside • Tirol - Natal/RN"></div>
+        <div><label>Valor Pago (R$) &amp; Nº NFS-e</label><div style="display:flex; gap:6px;"><input type="number" step="0.01" id="cons-valor" placeholder="R$ 0,00"><input type="text" id="cons-nfse" placeholder="NFS-e 1144 PIX"></div></div>
+        <div><label>Peso (kg), Altura (cm) &amp; PA</label><div style="display:flex; gap:5px;"><input type="number" step="0.1" id="cons-peso" placeholder="Kg"><input type="number" step="0.1" id="cons-altura" placeholder="Cm"><input type="text" id="cons-pa" placeholder="120/80"></div></div>
+      </div>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div><label>FC (bpm)</label><input type="number" id="cons-fc" placeholder="Ex.: 72"></div>
+        <div><label>Temperatura (°C)</label><input type="number" step="0.1" id="cons-temp" placeholder="Ex.: 36.5"></div>
+        <div><label>Data do Retorno Agendado</label><input type="date" id="cons-retorno"></div>
+        <div><label>Hora do Retorno</label><input type="time" id="cons-retorno-hora" value="12:30"></div>
       </div>
     </div>
 
@@ -384,31 +432,44 @@
         <div id="cons-sintomas-chips" class="chip-check-grid"></div>
       </div>
       <div class="form-grid">
-        <div><label>Detalhes dos Sintomas / Evolução</label><input type="text" id="cons-sintomas-extra" placeholder="Ex.: Início há 5 dias"></div>
-        <div><label>Diagnóstico / Hipótese / CID</label><input type="text" id="cons-diag" placeholder="Ex.: CID E23.0"></div>
+        <div><label>Detalhes dos Sintomas / Evolução</label><input type="text" id="cons-sintomas-extra" placeholder="Ex.: Dores em mãos e pés"></div>
+        <div><label>Diagnóstico / Hipótese / CID</label><input type="text" id="cons-diag" placeholder="Ex.: CID E23.0 • Dislipidemia"></div>
       </div>
       <div style="margin-bottom:10px;">
         <label>🎙️ Transcrição Completa da Consulta / Relato Clínico</label>
-        <textarea id="cons-transcricao" rows="4" placeholder="Transcrição da gravação ou anotações detalhadas da consulta..."></textarea>
+        <textarea id="cons-transcricao" rows="5" placeholder="Transcrição da gravação ou resumo estruturado da consulta..."></textarea>
       </div>
-      <div class="form-grid">
-        <div><label>Conduta &amp; Exames Solicitados</label><input type="text" id="cons-conduta" placeholder="Ex.: Escalonar dose após 4 semanas"></div>
-        <div><label>Agendar Retorno Automático</label><input type="date" id="cons-retorno"></div>
-        <div><label>Foto da Receita / Anexo</label><input type="file" id="cons-foto" accept="image/*"></div>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div><label>Conduta &amp; Protocolo de Exames</label><input type="text" id="cons-conduta" placeholder="Ex.: Escalonar Mounjaro após 4 semanas + exames D90 e D5"></div>
+        <div><label>Imagem Avulsa / Foto (opcional)</label><input type="file" id="cons-foto" accept="image/*"></div>
       </div>
     </div>
 
     <div class="step-block theme-forest">
       <div class="step-block-head">
         <span class="step-badge"><span class="step-num" style="background:var(--forest)">3</span> Medicamentos Receitados &amp; Cotações de Preço (Site vs. Loja)</span>
-        <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest); padding:5px 11px; font-size:0.77rem;" onclick="addBlocoMedNaConsulta()">+ Adicionar Medicamento Receitado</button>
+        <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest); padding:5px 11px; font-size:0.77rem;" onclick="addBlocoMedNaConsulta()">+ Adicionar Medicamento</button>
       </div>
       <div id="cons-meds-container"></div>
     </div>
 
+    <div class="step-block theme-slate">
+      <div class="step-block-head">
+        <span class="step-badge"><span class="step-num" style="background:var(--slate)">4</span> Arquivos PDF da Consulta (Receitas, Guias de Exame, Relatórios &amp; NFS-e)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <label class="btn-outline-corten" style="border-color:var(--slate); color:var(--slate); padding:5px 11px; font-size:0.77rem; margin:0; cursor:pointer;">
+            📂 Selecionar Vários PDFs de Uma Vez
+            <input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="anexarPdfsLoteNoModalConsulta(this.files); this.value='';">
+          </label>
+          <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.77rem;" onclick="addLinhaPdfModalConsulta()">+ Linha PDF / Link</button>
+        </div>
+      </div>
+      <div id="cons-pdfs-container"></div>
+    </div>
+
     <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-consulta')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarConsultaSaude()">✅ Salvar Consulta, Receita &amp; Cotações</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarConsultaSaude()">✅ Salvar Consulta, Receitas, PDFs &amp; Cotações</button>
     </div>
   </div>
 </div>
@@ -434,28 +495,29 @@
           <option value="Outros Exames">📄 Outros Exames</option>
         </select>
       </div>
-      <div><label>Título do Exame / Painel</label><input type="text" id="ex-titulo" placeholder="Ex.: Painel Metabólico e Hormonal"></div>
+      <div><label>Título do Exame / Painel</label><input type="text" id="ex-titulo" placeholder="Ex.: Painel Metabólico Dia 90"></div>
     </div>
     <div class="form-grid">
-      <div><label>Laboratório / Clínica</label><input type="text" id="ex-lab" placeholder="Ex.: Sabin / Delfin"></div>
+      <div><label>Laboratório / Clínica</label><input type="text" id="ex-lab" placeholder="Ex.: Sabin / Clínica Inside"></div>
       <div><label>Médico Solicitante</label><input type="text" id="ex-medico" placeholder="Ex.: Dr. Yuri Galeno"></div>
-      <div><label>Link do PDF (Drive / Portal Lab)</label><input type="url" id="ex-pdf-url" placeholder="https://..."></div>
-      <div><label>Imagem do Laudo</label><input type="file" id="ex-foto" accept="image/*"></div>
+      <div><label>Anexar Laudo em PDF ou Link</label><div style="display:flex; gap:6px;"><input type="url" id="ex-pdf-url" placeholder="Link ou suba ao lado ->"><input type="file" id="ex-pdf-file" accept="application/pdf,.pdf"></div></div>
+      <div><label>Imagem do Laudo (opcional)</label><input type="file" id="ex-foto" accept="image/*"></div>
     </div>
 
     <div class="step-block theme-water">
       <div class="step-block-head">
         <span class="step-badge">🧬 Biomarcadores Numéricos (Geram Alertas e Curvas nos Gráficos)</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.74rem;" onclick="carregarKitBiomarcadores()">+ Kit Sangue Padrão</button>
+          <button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.74rem;" onclick="carregarKitBiomarcadores('d90')">+ Kit Dr. Yuri (D90 Completo)</button>
           <button type="button" class="btn-outline-corten" style="border-color:var(--water); color:var(--water); padding:4px 10px; font-size:0.75rem;" onclick="addLinhaBiomarcador()">+ Parâmetro</button>
         </div>
       </div>
       <datalist id="dl-biomarcadores">
-        <option value="Glicose Jejum"><option value="Hemoglobina Glicada (HbA1c)"><option value="Insulina Basal">
+        <option value="Glicose Jejum"><option value="Insulina em Jejum"><option value="Hemoglobina Glicada (HbA1c)">
+        <option value="Testosterona Total"><option value="Testosterona Livre"><option value="Estradiol"><option value="Prolactina"><option value="IGF-1">
+        <option value="TSH"><option value="T4 Livre"><option value="Ferritina"><option value="Hemoglobina"><option value="Hematócrito">
         <option value="Colesterol Total"><option value="Colesterol LDL"><option value="Colesterol HDL"><option value="Triglicerídeos">
-        <option value="Hemoglobina"><option value="Ferritina"><option value="Vitamina D (25-OH)"><option value="Vitamina B12">
-        <option value="TSH"><option value="T4 Livre"><option value="Testosterona Total"><option value="Creatinina"><option value="TGO (AST)"><option value="TGP (ALT)">
+        <option value="TGO (AST)"><option value="TGP (ALT)"><option value="CPK"><option value="Creatinina"><option value="Vitamina D (25-OH)"><option value="Vitamina B12">
       </datalist>
       <div id="ex-bio-container"></div>
     </div>
@@ -466,7 +528,7 @@
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-exame')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--water);" onclick="salvarExameSaude()">✅ Salvar Exame</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--water); border-color:var(--water);" onclick="salvarExameSaude()">✅ Salvar Exame</button>
     </div>
   </div>
 </div>
@@ -487,16 +549,16 @@
     </div>
     <div class="form-grid">
       <div><label>Pressão Arterial (mmHg)</label><input type="text" id="bio-pa" placeholder="Ex.: 120/80"></div>
-      <div><label>Glicemia (mg/dL)</label><input type="number" step="0.1" id="bio-glic" placeholder="Ex.: 92"></div>
+      <div><label>Glicemia (mg/dL)</label><input type="number" step="0.1" id="bio-glic" placeholder="Ex.: 88"></div>
       <div><label>Frequência Cardíaca (bpm)</label><input type="number" id="bio-fc" placeholder="Ex.: 72"></div>
       <div><label>Temperatura (°C)</label><input type="number" step="0.1" id="bio-temp" placeholder="Ex.: 36.6"></div>
     </div>
-    <div style="margin-bottom:14px;"><label>Sintoma / Observação do Dia</label><input type="text" id="bio-sintoma" placeholder="Ex.: Sem efeitos colaterais após aplicação"></div>
+    <div style="margin-bottom:14px;"><label>Sintoma / Observação do Dia</label><input type="text" id="bio-sintoma" placeholder="Ex.: 1ª semana Mounjaro 2,5mg sem enjoo"></div>
     <div style="display:flex; justify-content:space-between; gap:10px;">
       <button type="button" id="btn-del-bio" class="action-btn del-link hidden" onclick="removerBiometriaModal()">🗑️ Excluir Medição</button>
       <div style="display:flex; gap:8px; margin-left:auto;">
         <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-biometria')">Cancelar</button>
-        <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--teal);" onclick="salvarBiometriaModal()">Salvar Medição</button>
+        <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--teal); border-color:var(--teal);" onclick="salvarBiometriaModal()">Salvar Medição</button>
       </div>
     </div>
   </div>
@@ -543,7 +605,7 @@
 
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-medicacao')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--forest);" onclick="salvarMedicacaoSaude()">✅ Salvar Medicação &amp; Cotações</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--forest); border-color:var(--forest);" onclick="salvarMedicacaoSaude()">✅ Salvar Medicação &amp; Cotações</button>
     </div>
   </div>
 </div>
@@ -583,7 +645,7 @@
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-cotacao-med')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--gold);" onclick="salvarCotacaoMed()">Salvar Cotação</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--gold); border-color:var(--gold);" onclick="salvarCotacaoMed()">Salvar Cotação</button>
     </div>
   </div>
 </div>
@@ -611,18 +673,15 @@
       <div><label>Data Alta (vazio se em curso)</label><input type="date" id="int-alta"></div>
     </div>
     <div class="form-grid">
-      <div><label>Hospital / Instituição</label><input type="text" id="int-hospital" placeholder="Ex.: Hospital Wilson Rosado"></div>
-      <div><label>Médico / Equipe</label><input type="text" id="int-medico" placeholder="Ex.: Dr. Roberto"></div>
-      <div><label>Motivo / Diagnóstico</label><input type="text" id="int-motivo" placeholder="Motivo principal"></div>
-      <div><label>Foto do Sumário de Alta</label><input type="file" id="int-foto" accept="image/*"></div>
+      <div><label>Hospital / Instituição</label><input type="text" id="int-hospital"></div>
+      <div><label>Médico / Equipe</label><input type="text" id="int-medico"></div>
+      <div><label>Motivo / Diagnóstico</label><input type="text" id="int-motivo"></div>
+      <div><label>Foto / PDF do Sumário de Alta</label><input type="file" id="int-foto" accept="image/*,application/pdf,.pdf"></div>
     </div>
-    <div style="margin-bottom:12px;">
-      <label>Procedimentos, Evolução &amp; Orientações Pós-Alta</label>
-      <textarea id="int-resumo" rows="3"></textarea>
-    </div>
+    <div style="margin-bottom:12px;"><label>Procedimentos, Evolução &amp; Orientações Pós-Alta</label><textarea id="int-resumo" rows="3"></textarea></div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-internacao')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--danger);" onclick="salvarInternacaoSaude()">Salvar Internação</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--danger); border-color:var(--danger);" onclick="salvarInternacaoSaude()">Salvar Internação</button>
     </div>
   </div>
 </div>
@@ -661,11 +720,11 @@
         </select>
       </div>
       <div><label>Local / Clínica / Link</label><input type="text" id="ag-local"></div>
-      <div><label>Preparo / Observações</label><input type="text" id="ag-obs" placeholder="Ex.: Jejum 12h"></div>
+      <div><label>Preparo / Observações</label><input type="text" id="ag-obs"></div>
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-agenda')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--plum);" onclick="salvarAgendamentoSaude()">Salvar Agendamento</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--plum); border-color:var(--plum);" onclick="salvarAgendamentoSaude()">Salvar Agendamento</button>
     </div>
   </div>
 </div>
@@ -679,24 +738,24 @@
     </div>
     <input type="hidden" id="esp-edit-id">
     <div class="form-grid">
-      <div><label>Nome do Médico(a)</label><input type="text" id="esp-nome" placeholder="Ex.: Dr. Yuri Galeno"></div>
-      <div><label>Especialidade</label><input type="text" id="esp-area" placeholder="Ex.: Endocrinologia"></div>
-      <div><label>CRM / RQE</label><input type="text" id="esp-crm" placeholder="Ex.: CRM-RN 4878"></div>
-      <div><label>WhatsApp / Telefone</label><input type="text" id="esp-tel" placeholder="Ex.: 84981331040"></div>
+      <div><label>Nome do Médico(a)</label><input type="text" id="esp-nome"></div>
+      <div><label>Especialidade</label><input type="text" id="esp-area"></div>
+      <div><label>CRM / RQE</label><input type="text" id="esp-crm"></div>
+      <div><label>WhatsApp / Telefone</label><input type="text" id="esp-tel"></div>
     </div>
     <div class="form-grid">
       <div><label>Clínica / Endereço</label><input type="text" id="esp-clinica"></div>
-      <div><label>Convênio / Valor Consulta</label><input type="text" id="esp-valor" placeholder="Ex.: Particular R$ 500 / Unimed"></div>
+      <div><label>Convênio / Valor Consulta</label><input type="text" id="esp-valor"></div>
       <div><label>Horários &amp; Observações</label><input type="text" id="esp-obs"></div>
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-especialista')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--water);" onclick="salvarEspecialistaSaude()">Salvar Especialista</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--water); border-color:var(--water);" onclick="salvarEspecialistaSaude()">Salvar Especialista</button>
     </div>
   </div>
 </div>
 
-<!-- 9. MODAL VACINA (DETALHES EM POPUP) -->
+<!-- 9. MODAL VACINA -->
 <div id="modal-vacina" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-vacina')">
   <div class="modal-card" style="max-width:480px;">
     <div class="card-header">
@@ -707,22 +766,16 @@
     <input type="hidden" id="vac-edit-nome-orig">
     <div class="form-grid">
       <div><label>Vacina</label><input type="text" id="vac-edit-nome"></div>
-      <div>
-        <label>Situação</label>
-        <select id="vac-edit-ok">
-          <option value="1">✅ Aplicada / Em Dia</option>
-          <option value="0">⏳ Pendente</option>
-        </select>
-      </div>
+      <div><label>Situação</label><select id="vac-edit-ok"><option value="1">✅ Aplicada / Em Dia</option><option value="0">⏳ Pendente</option></select></div>
     </div>
     <div class="form-grid">
       <div><label>Data da Aplicação</label><input type="date" id="vac-edit-data"></div>
-      <div><label>Dose / Lote / Reforço</label><input type="text" id="vac-edit-lote" placeholder="Ex.: Dose única • Lote AB12"></div>
+      <div><label>Dose / Lote / Reforço</label><input type="text" id="vac-edit-lote"></div>
     </div>
-    <div style="margin-bottom:12px;"><label>Local / Posto / Clínica</label><input type="text" id="vac-edit-local" placeholder="Ex.: UBS / Clínica Vacinar"></div>
+    <div style="margin-bottom:12px;"><label>Local / Posto / Clínica</label><input type="text" id="vac-edit-local"></div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-vacina')">Cancelar</button>
-      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--indigo);" onclick="salvarDetalheVacinaModal()">Salvar Vacina</button>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; background:var(--indigo); border-color:var(--indigo);" onclick="salvarDetalheVacinaModal()">Salvar Vacina</button>
     </div>
   </div>
 </div>
@@ -739,18 +792,33 @@
       <div><label>Nome</label><input type="text" id="fp-nome"></div>
       <div><label>Vínculo</label><input type="text" id="fp-papel"></div>
       <div><label>Nascimento</label><input type="date" id="fp-nasc"></div>
-      <div><label>Tipo Sanguíneo</label><input type="text" id="fp-sangue" placeholder="Ex.: O+"></div>
+      <div><label>Tipo Sanguíneo</label><input type="text" id="fp-sangue"></div>
     </div>
     <div class="form-grid">
-      <div><label>⚠️ Alergias</label><input type="text" id="fp-alergias" placeholder="Ex.: Dipirona ou Nenhuma"></div>
+      <div><label>⚠️ Alergias / Intolerâncias</label><input type="text" id="fp-alergias"></div>
       <div><label>Plano de Saúde / Cartão</label><input type="text" id="fp-plano"></div>
     </div>
-    <div style="margin-bottom:12px;"><label>Condições Crônicas / Observações Fixas</label><input type="text" id="fp-cronicas"></div>
-    <button type="button" class="btn-primary" onclick="salvarFichaPaciente()">Salvar Ficha Clínica</button>
+    <div style="margin-bottom:12px;"><label>Condições Crônicas / Observações Fixas</label><textarea id="fp-cronicas" rows="3"></textarea></div>
+    <button type="button" class="btn-primary" style="width:100%;" onclick="salvarFichaPaciente()">Salvar Ficha Clínica</button>
   </div>
 </div>
 
-<!-- 11. MODAL LIGHTBOX ANEXOS -->
+<!-- 11. MODAL VISUALIZADOR RÁPIDO DE PDF (EMBUTIDO + NOVA ABA + DOWNLOAD) -->
+<div id="modal-pdf-saude" class="modal-backdrop hidden" onclick="if(event.target===this)fecharViewerPdfSaude()">
+  <div class="modal-card" style="max-width:1020px; width:96vw; height:90vh; display:flex; flex-direction:column; padding:14px;">
+    <div class="card-header" style="margin-bottom:10px;">
+      <h2 id="mpdf-titulo" style="font-size:0.98rem;">📄 Visualizador de Documento PDF</h2>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <a id="mpdf-newtab" href="#" target="_blank" rel="noopener" class="btn-outline-corten" style="padding:5px 10px; font-size:0.76rem; border-color:var(--water); color:var(--water);">↗ Abrir em Nova Aba</a>
+        <a id="mpdf-download" href="#" download="documento_saude.pdf" class="btn-outline-corten" style="padding:5px 10px; font-size:0.76rem;">⬇ Baixar PDF</a>
+        <button type="button" class="action-btn del-link" onclick="fecharViewerPdfSaude()">Fechar ✕</button>
+      </div>
+    </div>
+    <iframe id="mpdf-frame" src="" title="Visualizador PDF" style="flex:1; width:100%; border:1px solid var(--border); border-radius:10px; background:#334155;"></iframe>
+  </div>
+</div>
+
+<!-- 12. MODAL LIGHTBOX IMAGENS -->
 <div id="modal-foto-saude" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-foto-saude')">
   <div class="modal-card" style="max-width:900px; padding:14px;">
     <div class="card-header" style="margin-bottom:8px;">
@@ -758,18 +826,19 @@
       <button type="button" class="action-btn del-link" onclick="fecharModal('modal-foto-saude')">Fechar ✕</button>
     </div>
     <div style="background:#140e0a; border-radius:12px; overflow:hidden; text-align:center;">
-      <img id="mfs-img" src="" style="max-width:100%; max-height:76vh; object-fit:contain;">
+      <img id="mfs-img" src="" alt="Anexo clínico" style="max-width:100%; max-height:76vh; object-fit:contain;">
     </div>
   </div>
 </div>
 
 <nav class="bottom-nav auth-only"></nav>
 
-<script src="app.js?v=43"></script>
-<script src="llm-import.js?v=43"></script>
+<script src="app.js?v=44"></script>
+<script src="llm-import.js?v=44"></script>
 <script>
   const SINTOMAS_CATALOGO = ['Febre', 'Cefaleia (Dor de cabeça)', 'Tosse', 'Coriza / Congestão', 'Dor de Garganta', 'Fadiga / Cansaço', 'Falta de Ar', 'Dor Abdominal', 'Náusea / Vômito', 'Diarreia', 'Tontura', 'Dor Muscular / Articular', 'Insônia', 'Ansiedade', 'Alergia / Manchas'];
   let sintomasSelecionadosConsulta = new Set();
+  let activePdfBlobUrl = null;
 
   function esc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function escJs(v) { return esc(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
@@ -780,6 +849,8 @@
 
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
+      const pdfModal = document.getElementById('modal-pdf-saude');
+      if (pdfModal && !pdfModal.classList.contains('hidden')) { fecharViewerPdfSaude(); return; }
       const abertos = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
       if (abertos.length) abertos[abertos.length - 1].classList.add('hidden');
     }
@@ -804,14 +875,384 @@
     db.saudeInternacoes = db.saudeInternacoes || [];
     db.saudeEspecialistas = db.saudeEspecialistas || [];
     db.saudeAgenda = db.saudeAgenda || [];
+    db.financas = db.financas || [];
     return db;
   }
 
-  function getPacienteFiltro() { return document.getElementById('filtro-membro-saude')?.value || 'ALL'; }
-  function getPacientePadraoForm(db) {
-    const f = getPacienteFiltro();
-    return (f && f !== 'ALL') ? f : (db.familia[0]?.id || 'geral');
+  /* ===== CONCILIAÇÃO AUTOMÁTICA IDEMPOTENTE: TRANSCRIÇÃO + 7 PDFS DR. YURI & DR. CÉSAR ===== */
+  function conciliarProntuarioDrYuriDez2026() {
+    const db = ensureSaudeDB(loadDB());
+    if (db._syncSaudeDrYuri2026_v3) return;
+
+    let mavi = db.familia.find(f => f.id === 'fam_mavi' || normTxt(f.nome).includes('mavi'));
+    if (!mavi) {
+      mavi = { id: 'fam_mavi', nome: 'Maviael Araujo de Medeiros (Mavi)', papel: 'Titular', nasc: '1984-05-01', sangue: '' };
+      db.familia.unshift(mavi);
+    }
+    mavi.alergias = mavi.alergias || 'Intolerância gástrica importante ao Ozempic (náusea severa)';
+    mavi.plano = mavi.plano || 'Unimed';
+    mavi.cronicas = 'Placa aterosclerótica (25%) • Fibrilação Atrial paroxística (3x UTI; último episódio leve em mai/2026) • Uso de CPAP • Eritrocitose / Ferritina elevada >10 anos • Dislipidemia • Hipogonadismo (CID E23.0) • HF: pai cardiopata e mãe com obstrução coronariana de 90%';
+    const membroId = mavi.id;
+
+    // 1. Especialistas (Dr. Yuri Galeno - Clínica Inside + Dr. César Cardiologista)
+    const esps = [
+      {
+        id: 'esp_yuri_4878',
+        nome: 'Dr. Yuri Galeno Pinheiro Chaves de Freitas',
+        area: 'Endocrinologia & Metabologia',
+        crm: 'CRM-RN 4878',
+        tel: '84981331040',
+        clinica: 'Clínica Inside • Av. Rodrigues Alves, 800, Sala 414, Tirol - Natal/RN',
+        valor: 'R$ 610,00 (PIX • NFS-e)',
+        obs: 'CNPJ Clínica Inside: 29.608.071/0001-53. Recebe curva D5 do gel via WhatsApp.'
+      },
+      {
+        id: 'esp_cesar_cardio',
+        nome: 'Dr. César (Cardiologista)',
+        area: 'Cardiologia',
+        crm: 'CRM-RN',
+        tel: '',
+        clinica: 'Tirol - Natal/RN (vizinho ao consultório do Dr. Yuri)',
+        valor: 'Unimed / Particular',
+        obs: 'Acompanha Fibrilação Atrial, placa coronariana de 25% e avaliação de anticoagulação perene.'
+      }
+    ];
+    esps.forEach(e => {
+      const idx = db.saudeEspecialistas.findIndex(x => x.id === e.id || normTxt(x.nome) === normTxt(e.nome) || (e.crm === 'CRM-RN 4878' && normTxt(x.crm).includes('4878')));
+      if (idx > -1) db.saudeEspecialistas[idx] = { ...db.saudeEspecialistas[idx], ...e };
+      else db.saudeEspecialistas.unshift(e);
+    });
+
+    // 2. Consulta completa 10/12/2026 (Dr. Yuri) + 7 slots de PDF preservando URLs já enviados
+    const idxYuri = db.saudeConsultas.findIndex(c => c.id === 'cons_20261210_yuri_mounjaro' || (c.data === '2026-12-10' && normTxt(c.medico).includes('yuri')));
+    const consExistente = idxYuri > -1 ? db.saudeConsultas[idxYuri] : null;
+    const consId = consExistente ? consExistente.id : 'cons_20261210_yuri_mounjaro';
+
+    const pdfsPadrao = [
+      { id: 'pdf_20261210_nfse1144', match: 'nfse', tipo: 'NFS-e 1144 (R$ 610,00)', titulo: '10_Dezembro_NFSE 1144_ Maviael Araujo de Medeiros R$ 610,00 Dr Yuri Galeno.pdf', data: '2026-12-10', url: '' },
+      { id: 'pdf_20261210_mounjaro', match: 'mounjaro|monjaro', tipo: 'Receita Especial', titulo: '1 MOUNJARO.pdf (2,5 mg e 5 mg SC 1x/semana)', data: '2026-12-10', url: '' },
+      { id: 'pdf_20261210_receita_gel', match: 'receita gel', tipo: 'Receita Simples', titulo: '1 RECEITA GEL.pdf (Pantoprazol 40 + Trezete 10/10 + Glifage XR 500 + Androgel 1,62%)', data: '2026-12-10', url: '' },
+      { id: 'pdf_20261210_testo_im', match: 'testo-2', tipo: 'Receita Especial', titulo: '1 TESTO-2.pdf (Undecilato de Testosterona 250 mg/ml • 1 amp IM 90/90d)', data: '2026-12-10', url: '' },
+      { id: 'pdf_20261210_exames_d90', match: 'dia 90', tipo: 'Guia Exames (D90)', titulo: '1 EXAMES DEZEMBRO DIA 90.pdf (Painel completo + Ferritina + Testo D90)', data: '2026-12-10', url: '' },
+      { id: 'pdf_20261210_testo_d5', match: 'dia 5', tipo: 'Guia Exame (D5)', titulo: '1 TETO DIA 5 APOS O GEL.pdf (Testosterona Total no Dia 5 + Livre)', data: '2026-12-10', url: '' },
+      { id: 'pdf_20261210_sangria', match: 'sangria', tipo: 'Relatório Médico', titulo: '1 SANGRIA-1.pdf (Sangria Terapêutica 500 ml 30/30d • 2 sessões • Eritrocitose)', data: '2026-12-10', url: '' }
+    ];
+    const pdfsAntigos = Array.isArray(consExistente?.pdfs) ? consExistente.pdfs : [];
+    const pdfsMesclados = pdfsPadrao.map(p => {
+      const ant = pdfsAntigos.find(x => x.id === p.id || normTxt(x.titulo) === normTxt(p.titulo));
+      return ant && ant.url ? { ...p, url: ant.url } : p;
+    });
+    pdfsAntigos.forEach(ant => { if (!pdfsMesclados.some(m => m.id === ant.id)) pdfsMesclados.push(ant); });
+
+    const transcricaoConsolidada = [
+      'RESUMO AUDITADO (ÁUDIO 31 MIN + 7 DOCUMENTOS DIGITAIS ASSINADOS EM 10/12/2026):',
+      '• Adesão & Contexto Atual: Vinha em uso de estatina combinada (Plenance Eze 10/10, ajustada na receita atual para Trezete 10/10 mg à noite). Ozempic suspenso após 1 aplicação devido a náusea severa. Peso estável com controle alimentar e treinos 3x/semana. Uso regular de CPAP e corte de café/estimulantes.',
+      '• Queixas: Dores nas extremidades (mãos e pés) e queda de disposição/humor. Discutidos ácido úrico prévio, ferritina alterada há >10 anos e eritrocitose (emitido relatório para Sangria Terapêutica 500 ml 30/30d, 2 sessões, além de pesquisa genética de hemocromatose em Natal).',
+      '• Prevenção Cardiovascular & Mounjaro: Mãe com obstrução coronariana de 90% aguardando cateterismo/angioplastia; Mavi possui placa de 25%. Prescrito Mounjaro 2,5 mg SC semanal por 4 semanas escalonando para 5 mg SC semanal (proteção vascular, perda ponderal sem enjoo, redução da vontade de álcool e efeito anti-inflamatório articular), associado a Pantoprazol 40 mg em jejum e Glifage XR 500 mg (2 cp à noite).',
+      '• Metas Cardioprotetoras: Gordura corporal ~20%, HbA1c < 5,6%, PA 120/80 mmHg, HDL >= 40 mg/dL, Triglicerídeos < 100 mg/dL e condicionamento aeróbico moderado (~14 METs na esteira, evitando exaustão extrema pela FA).',
+      '• Protocolo Testosterona x Fibrilação Atrial (alinhado com Dr. César):',
+      '  1) Dia 90 da última injeção: colher guia completa (Hemograma, Glicemia, Insulina, HbA1c, TGO, TGP, CPK, Creatinina, EAS, Vit D, Vit B12, Testo Total D90 e Livre, Estradiol, Prolactina, IGF-1, TSH, T4L, Lipidograma e Ferritina) e iniciar Androgel Pump 1,62% (2 pumps em cada ombro pela manhã após treino e banho).',
+      '  2) Dia 5 após iniciar o Androgel: colher guia específica (Testosterona Total no Dia 5 + Testosterona Livre) e enviar no WhatsApp do Dr. Yuri.',
+      '  3) Emitida receita reserva de Undecilato de Testosterona 250 mg/ml (1 amp IM 90/90d) caso opte por retornar ao injetável.',
+      '• Faturamento & Retorno: NFS-e nº 1144 emitida pela Clínica Inside no valor de R$ 610,00 (PIX). Retorno agendado para 15/01/2027 às 12:30h.'
+    ].join('\n');
+
+    const payloadYuri = {
+      ...(consExistente || {}),
+      id: consId,
+      membroId,
+      data: '2026-12-10',
+      hora: '12:29',
+      medico: 'Dr. Yuri Galeno Pinheiro Chaves de Freitas',
+      esp: 'Endocrinologia • Consulta, Protocolo Hormonal & Prescrição Mounjaro',
+      local: 'Clínica Inside • Av. Rodrigues Alves, 800, Sala 414, Tirol - Natal/RN',
+      valor: 610.00,
+      nfse: 'NFS-e 1144 • PIX',
+      sintomas: ['Fadiga / Cansaço', 'Dor Muscular / Articular', 'Náusea / Vômito'],
+      sintomasExtra: 'Dores nas extremidades (mãos e pés), queda de energia; enjoo forte apenas com Ozempic',
+      diag: 'CID E23.0 (Hipogonadismo) • Dislipidemia • Eritrocitose • Placa 25% • FA paroxística',
+      transcricao: transcricaoConsolidada,
+      conduta: '1) Mounjaro 2,5 mg SC 1x/sem (4 sem -> 5 mg). 2) Pantoprazol 40 mg jejum + Trezete 10/10 noite + Glifage XR 500 (2 cp noite). 3) Colher exames D90 -> iniciar Androgel 1,62% (4 pumps/dia) -> colher Testo Total/Livre no Dia 5 e enviar no WhatsApp. 4) Sangria 500 ml (2 sessões 30/30d) + teste hemocromatose em Natal. 5) Retorno 15/01/2027 às 12:30h.',
+      retorno: '2027-01-15',
+      retornoHora: '12:30',
+      prescricoes: [
+        'Mounjaro 2,5 mg (SC 1x/semana • 4 semanas)',
+        'Mounjaro 5 mg (SC 1x/semana • Uso contínuo)',
+        'Androgel Pump 1,62% (2 pumps em cada ombro pela manhã)',
+        'Undecilato de Testosterona 250 mg/ml (1 amp IM 90/90d • Reserva)',
+        'Trezete 10/10 mg (1 cp à noite • Uso contínuo)',
+        'Glifage XR 500 mg (2 cp à noite • Uso contínuo)',
+        'Pantoprazol 40 mg (1 cp em jejum • Uso contínuo)'
+      ],
+      pdfs: pdfsMesclados
+    };
+    if (idxYuri > -1) db.saudeConsultas[idxYuri] = payloadYuri;
+    else db.saudeConsultas.unshift(payloadYuri);
+
+    // 3. Consulta Cardiológica da véspera (09/12/2026 - Dr. César)
+    if (!db.saudeConsultas.some(c => c.id === 'cons_20261209_cesar_cardio')) {
+      db.saudeConsultas.push({
+        id: 'cons_20261209_cesar_cardio',
+        membroId,
+        data: '2026-12-09',
+        hora: '15:00',
+        medico: 'Dr. César (Cardiologista)',
+        esp: 'Cardiologia • Revisão Fibrilação Atrial & Prevenção Coronariana',
+        local: 'Tirol - Natal/RN',
+        sintomas: [],
+        sintomasExtra: 'Sem crise arrítmica desde maio/2026; uso contínuo de CPAP e sem estimulantes',
+        diag: 'Fibrilação Atrial paroxística (3x UTI; última dez/2025) • Placa coronariana 25%',
+        transcricao: 'Avaliação cardiológica em Natal diante de quadro coronariano materno (90% de obstrução). Dr. César estuda anticoagulação contínua pelo histórico de FA e solicitou avaliar transição da testosterona injetável para gel transdérmico junto ao Dr. Yuri.',
+        conduta: 'Manter estatina + ezetimiba, CPAP e testar curva estável com gel transdérmico.',
+        prescricoes: ['Trezete / Rosuvastatina + Ezetimiba 10/10 mg (Uso contínuo)'],
+        pdfs: []
+      });
+    }
+
+    // 4. Limpeza de duplicatas antigas (Plenance/Testo genérico) e sincronização das 8 Medicações reais
+    db.saudeMedicacoes = db.saudeMedicacoes.filter(m =>
+      !['med_plenance_eze_10_10', 'med_20261210_testo_gel_162'].includes(String(m.id)) &&
+      !normTxt(m.nome).startsWith('testosterona gel transdermico') &&
+      !normTxt(m.nome).startsWith('plenance eze')
+    );
+
+    const medsFinais = [
+      { id: 'med_20261210_mounjaro_25', nome: 'Mounjaro 2,5 mg (Tirzepatida)', posologia: 'SC 1x por semana (aumentar a dose a cada 4 semanas)', status: 'Em Tratamento', inicio: '2026-12-10', duracao: '4 semanas iniciais', motivo: 'CID E23.0 • Controle ponderal, cardioproteção e anti-inflamatório articular' },
+      { id: 'med_20261210_mounjaro_50', nome: 'Mounjaro 5 mg (Tirzepatida)', posologia: 'SC 1x por semana (opção futura 15/15 dias na manutenção)', status: 'Uso Contínuo', inicio: '2027-01-07', duracao: 'Uso contínuo (após 4 semanas de 2,5 mg)', motivo: 'CID E23.0 • Escalonamento terapêutico' },
+      { id: 'med_20261210_androgel_162', nome: 'Androgel Pump 1,62% (Testosterona Gel)', posologia: '2 pumps em cada ombro (4 pumps/dia) pela manhã após treino e banho', status: 'Em Tratamento', inicio: '2026-12-17', duracao: 'Uso contínuo • Dosar sangue no Dia 5', motivo: 'CID E23.0 / Hipogonadismo • Curva plana sem pico (proteção FA)' },
+      { id: 'med_20261210_undecilato_testo', nome: 'Undecilato de Testosterona 250 mg/ml', posologia: '1 ampola IM a cada 90 dias (1 caixa • Receita reserva)', status: 'Em Tratamento', inicio: '2026-12-10', duracao: 'Ciclo 90/90 dias (aguardar teste do Androgel)', motivo: 'CID E23.0 • Reposição hormonal basal' },
+      { id: 'med_20261210_trezete_1010', nome: 'Trezete 10/10 mg (Rosuvastatina + Ezetimiba)', posologia: '1 comprimido à noite (substitui/continua Plenance Eze 10/10)', status: 'Uso Contínuo', inicio: '2026-12-10', duracao: 'Uso contínuo', motivo: 'Dislipidemia e proteção de placa aterosclerótica (25%)' },
+      { id: 'med_20261210_glifage_xr_500', nome: 'Glifage XR 500 mg (Metformina)', posologia: '2 comprimidos à noite (60 comprimidos/mês)', status: 'Uso Contínuo', inicio: '2026-12-10', duracao: 'Uso contínuo', motivo: 'Sensibilidade insulínica e proteção metabólica' },
+      { id: 'med_20261210_pantoprazol_40', nome: 'Pantoprazol 40 mg', posologia: '1 comprimido 1x ao dia em jejum', status: 'Uso Contínuo', inicio: '2026-12-10', duracao: 'Uso contínuo', motivo: 'Proteção gástrica' },
+      { id: 'med_ozempic_suspenso', nome: 'Ozempic (Semaglutida)', posologia: 'Suspenso após 1ª aplicação por intolerância gástrica', status: 'Suspenso', inicio: '2026-11-01', duracao: 'Interrompido', motivo: 'Náusea severa -> substituído por Mounjaro' }
+    ];
+    medsFinais.forEach(m => {
+      const idx = db.saudeMedicacoes.findIndex(x => x.id === m.id || normTxt(x.nome).split('(')[0].trim() === normTxt(m.nome).split('(')[0].trim());
+      const reg = { ...m, consultaId: consId, membroId, medico: 'Dr. Yuri Galeno (CRM-RN 4878)' };
+      if (idx > -1) db.saudeMedicacoes[idx] = { ...db.saudeMedicacoes[idx], ...reg, id: m.id };
+      else db.saudeMedicacoes.push(reg);
+    });
+
+    // 5. Cotações de referência citadas na consulta (atualizadas para os nomes oficiais dos PDFs)
+    db.saudeCotacoesMed = db.saudeCotacoesMed.filter(c => !['cotm_ref_testo_gel_162', 'cotm_ref_undecilato_90d'].includes(String(c.id)));
+    db.saudeCotacoesMed.push(
+      { id: 'cotm_ref_androgel_162', medId: 'med_20261210_androgel_162', nome: 'Androgel Pump 1,62% (Testosterona Gel)', farmacia: 'Referência Médica (Consulta)', apres: 'Frasco Pump (30 dias)', qtdUn: 30, tipo: 'Referência', valorSite: 0, freteSite: 0, valorPresencial: 280, data: '2026-12-10', obs: 'Estimativa mensal citada pelo Dr. Yuri (~R$ 280/mês) para comparar com sites' },
+      { id: 'cotm_ref_undecilato_250', medId: 'med_20261210_undecilato_testo', nome: 'Undecilato de Testosterona 250 mg/ml', farmacia: 'Referência Médica (Consulta)', apres: '1 ampola IM (90 dias = ~R$ 100/mês)', qtdUn: 3, tipo: 'Referência', valorSite: 0, freteSite: 0, valorPresencial: 300, data: '2026-12-10', obs: 'Estimativa trimestral citada pelo Dr. Yuri (~R$ 300 a cada 90 dias)' }
+    );
+
+    // 6. Exames anteriores (15/09/2026 e Imagem 07/2026) + UTI (11 a 15/12/2025)
+    if (!db.saudeExames.some(e => e.id === 'ex_20260915_checkup_yuri')) {
+      db.saudeExames.push({
+        id: 'ex_20260915_checkup_yuri', membroId, data: '2026-09-15', categoria: 'Sangue / Laboratorial',
+        titulo: 'Check-up Metabólico & Glicêmico (Prontuário Dr. Yuri)', lab: 'Clínica Inside / Prontuário', medico: 'Dr. Yuri Galeno',
+        laudo: 'Valores conferidos na consulta de 10/12/2026. Nova guia D90 emitida com 20 parâmetros.',
+        biomarcadores: [
+          { nome: 'Glicose Jejum', valor: 80, un: 'mg/dL', refMin: 70, refMax: 99 },
+          { nome: 'Hemoglobina Glicada (HbA1c)', valor: 5.6, un: '%', refMin: 4.0, refMax: 5.6 },
+          { nome: 'Colesterol Total', valor: 184, un: 'mg/dL', refMin: 0, refMax: 190 }
+        ]
+      });
+    }
+    if (!db.saudeExames.some(e => e.id === 'ex_20260715_imagens_yuri')) {
+      db.saudeExames.push({
+        id: 'ex_20260715_imagens_yuri', membroId, data: '2026-07-15', categoria: 'Imagem (US / RX / TC / RM)',
+        titulo: 'Exames de Imagem de Controle Anual', lab: 'Revisado em consulta', medico: 'Dr. Yuri Galeno',
+        laudo: 'Exames de imagem de julho/2026 normais. Próxima revisão apenas no meio de 2027.', biomarcadores: []
+      });
+    }
+    if (!db.saudeInternacoes.some(i => i.id === 'int_20251211_uti_fa')) {
+      db.saudeInternacoes.push({
+        id: 'int_20251211_uti_fa', membroId, tipo: 'UTI', entrada: '2025-12-11', alta: '2025-12-15',
+        hospital: 'UTI Cardiológica', medico: 'Equipe Cardiologia / Dr. César', motivo: 'Fibrilação Atrial (3º episódio em UTI)',
+        resumo: '4 diárias em UTI por Fibrilação Atrial. Alta anticoagulado por 30 dias, suspenso após Ecocardiograma Transesofágico descartar trombo. Episódio leve domiciliar em maio/2026 revertido espontaneamente.'
+      });
+    }
+
+    // 7. Agenda exata (D90, D5 pós-gel, Sangria/Hemocromatose e Retorno 15/01/2027 às 12:30h)
+    db.saudeAgenda = db.saudeAgenda.filter(a => !['ag_20261223_gel_d6'].includes(String(a.id)));
+    const agItens = [
+      { id: 'ag_20261217_vale_d90', membroId, data: '2026-12-17', hora: '07:00', medico: 'Dr. Yuri Galeno Pinheiro Chaves de Freitas', tipo: 'Exame Agendado', status: 'Agendada', local: 'Laboratório', obs: 'Guia 1 EXAMES DEZEMBRO DIA 90: Hemograma, Glicose, Insulina, HbA1c, TGO, TGP, CPK, Creatinina, EAS, Vit D, B12, Testo Total D90 e Livre, Estradiol, Prolactina, IGF1, TSH, T4L, Lipidograma e Ferritina. Iniciar Androgel 1,62% após coleta.' },
+      { id: 'ag_20261222_gel_d5', membroId, data: '2026-12-22', hora: '07:00', medico: 'Dr. Yuri Galeno Pinheiro Chaves de Freitas', tipo: 'Exame Agendado', status: 'Agendada', local: 'Laboratório + WhatsApp Dr. Yuri', obs: 'Guia 1 TETO DIA 5 APOS O GEL: Colher Testosterona Total no Dia 5 + Testosterona Livre (IC: Hipogonadismo) e enviar no WhatsApp (84 98133-1040).' },
+      { id: 'ag_20270108_sangria_natal', membroId, data: '2027-01-08', hora: '08:00', medico: 'Dr. Yuri Galeno Pinheiro Chaves de Freitas', tipo: 'Procedimento', status: 'Agendada', local: 'Natal - RN (Hemocentro / Laboratório)', obs: 'Guia 1 SANGRIA-1: Sangria Terapêutica 500 ml (30/30 dias, 2 sessões • IC: Eritrocitose) ou doação de sangue + Teste Genético de Hemocromatose.' },
+      { id: 'ag_ret_' + consId, consultaOrigemId: consId, membroId, data: '2027-01-15', hora: '12:30', medico: 'Dr. Yuri Galeno Pinheiro Chaves de Freitas', tipo: 'Retorno', status: 'Confirmada', local: 'Clínica Inside • Sala 414, Tirol - Natal/RN (ou Teleconsulta)', obs: 'Retorno confirmado para 15/01/2027 às 12:30h. Avaliar 4 semanas de Mounjaro 2,5 mg, exames D90 e curva D5 do Androgel 1,62%.' }
+    ];
+    agItens.forEach(a => {
+      const idx = db.saudeAgenda.findIndex(x => x.id === a.id || (a.consultaOrigemId && x.consultaOrigemId === a.consultaOrigemId));
+      if (idx > -1) db.saudeAgenda[idx] = { ...db.saudeAgenda[idx], ...a };
+      else db.saudeAgenda.push(a);
+    });
+
+    // 8. Financeiro: NFS-e 1144 (R$ 610,00 - PIX) sem duplicar
+    const finId = 'fin_cons_' + consId;
+    if (!db.financas.some(f => f.id === finId || f.id === 'fin_nfse_1144_yuri')) {
+      db.financas.unshift({
+        id: finId, data: '2026-12-10', tipo: 'Despesa', categoria: 'Saúde & Bem-estar',
+        descricao: 'Consulta Médica Dr. Yuri Galeno (NFS-e 1144 • Clínica Inside • PIX)', valor: 610.00, status: 'Pago'
+      });
+    }
+
+    db._syncSaudeDrYuri2026_v3 = true;
+    try { saveDB(db); } catch {}
   }
+
+  /* ===== UPLOAD & VISUALIZAÇÃO RÁPIDA DE PDFS (R2 + FALLBACK BLOB OFFLINE) ===== */
+  async function uploadArquivoPdfSaude(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        try {
+          if (typeof uploadDataUrlToR2 === 'function') {
+            const r2Url = await uploadDataUrlToR2(dataUrl);
+            if (r2Url) return resolve(r2Url);
+          }
+          const res = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl, filename: file.name, contentType: 'application/pdf' })
+          });
+          const data = await res.json();
+          if (data && data.ok && data.url) return resolve(data.url);
+        } catch {}
+        resolve(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function resolverUrlParaVisualizacaoPdf(rawUrl) {
+    if (activePdfBlobUrl) { try { URL.revokeObjectURL(activePdfBlobUrl); } catch {} activePdfBlobUrl = null; }
+    if (!rawUrl) return '';
+    if (rawUrl.startsWith('data:application/pdf')) {
+      try {
+        const base64 = rawUrl.split(',')[1];
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        activePdfBlobUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        return activePdfBlobUrl;
+      } catch { return rawUrl; }
+    }
+    return rawUrl;
+  }
+
+  function abrirViewerPdfSaude(rawUrl, titulo = 'Documento PDF') {
+    if (!rawUrl) return alert(`O PDF "${titulo}" aguarda o arquivo.\n\nClique em "📎 Subir" ou use "📂 Subir PDFs em Lote" para selecionar todos de uma vez.`);
+    const viewUrl = resolverUrlParaVisualizacaoPdf(rawUrl);
+    document.getElementById('mpdf-titulo').innerText = `📄 ${titulo}`;
+    document.getElementById('mpdf-frame').src = viewUrl;
+    document.getElementById('mpdf-newtab').href = viewUrl;
+    const dl = document.getElementById('mpdf-download');
+    dl.href = rawUrl;
+    dl.download = (titulo.toLowerCase().endsWith('.pdf') ? titulo : `${titulo}.pdf`).replace(/[^\w.\- ()]/g, '_');
+    abrirModal('modal-pdf-saude');
+  }
+
+  function fecharViewerPdfSaude() {
+    document.getElementById('mpdf-frame').src = '';
+    if (activePdfBlobUrl) { try { URL.revokeObjectURL(activePdfBlobUrl); } catch {} activePdfBlobUrl = null; }
+    fecharModal('modal-pdf-saude');
+  }
+
+  function inferirSlotPdfPorNomeArquivo(docs, filename) {
+    const fn = normTxt(filename);
+    return docs.find(d => {
+      const t = normTxt(d.titulo);
+      if (t.includes(fn) || fn.includes(t.split('.pdf')[0])) return true;
+      if (fn.includes('nfse') && t.includes('nfse')) return true;
+      if ((fn.includes('mounjaro') || fn.includes('monjaro')) && t.includes('mounjaro')) return true;
+      if (fn.includes('receita gel') && t.includes('receita gel')) return true;
+      if (fn.includes('testo') && !fn.includes('dia 5') && t.includes('testo-2')) return true;
+      if (fn.includes('dia 90') && t.includes('dia 90')) return true;
+      if (fn.includes('dia 5') && t.includes('dia 5')) return true;
+      if (fn.includes('sangria') && t.includes('sangria')) return true;
+      return false;
+    });
+  }
+
+  async function subirPdfIndividualNoCardConsulta(consId, pdfId, inputEl) {
+    const file = inputEl.files?.[0];
+    if (!file) return;
+    const url = await uploadArquivoPdfSaude(file);
+    const db = ensureSaudeDB(loadDB());
+    const cons = db.saudeConsultas.find(c => String(c.id) === String(consId));
+    if (!cons) return;
+    cons.pdfs = cons.pdfs || [];
+    const slot = cons.pdfs.find(p => String(p.id) === String(pdfId));
+    if (slot) slot.url = url;
+    else cons.pdfs.push({ id: pdfId, tipo: 'Documento PDF', titulo: file.name, data: cons.data, url });
+    if (saveDB(db)) renderAllSaude();
+    inputEl.value = '';
+  }
+
+  async function subirPdfsEmLoteNoCardConsulta(consId, fileList) {
+    const files = Array.from(fileList || []).filter(f => f && (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')));
+    if (!files.length) return;
+    const db = ensureSaudeDB(loadDB());
+    const cons = db.saudeConsultas.find(c => String(c.id) === String(consId));
+    if (!cons) return;
+    cons.pdfs = cons.pdfs || [];
+    let vinculados = 0;
+    for (const f of files) {
+      const url = await uploadArquivoPdfSaude(f);
+      const slot = inferirSlotPdfPorNomeArquivo(cons.pdfs, f.name);
+      if (slot) slot.url = url;
+      else cons.pdfs.push({ id: 'pdf_' + Date.now() + '_' + vinculados, tipo: 'PDF Anexo', titulo: f.name, data: cons.data, url });
+      vinculados++;
+    }
+    if (saveDB(db)) {
+      renderAllSaude();
+      alert(`✅ ${vinculados} arquivo(s) PDF vinculado(s) com sucesso! Clique em "👁️ Visualizar" em qualquer um deles.`);
+    }
+  }
+
+  function addLinhaPdfModalConsulta(pdf = {}) {
+    const id = pdf.id || ('pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
+    const temUrl = !!(pdf.url && pdf.url.trim());
+    const html = `
+      <div class="pdf-row-input" data-pdf-id="${esc(id)}">
+        <input type="text" class="cpdf-tipo" value="${esc(pdf.tipo || 'Receita / Guia')}" placeholder="Tipo (Receita, Guia, NFS-e)">
+        <input type="text" class="cpdf-titulo" value="${esc(pdf.titulo || '')}" placeholder="Título ou nome do PDF">
+        <input type="text" class="cpdf-url" value="${esc(pdf.url || '')}" placeholder="URL / R2 ou envie no botão ->">
+        <label class="btn-outline-corten" style="padding:6px 10px; font-size:0.74rem; margin:0; cursor:pointer; white-space:nowrap;">
+          📎 ${temUrl ? 'Trocar' : 'Arquivo'}
+          <input type="file" accept="application/pdf,.pdf" class="hidden" onchange="carregarPdfNaLinhaModal(this)">
+        </label>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button type="button" class="action-btn" style="color:var(--water);" title="Visualizar PDF" onclick="abrirViewerPdfSaude(this.closest('.pdf-row-input').querySelector('.cpdf-url').value, this.closest('.pdf-row-input').querySelector('.cpdf-titulo').value)">👁️</button>
+          <button type="button" class="action-btn del-link" title="Remover" onclick="this.closest('.pdf-row-input').remove()">✕</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('cons-pdfs-container').insertAdjacentHTML('beforeend', html);
+  }
+
+  async function carregarPdfNaLinhaModal(inputEl) {
+    const file = inputEl.files?.[0];
+    if (!file) return;
+    const row = inputEl.closest('.pdf-row-input');
+    const url = await uploadArquivoPdfSaude(file);
+    row.querySelector('.cpdf-url').value = url;
+    const titEl = row.querySelector('.cpdf-titulo');
+    if (!titEl.value.trim()) titEl.value = file.name;
+    inputEl.value = '';
+  }
+
+  async function anexarPdfsLoteNoModalConsulta(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')));
+    for (const f of files) {
+      const url = await uploadArquivoPdfSaude(f);
+      const rows = Array.from(document.querySelectorAll('#cons-pdfs-container .pdf-row-input'));
+      const fakeDocs = rows.map(r => ({ row: r, titulo: r.querySelector('.cpdf-titulo').value }));
+      const match = inferirSlotPdfPorNomeArquivo(fakeDocs, f.name);
+      if (match) match.row.querySelector('.cpdf-url').value = url;
+      else addLinhaPdfModalConsulta({ tipo: 'Documento PDF', titulo: f.name, url });
+    }
+  }
+
+  /* ===== HELPERS GERAIS DE PACIENTE & NAVEGAÇÃO ===== */
+  function getPacienteFiltro() { return document.getElementById('filtro-membro-saude')?.value || 'ALL'; }
+  function getPacientePadraoForm(db) { const f = getPacienteFiltro(); return (f && f !== 'ALL') ? f : (db.familia[0]?.id || 'geral'); }
   function matchPaciente(membroId, filtro = getPacienteFiltro()) { return !filtro || filtro === 'ALL' || String(membroId) === String(filtro); }
   function nomePaciente(db, id) { return (db.familia || []).find(m => String(m.id) === String(id))?.nome || 'Integrante'; }
 
@@ -839,6 +1280,10 @@
     return +(p / (m * m)).toFixed(1);
   }
   function abrirAnexoSaude(src, titulo) {
+    if (String(src || '').startsWith('data:application/pdf') || String(src || '').toLowerCase().endsWith('.pdf')) {
+      abrirViewerPdfSaude(src, titulo);
+      return;
+    }
     document.getElementById('mfs-img').src = src;
     document.getElementById('mfs-titulo').innerText = titulo || 'Anexo Clínico';
     abrirModal('modal-foto-saude');
@@ -853,12 +1298,10 @@
     if (tabName === 'graficos') renderPainelGraficosSaude();
   }
 
-  /* ===== PACIENTE & KPIs ===== */
   function quickAddFamiliarSaude(selectId) {
     abrirQuickAdd({
       title: '+ Novo Integrante da Família', label: 'Nome completo',
-      placeholder: 'Ex.: Mavi / Karol / Alice / Yan', extraLabel: 'Vínculo (Titular, Cônjuge, Filho(a))',
-      selectId,
+      placeholder: 'Ex.: Mavi / Karol / Alice / Yan', extraLabel: 'Vínculo (Titular, Cônjuge, Filho(a))', selectId,
       onSave: (db, nome, papel) => {
         ensureSaudeDB(db);
         const id = 'fam_' + Date.now();
@@ -872,8 +1315,7 @@
   function abrirModalFichaPaciente() {
     if (textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
-    const f = getPacienteFiltro();
-    const m = db.familia.find(x => String(x.id) === String(f)) || db.familia[0];
+    const m = db.familia.find(x => String(x.id) === String(getPacienteFiltro())) || db.familia[0];
     if (!m) return alert('Cadastre um integrante primeiro no botão +.');
     document.getElementById('fp-id').value = m.id;
     document.getElementById('fp-nome').value = m.nome || '';
@@ -954,12 +1396,14 @@
           m.sangue ? `<span class="p-pill blood">🩸 Sangue ${esc(m.sangue)}</span>` : '<span class="p-pill">🩸 Tipo sanguíneo</span>',
           m.plano ? `<span class="p-pill">🪪 ${esc(m.plano)}</span>` : '',
           m.cronicas ? `<span class="p-pill">📋 ${esc(m.cronicas)}</span>` : '',
-          m.alergias ? `<span class="p-pill alert">⚠️ Alergias: ${esc(m.alergias)}</span>` : '<span class="p-pill">✅ Sem alergias (clique p/ editar)</span>'
+          m.alergias ? `<span class="p-pill alert">⚠️ ${esc(m.alergias)}</span>` : '<span class="p-pill">✅ Sem alergias</span>'
         ].filter(Boolean).join('');
       }
     }
 
-    const totalCons = db.saudeConsultas.filter(x => matchPaciente(x.membroId, f)).length + db.saudeRegistros.filter(x => matchPaciente(x.membroId, f)).length;
+    const consPac = db.saudeConsultas.filter(x => matchPaciente(x.membroId, f));
+    const totalCons = consPac.length + db.saudeRegistros.filter(x => matchPaciente(x.membroId, f)).length;
+    const totalPdfs = consPac.reduce((s, c) => s + ((c.pdfs || []).length), 0);
     const exames = db.saudeExames.filter(x => matchPaciente(x.membroId, f));
     let alterados = 0;
     exames.forEach(ex => (ex.biomarcadores || []).forEach(b => { if (avaliarBiomarcador(b).status !== 'ok') alterados++; }));
@@ -967,35 +1411,31 @@
     const proxAg = db.saudeAgenda.filter(x => matchPaciente(x.membroId, f) && x.status !== 'Realizada' && x.status !== 'Cancelada').length;
 
     document.getElementById('saude-kpis').innerHTML = `
-      <div class="kpi-box clickable-record" style="border-top:3px solid var(--corten);" onclick="switchSaudeTab('consultas')"><span>Consultas &amp; Receitas</span><strong style="color:var(--corten)">${totalCons}</strong><small>${db.saudeInternacoes.filter(x => matchPaciente(x.membroId, f)).length} internação(ões)</small></div>
-      <div class="kpi-box clickable-record" style="border-top:3px solid var(--water);" onclick="switchSaudeTab('exames')"><span>Exames &amp; Laudos</span><strong style="color:var(--water)">${exames.length}</strong><small style="color:${alterados > 0 ? 'var(--danger)' : 'var(--forest)'}">${alterados > 0 ? `${alterados} fora da ref.` : 'Parâmetros normais'}</small></div>
+      <div class="kpi-box clickable-record" style="border-top:3px solid var(--corten);" onclick="switchSaudeTab('consultas')"><span>Consultas &amp; PDFs</span><strong style="color:var(--corten)">${totalCons}</strong><small>${totalPdfs} documento(s) PDF • ${db.saudeInternacoes.filter(x => matchPaciente(x.membroId, f)).length} UTI</small></div>
+      <div class="kpi-box clickable-record" style="border-top:3px solid var(--water);" onclick="switchSaudeTab('exames')"><span>Exames &amp; Laudos</span><strong style="color:var(--water)">${exames.length}</strong><small style="color:${alterados > 0 ? 'var(--danger)' : 'var(--forest)'}">${alterados > 0 ? `${alterados} fora da ref.` : 'Parâmetros em dia'}</small></div>
       <div class="kpi-box clickable-record" style="border-top:3px solid var(--forest);" onclick="switchSaudeTab('medicacoes')"><span>Medicações Ativas</span><strong style="color:var(--forest)">${medsAtivas}</strong><small>${db.saudeCotacoesMed.length} cotação(ões) salvas</small></div>
-      <div class="kpi-box clickable-record" style="border-top:3px solid var(--plum);" onclick="switchSaudeTab('especialistas')"><span>Agenda &amp; Médicos</span><strong style="color:var(--plum)">${proxAg} agendada(s)</strong><small>${db.saudeEspecialistas.length} especialista(s)</small></div>
+      <div class="kpi-box clickable-record" style="border-top:3px solid var(--plum);" onclick="switchSaudeTab('especialistas')"><span>Agenda &amp; Retornos</span><strong style="color:var(--plum)">${proxAg} agendado(s)</strong><small>${db.saudeEspecialistas.length} especialista(s)</small></div>
     `;
   }
 
-  /* ===== HELPER COMPARTILHADO: LINHAS DE COTAÇÃO INLINE (CONSULTA & MEDICAÇÃO) ===== */
+  /* ===== COTAÇÕES INLINE COMPARTILHADAS ===== */
   function criarHtmlLinhaCotacaoInline(cot = {}) {
     return `
       <div class="cot-inline-row" data-cot-id="${esc(cot.id || '')}">
         <input type="text" class="ci-farm" value="${esc(cot.farmacia || '')}" placeholder="Farmácia (ex: Drogasil)">
         <input type="text" class="ci-apres" value="${esc(cot.apres || '1 cx')}" placeholder="Apres. (Cx 4 un)">
-        <input type="number" step="1" class="ci-qtd" value="${esc(cot.qtdUn || 1)}" placeholder="Unid." title="Quantidade de comprimidos/canetas na caixa">
+        <input type="number" step="1" class="ci-qtd" value="${esc(cot.qtdUn || 1)}" placeholder="Unid.">
         <input type="number" step="0.01" class="ci-site" value="${cot.valorSite > 0 ? cot.valorSite : ''}" placeholder="🌐 R$ Site">
         <input type="number" step="0.01" class="ci-frete" value="${cot.freteSite > 0 ? cot.freteSite : '0'}" placeholder="🚚 Frete">
         <input type="number" step="0.01" class="ci-pres" value="${cot.valorPresencial > 0 ? cot.valorPresencial : ''}" placeholder="🏪 R$ Loja">
         <input type="text" class="ci-obs" value="${esc(cot.obs || '')}" placeholder="Obs / Desc. Lab">
-        <button type="button" class="action-btn del-link" title="Remover cotação" onclick="this.parentElement.remove()">✕</button>
+        <button type="button" class="action-btn del-link" onclick="this.parentElement.remove()">✕</button>
       </div>
     `;
   }
-
   function addLinhaCotacaoContainer(containerId, cot = {}) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    el.insertAdjacentHTML('beforeend', criarHtmlLinhaCotacaoInline(cot));
+    document.getElementById(containerId)?.insertAdjacentHTML('beforeend', criarHtmlLinhaCotacaoInline(cot));
   }
-
   function buscarMelhorCotacaoPorNomeMed(db, nomeMed) {
     const alvo = normTxt(nomeMed);
     if (!alvo) return null;
@@ -1011,7 +1451,7 @@
     return comCalc[0];
   }
 
-  /* ===== 1. CONSULTAS + RECEITA + COTAÇÕES EM POPUP ===== */
+  /* ===== 1. CONSULTAS + RECEITA + COTAÇÕES + PDFS ===== */
   function renderChipsSintomasConsulta() {
     const el = document.getElementById('cons-sintomas-chips');
     if (!el) return;
@@ -1038,12 +1478,12 @@
     const cotContId = `cot_cont_${uid}`;
     const st = med.status || 'Em Tratamento';
     const html = `
-      <div class="cons-med-box" data-med-id="${esc(med.id || '')}" data-uid="${uid}">
+      <div class="cons-med-box" data-med-id="${esc(med.id || '')}">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong style="font-size:0.83rem; color:var(--forest);">💊 Medicamento Prescrito</strong>
           <div style="display:flex; gap:8px; align-items:center;">
-            <button type="button" class="btn-outline-corten" style="border-color:var(--gold); color:var(--gold); padding:3px 9px; font-size:0.73rem;" onclick="document.getElementById('wrap_${cotContId}').classList.remove('hidden'); addLinhaCotacaoContainer('${cotContId}')">💲 + Incluir Cotação de Preço</button>
-            <button type="button" class="action-btn del-link" title="Remover medicamento" onclick="this.closest('.cons-med-box').remove()">✕</button>
+            <button type="button" class="btn-outline-corten" style="border-color:var(--gold); color:var(--gold); padding:3px 9px; font-size:0.73rem;" onclick="document.getElementById('wrap_${cotContId}').classList.remove('hidden'); addLinhaCotacaoContainer('${cotContId}')">💲 + Incluir Cotação</button>
+            <button type="button" class="action-btn del-link" onclick="this.closest('.cons-med-box').remove()">✕</button>
           </div>
         </div>
         <div class="form-grid" style="margin-bottom:6px;">
@@ -1058,14 +1498,14 @@
               <option value="Suspenso" ${st === 'Suspenso' ? 'selected' : ''}>⛔ Suspenso</option>
             </select>
           </div>
-          <div><label>Duração / Início</label><div style="display:flex; gap:5px;"><input type="text" class="cm-dur" value="${esc(med.duracao || '')}" placeholder="4 semanas"><input type="date" class="cm-ini" value="${esc(med.inicio || document.getElementById('cons-data')?.value || '')}"></div></div>
+          <div><label>Duração &amp; Data Início</label><div style="display:flex; gap:5px;"><input type="text" class="cm-dur" value="${esc(med.duracao || '')}" placeholder="4 semanas"><input type="date" class="cm-ini" value="${esc(med.inicio || document.getElementById('cons-data')?.value || '')}"></div></div>
         </div>
         <div id="wrap_${cotContId}" class="cons-cot-subbox ${cotacoes.length ? '' : 'hidden'}">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <small style="font-weight:800; color:var(--gold);">💲 Cotações deste Medicamento (Site + Frete vs. Loja Presencial)</small>
+            <small style="font-weight:800; color:var(--gold);">💲 Cotações (Site + Frete vs. Loja Presencial)</small>
             <button type="button" class="action-btn" style="color:var(--gold); font-size:0.74rem;" onclick="addLinhaCotacaoContainer('${cotContId}')">+ Outra Farmácia</button>
           </div>
-          <div id="${cotContId}" class="cm-cot-list">${cotacoes.map(ct => criarHtmlLinhaCotacaoInline(ct)).join('')}</div>
+          <div id="${cotContId}">${cotacoes.map(ct => criarHtmlLinhaCotacaoInline(ct)).join('')}</div>
         </div>
       </div>
     `;
@@ -1081,14 +1521,16 @@
     document.getElementById('cons-edit-id').value = id || '';
     document.getElementById('cons-edit-legado').value = isLegado ? '1' : '';
     document.getElementById('cons-meds-container').innerHTML = '';
+    document.getElementById('cons-pdfs-container').innerHTML = '';
     document.getElementById('cons-foto').value = '';
 
     if (!id) {
-      document.getElementById('cons-modal-title').innerText = '📋 Nova Consulta, Transcrição & Receita';
+      document.getElementById('cons-modal-title').innerText = '📋 Nova Consulta, Transcrição, Receita & PDFs';
       document.getElementById('cons-membro').value = getPacientePadraoForm(db);
       document.getElementById('cons-data').value = today;
       document.getElementById('cons-hora').value = new Date().toTimeString().slice(0, 5);
-      ['cons-medico', 'cons-esp', 'cons-local', 'cons-peso', 'cons-altura', 'cons-pa', 'cons-fc', 'cons-temp', 'cons-sintomas-extra', 'cons-diag', 'cons-transcricao', 'cons-conduta', 'cons-retorno'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('cons-retorno-hora').value = '12:30';
+      ['cons-medico', 'cons-esp', 'cons-local', 'cons-valor', 'cons-nfse', 'cons-peso', 'cons-altura', 'cons-pa', 'cons-fc', 'cons-temp', 'cons-sintomas-extra', 'cons-diag', 'cons-transcricao', 'cons-conduta', 'cons-retorno'].forEach(k => document.getElementById(k).value = '');
       sintomasSelecionadosConsulta.clear();
       renderChipsSintomasConsulta();
       addBlocoMedNaConsulta({ inicio: today }, []);
@@ -1096,12 +1538,12 @@
       return;
     }
 
-    let c = isLegado
+    const c = isLegado
       ? db.saudeRegistros.find(x => String(x.id) === String(id))
       : db.saudeConsultas.find(x => String(x.id) === String(id));
     if (!c) return;
 
-    document.getElementById('cons-modal-title').innerText = '✏️ Editar Consulta, Receita & Cotações';
+    document.getElementById('cons-modal-title').innerText = '✏️ Editar Consulta, Receita, PDFs & Cotações';
     document.getElementById('cons-membro').value = c.membroId || getPacientePadraoForm(db);
     document.getElementById('cons-data').value = c.data || today;
     document.getElementById('cons-hora').value = c.hora || '';
@@ -1115,6 +1557,8 @@
 
     document.getElementById('cons-esp').value = isLegado ? (c.titulo || '') : (c.esp || '');
     document.getElementById('cons-local').value = isLegado ? (c.tipo || '') : (c.local || '');
+    document.getElementById('cons-valor').value = c.valor > 0 ? c.valor : '';
+    document.getElementById('cons-nfse').value = c.nfse || '';
     document.getElementById('cons-peso').value = c.peso || '';
     document.getElementById('cons-altura').value = c.altura || '';
     document.getElementById('cons-pa').value = c.pa || '';
@@ -1126,22 +1570,16 @@
     document.getElementById('cons-conduta').value = c.conduta || '';
     document.getElementById('cons-retorno').value = c.retorno || '';
 
+    const agRet = db.saudeAgenda.find(a => String(a.consultaOrigemId || '') === String(c.id));
+    document.getElementById('cons-retorno-hora').value = c.retornoHora || agRet?.hora || '12:30';
+
     sintomasSelecionadosConsulta = new Set(c.sintomas || []);
     renderChipsSintomasConsulta();
 
-    // Carrega medicações vinculadas (por consultaId ou por data/paciente se vieram de importação JSON)
     let medsVinc = db.saudeMedicacoes.filter(m =>
       String(m.consultaId || '') === String(c.id) ||
-      (!m.consultaId && String(m.membroId) === String(c.membroId) && (m.inicio === c.data || (c.prescricoes || []).some(pr => normTxt(pr).includes(normTxt(m.nome).split('(')[0].trim()))))
+      (!m.consultaId && String(m.membroId) === String(c.membroId) && m.inicio === c.data)
     );
-
-    if (!medsVinc.length && Array.isArray(c.prescricoes) && c.prescricoes.length) {
-      medsVinc = c.prescricoes.map(txt => {
-        const partes = String(txt).split('(');
-        return { id: '', nome: partes[0].trim(), posologia: (partes[1] || '').replace(')', '').trim(), status: 'Em Tratamento', inicio: c.data };
-      });
-    }
-
     medsVinc.forEach(m => {
       const alvo = normTxt(m.nome);
       const base = alvo.split('(')[0].trim();
@@ -1153,6 +1591,7 @@
       addBlocoMedNaConsulta(m, cots);
     });
 
+    (c.pdfs || []).forEach(p => addLinhaPdfModalConsulta(p));
     abrirModal('modal-consulta');
   }
 
@@ -1163,6 +1602,8 @@
     const medico = document.getElementById('cons-medico').value;
     const esp = document.getElementById('cons-esp').value.trim();
     const local = document.getElementById('cons-local').value.trim();
+    const valor = parseFloat(document.getElementById('cons-valor').value) || 0;
+    const nfse = document.getElementById('cons-nfse').value.trim();
     const peso = parseFloat(document.getElementById('cons-peso').value) || null;
     const altura = parseFloat(document.getElementById('cons-altura').value) || null;
     const pa = document.getElementById('cons-pa').value.trim();
@@ -1174,6 +1615,7 @@
     const transcricao = document.getElementById('cons-transcricao').value.trim();
     const conduta = document.getElementById('cons-conduta').value.trim();
     const retorno = document.getElementById('cons-retorno').value;
+    const retornoHora = document.getElementById('cons-retorno-hora').value || '12:30';
     const file = document.getElementById('cons-foto').files[0];
 
     if (!data || (!esp && !medico && !transcricao && !diag)) return alert('Preencha a data e ao menos especialista, diagnóstico ou transcrição.');
@@ -1184,10 +1626,8 @@
     const eraLegado = document.getElementById('cons-edit-legado').value === '1';
     const consultaId = editId || ('cons_' + Date.now());
 
-    // Processa Medicamentos + Cotações embutidas
+    // 1. Medicamentos & Cotações
     const prescricoesResumo = [];
-    const idsMedsMantidos = new Set();
-
     document.querySelectorAll('#cons-meds-container .cons-med-box').forEach((box, idx) => {
       const nomeMed = box.querySelector('.cm-nome').value.trim();
       if (!nomeMed) return;
@@ -1196,19 +1636,14 @@
       const duracao = box.querySelector('.cm-dur').value.trim();
       const inicio = box.querySelector('.cm-ini').value || data;
       const medId = box.dataset.medId || ('med_' + Date.now() + '_' + idx);
-      idsMedsMantidos.add(String(medId));
 
-      const medPayload = {
-        id: medId, consultaId, membroId, nome: nomeMed, posologia, status,
-        inicio, duracao, motivo: diag || esp, medico: medico || esp
-      };
+      const medPayload = { id: medId, consultaId, membroId, nome: nomeMed, posologia, status, inicio, duracao, motivo: diag || esp, medico: medico || esp };
       const mIdx = db.saudeMedicacoes.findIndex(x => String(x.id) === String(medId));
       if (mIdx > -1) db.saudeMedicacoes[mIdx] = { ...db.saudeMedicacoes[mIdx], ...medPayload };
       else db.saudeMedicacoes.unshift(medPayload);
 
       prescricoesResumo.push(`${nomeMed}${posologia ? ` (${posologia})` : ''}`);
 
-      // Cotações dentro deste medicamento
       box.querySelectorAll('.cot-inline-row').forEach((cRow, cIdx) => {
         const farmacia = cRow.querySelector('.ci-farm').value.trim();
         const valorSite = parseFloat(cRow.querySelector('.ci-site').value) || 0;
@@ -1229,46 +1664,63 @@
       });
     });
 
-    // Sincroniza Biometria vinculada à consulta sem duplicar na edição
+    // 2. Coleta PDFs do Passo 4 (sem perder documentos existentes)
+    const pdfsSalvos = [];
+    document.querySelectorAll('#cons-pdfs-container .pdf-row-input').forEach(r => {
+      const titulo = r.querySelector('.cpdf-titulo').value.trim();
+      const url = r.querySelector('.cpdf-url').value.trim();
+      const tipo = r.querySelector('.cpdf-tipo').value.trim() || 'PDF';
+      if (titulo || url) pdfsSalvos.push({ id: r.dataset.pdfId, tipo, titulo: titulo || 'Documento PDF', data, url });
+    });
+
+    // 3. Biometria vinculada
     if (peso || altura || pa || fc || temp || sintomas.length) {
-      const bioPayload = {
-        id: 'bio_' + consultaId, consultaId, membroId, data, peso, altura, imc: calcIMC(peso, altura),
-        pa, fc, temp, glicemia: null, sintoma: [...sintomas, sintomasExtra].filter(Boolean).join(', ')
-      };
+      const bioPayload = { id: 'bio_' + consultaId, consultaId, membroId, data, peso, altura, imc: calcIMC(peso, altura), pa, fc, temp, glicemia: null, sintoma: [...sintomas, sintomasExtra].filter(Boolean).join(', ') };
       const bIdx = db.saudeBiometria.findIndex(b => String(b.consultaId || '') === String(consultaId));
       if (bIdx > -1) db.saudeBiometria[bIdx] = { ...db.saudeBiometria[bIdx], ...bioPayload };
       else db.saudeBiometria.unshift(bioPayload);
     }
 
-    // Sincroniza Retorno na Agenda sem duplicar
+    // 4. Retorno na Agenda com Hora do Retorno dedicada
     if (retorno) {
       const agPayload = {
-        id: 'ag_ret_' + consultaId, consultaOrigemId: consultaId, membroId, data: retorno, hora: hora || '09:00',
-        medico: medico || esp, tipo: 'Retorno', local, obs: `Retorno ref. consulta de ${formatDate(data)}`, status: 'Agendada'
+        id: 'ag_ret_' + consultaId, consultaOrigemId: consultaId, membroId, data: retorno, hora: retornoHora,
+        medico: medico || esp, tipo: 'Retorno', local,
+        obs: `Retorno confirmado p/ ${formatDate(retorno)} às ${retornoHora} (ref. consulta ${formatDate(data)})`,
+        status: 'Confirmada'
       };
       const aIdx = db.saudeAgenda.findIndex(a => String(a.consultaOrigemId || '') === String(consultaId));
       if (aIdx > -1) db.saudeAgenda[aIdx] = { ...db.saudeAgenda[aIdx], ...agPayload };
       else db.saudeAgenda.unshift(agPayload);
     }
 
+    // 5. Sincroniza Valor / NFS-e no Financeiro
+    if (valor > 0) {
+      const finId = 'fin_cons_' + consultaId;
+      const finPayload = { id: finId, data, tipo: 'Despesa', categoria: 'Saúde & Bem-estar', descricao: `Consulta ${medico || esp}${nfse ? ` (${nfse})` : ''}`, valor, status: 'Pago' };
+      const fIdx = db.financas.findIndex(f => String(f.id) === finId);
+      if (fIdx > -1) db.financas[fIdx] = { ...db.financas[fIdx], ...finPayload };
+      else db.financas.unshift(finPayload);
+    }
+
+    const existente = db.saudeConsultas.find(x => String(x.id) === String(editId));
+    const prevFoto = eraLegado ? (db.saudeRegistros.find(x => String(x.id) === String(editId))?.foto || '') : (existente?.foto || '');
+
+    const payloadFinal = {
+      ...(existente || {}),
+      id: consultaId, membroId, data, hora, medico, esp, local, valor, nfse,
+      peso, altura, pa, fc, temp, sintomas, sintomasExtra, diag, transcricao, conduta,
+      retorno, retornoHora, prescricoes: prescricoesResumo, pdfs: pdfsSalvos, foto: novaFoto || prevFoto
+    };
+
     if (eraLegado) {
-      const lIdx = db.saudeRegistros.findIndex(x => String(x.id) === String(editId));
-      const prevFoto = lIdx > -1 ? db.saudeRegistros[lIdx].foto : '';
-      if (lIdx > -1) db.saudeRegistros.splice(lIdx, 1);
-      db.saudeConsultas.unshift({
-        id: consultaId, membroId, data, hora, medico, esp, local, peso, altura, pa, fc, temp,
-        sintomas, sintomasExtra, diag, transcricao, conduta, retorno, prescricoes: prescricoesResumo, foto: novaFoto || prevFoto || ''
-      });
+      db.saudeRegistros = db.saudeRegistros.filter(x => String(x.id) !== String(editId));
+      db.saudeConsultas.unshift(payloadFinal);
+    } else if (editId) {
+      const idx = db.saudeConsultas.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.saudeConsultas[idx] = payloadFinal;
     } else {
-      const prevFoto = db.saudeConsultas.find(x => String(x.id) === String(editId))?.foto || '';
-      const payload = {
-        id: consultaId, membroId, data, hora, medico, esp, local, peso, altura, pa, fc, temp,
-        sintomas, sintomasExtra, diag, transcricao, conduta, retorno, prescricoes: prescricoesResumo, foto: novaFoto || prevFoto
-      };
-      if (editId) {
-        const idx = db.saudeConsultas.findIndex(x => String(x.id) === String(editId));
-        if (idx > -1) db.saudeConsultas[idx] = payload;
-      } else db.saudeConsultas.unshift(payload);
+      db.saudeConsultas.unshift(payloadFinal);
     }
 
     if (saveDB(db)) { fecharModal('modal-consulta'); renderAllSaude(); }
@@ -1291,13 +1743,13 @@
       ...db.saudeConsultas.filter(c => matchPaciente(c.membroId, f)).map(c => ({ ...c, _legado: false })),
       ...db.saudeRegistros.filter(r => matchPaciente(r.membroId, f)).map(r => ({
         id: r.id, membroId: r.membroId, data: r.data, esp: r.titulo, medico: r.local, local: r.tipo,
-        sintomas: [], sintomasExtra: r.bio || '', diag: '', transcricao: r.desc || '', conduta: '', prescricoes: [], foto: r.foto, _legado: true
+        sintomas: [], sintomasExtra: r.bio || '', diag: '', transcricao: r.desc || '', conduta: '', prescricoes: [], pdfs: [], foto: r.foto, _legado: true
       }))
-    ].filter(c => !q || `${c.medico || ''} ${c.esp || ''} ${c.local || ''} ${(c.sintomas || []).join(' ')} ${c.sintomasExtra || ''} ${c.diag || ''} ${c.transcricao || ''} ${(c.prescricoes || []).join(' ')}`.toLowerCase().includes(q))
+    ].filter(c => !q || `${c.medico || ''} ${c.esp || ''} ${c.local || ''} ${c.nfse || ''} ${(c.sintomas || []).join(' ')} ${c.sintomasExtra || ''} ${c.diag || ''} ${c.transcricao || ''} ${(c.prescricoes || []).join(' ')} ${(c.pdfs || []).map(p => p.titulo).join(' ')}`.toLowerCase().includes(q))
      .sort((a, b) => `${b.data || ''} ${b.hora || ''}`.localeCompare(`${a.data || ''} ${a.hora || ''}`));
 
     const el = document.getElementById('timeline-consultas');
-    if (!itens.length) { el.innerHTML = '<div class="empty-state">Nenhuma consulta registrada. Clique em "+ Nova Consulta" para começar.</div>'; return; }
+    if (!itens.length) { el.innerHTML = '<div class="empty-state">Nenhuma consulta registrada.</div>'; return; }
 
     el.innerHTML = `<div class="sd-timeline">${itens.map(c => {
       const vitais = [
@@ -1307,7 +1759,6 @@
       ].filter(Boolean).join(' • ');
       const todosSintomas = [...(c.sintomas || []), c.sintomasExtra].filter(Boolean).join(', ');
 
-      // Busca medicações vinculadas para exibir com melhor cotação direto no card
       const medsVinc = db.saudeMedicacoes.filter(m =>
         String(m.consultaId || '') === String(c.id) ||
         (!m.consultaId && String(m.membroId) === String(c.membroId) && m.inicio === c.data)
@@ -1317,17 +1768,51 @@
         htmlPresc = `<div class="blk-info blk-presc"><strong>💊 Medicamentos Prescritos &amp; Melhor Cotação:</strong><div style="display:flex; flex-direction:column; gap:5px; margin-top:5px;">` +
           medsVinc.map(m => {
             const best = buscarMelhorCotacaoPorNomeMed(db, m.nome);
+            const badgeSt = m.status === 'Suspenso' ? `<span class="flag-badge flag-high">Suspenso</span>` : '';
             const cotBadge = best
-              ? `<span class="badge-gold">🏆 Melhor preço: ${fmtBRL(best._calc.melhor)} em ${esc(best.farmacia)} (${esc(best._calc.canal)})</span>`
-              : `<span style="font-size:0.73rem; color:var(--gold); font-weight:700;">💲 Clique p/ cotar preço</span>`;
-            return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(255,255,255,0.72); padding:5px 9px; border-radius:8px;">
-              <span><strong>${esc(m.nome)}</strong> ${m.posologia ? `— ${esc(m.posologia)}` : ''}</span>
-              ${cotBadge}
+              ? `<span class="badge-gold">🏆 ${fmtBRL(best._calc.melhor)} • ${esc(best.farmacia)} (${esc(best._calc.canal)})</span>`
+              : `<span style="font-size:0.73rem; color:var(--gold); font-weight:700;">💲 Clique p/ cotar</span>`;
+            return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(255,255,255,0.78); padding:5px 9px; border-radius:8px;">
+              <span>${badgeSt} <strong>${esc(m.nome)}</strong> ${m.posologia ? `— ${esc(m.posologia)}` : ''}</span>
+              ${m.status === 'Suspenso' ? '' : cotBadge}
             </div>`;
           }).join('') + `</div></div>`;
       } else if (c.prescricoes && c.prescricoes.length) {
         htmlPresc = `<div class="blk-info blk-presc">💊 <strong>Prescrito:</strong> ${esc(c.prescricoes.join(' • '))}</div>`;
       }
+
+      const pdfs = Array.isArray(c.pdfs) ? c.pdfs : [];
+      const pdfsProntos = pdfs.filter(p => p.url).length;
+      const htmlPdfs = (!c._legado) ? `
+        <div class="blk-info blk-pdfs" onclick="event.stopPropagation()">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong>📄 Documentos, Receitas, Guias &amp; NFS-e em PDF (${pdfsProntos}/${pdfs.length} prontos p/ abrir):</strong>
+            <label class="btn-outline-corten perm-create" style="padding:4px 10px; font-size:0.74rem; border-color:var(--slate); color:var(--slate); margin:0; cursor:pointer;">
+              📂 Subir PDFs em Lote
+              <input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="subirPdfsEmLoteNoCardConsulta('${escJs(c.id)}', this.files); this.value='';">
+            </label>
+          </div>
+          ${pdfs.length ? `<div class="pdf-chips-grid">
+            ${pdfs.map(p => `
+              <div class="pdf-chip-card ${p.url ? 'ready' : 'pending'}">
+                <div>
+                  <span style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:${p.url ? 'var(--forest)' : 'var(--amber)'};">${esc(p.tipo || 'PDF')}</span>
+                  <strong style="display:block; font-size:0.79rem; color:var(--primary); word-break:break-word; margin-top:2px;">${esc(p.titulo)}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding-top:4px; border-top:1px solid var(--bg-soft);">
+                  ${p.url
+                    ? `<button type="button" class="btn-outline-corten" style="padding:3px 9px; font-size:0.74rem; border-color:var(--water); color:var(--water);" onclick="abrirViewerPdfSaude('${escJs(p.url)}', '${escJs(p.titulo)}')">👁️ Visualizar PDF</button>`
+                    : `<span style="font-size:0.71rem; color:var(--amber); font-weight:700;">⏳ Aguardando arquivo</span>`}
+                  <label class="action-btn perm-create" style="color:var(--slate); font-size:0.73rem; cursor:pointer; margin:0;">
+                    📎 ${p.url ? 'Trocar' : 'Subir'}
+                    <input type="file" accept="application/pdf,.pdf" class="hidden" onchange="subirPdfIndividualNoCardConsulta('${escJs(c.id)}', '${escJs(p.id)}', this)">
+                  </label>
+                </div>
+              </div>
+            `).join('')}
+          </div>` : ''}
+        </div>
+      ` : '';
 
       return `
         <div class="sd-card cor-consulta clickable-record" onclick="abrirModalConsulta('${escJs(c.id)}', ${c._legado})">
@@ -1337,6 +1822,8 @@
                 <strong style="font-size:1.02rem; color:var(--primary);">${esc(c.esp || 'Consulta Médica')}</strong>
                 <span class="badge-pac">👤 ${esc(nomePaciente(db, c.membroId))}</span>
                 ${c.medico ? `<span class="badge-med">👨‍⚕️ ${esc(c.medico)}</span>` : ''}
+                ${c.valor > 0 ? `<span class="badge-gold">🧾 ${fmtBRL(c.valor)}${c.nfse ? ` • ${esc(c.nfse)}` : ''}</span>` : ''}
+                ${c.retorno ? `<span class="badge-plum">🔄 Retorno: ${esc(formatDate(c.retorno))}${c.retornoHora ? ` às ${esc(c.retornoHora)}` : ''}</span>` : ''}
               </div>
               <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
                 📅 ${esc(formatDate(c.data))}${c.hora ? ` às ${esc(c.hora)}` : ''} ${c.local ? `• 🏥 ${esc(c.local)}` : ''} ${vitais ? `• ${vitais}` : ''}
@@ -1348,22 +1835,23 @@
             </div>
           </div>
           ${todosSintomas ? `<div class="blk-info blk-sintomas">🤒 <strong>Sintomas:</strong> ${esc(todosSintomas)}</div>` : ''}
-          ${c.diag ? `<div class="blk-info blk-diag">🎯 <strong>Diagnóstico / Hipótese:</strong> ${esc(c.diag)}</div>` : ''}
+          ${c.diag ? `<div class="blk-info blk-diag">🎯 <strong>Diagnóstico / CID:</strong> ${esc(c.diag)}</div>` : ''}
           ${c.transcricao ? `<div class="blk-info blk-transcricao"><strong>🎙️ Transcrição / Relato Clínico:</strong>\n${esc(c.transcricao)}</div>` : ''}
           ${c.conduta ? `<div class="blk-info blk-conduta">➡️ <strong>Conduta:</strong> ${esc(c.conduta)}</div>` : ''}
           ${htmlPresc}
-          ${c.foto ? `<div style="margin-top:8px;"><button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(c.foto)}', '${escJs(c.esp || 'Receita')}')">📎 Ver Receita / Anexo</button></div>` : ''}
+          ${htmlPdfs}
+          ${c.foto ? `<div style="margin-top:8px;"><button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(c.foto)}', '${escJs(c.esp || 'Anexo')}')">🖼️ Ver Imagem Anexa</button></div>` : ''}
         </div>
       `;
     }).join('')}</div>`;
   }
 
-  /* ===== 2. EXAMES & BIOMARCADORES EM POPUP ===== */
+  /* ===== 2. EXAMES & BIOMARCADORES ===== */
   function addLinhaBiomarcador(nome = '', valor = '', un = '', refMin = '', refMax = '') {
     const row = document.createElement('div');
     row.className = 'bio-row-input';
     row.innerHTML = `
-      <input type="text" class="eb-nome" list="dl-biomarcadores" value="${esc(nome)}" placeholder="Biomarcador (ex.: Glicose Jejum)">
+      <input type="text" class="eb-nome" list="dl-biomarcadores" value="${esc(nome)}" placeholder="Biomarcador">
       <input type="number" step="any" class="eb-val" value="${esc(valor)}" placeholder="Valor">
       <input type="text" class="eb-un" value="${esc(un)}" placeholder="Unid.">
       <input type="number" step="any" class="eb-min" value="${esc(refMin)}" placeholder="Ref. Mín">
@@ -1373,7 +1861,14 @@
     document.getElementById('ex-bio-container').appendChild(row);
   }
   function carregarKitBiomarcadores() {
-    [['Hemoglobina', '', 'g/dL', 12, 16], ['Glicose Jejum', '', 'mg/dL', 70, 99], ['Hemoglobina Glicada (HbA1c)', '', '%', 4, 5.6], ['Colesterol LDL', '', 'mg/dL', 0, 130], ['Colesterol HDL', '', 'mg/dL', 40, 100], ['Triglicerídeos', '', 'mg/dL', 0, 150], ['Vitamina D (25-OH)', '', 'ng/mL', 30, 100], ['TSH', '', 'mUI/L', 0.4, 4.5], ['Creatinina', '', 'mg/dL', 0.6, 1.2]].forEach(p => addLinhaBiomarcador(...p));
+    [
+      ['Hemoglobina', '', 'g/dL', 13, 17], ['Glicose Jejum', '', 'mg/dL', 70, 99], ['Insulina em Jejum', '', 'µUI/mL', 2, 15],
+      ['Hemoglobina Glicada (HbA1c)', '', '%', 4.0, 5.6], ['Testosterona Total', '', 'ng/dL', 300, 900], ['Testosterona Livre', '', 'ng/dL', 5, 21],
+      ['Ferritina', '', 'ng/mL', 30, 300], ['Colesterol Total', '', 'mg/dL', 0, 190], ['Colesterol LDL', '', 'mg/dL', 0, 100],
+      ['Colesterol HDL', '', 'mg/dL', 40, 100], ['Triglicerídeos', '', 'mg/dL', 0, 100], ['TGO (AST)', '', 'U/L', 0, 40],
+      ['TGP (ALT)', '', 'U/L', 0, 41], ['CPK', '', 'U/L', 30, 200], ['Creatinina', '', 'mg/dL', 0.7, 1.2],
+      ['Vitamina D (25-OH)', '', 'ng/mL', 30, 100], ['Vitamina B12', '', 'pg/mL', 300, 900], ['TSH', '', 'mUI/L', 0.4, 4.5], ['T4 Livre', '', 'ng/dL', 0.8, 1.8]
+    ].forEach(p => addLinhaBiomarcador(...p));
   }
   function avaliarBiomarcador(b) {
     const val = Number(b.valor);
@@ -1392,6 +1887,7 @@
     document.getElementById('ex-edit-id').value = id || '';
     document.getElementById('ex-bio-container').innerHTML = '';
     document.getElementById('ex-foto').value = '';
+    document.getElementById('ex-pdf-file').value = '';
 
     if (!id) {
       document.getElementById('ex-modal-title').innerText = '🧪 Novo Resultado de Exame';
@@ -1422,8 +1918,10 @@
     const data = document.getElementById('ex-data').value;
     const titulo = document.getElementById('ex-titulo').value.trim();
     if (!data || !titulo) return alert('Informe data e título do exame.');
-    const file = document.getElementById('ex-foto').files[0];
-    const novaFoto = file ? await compressImageFile(file, 1600, 0.88) : '';
+    const fileFoto = document.getElementById('ex-foto').files[0];
+    const filePdf = document.getElementById('ex-pdf-file').files[0];
+    const novaFoto = fileFoto ? await compressImageFile(fileFoto, 1600, 0.88) : '';
+    const novoPdfUrl = filePdf ? await uploadArquivoPdfSaude(filePdf) : '';
 
     const biomarcadores = [];
     document.querySelectorAll('#ex-bio-container .bio-row-input').forEach(row => {
@@ -1436,16 +1934,18 @@
 
     const db = ensureSaudeDB(loadDB());
     const editId = document.getElementById('ex-edit-id').value;
+    const ant = db.saudeExames.find(x => String(x.id) === String(editId));
     const payload = {
+      ...(ant || {}),
       id: editId || ('ex_' + Date.now()),
       membroId: document.getElementById('ex-membro').value,
       data, categoria: document.getElementById('ex-cat').value, titulo,
       lab: document.getElementById('ex-lab').value.trim(),
       medico: document.getElementById('ex-medico').value.trim(),
-      pdfUrl: document.getElementById('ex-pdf-url').value.trim(),
+      pdfUrl: novoPdfUrl || document.getElementById('ex-pdf-url').value.trim() || ant?.pdfUrl || '',
       laudo: document.getElementById('ex-laudo').value.trim(),
       biomarcadores,
-      foto: novaFoto || (db.saudeExames.find(x => String(x.id) === String(editId))?.foto || '')
+      foto: novaFoto || ant?.foto || ''
     };
     if (editId) {
       const idx = db.saudeExames.findIndex(x => String(x.id) === String(editId));
@@ -1486,8 +1986,8 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
-            ${ex.pdfUrl ? `<a href="${esc(ex.pdfUrl)}" target="_blank" rel="noopener" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem; text-decoration:none;" onclick="event.stopPropagation()">📄 PDF</a>` : ''}
-            ${ex.foto ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(ex.foto)}', '${escJs(ex.titulo)}')">🖼️ Laudo</button>` : ''}
+            ${ex.pdfUrl ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem; border-color:var(--water); color:var(--water);" onclick="event.stopPropagation(); abrirViewerPdfSaude('${escJs(ex.pdfUrl)}', '${escJs(ex.titulo)}')">👁️ Laudo PDF</button>` : ''}
+            ${ex.foto ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(ex.foto)}', '${escJs(ex.titulo)}')">🖼️ Imagem</button>` : ''}
             <span class="click-hint">✏️ Clique p/ editar</span>
             <button type="button" class="action-btn del-link perm-create" onclick="event.stopPropagation(); removerExameSaude('${escJs(ex.id)}')">✕</button>
           </div>
@@ -1526,7 +2026,7 @@
     if (sel && [...sel.options].some(o => o.value === key)) { sel.value = key; renderPainelGraficosSaude(); }
   }
 
-  /* ===== 3. GRÁFICOS & BIOMETRIA EM POPUP ===== */
+  /* ===== 3. GRÁFICOS & BIOMETRIA ===== */
   function abrirModalBiometria(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -1654,7 +2154,7 @@
 
     const ativa = sel?.value ? series.get(sel.value) : null;
     if (!ativa || !ativa.pontos.length) {
-      stage.innerHTML = '<div class="empty-state">Nenhuma medição numérica cadastrada. Clique em "+ Medição / Sintoma" ou lance um exame.</div>';
+      stage.innerHTML = '<div class="empty-state">Nenhuma medição numérica cadastrada.</div>';
       tabPts.innerHTML = '';
     } else {
       const pts = ativa.pontos;
@@ -1705,10 +2205,7 @@
 
       tabPts.innerHTML = `<table><thead><tr><th>Data</th><th>Valor</th><th>Origem / Observação</th><th></th></tr></thead><tbody>
         ${[...pts].reverse().map(p => `<tr class="clickable-row" onclick="editarPontoGrafico('${escJs(p.editTipo)}', '${escJs(p.editId)}')">
-          <td>${esc(formatDate(p.data))}</td>
-          <td><strong>${p.valor} ${esc(ativa.un)}</strong></td>
-          <td>${esc(p.origem || '—')}</td>
-          <td><span class="click-hint">✏️ Editar</span></td>
+          <td>${esc(formatDate(p.data))}</td><td><strong>${p.valor} ${esc(ativa.un)}</strong></td><td>${esc(p.origem || '—')}</td><td><span class="click-hint">✏️ Editar</span></td>
         </tr>`).join('')}
       </tbody></table>`;
     }
@@ -1725,7 +2222,7 @@
     }
   }
 
-  /* ===== 4. MEDICAÇÕES & COTAÇÕES EM POPUP ===== */
+  /* ===== 4. MEDICAÇÕES & COTAÇÕES ===== */
   function abrirModalMedicacao(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -1775,12 +2272,9 @@
     const inicio = document.getElementById('med-inicio').value || new Date().toISOString().slice(0, 10);
 
     const payload = {
-      id: medId,
-      membroId: document.getElementById('med-membro').value,
-      nome,
+      id: medId, membroId: document.getElementById('med-membro').value, nome,
       posologia: document.getElementById('med-posologia').value.trim(),
-      status: document.getElementById('med-status').value,
-      inicio,
+      status: document.getElementById('med-status').value, inicio,
       duracao: document.getElementById('med-duracao').value.trim(),
       motivo: document.getElementById('med-motivo').value.trim(),
       medico: document.getElementById('med-medico').value.trim()
@@ -1801,8 +2295,8 @@
         id: cotId, medId, nome, farmacia,
         apres: cRow.querySelector('.ci-apres').value.trim() || '1 cx',
         qtdUn: parseFloat(cRow.querySelector('.ci-qtd').value) || 1,
-        tipo: 'Referência', valorSite, freteSite, valorPresencial,
-        data: inicio, obs: cRow.querySelector('.ci-obs').value.trim()
+        tipo: 'Referência', valorSite, freteSite, valorPresencial, data: inicio,
+        obs: cRow.querySelector('.ci-obs').value.trim()
       };
       const ctIdx = db.saudeCotacoesMed.findIndex(x => String(x.id) === String(cotId));
       if (ctIdx > -1) db.saudeCotacoesMed[ctIdx] = { ...db.saudeCotacoesMed[ctIdx], ...cotPayload };
@@ -1997,7 +2491,7 @@
     navigator.clipboard?.writeText(msg).then(() => alert('Lista copiada para enviar no WhatsApp da farmácia!'));
   }
 
-  /* ===== 5. INTERNAÇÕES EM POPUP ===== */
+  /* ===== 5. INTERNAÇÕES ===== */
   function abrirModalInternacao(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -2033,7 +2527,12 @@
     const motivo = document.getElementById('int-motivo').value.trim();
     if (!entrada || !hospital || !motivo) return alert('Preencha entrada, hospital e motivo.');
     const file = document.getElementById('int-foto').files[0];
-    const novaFoto = file ? await compressImageFile(file, 1600, 0.88) : '';
+    let novoAnexo = '';
+    if (file) {
+      novoAnexo = (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))
+        ? await uploadArquivoPdfSaude(file)
+        : await compressImageFile(file, 1600, 0.88);
+    }
     const db = ensureSaudeDB(loadDB());
     const editId = document.getElementById('int-edit-id').value;
     const payload = {
@@ -2043,7 +2542,7 @@
       entrada, alta: document.getElementById('int-alta').value,
       hospital, medico: document.getElementById('int-medico').value.trim(),
       motivo, resumo: document.getElementById('int-resumo').value.trim(),
-      foto: novaFoto || (db.saudeInternacoes.find(x => String(x.id) === String(editId))?.foto || '')
+      foto: novoAnexo || (db.saudeInternacoes.find(x => String(x.id) === String(editId))?.foto || '')
     };
     if (editId) {
       const idx = db.saudeInternacoes.findIndex(x => String(x.id) === String(editId));
@@ -2088,7 +2587,7 @@
     }).join('');
   }
 
-  /* ===== 6. ESPECIALISTAS & AGENDA EM POPUP ===== */
+  /* ===== 6. ESPECIALISTAS & AGENDA ===== */
   function abrirModalAgenda(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -2098,7 +2597,7 @@
       document.getElementById('ag-modal-title').innerText = '📅 Novo Agendamento';
       document.getElementById('ag-membro').value = getPacientePadraoForm(db);
       document.getElementById('ag-data').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('ag-hora').value = '09:00';
+      document.getElementById('ag-hora').value = '12:30';
       document.getElementById('ag-status').value = 'Agendada';
       ['ag-medico', 'ag-local', 'ag-obs'].forEach(k => document.getElementById(k).value = '');
       abrirModal('modal-agenda');
@@ -2137,7 +2636,14 @@
     };
     if (editId) {
       const idx = db.saudeAgenda.findIndex(x => String(x.id) === String(editId));
-      if (idx > -1) db.saudeAgenda[idx] = { ...db.saudeAgenda[idx], ...payload };
+      if (idx > -1) {
+        db.saudeAgenda[idx] = { ...db.saudeAgenda[idx], ...payload };
+        const origId = db.saudeAgenda[idx].consultaOrigemId;
+        if (origId) {
+          const cons = db.saudeConsultas.find(c => String(c.id) === String(origId));
+          if (cons) { cons.retorno = payload.data; cons.retornoHora = payload.hora; }
+        }
+      }
     } else db.saudeAgenda.unshift(payload);
     if (saveDB(db)) { fecharModal('modal-agenda'); renderAllSaude(); }
   }
@@ -2149,6 +2655,14 @@
     ag.status = 'Realizada';
     saveDB(db);
     renderAllSaude();
+    if (ag.tipo === 'Exame Agendado') {
+      abrirModalExame();
+      document.getElementById('ex-membro').value = ag.membroId;
+      document.getElementById('ex-data').value = ag.data;
+      document.getElementById('ex-medico').value = ag.medico || '';
+      document.getElementById('ex-titulo').value = ag.obs ? ag.obs.slice(0, 60) : 'Resultado de Exame';
+      return;
+    }
     abrirModalConsulta();
     document.getElementById('cons-membro').value = ag.membroId;
     document.getElementById('cons-data').value = ag.data;
@@ -2220,15 +2734,15 @@
     const db = ensureSaudeDB(loadDB());
     const f = getPacienteFiltro();
     const agList = db.saudeAgenda.filter(a => matchPaciente(a.membroId, f)).sort((a, b) => `${a.data} ${a.hora || ''}`.localeCompare(`${b.data} ${b.hora || ''}`));
-    document.getElementById('tabela-agenda-saude').innerHTML = agList.length ? `<table><thead><tr><th>Data / Hora</th><th>Paciente</th><th>Tipo / Especialista</th><th>Local &amp; Preparo</th><th>Status / Ação</th></tr></thead><tbody>
+    document.getElementById('tabela-agenda-saude').innerHTML = agList.length ? `<table><thead><tr><th>Data / Hora</th><th>Paciente</th><th>Tipo / Especialista</th><th>Local &amp; Protocolo</th><th>Status / Ação</th></tr></thead><tbody>
       ${agList.map(a => `<tr class="clickable-row" onclick="abrirModalAgenda('${escJs(a.id)}')">
-        <td><strong>${esc(formatDate(a.data))}</strong> ${a.hora ? `• ${esc(a.hora)}` : ''}</td>
+        <td style="white-space:nowrap;"><strong>${esc(formatDate(a.data))}</strong> ${a.hora ? `• <strong style="color:var(--plum)">${esc(a.hora)}</strong>` : ''}</td>
         <td>${esc(nomePaciente(db, a.membroId))}</td>
         <td><span class="badge-plum">${esc(a.tipo)}</span> ${a.medico ? `<strong>${esc(a.medico)}</strong>` : ''}</td>
-        <td>${esc(a.local || '—')} ${a.obs ? `<div style="font-size:0.74rem;color:var(--amber)">⚠️ ${esc(a.obs)}</div>` : ''}</td>
-        <td>
+        <td>${esc(a.local || '—')} ${a.obs ? `<div style="font-size:0.74rem;color:var(--amber)">📋 ${esc(a.obs)}</div>` : ''}</td>
+        <td style="white-space:nowrap;">
           ${a.status !== 'Realizada'
-            ? `<button type="button" class="btn-outline-corten perm-create" style="padding:4px 9px; font-size:0.74rem; border-color:var(--forest); color:var(--forest);" onclick="event.stopPropagation(); converterAgendaEmConsulta('${escJs(a.id)}')">✅ Concluir / Transcrever</button>`
+            ? `<button type="button" class="btn-outline-corten perm-create" style="padding:4px 9px; font-size:0.74rem; border-color:var(--forest); color:var(--forest);" onclick="event.stopPropagation(); converterAgendaEmConsulta('${escJs(a.id)}')">✅ ${a.tipo === 'Exame Agendado' ? 'Lançar Resultado' : 'Concluir'}</button>`
             : '<span class="flag-badge flag-ok">Realizada</span>'}
           <button type="button" class="action-btn del-link perm-create" onclick="event.stopPropagation(); removerAgendamento('${escJs(a.id)}')">✕</button>
         </td>
@@ -2264,7 +2778,7 @@
     }).join('');
   }
 
-  /* ===== 7. VACINAS EM POPUP ===== */
+  /* ===== 7. VACINAS ===== */
   function abrirModalVacina(membroId, vacNome) {
     if (!membroId || textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -2302,7 +2816,6 @@
       lote: document.getElementById('vac-edit-lote').value.trim(),
       local: document.getElementById('vac-edit-local').value.trim()
     };
-
     if (saveDB(db)) { fecharModal('modal-vacina'); renderAllSaude(); }
   }
 
@@ -2350,10 +2863,10 @@
     const modelo = {
       tipo: 'MIRANTE_AMAY_ADD_SAUDE', versao: '1.0',
       contexto_familia: db.familia.map(f => ({ id: f.id, nome: f.nome })),
-      consultas: [{ membroId: pac, data: hoje, hora: '14:00', medico: 'Dr. Exemplo', esp: 'Endocrinologia', diag: 'CID E23.0', transcricao: 'Relato completo...', conduta: 'Retorno em 30 dias.' }],
+      consultas: [{ membroId: pac, data: hoje, hora: '14:00', medico: 'Dr. Yuri Galeno Pinheiro Chaves de Freitas', esp: 'Endocrinologia', valor: 610, nfse: 'NFS-e 1144', retorno: '2027-01-15', retornoHora: '12:30', diag: 'CID E23.0', transcricao: 'Relato completo...', conduta: 'Retorno agendado.' }],
       medicacoes: [{ membroId: pac, nome: 'Mounjaro 2,5 mg', posologia: 'SC 1x/semana', status: 'Em Tratamento', inicio: hoje, duracao: '4 semanas' }],
       cotacoesMed: [{ nome: 'Mounjaro 2,5 mg', apres: 'Cx 4 canetas', qtdUn: 4, tipo: 'Referência', farmacia: 'Drogasil', valorSite: 1420, freteSite: 0, valorPresencial: 1510, data: hoje, obs: 'Desconto Lab' }],
-      exames: [{ membroId: pac, data: hoje, categoria: 'Sangue / Laboratorial', titulo: 'Check-up', lab: 'Sabin', biomarcadores: [{ nome: 'Glicose Jejum', valor: 88, un: 'mg/dL', refMin: 70, refMax: 99 }] }]
+      exames: [{ membroId: pac, data: hoje, categoria: 'Sangue / Laboratorial', titulo: 'Exames Dia 90', lab: 'Sabin', biomarcadores: [{ nome: 'Testosterona Total', valor: 580, un: 'ng/dL', refMin: 300, refMax: 900 }] }]
     };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(modelo, null, 2)], { type: 'application/json' }));
@@ -2367,7 +2880,7 @@
     const defMembro = getPacientePadraoForm(db);
     let cAdd = 0, eAdd = 0, mAdd = 0, cotAdd = 0;
 
-    (payload.consultas || []).forEach((c, i) => { db.saudeConsultas.unshift({ id: 'cons_' + Date.now() + '_' + i, membroId: c.membroId || defMembro, ...c }); cAdd++; });
+    (payload.consultas || []).forEach((c, i) => { db.saudeConsultas.unshift({ id: 'cons_' + Date.now() + '_' + i, membroId: c.membroId || defMembro, pdfs: [], ...c }); cAdd++; });
     (payload.exames || []).forEach((ex, i) => { db.saudeExames.unshift({ id: 'ex_' + Date.now() + '_' + i, membroId: ex.membroId || defMembro, ...ex }); eAdd++; });
     (payload.medicacoes || []).forEach((m, i) => { db.saudeMedicacoes.unshift({ id: 'med_' + Date.now() + '_' + i, membroId: m.membroId || defMembro, ...m }); mAdd++; });
     (payload.cotacoesMed || []).forEach((ct, i) => { db.saudeCotacoesMed.unshift({ id: 'cotm_' + Date.now() + '_' + i, ...ct }); cotAdd++; });
@@ -2412,6 +2925,7 @@
   };
 
   if (checkAuthSession(true, false)) {
+    conciliarProntuarioDrYuriDez2026();
     renderAllSaude();
   }
 </script>
