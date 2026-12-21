@@ -8,396 +8,1895 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=43">
   <style>
-    .module-hero {
-      position: relative; border-radius: var(--radius); overflow: hidden; min-height: 185px;
-      display: flex; align-items: flex-end; padding: 24px; margin-bottom: 22px; color: #fff;
-      background-image: linear-gradient(180deg, rgba(22,15,11,0.34) 0%, rgba(22,15,11,0.88) 100%), url('assets/serra-arcoiris.jpg');
-      background-size: cover; background-position: center; box-shadow: var(--shadow); border: 1px solid var(--border);
+    :root {
+      --primary: #221812; --corten: #b85d3b; --corten-soft: #f9ece6;
+      --forest: #2d5a3c; --danger: #c0392b; --water: #1d6f93;
+      --bg: #f5f0ea; --bg-soft: #ebe3d9; --surface: #ffffff;
+      --border: #dfd5c8; --text: #2b211b; --muted: #7a6b60;
     }
-    .module-hero-content { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; flex-wrap: wrap; gap: 14px; }
-    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
-    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
-
-    .sub-tabs {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; background: var(--surface);
-      padding: 8px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    .btn-new-toggle { background: var(--corten, #b85d3b); color: #fff; }
+    .btn-primary { background: var(--primary, #221812); color: #fff; }
+    .btn-outline-corten { background: #fff; color: var(--corten, #b85d3b); border: 1px solid var(--corten, #b85d3b); }
+    .sub-tab-btn.active { background: var(--primary, #221812); color: #fff; }
+    .patient-banner {
+      background: linear-gradient(135deg, #221812 0%, #3a291f 100%); color: #fff;
+      border-radius: 16px; padding: 16px 18px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
     }
-    .sub-tab-btn {
-      background: transparent; border: none; color: var(--muted); padding: 9px 14px; border-radius: 10px;
-      font-size: 0.83rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
-    .sub-tab-btn.active { background: var(--corten); color: #fff; box-shadow: 0 3px 10px rgba(164, 90, 56, 0.28); }
-
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      background: #fff; color: var(--text); font-size: 0.9rem;
-    }
-    .clin-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
-    }
-    .vac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-    .vac-item {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 12px; background: #fff; cursor: pointer; font-size: 0.84rem; font-weight: 600;
-    }
+    .patient-meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .p-pill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #f5ece4; }
+    .p-pill.alert { background: rgba(192,57,43,0.32); border-color: #f1948a; color: #ffe6e2; }
+    .step-block { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .step-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--bg-soft); }
+    .step-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 800; color: var(--primary); }
+    .step-num { width: 22px; height: 22px; border-radius: 999px; background: var(--corten); color: #fff; font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .chip-check-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip-check { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 0.78rem; font-weight: 600; color: var(--primary); cursor: pointer; user-select: none; }
+    .chip-check input { width: auto; margin: 0; accent-color: var(--corten); }
+    .chip-check.active { background: var(--corten-soft); border-color: var(--corten); color: var(--corten); font-weight: 700; }
+    .sd-timeline { position: relative; padding-left: 24px; }
+    .sd-timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+    .sd-card { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px 17px; margin-bottom: 13px; }
+    .sd-card::before { content: ""; position: absolute; left: -22px; top: 20px; width: 11px; height: 11px; border-radius: 50%; background: var(--corten); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--corten); }
+    .sd-card.tipo-exame::before { background: var(--water); box-shadow: 0 0 0 1px var(--water); }
+    .sd-card.tipo-internacao::before { background: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+    .transcript-box { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--water); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 0.84rem; white-space: pre-line; line-height: 1.48; }
+    .bio-row-input { display: grid; grid-template-columns: 1.8fr 0.8fr 0.7fr 0.8fr 0.8fr auto; gap: 7px; align-items: center; background: var(--bg); padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 7px; }
+    .presc-row-input { display: grid; grid-template-columns: 1.6fr 0.9fr 1.3fr 0.9fr auto; gap: 7px; align-items: center; background: var(--bg); padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 7px; }
+    @media (max-width: 820px) { .bio-row-input, .presc-row-input { grid-template-columns: 1fr 1fr; } }
+    .flag-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .flag-ok { background: #e6f2ea; color: var(--forest); }
+    .flag-high { background: #fae8e6; color: var(--danger); }
+    .flag-low { background: #fff4e5; color: #b96a00; }
+    .badge-pill { background: var(--corten-soft); color: var(--corten); padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .badge-water { background: #e7f2f7; color: var(--water); padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .btn-wpp { background: #1f7a44; color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+    .chart-stage { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .vac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+    .vac-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; cursor: pointer; font-size: 0.84rem; font-weight: 600; }
     .vac-item.checked { background: #e6f2ea; border-color: var(--forest); color: var(--forest); }
     .vac-item input { width: auto; accent-color: var(--forest); }
-    .edit-link { color: var(--water); }
-    .empty-state {
-      text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.85rem;
-      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    .json-menu-details { position: relative; display: inline-block; }
+    .json-menu-details summary { list-style: none; cursor: pointer; background: #fff; color: var(--corten); border: 1px solid var(--corten); padding: 8px 12px; border-radius: 10px; font-size: 0.79rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .json-menu-details summary::-webkit-details-marker { display: none; }
+    .json-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 250px; background: #fffdf9; border: 1px solid var(--border); border-radius: 12px; padding: 8px; box-shadow: 0 12px 28px rgba(20,14,10,0.18); display: flex; flex-direction: column; gap: 6px; }
+    .json-menu-panel button { width: 100%; text-align: left; font-size: 0.78rem; padding: 7px 10px; }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+      .sub-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .sub-tabs::-webkit-scrollbar { display: none; }
+      .sub-tab-btn { flex: 0 0 auto; white-space: nowrap; }
+      .json-menu-panel { left: 0; right: auto; }
     }
   </style>
 </head>
 <body class="guest-mode">
-
-<header>
-  <a class="brand-bar" href="index.html">
-    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
-    <div class="brand-text">
-      <h1>MIRANTE AMAY</h1>
-      <span>Refúgio • Serra João do Vale • RN</span>
-    </div>
-  </a>
-
-  <nav class="header-nav auth-only">
-    <a class="header-link" href="index.html">Início</a>
-    <a class="header-link" href="obras.html">Obras</a>
-    <a class="header-link" href="pomar.html">Pomar</a>
-    <a class="header-link" href="agua.html">Água</a>
-    <a class="header-link" href="equipe.html">Equipe</a>
-    <a class="header-link" href="imoveis.html">Imóveis</a>
-    <a class="header-link" href="frota.html">Frota</a>
-    <a class="header-link active" href="saude.html">Saúde</a>
-    <a class="header-link" href="financeiro.html">Financeiro</a>
-  </nav>
-
-  <div class="header-actions">
-    <span id="session-badge" class="user-pill hidden"></span>
-    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
-    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
-    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
-    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
-  </div>
-</header>
+<header></header>
 
 <div class="container">
-  <nav class="quick-pills auth-only">
-    <a class="nav-pill" href="index.html">🏡 Início</a>
-    <a class="nav-pill" href="obras.html">🏗️ Engenharia &amp; Obras</a>
-    <a class="nav-pill" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
-    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
-    <a class="nav-pill" href="frota.html">🚙 Gestão de Frota</a>
-    <a class="nav-pill active" href="saude.html">🩺 Saúde da Família</a>
-    <a class="nav-pill" href="financeiro.html">💰 Gestão Financeira</a>
-    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
-  </nav>
-
-  <section class="module-hero">
-    <div class="module-hero-content">
-      <div>
-        <span class="hero-tag" style="margin-bottom:6px;">Prontuário &amp; Prevenção</span>
-        <h2>Saúde da Família</h2>
-        <p>Histórico clínico vitalício, consultas, exames detalhados, prescrições, biometria e caderneta vacinal por integrante.</p>
-      </div>
-      <div class="select-add-wrap" style="max-width:290px;">
-        <select id="filtro-membro-saude" style="background:rgba(255,255,255,0.96);" onchange="renderAllSaude()"></select>
-        <button type="button" class="btn-select-add" title="Novo integrante" onclick="quickAddFamiliarSaude('filtro-membro-saude')">+</button>
-      </div>
+  <div class="page-top-bar">
+    <div>
+      <h2>🩺 Saúde da Família • Prontuário Rex</h2>
+      <p>Consultas transcritas, biomarcadores de exames, gráficos evolutivos, medicações, cotações (site vs. loja), especialistas e internações</p>
     </div>
-  </section>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <details class="json-menu-details perm-create">
+        <summary>📦 JSON / IA (Saúde) ▾</summary>
+        <div class="json-menu-panel">
+          <button type="button" class="btn-outline-corten" onclick="baixarModeloJsonSaude()">📋 Modelo IA Saúde (.json)</button>
+          <button type="button" class="btn-outline-corten" onclick="colarJsonSaudeClipboard()">📥 Colar JSON da IA (Exame/Consulta/Cotação)</button>
+          <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="document.getElementById('inp-json-saude').click()">📂 Incluir Arquivo (.json)</button>
+        </div>
+      </details>
+      <input type="file" id="inp-json-saude" accept=".json,application/json" class="hidden" onchange="importarArquivoJsonSaude(event)">
+      <button type="button" class="btn-new-toggle perm-create" onclick="abrirNovaConsultaRapida()">+ Nova Consulta / Sintoma</button>
+    </div>
+  </div>
+
+  <!-- BANNER DO PACIENTE SELECIONADO -->
+  <div class="patient-banner">
+    <div style="flex:1; min-width:240px;">
+      <span style="font-size:0.71rem; text-transform:uppercase; letter-spacing:0.6px; color:#d7c4b2; font-weight:700;">Paciente em Visualização</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
+        <div class="select-add-wrap" style="max-width:300px; flex:1;">
+          <select id="filtro-membro-saude" style="background:#fff; color:var(--primary); font-weight:700;" onchange="renderAllSaude()"></select>
+          <button type="button" class="btn-select-add perm-create" title="Novo integrante" onclick="quickAddFamiliarSaude('filtro-membro-saude')">+</button>
+        </div>
+        <button type="button" class="btn-outline-corten perm-create" style="padding:7px 11px; font-size:0.76rem;" onclick="abrirModalFichaPaciente()">✏️ Ficha Clínica (Sangue / Alergias)</button>
+      </div>
+      <div id="paciente-resumo-pills" class="patient-meta-pills"></div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
+      <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px;" onclick="switchSaudeTab('exames'); toggleFormBox('box-form-exame', true);">🧪 + Resultado Exame</button>
+      <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px;" onclick="switchSaudeTab('medicacoes'); toggleFormBox('box-form-cotacao-med', true);">💲 + Cotar Remédio</button>
+    </div>
+  </div>
 
   <div class="kpi-grid" id="saude-kpis"></div>
 
-  <div class="sub-tabs">
-    <button class="sub-tab-btn active" onclick="switchSaudeTab('historico', this)">📋 Prontuário &amp; Exames</button>
-    <button class="sub-tab-btn admin-only" onclick="switchSaudeTab('novo', this)">➕ Novo Registro Clínico</button>
-    <button class="sub-tab-btn" onclick="switchSaudeTab('vacinas', this)">💉 Caderneta Vacinal</button>
+  <div class="sub-tabs" role="tablist">
+    <button type="button" class="sub-tab-btn active" onclick="switchSaudeTab('consultas', this)">📋 Consultas &amp; Transcrições</button>
+    <button type="button" class="sub-tab-btn" onclick="switchSaudeTab('exames', this)">🧪 Exames &amp; Biomarcadores</button>
+    <button type="button" class="sub-tab-btn" onclick="switchSaudeTab('graficos', this)">📈 Gráficos &amp; Sinais</button>
+    <button type="button" class="sub-tab-btn" onclick="switchSaudeTab('medicacoes', this)">💊 Medicações &amp; Cotações</button>
+    <button type="button" class="sub-tab-btn" onclick="switchSaudeTab('internacoes', this)">🏥 Internações</button>
+    <button type="button" class="sub-tab-btn" onclick="switchSaudeTab('especialistas', this)">👨‍⚕️ Especialistas &amp; Agenda</button>
+    <button type="button" class="sub-tab-btn" onclick="switchSaudeTab('vacinas', this)">💉 Vacinas</button>
   </div>
 
-  <!-- ABA 1: HISTÓRICO -->
-  <div id="tab-historico" class="saude-tab-panel">
+  <!-- ABA 1: CONSULTAS, TRANSCRIÇÕES & SINTOMAS -->
+  <div id="tab-consultas" class="saude-tab-panel">
+    <div id="box-form-consulta" class="card perm-create hidden" style="margin-bottom:18px; background:var(--bg);">
+      <div class="card-header">
+        <div>
+          <h2 id="cons-form-title">📋 Registrar Consulta, Transcrição &amp; Prescrição</h2>
+          <small style="color:var(--muted);">Entrada única: salva na linha do tempo, alimenta gráficos de sinais vitais, medicações e retorno na agenda.</small>
+        </div>
+        <button type="button" class="action-btn del-link" onclick="cancelarEdicaoConsulta()">Fechar ✕</button>
+      </div>
+
+      <div class="step-block">
+        <div class="step-block-head"><span class="step-badge"><span class="step-num">1</span> Paciente, Especialista &amp; Sinais Vitais</span></div>
+        <div class="form-grid">
+          <div><label>Paciente</label><select id="cons-membro"></select></div>
+          <div><label>Data</label><input type="date" id="cons-data"></div>
+          <div><label>Hora</label><input type="time" id="cons-hora"></div>
+          <div>
+            <label>Médico Especialista</label>
+            <div class="select-add-wrap">
+              <select id="cons-medico" onchange="aoSelecionarMedicoConsulta()"></select>
+              <button type="button" class="btn-select-add" title="Cadastrar especialista" onclick="atalhoNovoEspecialista()">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div><label>Especialidade / Motivo Principal</label><input type="text" id="cons-esp" placeholder="Ex.: Cardiologia / Check-up"></div>
+          <div><label>Clínica / Hospital / Teleconsulta</label><input type="text" id="cons-local" placeholder="Ex.: Clínica São Lucas"></div>
+          <div><label>Peso (kg) &amp; Altura (cm)</label><div style="display:flex; gap:6px;"><input type="number" step="0.1" id="cons-peso" placeholder="Kg"><input type="number" step="0.1" id="cons-altura" placeholder="Cm"></div></div>
+          <div><label>PA (mmHg), FC (bpm) &amp; Temp (°C)</label><div style="display:flex; gap:6px;"><input type="text" id="cons-pa" placeholder="120/80"><input type="number" id="cons-fc" placeholder="BPM"><input type="number" step="0.1" id="cons-temp" placeholder="°C"></div></div>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-block-head"><span class="step-badge"><span class="step-num">2</span> Sintomas Relatados &amp; Transcrição da Consulta</span></div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Marque os sintomas presentes:</label>
+          <div id="cons-sintomas-chips" class="chip-check-grid"></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Outros Sintomas / Tempo de Evolução</label><input type="text" id="cons-sintomas-extra" placeholder="Ex.: Tosse seca há 4 dias, piora à noite"></div>
+          <div><label>Diagnóstico / Hipótese / CID</label><input type="text" id="cons-diag" placeholder="Ex.: Sinusite aguda (J01) / Hipertensão controlada"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>🎙️ Transcrição Completa da Consulta / Anamnese</label>
+          <textarea id="cons-transcricao" rows="5" placeholder="Cole aqui a transcrição completa da gravação da consulta ou o relato detalhado do médico..."></textarea>
+        </div>
+        <div class="form-grid">
+          <div><label>Conduta, Orientações &amp; Exames Pedidos</label><input type="text" id="cons-conduta" placeholder="Ex.: Solicita hemograma + retorno em 30 dias"></div>
+          <div><label>Agendar Retorno Automático (opcional)</label><input type="date" id="cons-retorno"></div>
+          <div><label>Foto da Receita / Atestado (opcional)</label><input type="file" id="cons-foto" accept="image/*"></div>
+        </div>
+      </div>
+
+      <div class="step-block" id="cons-presc-block">
+        <div class="step-block-head">
+          <span class="step-badge"><span class="step-num">3</span> Medicações Receitadas Nesta Consulta (Sincroniza Aba Medicações)</span>
+          <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="addLinhaPrescricaoConsulta()">+ Adicionar Medicamento</button>
+        </div>
+        <div id="cons-presc-container"></div>
+      </div>
+
+      <input type="hidden" id="cons-edit-id">
+      <button type="button" class="btn-primary" id="btn-salvar-cons" onclick="salvarConsultaSaude()">✅ Salvar Consulta &amp; Sincronizar Prontuário</button>
+    </div>
+
     <div class="card">
       <div class="card-header">
-        <h2>Registros Clínicos</h2>
-        <input type="text" id="busca-saude" placeholder="Buscar médico, exame ou prescrição..." style="max-width:260px;" oninput="renderHistoricoSaude()">
+        <div>
+          <h2>Cronologia Clínica &amp; Transcrições por Paciente</h2>
+          <small style="color:var(--muted);">Linha do tempo unificada de consultas, sintomas, transcrições e registros anteriores</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="busca-consultas" placeholder="Buscar sintoma, médico, transcrição..." style="max-width:260px;" oninput="renderConsultasTimeline()">
+          <button type="button" class="btn-new-toggle perm-create" style="padding:8px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-consulta')">+ Nova Consulta</button>
+        </div>
       </div>
-      <div id="lista-saude"></div>
+      <div id="timeline-consultas"></div>
     </div>
   </div>
 
-  <!-- ABA 2: NOVO REGISTRO -->
-  <div id="tab-novo" class="saude-tab-panel hidden">
-    <div class="card">
-      <div class="card-header"><h2 id="sd-form-title">Adicionar Atendimento, Exame ou Biometria</h2></div>
-      <div class="form-grid">
+  <!-- ABA 2: EXAMES & BIOMARCADORES -->
+  <div id="tab-exames" class="saude-tab-panel hidden">
+    <div id="box-form-exame" class="card perm-create hidden" style="margin-bottom:18px; background:var(--bg);">
+      <div class="card-header">
         <div>
-          <label>Integrante</label>
-          <div class="select-add-wrap">
-            <select id="sd-membro"></select>
-            <button type="button" class="btn-select-add" onclick="quickAddFamiliarSaude('sd-membro')">+</button>
-          </div>
+          <h2 id="ex-form-title">🧪 Cadastrar Resultado de Exame &amp; Biomarcadores</h2>
+          <small style="color:var(--muted);">Adicione os valores numéricos e referências mín/máx para gerar alertas automáticos e curvas nos gráficos.</small>
         </div>
-        <div>
-          <label>Data</label>
-          <input type="date" id="sd-data">
-        </div>
-        <div>
-          <label>Tipo de Registro</label>
-          <div class="select-add-wrap">
-            <select id="sd-tipo"></select>
-            <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: '+ Novo Tipo Clínico', label: 'Tipo', listKey: 'saudeTipos', selectId: 'sd-tipo', onAfterRender: renderAllSaude })">+</button>
-          </div>
-        </div>
-        <div>
-          <label>Profissional / Clínica / Laboratório</label>
-          <input type="text" id="sd-local" placeholder="Ex.: Dr. / Laboratório / Hospital">
-        </div>
+        <button type="button" class="action-btn del-link" onclick="cancelarEdicaoExame()">Fechar ✕</button>
       </div>
       <div class="form-grid">
+        <div><label>Paciente</label><select id="ex-membro"></select></div>
+        <div><label>Data da Coleta / Exame</label><input type="date" id="ex-data"></div>
         <div>
-          <label>Título / Especialidade</label>
-          <input type="text" id="sd-titulo" placeholder="Ex.: Hemograma / Pediatria / Biometria">
+          <label>Categoria</label>
+          <select id="ex-cat">
+            <option value="Sangue / Laboratorial">🩸 Sangue / Laboratorial</option>
+            <option value="Imagem (US / RX / TC / RM)">🩻 Imagem (US / RX / TC / RM)</option>
+            <option value="Cardiológico (ECG / Eco / Mapa)">❤️ Cardiológico</option>
+            <option value="Urina / Fezes / Cultura">🧫 Urina / Fezes / Cultura</option>
+            <option value="Outros Exames">📄 Outros Exames</option>
+          </select>
         </div>
-        <div>
-          <label>Biometria (Peso kg / Altura cm) - opcional</label>
-          <input type="text" id="sd-bio" placeholder="Ex.: 78 kg • 172 cm">
-        </div>
-        <div>
-          <label>Anexo / Foto de Receita ou Laudo (opcional)</label>
-          <input type="file" id="sd-foto" accept="image/*">
-        </div>
+        <div><label>Título / Painel do Exame</label><input type="text" id="ex-titulo" placeholder="Ex.: Check-up Sangue Completo / Ultrassom Abdome"></div>
       </div>
+      <div class="form-grid">
+        <div><label>Laboratório / Clínica</label><input type="text" id="ex-lab" placeholder="Ex.: Sabin / Fleury / Delfin"></div>
+        <div><label>Médico Solicitante</label><input type="text" id="ex-medico" placeholder="Ex.: Dr. Carlos"></div>
+        <div><label>Link PDF Externo (Drive / Laudo Online)</label><input type="url" id="ex-pdf-url" placeholder="https://drive.google.com/..."></div>
+        <div><label>Foto / Imagem do Laudo</label><input type="file" id="ex-foto" accept="image/*"></div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-block-head">
+          <span class="step-badge">🧬 Parâmetros / Biomarcadores (Alimentam os Gráficos)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.74rem;" onclick="carregarKitBiomarcadores('hemograma')">+ Kit Hemograma/Metabólico</button>
+            <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="addLinhaBiomarcador()">+ Parâmetro</button>
+          </div>
+        </div>
+        <datalist id="dl-biomarcadores">
+          <option value="Glicose Jejum"><option value="Hemoglobina Glicada (HbA1c)"><option value="Colesterol Total">
+          <option value="Colesterol LDL"><option value="Colesterol HDL"><option value="Triglicerídeos">
+          <option value="Hemoglobina"><option value="Ferritina"><option value="Vitamina D (25-OH)"><option value="Vitamina B12">
+          <option value="TSH"><option value="T4 Livre"><option value="Creatinina"><option value="Ureia"><option value="TGO (AST)"><option value="TGP (ALT)"><option value="PCR Ultrassensível">
+        </datalist>
+        <div id="ex-bio-container"></div>
+      </div>
+
       <div style="margin-bottom:12px;">
-        <label>Resultados, Prescrições e Conduta</label>
-        <textarea id="sd-desc" rows="3" placeholder="Descreva os achados, medicamentos prescritos e orientações..."></textarea>
+        <label>Conclusão do Laudo / Observações</label>
+        <textarea id="ex-laudo" rows="3" placeholder="Resumo das conclusões ou impressão diagnóstica do laudo..."></textarea>
       </div>
-      <input type="hidden" id="sd-edit-id"><button class="btn-primary" id="btn-salvar-sd" onclick="salvarRegistroSaude()">Salvar no Prontuário</button>
+      <input type="hidden" id="ex-edit-id">
+      <button type="button" class="btn-primary" id="btn-salvar-exame" onclick="salvarExameSaude()">✅ Salvar Resultado de Exame</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Resultados de Exames &amp; Painel de Biomarcadores</h2>
+          <small style="color:var(--muted);">Sinalização automática de parâmetros fora da faixa de referência</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="busca-exames" placeholder="Filtrar exame, biomarcador ou lab..." style="max-width:250px;" oninput="renderExamesSaude()">
+          <button type="button" class="btn-new-toggle perm-create" style="padding:8px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-exame')">+ Novo Exame</button>
+        </div>
+      </div>
+      <div id="lista-exames"></div>
     </div>
   </div>
 
-  <!-- ABA 3: VACINAS -->
+  <!-- ABA 3: GRÁFICOS & DIÁRIO DE SINAIS / SINTOMAS -->
+  <div id="tab-graficos" class="saude-tab-panel hidden">
+    <div class="card perm-create" style="margin-bottom:16px; background:var(--bg);">
+      <div class="card-header" style="margin-bottom:8px;">
+        <strong>📏 Lançamento Rápido: Sinais Vitais, Biometria ou Sintoma Diário</strong>
+      </div>
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div><label>Paciente</label><select id="bio-membro"></select></div>
+        <div><label>Data</label><input type="date" id="bio-data"></div>
+        <div><label>Peso (kg) / Altura (cm)</label><div style="display:flex; gap:6px;"><input type="number" step="0.1" id="bio-peso" placeholder="Kg"><input type="number" step="0.1" id="bio-altura" placeholder="Cm"></div></div>
+        <div><label>PA (120/80) / Glicemia (mg/dL)</label><div style="display:flex; gap:6px;"><input type="text" id="bio-pa" placeholder="120/80"><input type="number" step="0.1" id="bio-glic" placeholder="Glicemia"></div></div>
+        <div><label>Temp (°C) / FC (bpm)</label><div style="display:flex; gap:6px;"><input type="number" step="0.1" id="bio-temp" placeholder="°C"><input type="number" id="bio-fc" placeholder="BPM"></div></div>
+        <div><label>Sintoma / Observação</label><input type="text" id="bio-sintoma" placeholder="Ex.: Dor de cabeça leve"></div>
+      </div>
+      <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="salvarBiometriaAvulsa()">+ Registrar Medição</button>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-header">
+        <div>
+          <h2>📈 Curva Evolutiva (Exames &amp; Sinais Vitais)</h2>
+          <small style="color:var(--muted);">Selecione qualquer biomarcador de sangue ou sinal vital do paciente</small>
+        </div>
+        <select id="sel-serie-grafico" style="max-width:300px; font-weight:700;" onchange="renderPainelGraficosSaude()"></select>
+      </div>
+      <div id="svg-chart-container" class="chart-stage"></div>
+      <div id="tabela-pontos-grafico" class="table-wrap" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="row">
+      <div class="card"><div class="card-header"><h2>🌡️ Frequência de Sintomas Relatados</h2></div><div id="chart-sintomas-freq"></div></div>
+      <div class="card"><div class="card-header"><h2>👨‍⚕️ Consultas por Especialidade</h2></div><div id="chart-consultas-esp"></div></div>
+    </div>
+  </div>
+
+  <!-- ABA 4: MEDICAÇÕES RECEITADAS & COTAÇÕES (SITE VS PRESENCIAL) -->
+  <div id="tab-medicacoes" class="saude-tab-panel hidden">
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-header">
+        <div>
+          <h2>💊 Histórico de Medicações Receitadas &amp; Em Uso</h2>
+          <small style="color:var(--muted);">Controle de posologia, duração, indicação clínica e médico prescritor</small>
+        </div>
+        <button type="button" class="btn-new-toggle perm-create" style="padding:8px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-med')">+ Receitar / Incluir Medicação</button>
+      </div>
+
+      <div id="box-form-med" class="hidden perm-create" style="background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+        <div class="form-grid">
+          <div><label>Paciente</label><select id="med-membro"></select></div>
+          <div><label>Medicamento / Princípio Ativo</label><input type="text" id="med-nome" placeholder="Ex.: Rosuvastatina 10mg"></div>
+          <div><label>Posologia / Horários</label><input type="text" id="med-posologia" placeholder="Ex.: 1 cp à noite após jantar"></div>
+          <div>
+            <label>Status</label>
+            <select id="med-status">
+              <option value="Em Tratamento">🟢 Em Tratamento Atual</option>
+              <option value="Uso Contínuo">🔄 Uso Contínuo</option>
+              <option value="Concluído">✅ Concluído</option>
+              <option value="Suspenso">⛔ Suspenso</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div><label>Data Início</label><input type="date" id="med-inicio"></div>
+          <div><label>Fim / Duração</label><input type="text" id="med-duracao" placeholder="Ex.: 7 dias / Contínuo"></div>
+          <div><label>Indicação / Sintoma Tratado</label><input type="text" id="med-motivo" placeholder="Ex.: Controle LDL"></div>
+          <div><label>Médico Prescritor</label><input type="text" id="med-medico" placeholder="Ex.: Dra. Ana"></div>
+        </div>
+        <input type="hidden" id="med-edit-id">
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarMedicacaoSaude()">Salvar Medicação</button>
+          <button type="button" class="btn-outline-corten" onclick="cancelarEdicaoMed()">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tabela-medicacoes"></div>
+    </div>
+
+    <!-- COTAÇÕES DE MEDICAÇÕES: SITE VS PRESENCIAL -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>💲 Histórico &amp; Comparador de Cotações de Medicações (Site vs. Presencial)</h2>
+          <small style="color:var(--muted);">Compare o preço online (com frete) contra o balcão presencial e descubra o menor custo por caixa e por comprimido</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline-corten" style="font-size:0.78rem;" onclick="copiarCotacaoFarmaciaWhatsApp()">📲 Copiar Lista p/ Farmácia</button>
+          <button type="button" class="btn-new-toggle perm-create" style="padding:8px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-cotacao-med')">+ Nova Cotação</button>
+        </div>
+      </div>
+
+      <div id="box-form-cotacao-med" class="hidden perm-create" style="background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+        <datalist id="dl-medicacoes-cot"></datalist>
+        <div class="form-grid">
+          <div><label>Medicamento &amp; Dosagem</label><input type="text" id="cotm-nome" list="dl-medicacoes-cot" placeholder="Ex.: Rosuvastatina 10mg"></div>
+          <div><label>Apresentação / Qtd Unidades</label><div style="display:flex; gap:6px;"><input type="text" id="cotm-apres" placeholder="Cx 30 cp"><input type="number" id="cotm-qtd-un" value="30" placeholder="Unid."></div></div>
+          <div>
+            <label>Tipo / Marca</label>
+            <select id="cotm-tipo">
+              <option value="Genérico">🧪 Genérico</option>
+              <option value="Referência">🏷️ Referência / Marca</option>
+              <option value="Similar">💊 Similar</option>
+              <option value="Manipulado">⚗️ Manipulado</option>
+            </select>
+          </div>
+          <div><label>Farmácia / Rede</label><input type="text" id="cotm-farmacia" placeholder="Ex.: Pague Menos / Drogasil"></div>
+        </div>
+        <div class="form-grid">
+          <div><label>🌐 Valor no Site / App (R$)</label><input type="number" step="0.01" id="cotm-site" placeholder="0,00"></div>
+          <div><label>🚚 Frete do Site (R$)</label><input type="number" step="0.01" id="cotm-frete" value="0" placeholder="0,00"></div>
+          <div><label>🏪 Valor Presencial / Loja (R$)</label><input type="number" step="0.01" id="cotm-presencial" placeholder="0,00"></div>
+          <div><label>Data da Cotação</label><input type="date" id="cotm-data"></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Link do Produto no Site (opcional)</label><input type="url" id="cotm-url" placeholder="https://..."></div>
+          <div><label>Observação / Desconto CPF / Lab</label><input type="text" id="cotm-obs" placeholder="Ex.: Desconto Programa Laboratório no app"></div>
+        </div>
+        <input type="hidden" id="cotm-edit-id">
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarCotacaoMed()">Salvar Cotação</button>
+          <button type="button" class="btn-outline-corten" onclick="cancelarEdicaoCotacaoMed()">Cancelar</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <input type="text" id="busca-cot-med" placeholder="Filtrar medicamento ou farmácia..." style="max-width:270px;" oninput="renderCotacoesMed()">
+        <span id="resumo-economia-med" style="font-size:0.84rem; font-weight:800; color:var(--forest);"></span>
+      </div>
+      <div id="lista-cotacoes-med" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ABA 5: INTERNAÇÕES, CIRURGIAS & EMERGÊNCIAS -->
+  <div id="tab-internacoes" class="saude-tab-panel hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>🏥 Histórico de Internações, Cirurgias &amp; Pronto-Socorro</h2>
+          <small style="color:var(--muted);">Controle de admissão, alta, dias internado, procedimentos realizados e sumário de alta</small>
+        </div>
+        <button type="button" class="btn-new-toggle perm-create" style="padding:8px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-int')">+ Registrar Internação</button>
+      </div>
+
+      <div id="box-form-int" class="hidden perm-create" style="background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+        <div class="form-grid">
+          <div><label>Paciente</label><select id="int-membro"></select></div>
+          <div>
+            <label>Tipo de Episódio</label>
+            <select id="int-tipo">
+              <option value="Internação Clínica">🛏️ Internação Clínica</option>
+              <option value="Cirurgia / Procedimento">🔪 Cirurgia / Procedimento</option>
+              <option value="Pronto-Socorro / Observação">🚑 Pronto-Socorro / Observação</option>
+              <option value="UTI">❤️‍🩹 UTI</option>
+            </select>
+          </div>
+          <div><label>Data Entrada</label><input type="date" id="int-entrada"></div>
+          <div><label>Data Alta (vazio se em curso)</label><input type="date" id="int-alta"></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Hospital / Instituição</label><input type="text" id="int-hospital" placeholder="Ex.: Hospital Wilson Rosado"></div>
+          <div><label>Médico / Equipe Responsável</label><input type="text" id="int-medico" placeholder="Ex.: Dr. Roberto"></div>
+          <div><label>Motivo / Diagnóstico Principal</label><input type="text" id="int-motivo" placeholder="Ex.: Apendicectomia / Pneumonia"></div>
+          <div><label>Foto do Sumário de Alta</label><input type="file" id="int-foto" accept="image/*"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Procedimentos, Intercorrências &amp; Orientações Pós-Alta</label>
+          <textarea id="int-resumo" rows="3" placeholder="Relato da internação, medicações venosas, cuidados domiciliares..."></textarea>
+        </div>
+        <input type="hidden" id="int-edit-id">
+        <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarInternacaoSaude()">Salvar Internação</button>
+      </div>
+
+      <div id="lista-internacoes"></div>
+    </div>
+  </div>
+
+  <!-- ABA 6: AGENDA & DIRETÓRIO DE MÉDICOS ESPECIALISTAS -->
+  <div id="tab-especialistas" class="saude-tab-panel hidden">
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-header">
+        <div>
+          <h2>📅 Agenda de Consultas, Exames &amp; Retornos</h2>
+          <small style="color:var(--muted);">Conclua o agendamento em 1 clique para abrir a transcrição da consulta realizada</small>
+        </div>
+        <button type="button" class="btn-new-toggle perm-create" style="padding:8px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-agenda')">+ Novo Agendamento</button>
+      </div>
+
+      <div id="box-form-agenda" class="hidden perm-create" style="background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+        <div class="form-grid">
+          <div><label>Paciente</label><select id="ag-membro"></select></div>
+          <div><label>Data</label><input type="date" id="ag-data"></div>
+          <div><label>Hora</label><input type="time" id="ag-hora"></div>
+          <div><label>Médico Especialista</label><select id="ag-medico"></select></div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>Tipo</label>
+            <select id="ag-tipo">
+              <option value="Consulta">🩺 Consulta</option>
+              <option value="Retorno">🔄 Retorno</option>
+              <option value="Exame Agendado">🧪 Exame Agendado</option>
+              <option value="Procedimento">🏥 Procedimento</option>
+            </select>
+          </div>
+          <div><label>Local / Link Telemedicina</label><input type="text" id="ag-local" placeholder="Clínica / Sala / Link"></div>
+          <div><label>Preparo / Lembretes</label><input type="text" id="ag-obs" placeholder="Ex.: Jejum 12h, levar exames anteriores"></div>
+        </div>
+        <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarAgendamentoSaude()">Salvar na Agenda</button>
+      </div>
+
+      <div class="table-wrap" id="tabela-agenda-saude"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>👨‍⚕️ Médicos Especialistas que Atendem a Família</h2>
+          <small style="color:var(--muted);">Contatos diretos, CRM, clínicas, convênio/valor e histórico por profissional</small>
+        </div>
+        <button type="button" class="btn-new-toggle perm-create" style="padding:8px 12px; font-size:0.8rem;" onclick="toggleFormBox('box-form-esp')">+ Cadastrar Especialista</button>
+      </div>
+
+      <div id="box-form-esp" class="hidden perm-create" style="background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+        <div class="form-grid">
+          <div><label>Nome do Médico(a)</label><input type="text" id="esp-nome" placeholder="Ex.: Dra. Mariana Costa"></div>
+          <div><label>Especialidade</label><input type="text" id="esp-area" placeholder="Ex.: Pediatria / Endocrinologia"></div>
+          <div><label>CRM / RQE</label><input type="text" id="esp-crm" placeholder="Ex.: CRM-RN 12345"></div>
+          <div><label>WhatsApp / Telefone Secretaria</label><input type="text" id="esp-tel" placeholder="Ex.: 84999990000"></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Clínica / Endereço / Cidade</label><input type="text" id="esp-clinica" placeholder="Ex.: Centro Médico - Mossoró/RN"></div>
+          <div><label>Convênio / Valor Consulta (R$)</label><input type="text" id="esp-valor" placeholder="Ex.: Unimed ou R$ 450 (c/ retorno 30d)"></div>
+          <div><label>Dias / Horários &amp; Observações</label><input type="text" id="esp-obs" placeholder="Ex.: Atende terças e quintas à tarde"></div>
+        </div>
+        <input type="hidden" id="esp-edit-id">
+        <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="salvarEspecialistaSaude()">Salvar Especialista</button>
+      </div>
+
+      <div id="grid-especialistas" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(275px, 1fr)); gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ABA 7: VACINAS -->
   <div id="tab-vacinas" class="saude-tab-panel hidden">
     <div class="card">
       <div class="card-header">
-        <h2 id="vac-titulo">Caderneta Vacinal</h2>
-        <button type="button" class="btn-top admin-only" style="background:var(--corten); border:none;" onclick="abrirQuickAdd({ title: '+ Nova Vacina na Lista', label: 'Nome da vacina', listKey: 'vacinasLista', onAfterRender: renderAllSaude })">+ Adicionar Vacina</button>
+        <h2 id="vac-titulo">💉 Caderneta Vacinal</h2>
+        <button type="button" class="btn-outline-corten perm-create" onclick="abrirQuickAdd({ title: '+ Nova Vacina na Lista', label: 'Nome da vacina', listKey: 'vacinasLista', onAfterRender: renderAllSaude })">+ Adicionar Vacina</button>
       </div>
       <div id="grid-vacinas"></div>
     </div>
   </div>
 </div>
 
-<!-- Barra Inferior Mobile -->
-<nav class="bottom-nav auth-only">
-  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
-  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
-  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
-  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
-  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
-  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
-  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
-  <a class="b-nav-item active" href="saude.html">🩺<span>Saúde</span></a>
-  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
-</nav>
+<!-- MODAL FICHA CLÍNICA DO PACIENTE -->
+<div id="modal-ficha-paciente" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2>👤 Ficha Clínica do Integrante</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-ficha-paciente').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="fp-id">
+    <div class="form-grid">
+      <div><label>Nome</label><input type="text" id="fp-nome"></div>
+      <div><label>Vínculo</label><input type="text" id="fp-papel" placeholder="Titular, Cônjuge, Filho(a)"></div>
+      <div><label>Data de Nascimento</label><input type="date" id="fp-nasc"></div>
+      <div><label>Tipo Sanguíneo</label><input type="text" id="fp-sangue" placeholder="Ex.: O+ / A-"></div>
+    </div>
+    <div class="form-grid">
+      <div><label>⚠️ Alergias (Medicamentos / Alimentos)</label><input type="text" id="fp-alergias" placeholder="Ex.: Dipirona, Camarão ou Nenhuma"></div>
+      <div><label>Plano de Saúde / Cartão SUS</label><input type="text" id="fp-plano" placeholder="Ex.: Unimed • Cartão 0000"></div>
+    </div>
+    <div style="margin-bottom:12px;"><label>Condições Crônicas / Observações Fixas</label><input type="text" id="fp-cronicas" placeholder="Ex.: Rinite alérgica, Asma leve"></div>
+    <button type="button" class="btn-primary" onclick="salvarFichaPaciente()">Salvar Ficha Clínica</button>
+  </div>
+</div>
 
-<script src="app.js"></script>
+<!-- MODAL LIGHTBOX ANEXOS -->
+<div id="modal-foto-saude" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:900px; padding:14px;">
+    <div class="card-header" style="margin-bottom:8px;">
+      <h2 id="mfs-titulo" style="font-size:1rem;">Anexo Clínico</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-foto-saude').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div style="background:#140e0a; border-radius:12px; overflow:hidden; text-align:center;">
+      <img id="mfs-img" src="" style="max-width:100%; max-height:76vh; object-fit:contain;">
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav auth-only"></nav>
+
+<script src="app.js?v=43"></script>
+<script src="llm-import.js?v=43"></script>
 <script>
+  const SINTOMAS_CATALOGO = ['Febre', 'Cefaleia (Dor de cabeça)', 'Tosse', 'Coriza / Congestão', 'Dor de Garganta', 'Fadiga / Cansaço', 'Falta de Ar', 'Dor Abdominal', 'Náusea / Vômito', 'Diarreia', 'Tontura', 'Dor Muscular / Articular', 'Insônia', 'Ansiedade', 'Alergia / Manchas'];
+  let sintomasSelecionadosConsulta = new Set();
+
+  function esc(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function escJs(v) {
+    return esc(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+  }
+  if (typeof window.toggleFormBox !== 'function') {
+    window.toggleFormBox = function (id, forceOpen = null) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (forceOpen === true) el.classList.remove('hidden');
+      else if (forceOpen === false) el.classList.add('hidden');
+      else el.classList.toggle('hidden');
+      if (!el.classList.contains('hidden')) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+  }
+  document.addEventListener('click', (ev) => {
+    document.querySelectorAll('details.json-menu-details[open]').forEach(d => {
+      if (!d.contains(ev.target) || ev.target.closest('button')) d.removeAttribute('open');
+    });
+  });
+
+  function ensureSaudeDB(db) {
+    db.familia = db.familia || [];
+    db.saudeRegistros = db.saudeRegistros || [];
+    db.vacinas = db.vacinas || {};
+    db.vacinasLista = (db.vacinasLista && db.vacinasLista.length) ? db.vacinasLista : ['BCG', 'Hepatite B', 'Pentavalente', 'VIP / VOP (Pólio)', 'Rotavírus', 'Pneumocócica 10', 'Meningocócica C / ACWY', 'Febre Amarela', 'Tríplice Viral', 'Tetraviral / Varicela', 'Hepatite A', 'DTP / dTpa', 'HPV', 'Influenza (Gripe)', 'COVID-19'];
+    db.saudeConsultas = db.saudeConsultas || [];
+    db.saudeExames = db.saudeExames || [];
+    db.saudeBiometria = db.saudeBiometria || [];
+    db.saudeMedicacoes = db.saudeMedicacoes || [];
+    db.saudeCotacoesMed = db.saudeCotacoesMed || [];
+    db.saudeInternacoes = db.saudeInternacoes || [];
+    db.saudeEspecialistas = db.saudeEspecialistas || [];
+    db.saudeAgenda = db.saudeAgenda || [];
+    return db;
+  }
+
+  function getPacienteFiltro() {
+    return document.getElementById('filtro-membro-saude')?.value || 'ALL';
+  }
+  function matchPaciente(membroId, filtro = getPacienteFiltro()) {
+    return !filtro || filtro === 'ALL' || String(membroId) === String(filtro);
+  }
+  function nomePaciente(db, id) {
+    return (db.familia || []).find(m => String(m.id) === String(id))?.nome || 'Integrante';
+  }
+  function calcIdadeTexto(nasc) {
+    if (!nasc) return '';
+    const d = new Date(nasc + 'T12:00:00');
+    if (isNaN(d)) return '';
+    const hoje = new Date();
+    let anos = hoje.getFullYear() - d.getFullYear();
+    let meses = hoje.getMonth() - d.getMonth();
+    if (hoje.getDate() < d.getDate()) meses--;
+    if (meses < 0) { anos--; meses += 12; }
+    if (anos < 2) return `${Math.max(0, anos * 12 + meses)} meses`;
+    return `${anos} anos`;
+  }
+  function parsePA(paStr) {
+    const m = String(paStr || '').match(/(\d{2,3})\s*[\/xX]\s*(\d{1,3})/);
+    if (!m) return null;
+    let sis = Number(m[1]), dia = Number(m[2]);
+    if (sis < 30 && dia < 20) { sis *= 10; dia *= 10; }
+    return { sis, dia, texto: `${sis}/${dia}` };
+  }
+  function calcIMC(peso, altura) {
+    const p = Number(peso), a = Number(altura);
+    if (!(p > 0 && a > 0)) return null;
+    const m = a > 3 ? a / 100 : a;
+    return +(p / (m * m)).toFixed(1);
+  }
+  function abrirAnexoSaude(src, titulo) {
+    document.getElementById('mfs-img').src = src;
+    document.getElementById('mfs-titulo').innerText = titulo || 'Anexo Clínico';
+    document.getElementById('modal-foto-saude').classList.remove('hidden');
+  }
+
+  function switchSaudeTab(tabName, btn) {
+    document.querySelectorAll('.saude-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
+    if (btn) btn.classList.add('active');
+    else {
+      const auto = Array.from(document.querySelectorAll('.sub-tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`'${tabName}'`));
+      if (auto) auto.classList.add('active');
+    }
+    if (tabName === 'graficos') renderPainelGraficosSaude();
+  }
+
   function quickAddFamiliarSaude(selectId) {
     abrirQuickAdd({
-      title: '+ Novo Integrante da Família',
-      label: 'Nome',
-      placeholder: 'Ex.: Mavi / Karol / Alice / Yan',
-      extraLabel: 'Vínculo (Titular, Cônjuge, Filho(a))',
+      title: '+ Novo Integrante da Família', label: 'Nome completo',
+      placeholder: 'Ex.: Mavi / Karol / Alice / Yan', extraLabel: 'Vínculo (Titular, Cônjuge, Filho(a))',
       selectId,
       onSave: (db, nome, papel) => {
+        ensureSaudeDB(db);
         const id = 'fam_' + Date.now();
-        db.familia.push({ id, nome, papel: papel || 'Familiar', nasc: '', sangue: '' });
+        db.familia.push({ id, nome, papel: papel || 'Familiar', nasc: '', sangue: '', alergias: '', cronicas: '', plano: '' });
         return id;
       },
       onAfterRender: () => renderAllSaude()
     });
   }
 
-  function switchSaudeTab(tabName, btn) {
-    document.querySelectorAll('.saude-tab-panel').forEach(p => p.classList.add('hidden'));
-    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-    if (btn) btn.classList.add('active');
+  function abrirModalFichaPaciente() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const m = db.familia.find(x => String(x.id) === String(f)) || db.familia[0];
+    if (!m) return alert('Cadastre um integrante primeiro clicando no botão +.');
+    document.getElementById('fp-id').value = m.id;
+    document.getElementById('fp-nome').value = m.nome || '';
+    document.getElementById('fp-papel').value = m.papel || '';
+    document.getElementById('fp-nasc').value = m.nasc || '';
+    document.getElementById('fp-sangue').value = m.sangue || '';
+    document.getElementById('fp-alergias').value = m.alergias || '';
+    document.getElementById('fp-plano').value = m.plano || '';
+    document.getElementById('fp-cronicas').value = m.cronicas || '';
+    document.getElementById('modal-ficha-paciente').classList.remove('hidden');
+  }
+
+  function salvarFichaPaciente() {
+    const db = ensureSaudeDB(loadDB());
+    const id = document.getElementById('fp-id').value;
+    const m = db.familia.find(x => String(x.id) === String(id));
+    if (!m) return;
+    m.nome = document.getElementById('fp-nome').value.trim() || m.nome;
+    m.papel = document.getElementById('fp-papel').value.trim();
+    m.nasc = document.getElementById('fp-nasc').value;
+    m.sangue = document.getElementById('fp-sangue').value.trim();
+    m.alergias = document.getElementById('fp-alergias').value.trim();
+    m.plano = document.getElementById('fp-plano').value.trim();
+    m.cronicas = document.getElementById('fp-cronicas').value.trim();
+    if (saveDB(db)) {
+      document.getElementById('modal-ficha-paciente').classList.add('hidden');
+      renderAllSaude();
+    }
   }
 
   function populateSaudeSelects(db) {
     const membros = db.familia || [];
-    const opts = membros.length
-      ? membros.map(m => `<option value="${m.id}">${m.nome} (${m.papel})</option>`).join('')
-      : '<option value="geral">Geral (Cadastre a família em Cadastros)</option>';
+    const optsMembros = membros.length
+      ? membros.map(m => `<option value="${esc(m.id)}">${esc(m.nome)} (${esc(m.papel || 'Familiar')})</option>`).join('')
+      : '<option value="geral">Geral (Cadastre integrante no +)</option>';
 
-    ['filtro-membro-saude', 'sd-membro'].forEach(id => {
+    const selTop = document.getElementById('filtro-membro-saude');
+    if (selTop) {
+      const prev = selTop.value;
+      selTop.innerHTML = (membros.length ? optsMembros + '<option value="ALL">👨‍👩‍👧‍👦 Todos os Integrantes (Visão Geral)</option>' : optsMembros);
+      if (prev && [...selTop.options].some(o => o.value === prev)) selTop.value = prev;
+    }
+
+    const pacAtivo = (selTop?.value && selTop.value !== 'ALL') ? selTop.value : (membros[0]?.id || 'geral');
+    ['cons-membro', 'ex-membro', 'bio-membro', 'med-membro', 'int-membro', 'ag-membro'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = optsMembros;
+      if ([...el.options].some(o => o.value === pacAtivo)) el.value = pacAtivo;
+    });
+
+    const espOrd = [...(db.saudeEspecialistas || [])].sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    const espOpts = '<option value="">Selecione ou digite a especialidade...</option>' +
+      espOrd.map(e => `<option value="${esc(e.nome)}">${esc(e.nome)} — ${esc(e.area || 'Especialista')}</option>`).join('');
+    ['cons-medico', 'ag-medico'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       const prev = el.value;
-      el.innerHTML = opts;
-      if ([...el.options].some(o => o.value === prev)) el.value = prev;
+      el.innerHTML = espOpts;
+      if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
     });
 
-    const tpSel = document.getElementById('sd-tipo');
-    if (tpSel) tpSel.innerHTML = (db.saudeTipos || []).map(t => `<option value="${t}">${t}</option>`).join('');
+    const dlMed = document.getElementById('dl-medicacoes-cot');
+    if (dlMed) {
+      const nomes = Array.from(new Set([...(db.saudeMedicacoes || []).map(m => m.nome), ...(db.saudeCotacoesMed || []).map(c => c.nome)].filter(Boolean)));
+      dlMed.innerHTML = nomes.map(n => `<option value="${esc(n)}">`).join('');
+    }
   }
 
-  function renderSaudeKPIs(db) {
-    const membroId = document.getElementById('filtro-membro-saude')?.value;
-    const recs = db.saudeRegistros.filter(r => !membroId || r.membroId === membroId);
-    const vacMap = (db.vacinas && db.vacinas[membroId]) || {};
-    const vacCount = Object.values(vacMap).filter(Boolean).length;
+  function renderBannerAndKPIs(db) {
+    const f = getPacienteFiltro();
+    const m = db.familia.find(x => String(x.id) === String(f));
+    const pillsEl = document.getElementById('paciente-resumo-pills');
+    if (pillsEl) {
+      if (!m) {
+        pillsEl.innerHTML = `<span class="p-pill">👨‍👩‍👧‍👦 ${db.familia.length} integrantes cadastrados</span>`;
+      } else {
+        const idade = calcIdadeTexto(m.nasc);
+        pillsEl.innerHTML = [
+          idade ? `<span class="p-pill">🎂 ${esc(idade)} (${esc(formatDate(m.nasc))})</span>` : '',
+          m.sangue ? `<span class="p-pill">🩸 Tipo ${esc(m.sangue)}</span>` : '',
+          m.plano ? `<span class="p-pill">🪪 ${esc(m.plano)}</span>` : '',
+          m.cronicas ? `<span class="p-pill">📋 ${esc(m.cronicas)}</span>` : '',
+          m.alergias ? `<span class="p-pill alert">⚠️ Alergias: ${esc(m.alergias)}</span>` : '<span class="p-pill">✅ Sem alergias registradas</span>'
+        ].filter(Boolean).join('');
+      }
+    }
+
+    const totalCons = db.saudeConsultas.filter(x => matchPaciente(x.membroId, f)).length + db.saudeRegistros.filter(x => matchPaciente(x.membroId, f)).length;
+    const exames = db.saudeExames.filter(x => matchPaciente(x.membroId, f));
+    let alterados = 0;
+    exames.forEach(ex => (ex.biomarcadores || []).forEach(b => { if (avaliarBiomarcador(b).status !== 'ok') alterados++; }));
+    const medsAtivas = db.saudeMedicacoes.filter(x => matchPaciente(x.membroId, f) && (x.status === 'Em Tratamento' || x.status === 'Uso Contínuo')).length;
+    const proxAg = db.saudeAgenda.filter(x => matchPaciente(x.membroId, f) && x.status !== 'Realizada' && x.status !== 'Cancelada').length;
 
     document.getElementById('saude-kpis').innerHTML = `
-      <div class="kpi-box"><span>Integrantes Cadastrados</span><strong>${(db.familia || []).length}</strong><small>Perfis clínicos ativos</small></div>
-      <div class="kpi-box"><span>Registros Clínicos</span><strong style="color:var(--corten)">${recs.length}</strong><small>Consultas, exames e receitas</small></div>
-      <div class="kpi-box"><span>Vacinas Aplicadas</span><strong style="color:var(--forest)">${vacCount} / ${(db.vacinasLista || []).length}</strong><small>Caderneta individual</small></div>
-      <div class="kpi-box"><span>Total Geral Família</span><strong>${db.saudeRegistros.length}</strong><small>Eventos clínicos acumulados</small></div>
+      <div class="kpi-box"><span>Consultas &amp; Transcrições</span><strong>${totalCons}</strong><small>${db.saudeInternacoes.filter(x => matchPaciente(x.membroId, f)).length} internação(ões)</small></div>
+      <div class="kpi-box"><span>Exames Cadastrados</span><strong style="color:var(--water)">${exames.length}</strong><small style="color:${alterados > 0 ? 'var(--danger)' : 'var(--forest)'}">${alterados > 0 ? `${alterados} marcador(es) fora da ref.` : 'Parâmetros em dia'}</small></div>
+      <div class="kpi-box"><span>Medicações Ativas</span><strong style="color:var(--corten)">${medsAtivas}</strong><small>${db.saudeCotacoesMed.length} cotação(ões) de farmácia</small></div>
+      <div class="kpi-box"><span>Agenda &amp; Especialistas</span><strong style="color:var(--forest)">${proxAg} agendada(s)</strong><small>${db.saudeEspecialistas.length} médico(s) no diretório</small></div>
     `;
   }
 
-  async function salvarRegistroSaude() {
-    const membroId = document.getElementById('sd-membro').value;
-    const data = document.getElementById('sd-data').value;
-    const tipo = document.getElementById('sd-tipo').value;
-    const local = document.getElementById('sd-local').value.trim();
-    const titulo = document.getElementById('sd-titulo').value.trim();
-    const bio = document.getElementById('sd-bio').value.trim();
-    const desc = document.getElementById('sd-desc').value.trim();
-    const file = document.getElementById('sd-foto').files[0];
-
-    if (!data || !titulo) return alert('Informe a data e o título do registro.');
-    const foto = file ? await compressImageFile(file, 1200, 0.82) : '';
-
-    const editId = document.getElementById('sd-edit-id').value;
-    const db = loadDB();
-    if (editId) {
-      const idx = db.saudeRegistros.findIndex(x => String(x.id) === String(editId));
-      if (idx > -1) {
-        const prevFoto = db.saudeRegistros[idx].foto || '';
-        db.saudeRegistros[idx] = { ...db.saudeRegistros[idx], membroId, data, tipo, local, titulo, bio, desc, foto: foto || prevFoto };
-      }
-      document.getElementById('sd-edit-id').value = '';
-      document.getElementById('sd-form-title').innerText = 'Adicionar Atendimento, Exame ou Biometria';
-      document.getElementById('btn-salvar-sd').innerText = 'Salvar no Prontuário';
-    } else {
-      db.saudeRegistros.unshift({ id: Date.now(), membroId, data, tipo, local, titulo, bio, desc, foto });
+  /* ===== 1. CONSULTAS, SINTOMAS & TRANSCRIÇÕES ===== */
+  function renderChipsSintomasConsulta() {
+    const el = document.getElementById('cons-sintomas-chips');
+    if (!el) return;
+    el.innerHTML = SINTOMAS_CATALOGO.map(s => {
+      const on = sintomasSelecionadosConsulta.has(s);
+      return `<label class="chip-check ${on ? 'active' : ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="toggleSintomaConsulta('${escJs(s)}', this)"><span>${esc(s)}</span></label>`;
+    }).join('');
+  }
+  function toggleSintomaConsulta(nome, chk) {
+    if (chk.checked) sintomasSelecionadosConsulta.add(nome);
+    else sintomasSelecionadosConsulta.delete(nome);
+    chk.parentElement?.classList.toggle('active', chk.checked);
+  }
+  function abrirNovaConsultaRapida() {
+    switchSaudeTab('consultas');
+    toggleFormBox('box-form-consulta', true);
+  }
+  function aoSelecionarMedicoConsulta() {
+    const nome = document.getElementById('cons-medico').value;
+    const esp = (loadDB().saudeEspecialistas || []).find(e => e.nome === nome);
+    if (esp) {
+      if (!document.getElementById('cons-esp').value) document.getElementById('cons-esp').value = esp.area || '';
+      if (!document.getElementById('cons-local').value) document.getElementById('cons-local').value = esp.clinica || '';
     }
+  }
+  function addLinhaPrescricaoConsulta(nome = '', dose = '', posologia = '', duracao = '') {
+    const row = document.createElement('div');
+    row.className = 'presc-row-input';
+    row.innerHTML = `
+      <input type="text" class="cp-nome" value="${esc(nome)}" placeholder="Medicamento (ex.: Amoxicilina 875mg)">
+      <input type="text" class="cp-status" value="${esc(dose || 'Em Tratamento')}" placeholder="Em Tratamento / Uso Contínuo">
+      <input type="text" class="cp-pos" value="${esc(posologia)}" placeholder="Posologia (ex.: 1 cp 12/12h)">
+      <input type="text" class="cp-dur" value="${esc(duracao)}" placeholder="Duração (ex.: 7 dias)">
+      <button type="button" class="action-btn del-link" onclick="this.parentElement.remove()">✕</button>
+    `;
+    document.getElementById('cons-presc-container').appendChild(row);
+  }
+
+  function cancelarEdicaoConsulta() {
+    document.getElementById('cons-edit-id').value = '';
+    document.getElementById('cons-form-title').innerText = '📋 Registrar Consulta, Transcrição & Prescrição';
+    document.getElementById('btn-salvar-cons').innerText = '✅ Salvar Consulta & Sincronizar Prontuário';
+    ['cons-esp', 'cons-local', 'cons-peso', 'cons-altura', 'cons-pa', 'cons-fc', 'cons-temp', 'cons-sintomas-extra', 'cons-diag', 'cons-transcricao', 'cons-conduta', 'cons-retorno', 'cons-foto'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.getElementById('cons-presc-container').innerHTML = '';
+    sintomasSelecionadosConsulta.clear();
+    renderChipsSintomasConsulta();
+    toggleFormBox('box-form-consulta', false);
+  }
+
+  async function salvarConsultaSaude() {
+    const membroId = document.getElementById('cons-membro').value;
+    const data = document.getElementById('cons-data').value;
+    const hora = document.getElementById('cons-hora').value;
+    const medico = document.getElementById('cons-medico').value;
+    const esp = document.getElementById('cons-esp').value.trim();
+    const local = document.getElementById('cons-local').value.trim();
+    const peso = parseFloat(document.getElementById('cons-peso').value) || null;
+    const altura = parseFloat(document.getElementById('cons-altura').value) || null;
+    const pa = document.getElementById('cons-pa').value.trim();
+    const fc = parseFloat(document.getElementById('cons-fc').value) || null;
+    const temp = parseFloat(document.getElementById('cons-temp').value) || null;
+    const sintomasLista = Array.from(sintomasSelecionadosConsulta);
+    const sintomasExtra = document.getElementById('cons-sintomas-extra').value.trim();
+    const diag = document.getElementById('cons-diag').value.trim();
+    const transcricao = document.getElementById('cons-transcricao').value.trim();
+    const conduta = document.getElementById('cons-conduta').value.trim();
+    const retorno = document.getElementById('cons-retorno').value;
+    const file = document.getElementById('cons-foto').files[0];
+
+    if (!data || (!esp && !medico && !transcricao && !diag)) return alert('Informe a data e ao menos o especialista, diagnóstico ou transcrição.');
+    const novaFoto = file ? await compressImageFile(file, 1600, 0.88) : '';
+
+    const db = ensureSaudeDB(loadDB());
+    const editId = document.getElementById('cons-edit-id').value;
+    const consultaId = editId || ('cons_' + Date.now());
+
+    const prescricoes = [];
+    document.querySelectorAll('#cons-presc-container .presc-row-input').forEach((row, idx) => {
+      const nome = row.querySelector('.cp-nome').value.trim();
+      if (!nome) return;
+      const statusRaw = row.querySelector('.cp-status').value.trim();
+      const status = statusRaw.toLowerCase().includes('cont') ? 'Uso Contínuo' : 'Em Tratamento';
+      const posologia = row.querySelector('.cp-pos').value.trim();
+      const duracao = row.querySelector('.cp-dur').value.trim();
+      prescricoes.push(`${nome} (${posologia || 'conforme receita'})`);
+      if (!editId) {
+        db.saudeMedicacoes.unshift({
+          id: 'med_' + Date.now() + '_' + idx, consultaId, membroId, nome, posologia,
+          status, inicio: data, duracao, motivo: diag || esp, medico: medico || esp
+        });
+      }
+    });
+
+    if (!editId && (peso || altura || pa || fc || temp || sintomasLista.length)) {
+      db.saudeBiometria.unshift({
+        id: 'bio_' + Date.now(), consultaId, membroId, data, peso, altura, imc: calcIMC(peso, altura),
+        pa, fc, temp, glicemia: null, sintoma: [...sintomasLista, sintomasExtra].filter(Boolean).join(', ')
+      });
+    }
+
+    if (!editId && retorno) {
+      db.saudeAgenda.unshift({
+        id: 'ag_' + Date.now(), membroId, data: retorno, hora: hora || '09:00',
+        medico: medico || esp, tipo: 'Retorno', local, obs: `Retorno ref. consulta de ${formatDate(data)}`, status: 'Agendada'
+      });
+    }
+
+    const payload = {
+      id: consultaId, membroId, data, hora, medico, esp, local, peso, altura, pa, fc, temp,
+      sintomas: sintomasLista, sintomasExtra, diag, transcricao, conduta, retorno, prescricoes,
+      foto: novaFoto || (db.saudeConsultas.find(x => String(x.id) === String(editId))?.foto || '')
+    };
+
+    if (editId) {
+      const idx = db.saudeConsultas.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.saudeConsultas[idx] = payload;
+    } else {
+      db.saudeConsultas.unshift(payload);
+    }
+
     if (saveDB(db)) {
-      ['sd-local', 'sd-titulo', 'sd-bio', 'sd-desc', 'sd-foto'].forEach(id => document.getElementById(id).value = '');
+      cancelarEdicaoConsulta();
       renderAllSaude();
-      switchSaudeTab('historico', document.querySelector('.sub-tab-btn'));
     }
   }
 
-  function renderHistoricoSaude() {
-    const db = loadDB();
-    const membroId = document.getElementById('filtro-membro-saude')?.value;
-    const q = (document.getElementById('busca-saude')?.value || '').toLowerCase();
-    const famMap = {};
-    (db.familia || []).forEach(m => { famMap[m.id] = m.nome; });
+  function editarConsultaSaude(id) {
+    const db = ensureSaudeDB(loadDB());
+    const c = db.saudeConsultas.find(x => String(x.id) === String(id));
+    if (!c) return;
+    document.getElementById('cons-edit-id').value = c.id;
+    document.getElementById('cons-membro').value = c.membroId;
+    document.getElementById('cons-data').value = c.data || '';
+    document.getElementById('cons-hora').value = c.hora || '';
+    document.getElementById('cons-medico').value = c.medico || '';
+    document.getElementById('cons-esp').value = c.esp || '';
+    document.getElementById('cons-local').value = c.local || '';
+    document.getElementById('cons-peso').value = c.peso || '';
+    document.getElementById('cons-altura').value = c.altura || '';
+    document.getElementById('cons-pa').value = c.pa || '';
+    document.getElementById('cons-fc').value = c.fc || '';
+    document.getElementById('cons-temp').value = c.temp || '';
+    document.getElementById('cons-sintomas-extra').value = c.sintomasExtra || '';
+    document.getElementById('cons-diag').value = c.diag || '';
+    document.getElementById('cons-transcricao').value = c.transcricao || '';
+    document.getElementById('cons-conduta').value = c.conduta || '';
+    document.getElementById('cons-retorno').value = c.retorno || '';
+    sintomasSelecionadosConsulta = new Set(c.sintomas || []);
+    renderChipsSintomasConsulta();
+    document.getElementById('cons-presc-container').innerHTML = '';
+    document.getElementById('cons-form-title').innerText = '✏️ Editando Consulta';
+    document.getElementById('btn-salvar-cons').innerText = 'Salvar Alterações';
+    toggleFormBox('box-form-consulta', true);
+  }
 
-    const list = db.saudeRegistros.filter(r =>
-      (!membroId || r.membroId === membroId) &&
-      (!q || (r.titulo || '').toLowerCase().includes(q) || (r.local || '').toLowerCase().includes(q) || (r.desc || '').toLowerCase().includes(q))
-    );
+  function removerConsultaSaude(id, legado = false) {
+    if (!confirm('Excluir este registro clínico da cronologia?')) return;
+    const db = ensureSaudeDB(loadDB());
+    if (legado) db.saudeRegistros = db.saudeRegistros.filter(x => String(x.id) !== String(id));
+    else db.saudeConsultas = db.saudeConsultas.filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderAllSaude();
+  }
 
-    const el = document.getElementById('lista-saude');
-    if (!list.length) {
-      el.innerHTML = '<div class="empty-state">Nenhum registro clínico encontrado para este integrante.</div>';
+  function renderConsultasTimeline() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const q = (document.getElementById('busca-consultas')?.value || '').trim().toLowerCase();
+
+    const itens = [
+      ...db.saudeConsultas.filter(c => matchPaciente(c.membroId, f)).map(c => ({ ...c, _origem: 'consulta' })),
+      ...db.saudeRegistros.filter(r => matchPaciente(r.membroId, f)).map(r => ({
+        id: r.id, membroId: r.membroId, data: r.data, esp: r.titulo, medico: r.local, local: r.tipo,
+        sintomas: [], sintomasExtra: r.bio || '', diag: '', transcricao: r.desc || '', conduta: '', foto: r.foto, _origem: 'legado'
+      }))
+    ].filter(c => !q || `${c.medico || ''} ${c.esp || ''} ${c.local || ''} ${(c.sintomas || []).join(' ')} ${c.sintomasExtra || ''} ${c.diag || ''} ${c.transcricao || ''} ${c.conduta || ''}`.toLowerCase().includes(q))
+     .sort((a, b) => `${b.data || ''} ${b.hora || ''}`.localeCompare(`${a.data || ''} ${a.hora || ''}`));
+
+    const el = document.getElementById('timeline-consultas');
+    if (!itens.length) {
+      el.innerHTML = '<div class="empty-state">Nenhuma consulta ou transcrição encontrada para este filtro.</div>';
       return;
     }
 
-    el.innerHTML = list.map(r => `
-      <div class="clin-card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px;">
-          <div>
-            <strong style="color:var(--primary); font-size:0.95rem;">${r.titulo}</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">
-              👤 ${famMap[r.membroId] || 'Integrante'} • 📅 ${formatDate(r.data)} • 🏷️ ${r.tipo}
-              ${r.local ? `• 🏥 ${r.local}` : ''}
-              ${r.bio ? `• 📏 ${r.bio}` : ''}
+    el.innerHTML = `<div class="sd-timeline">${itens.map(c => {
+      const vitais = [
+        c.peso ? `⚖️ ${c.peso} kg` : '',
+        c.altura ? `📏 ${c.altura} cm` : '',
+        (c.peso && c.altura) ? `IMC ${calcIMC(c.peso, c.altura)}` : '',
+        c.pa ? `❤️ PA ${esc(c.pa)}` : '',
+        c.fc ? `💓 ${c.fc} bpm` : '',
+        c.temp ? `🌡️ ${c.temp} °C` : ''
+      ].filter(Boolean).join(' • ');
+      const todosSintomas = [...(c.sintomas || []), c.sintomasExtra].filter(Boolean).join(', ');
+
+      return `
+        <div class="sd-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+            <div>
+              <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+                <strong style="font-size:1rem; color:var(--primary);">${esc(c.esp || 'Consulta Médica')}</strong>
+                <span class="badge-pill">👤 ${esc(nomePaciente(db, c.membroId))}</span>
+                ${c.medico ? `<span class="badge-water">👨‍⚕️ ${esc(c.medico)}</span>` : ''}
+              </div>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
+                📅 ${esc(formatDate(c.data))}${c.hora ? ` às ${esc(c.hora)}` : ''} ${c.local ? `• 🏥 ${esc(c.local)}` : ''}
+                ${vitais ? ` • ${vitais}` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;" class="perm-create">
+              ${c._origem === 'consulta' ? `<button type="button" class="action-btn edit-link" onclick="editarConsultaSaude('${escJs(c.id)}')">✏️ Editar</button>` : ''}
+              <button type="button" class="action-btn del-link" onclick="removerConsultaSaude('${escJs(c.id)}', ${c._origem === 'legado'})">✕</button>
             </div>
           </div>
-          <div><button class="action-btn edit-link admin-only" onclick="editarSaude(${r.id})">✏️ Editar</button> <button class="action-btn del-link admin-only" onclick="removerSaude(${r.id})">✕</button></div>
+          ${todosSintomas ? `<div style="font-size:0.81rem; color:var(--corten); margin-bottom:4px;">🤒 <strong>Sintomas:</strong> ${esc(todosSintomas)}</div>` : ''}
+          ${c.diag ? `<div style="font-size:0.83rem; color:var(--primary); margin-bottom:4px;">🎯 <strong>Diagnóstico / Hipótese:</strong> ${esc(c.diag)}</div>` : ''}
+          ${c.transcricao ? `<div class="transcript-box"><strong>🎙️ Transcrição / Relato Clínico:</strong>\n${esc(c.transcricao)}</div>` : ''}
+          ${c.conduta ? `<div style="font-size:0.82rem; color:var(--forest); margin-top:6px;">➡️ <strong>Conduta:</strong> ${esc(c.conduta)}</div>` : ''}
+          ${(c.prescricoes && c.prescricoes.length) ? `<div style="font-size:0.8rem; background:#f2f9f4; padding:6px 10px; border-radius:8px; margin-top:6px; color:var(--forest);">💊 <strong>Prescrito:</strong> ${esc(c.prescricoes.join(' • '))}</div>` : ''}
+          ${c.foto ? `<div style="margin-top:8px;"><button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirAnexoSaude('${escJs(c.foto)}', '${escJs(c.esp || 'Receita')}')">📎 Ver Receita / Anexo</button></div>` : ''}
         </div>
-        ${r.desc ? `<p style="margin:6px 0 0; font-size:0.86rem; white-space:pre-line;">${r.desc}</p>` : ''}
-        ${r.foto ? `<img src="${r.foto}" alt="Anexo clínico" style="margin-top:10px; max-height:180px; border-radius:10px; border:1px solid var(--border);">` : ''}
+      `;
+    }).join('')}</div>`;
+  }
+
+  /* ===== 2. EXAMES & BIOMARCADORES ===== */
+  function addLinhaBiomarcador(nome = '', valor = '', un = '', refMin = '', refMax = '') {
+    const row = document.createElement('div');
+    row.className = 'bio-row-input';
+    row.innerHTML = `
+      <input type="text" class="eb-nome" list="dl-biomarcadores" value="${esc(nome)}" placeholder="Biomarcador (ex.: Glicose Jejum)">
+      <input type="number" step="any" class="eb-val" value="${esc(valor)}" placeholder="Valor">
+      <input type="text" class="eb-un" value="${esc(un)}" placeholder="Unid.">
+      <input type="number" step="any" class="eb-min" value="${esc(refMin)}" placeholder="Ref. Mín">
+      <input type="number" step="any" class="eb-max" value="${esc(refMax)}" placeholder="Ref. Máx">
+      <button type="button" class="action-btn del-link" onclick="this.parentElement.remove()">✕</button>
+    `;
+    document.getElementById('ex-bio-container').appendChild(row);
+  }
+
+  function carregarKitBiomarcadores(tipo) {
+    if (tipo !== 'hemograma') return;
+    [
+      ['Hemoglobina', '', 'g/dL', 12, 16],
+      ['Glicose Jejum', '', 'mg/dL', 70, 99],
+      ['Colesterol LDL', '', 'mg/dL', 0, 130],
+      ['Colesterol HDL', '', 'mg/dL', 40, 100],
+      ['Triglicerídeos', '', 'mg/dL', 0, 150],
+      ['Vitamina D (25-OH)', '', 'ng/mL', 30, 100],
+      ['TSH', '', 'mUI/L', 0.4, 4.5],
+      ['Creatinina', '', 'mg/dL', 0.6, 1.2]
+    ].forEach(p => addLinhaBiomarcador(...p));
+  }
+
+  function avaliarBiomarcador(b) {
+    const val = Number(b.valor);
+    const hasMin = b.refMin !== '' && b.refMin !== null && b.refMin !== undefined && !isNaN(Number(b.refMin));
+    const hasMax = b.refMax !== '' && b.refMax !== null && b.refMax !== undefined && !isNaN(Number(b.refMax));
+    if (isNaN(val)) return { status: 'ok', label: 'Registrado', cls: 'flag-ok' };
+    if (hasMin && val < Number(b.refMin)) return { status: 'low', label: '⬇ Abaixo', cls: 'flag-low' };
+    if (hasMax && val > Number(b.refMax)) return { status: 'high', label: '⬆ Acima', cls: 'flag-high' };
+    return { status: 'ok', label: '✔ Normal', cls: 'flag-ok' };
+  }
+
+  function cancelarEdicaoExame() {
+    document.getElementById('ex-edit-id').value = '';
+    document.getElementById('ex-form-title').innerText = '🧪 Cadastrar Resultado de Exame & Biomarcadores';
+    ['ex-titulo', 'ex-lab', 'ex-medico', 'ex-pdf-url', 'ex-foto', 'ex-laudo'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    document.getElementById('ex-bio-container').innerHTML = '';
+    toggleFormBox('box-form-exame', false);
+  }
+
+  async function salvarExameSaude() {
+    const membroId = document.getElementById('ex-membro').value;
+    const data = document.getElementById('ex-data').value;
+    const categoria = document.getElementById('ex-cat').value;
+    const titulo = document.getElementById('ex-titulo').value.trim();
+    const lab = document.getElementById('ex-lab').value.trim();
+    const medico = document.getElementById('ex-medico').value.trim();
+    const pdfUrl = document.getElementById('ex-pdf-url').value.trim();
+    const laudo = document.getElementById('ex-laudo').value.trim();
+    const file = document.getElementById('ex-foto').files[0];
+
+    if (!data || !titulo) return alert('Informe a data e o título do exame.');
+    const novaFoto = file ? await compressImageFile(file, 1600, 0.88) : '';
+
+    const biomarcadores = [];
+    document.querySelectorAll('#ex-bio-container .bio-row-input').forEach(row => {
+      const nome = row.querySelector('.eb-nome').value.trim();
+      const valRaw = row.querySelector('.eb-val').value;
+      if (!nome || valRaw === '') return;
+      const minRaw = row.querySelector('.eb-min').value;
+      const maxRaw = row.querySelector('.eb-max').value;
+      biomarcadores.push({
+        nome, valor: Number(valRaw),
+        un: row.querySelector('.eb-un').value.trim(),
+        refMin: minRaw === '' ? null : Number(minRaw),
+        refMax: maxRaw === '' ? null : Number(maxRaw)
+      });
+    });
+
+    const db = ensureSaudeDB(loadDB());
+    const editId = document.getElementById('ex-edit-id').value;
+    const payload = {
+      id: editId || ('ex_' + Date.now()), membroId, data, categoria, titulo, lab, medico, pdfUrl, laudo, biomarcadores,
+      foto: novaFoto || (db.saudeExames.find(x => String(x.id) === String(editId))?.foto || '')
+    };
+
+    if (editId) {
+      const idx = db.saudeExames.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.saudeExames[idx] = payload;
+    } else {
+      db.saudeExames.unshift(payload);
+    }
+
+    if (saveDB(db)) {
+      cancelarEdicaoExame();
+      renderAllSaude();
+    }
+  }
+
+  function editarExameSaude(id) {
+    const ex = ensureSaudeDB(loadDB()).saudeExames.find(x => String(x.id) === String(id));
+    if (!ex) return;
+    document.getElementById('ex-edit-id').value = ex.id;
+    document.getElementById('ex-membro').value = ex.membroId;
+    document.getElementById('ex-data').value = ex.data || '';
+    document.getElementById('ex-cat').value = ex.categoria || 'Sangue / Laboratorial';
+    document.getElementById('ex-titulo').value = ex.titulo || '';
+    document.getElementById('ex-lab').value = ex.lab || '';
+    document.getElementById('ex-medico').value = ex.medico || '';
+    document.getElementById('ex-pdf-url').value = ex.pdfUrl || '';
+    document.getElementById('ex-laudo').value = ex.laudo || '';
+    document.getElementById('ex-bio-container').innerHTML = '';
+    (ex.biomarcadores || []).forEach(b => addLinhaBiomarcador(b.nome, b.valor, b.un, b.refMin ?? '', b.refMax ?? ''));
+    document.getElementById('ex-form-title').innerText = '✏️ Editando Exame: ' + ex.titulo;
+    toggleFormBox('box-form-exame', true);
+  }
+
+  function removerExameSaude(id) {
+    if (!confirm('Excluir este resultado de exame?')) return;
+    const db = ensureSaudeDB(loadDB());
+    db.saudeExames = db.saudeExames.filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function renderExamesSaude() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const q = (document.getElementById('busca-exames')?.value || '').trim().toLowerCase();
+    const lista = db.saudeExames
+      .filter(ex => matchPaciente(ex.membroId, f))
+      .filter(ex => !q || `${ex.titulo} ${ex.lab || ''} ${ex.laudo || ''} ${(ex.biomarcadores || []).map(b => b.nome).join(' ')}`.toLowerCase().includes(q))
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    const el = document.getElementById('lista-exames');
+    if (!lista.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum resultado de exame cadastrado para este filtro.</div>';
+      return;
+    }
+
+    el.innerHTML = lista.map(ex => `
+      <div class="sd-card tipo-exame" style="margin-left:0;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+          <div>
+            <strong style="font-size:1rem; color:var(--primary);">🧪 ${esc(ex.titulo)}</strong>
+            <span class="badge-pill" style="margin-left:6px;">👤 ${esc(nomePaciente(db, ex.membroId))}</span>
+            <span class="badge-water" style="margin-left:4px;">${esc(ex.categoria)}</span>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
+              📅 ${esc(formatDate(ex.data))} ${ex.lab ? `• 🏢 ${esc(ex.lab)}` : ''} ${ex.medico ? `• 👨‍⚕️ Solicitante: ${esc(ex.medico)}` : ''}
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            ${ex.pdfUrl ? `<a href="${esc(ex.pdfUrl)}" target="_blank" rel="noopener" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem; text-decoration:none;">📄 Abrir Laudo PDF</a>` : ''}
+            ${ex.foto ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="abrirAnexoSaude('${escJs(ex.foto)}', '${escJs(ex.titulo)}')">🖼️ Ver Imagem</button>` : ''}
+            <button type="button" class="action-btn edit-link perm-create" onclick="editarExameSaude('${escJs(ex.id)}')">✏️</button>
+            <button type="button" class="action-btn del-link perm-create" onclick="removerExameSaude('${escJs(ex.id)}')">✕</button>
+          </div>
+        </div>
+        ${(ex.biomarcadores && ex.biomarcadores.length) ? `
+          <div class="table-wrap" style="margin-bottom:8px;">
+            <table>
+              <thead><tr><th>Biomarcador</th><th>Resultado</th><th>Referência</th><th>Status</th><th>Gráfico</th></tr></thead>
+              <tbody>
+                ${ex.biomarcadores.map(b => {
+                  const av = avaliarBiomarcador(b);
+                  const refTxt = (b.refMin !== null && b.refMin !== undefined && b.refMax !== null && b.refMax !== undefined)
+                    ? `${b.refMin} a ${b.refMax} ${b.un || ''}`
+                    : (b.refMax !== null && b.refMax !== undefined ? `Até ${b.refMax} ${b.un || ''}` : (b.refMin !== null && b.refMin !== undefined ? `≥ ${b.refMin} ${b.un || ''}` : '—'));
+                  return `<tr>
+                    <td><strong>${esc(b.nome)}</strong></td>
+                    <td><strong>${esc(b.valor)}</strong> <small style="color:var(--muted)">${esc(b.un || '')}</small></td>
+                    <td>${esc(refTxt)}</td>
+                    <td><span class="flag-badge ${av.cls}">${av.label}</span></td>
+                    <td><button type="button" class="action-btn" style="color:var(--water);" onclick="abrirGraficoDeBiomarcador('${escJs(b.nome)}')">📈 Ver Curva</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+        ${ex.laudo ? `<div style="font-size:0.84rem; background:var(--bg); padding:8px 11px; border-radius:9px; white-space:pre-line;">📋 <strong>Conclusão:</strong> ${esc(ex.laudo)}</div>` : ''}
       </div>
     `).join('');
   }
 
-  function editarSaude(id) {
-    const db = loadDB();
-    const r = db.saudeRegistros.find(x => String(x.id) === String(id));
-    if (!r) return;
-    document.getElementById('sd-edit-id').value = r.id;
-    document.getElementById('sd-membro').value = r.membroId;
-    document.getElementById('sd-data').value = r.data;
-    document.getElementById('sd-tipo').value = r.tipo;
-    document.getElementById('sd-local').value = r.local || '';
-    document.getElementById('sd-titulo').value = r.titulo || '';
-    document.getElementById('sd-bio').value = r.bio || '';
-    document.getElementById('sd-desc').value = r.desc || '';
-    document.getElementById('sd-form-title').innerText = 'Editando Registro: ' + r.titulo;
-    document.getElementById('btn-salvar-sd').innerText = 'Salvar Alterações';
-    switchSaudeTab('novo', document.querySelectorAll('.sub-tab-btn')[1]);
+  function abrirGraficoDeBiomarcador(nomeBio) {
+    switchSaudeTab('graficos');
+    const sel = document.getElementById('sel-serie-grafico');
+    const key = `BIO::${nomeBio.toLowerCase()}`;
+    if (sel && [...sel.options].some(o => o.value === key)) {
+      sel.value = key;
+      renderPainelGraficosSaude();
+    }
   }
 
-  function removerSaude(id) {
-    if (!confirm('Excluir este registro clínico?')) return;
-    const db = loadDB();
-    db.saudeRegistros = db.saudeRegistros.filter(r => r.id !== id);
+  /* ===== 3. GRÁFICOS EVOLUTIVOS (SVG NATIVO) & SINAIS VITAIS ===== */
+  function salvarBiometriaAvulsa() {
+    const membroId = document.getElementById('bio-membro').value;
+    const data = document.getElementById('bio-data').value;
+    const peso = parseFloat(document.getElementById('bio-peso').value) || null;
+    const altura = parseFloat(document.getElementById('bio-altura').value) || null;
+    const pa = document.getElementById('bio-pa').value.trim();
+    const glicemia = parseFloat(document.getElementById('bio-glic').value) || null;
+    const temp = parseFloat(document.getElementById('bio-temp').value) || null;
+    const fc = parseFloat(document.getElementById('bio-fc').value) || null;
+    const sintoma = document.getElementById('bio-sintoma').value.trim();
+    if (!data || (!peso && !pa && !glicemia && !temp && !fc && !sintoma)) return alert('Preencha ao menos uma medição ou sintoma.');
+    const db = ensureSaudeDB(loadDB());
+    db.saudeBiometria.unshift({ id: 'bio_' + Date.now(), membroId, data, peso, altura, imc: calcIMC(peso, altura), pa, glicemia, temp, fc, sintoma });
+    if (saveDB(db)) {
+      ['bio-peso', 'bio-pa', 'bio-glic', 'bio-temp', 'bio-fc', 'bio-sintoma'].forEach(id => document.getElementById(id).value = '');
+      renderAllSaude();
+      renderPainelGraficosSaude();
+    }
+  }
+
+  function coletarSeriesGraficoPaciente(db, filtro) {
+    const series = new Map();
+    const addPt = (key, label, un, pt) => {
+      if (!series.has(key)) series.set(key, { key, label, un, pontos: [] });
+      series.get(key).pontos.push(pt);
+    };
+
+    db.saudeExames.filter(ex => matchPaciente(ex.membroId, filtro)).forEach(ex => {
+      (ex.biomarcadores || []).forEach(b => {
+        if (isNaN(Number(b.valor))) return;
+        const k = `BIO::${b.nome.trim().toLowerCase()}`;
+        addPt(k, `🧬 ${b.nome.trim()}`, b.un || '', { data: ex.data, valor: Number(b.valor), refMin: b.refMin, refMax: b.refMax, origem: ex.lab || ex.titulo });
+      });
+    });
+
+    const vitaisFontes = [
+      ...db.saudeBiometria.filter(x => matchPaciente(x.membroId, filtro)),
+      ...db.saudeConsultas.filter(x => matchPaciente(x.membroId, filtro))
+    ];
+    const vistosBio = new Set();
+    vitaisFontes.forEach(v => {
+      const dedup = `${v.consultaId || v.id}_${v.data}`;
+      if (v.consultaId && vistosBio.has(v.consultaId)) return;
+      if (v.consultaId) vistosBio.add(v.consultaId);
+      if (v.peso > 0) addPt('VIT::peso', '⚖️ Peso Corporal', 'kg', { data: v.data, valor: Number(v.peso), origem: 'Biometria' });
+      const imc = calcIMC(v.peso, v.altura);
+      if (imc) addPt('VIT::imc', '📐 IMC', 'kg/m²', { data: v.data, valor: imc, refMin: 18.5, refMax: 24.9, origem: 'Calculado' });
+      const paObj = parsePA(v.pa);
+      if (paObj) {
+        addPt('VIT::pa_sis', '❤️ Pressão Sistólica (Máx)', 'mmHg', { data: v.data, valor: paObj.sis, refMin: 90, refMax: 129, origem: `PA ${paObj.texto}` });
+        addPt('VIT::pa_dia', '❤️ Pressão Diastólica (Mín)', 'mmHg', { data: v.data, valor: paObj.dia, refMin: 60, refMax: 84, origem: `PA ${paObj.texto}` });
+      }
+      if (v.glicemia > 0) addPt('VIT::glic', '🩸 Glicemia Capilar', 'mg/dL', { data: v.data, valor: Number(v.glicemia), refMin: 70, refMax: 99, origem: 'Capilar' });
+      if (v.fc > 0) addPt('VIT::fc', '💓 Frequência Cardíaca', 'bpm', { data: v.data, valor: Number(v.fc), refMin: 60, refMax: 100, origem: 'Sinais Vitais' });
+      if (v.temp > 0) addPt('VIT::temp', '🌡️ Temperatura', '°C', { data: v.data, valor: Number(v.temp), refMin: 36, refMax: 37.4, origem: 'Sinais Vitais' });
+    });
+
+    series.forEach(s => s.pontos.sort((a, b) => (a.data || '').localeCompare(b.data || '')));
+    return series;
+  }
+
+  function renderPainelGraficosSaude() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const series = coletarSeriesGraficoPaciente(db, f);
+    const sel = document.getElementById('sel-serie-grafico');
+    const stage = document.getElementById('svg-chart-container');
+    const tabPts = document.getElementById('tabela-pontos-grafico');
+
+    if (sel) {
+      const prev = sel.value;
+      const arr = Array.from(series.values());
+      sel.innerHTML = arr.length
+        ? arr.map(s => `<option value="${esc(s.key)}">${esc(s.label)} (${s.pontos.length})</option>`).join('')
+        : '<option value="">Cadastre biomarcadores ou sinais vitais</option>';
+      if (prev && series.has(prev)) sel.value = prev;
+    }
+
+    const ativa = sel?.value ? series.get(sel.value) : null;
+    if (!ativa || !ativa.pontos.length) {
+      stage.innerHTML = '<div class="empty-state">Sem medições numéricas para plotar ainda. Lance um exame com biomarcadores ou sinais vitais acima.</div>';
+      tabPts.innerHTML = '';
+    } else {
+      const pts = ativa.pontos;
+      const ultimo = pts[pts.length - 1];
+      const ant = pts.length > 1 ? pts[pts.length - 2] : null;
+      const delta = ant ? +(ultimo.valor - ant.valor).toFixed(2) : null;
+      const refMin = pts.find(p => p.refMin !== null && p.refMin !== undefined)?.refMin;
+      const refMax = pts.find(p => p.refMax !== null && p.refMax !== undefined)?.refMax;
+
+      const vals = pts.map(p => p.valor);
+      if (refMin !== undefined && refMin !== null) vals.push(Number(refMin));
+      if (refMax !== undefined && refMax !== null) vals.push(Number(refMax));
+      let minV = Math.min(...vals), maxV = Math.max(...vals);
+      const pad = (maxV - minV) * 0.18 || (maxV * 0.15) || 5;
+      minV = Math.max(0, +(minV - pad).toFixed(2));
+      maxV = +(maxV + pad).toFixed(2);
+
+      const W = 760, H = 230, PL = 52, PR = 24, PT = 22, PB = 38;
+      const xOf = (i) => pts.length === 1 ? (W / 2) : PL + (i / (pts.length - 1)) * (W - PL - PR);
+      const yOf = (v) => PT + (1 - ((v - minV) / (maxV - minV || 1))) * (H - PT - PB);
+
+      let refBand = '';
+      if (refMin !== undefined && refMin !== null && refMax !== undefined && refMax !== null) {
+        const yTop = yOf(Number(refMax)), yBot = yOf(Number(refMin));
+        refBand = `<rect x="${PL}" y="${Math.min(yTop, yBot)}" width="${W - PL - PR}" height="${Math.abs(yBot - yTop)}" fill="rgba(45,90,60,0.11)" stroke="rgba(45,90,60,0.3)" stroke-dasharray="4 3"/>`;
+      }
+      const poly = pts.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.valor).toFixed(1)}`).join(' ');
+
+      stage.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <strong style="color:var(--primary); font-size:0.98rem;">${esc(ativa.label)}</strong>
+            ${(refMin !== undefined && refMin !== null && refMax !== undefined && refMax !== null) ? `<span class="flag-badge flag-ok" style="margin-left:8px;">Faixa alvo: ${refMin} – ${refMax} ${esc(ativa.un)}</span>` : ''}
+          </div>
+          <div style="font-size:0.84rem;">
+            Último: <strong style="color:var(--corten); font-size:1.05rem;">${ultimo.valor} ${esc(ativa.un)}</strong>
+            ${delta !== null ? `<span style="margin-left:6px; color:var(--muted);">(${delta > 0 ? '+' : ''}${delta} vs. anterior)</span>` : ''}
+          </div>
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+          <line x1="${PL}" y1="${PT}" x2="${PL}" y2="${H - PB}" stroke="#dfd5c8"/>
+          <line x1="${PL}" y1="${H - PB}" x2="${W - PR}" y2="${H - PB}" stroke="#dfd5c8"/>
+          <text x="${PL - 6}" y="${PT + 4}" text-anchor="end" font-size="10" fill="#7a6b60">${maxV}</text>
+          <text x="${PL - 6}" y="${H - PB}" text-anchor="end" font-size="10" fill="#7a6b60">${minV}</text>
+          ${refBand}
+          ${pts.length > 1 ? `<polyline fill="none" stroke="#1d6f93" stroke-width="2.6" points="${poly}"/>` : ''}
+          ${pts.map((p, i) => {
+            const cx = xOf(i).toFixed(1), cy = yOf(p.valor).toFixed(1);
+            const av = avaliarBiomarcador({ valor: p.valor, refMin: p.refMin, refMax: p.refMax });
+            const cor = av.status === 'ok' ? '#2d5a3c' : '#c0392b';
+            return `<g>
+              <circle cx="${cx}" cy="${cy}" r="5" fill="${cor}" stroke="#fff" stroke-width="2"/>
+              <text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${cor}">${p.valor}</text>
+              <text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="9.5" fill="#7a6b60">${formatDate(p.data).slice(0, 5)}</text>
+            </g>`;
+          }).join('')}
+        </svg>
+      `;
+
+      tabPts.innerHTML = `<table><thead><tr><th>Data</th><th>Valor</th><th>Origem / Laboratório</th></tr></thead><tbody>
+        ${[...pts].reverse().map(p => `<tr><td>${esc(formatDate(p.data))}</td><td><strong>${p.valor} ${esc(ativa.un)}</strong></td><td>${esc(p.origem || '—')}</td></tr>`).join('')}
+      </tbody></table>`;
+    }
+
+    const mapSint = {}, mapEsp = {};
+    db.saudeConsultas.filter(c => matchPaciente(c.membroId, f)).forEach(c => {
+      (c.sintomas || []).forEach(s => { mapSint[s] = (mapSint[s] || 0) + 1; });
+      const e = c.esp || c.medico || 'Geral';
+      mapEsp[e] = (mapEsp[e] || 0) + 1;
+    });
+    db.saudeBiometria.filter(b => matchPaciente(b.membroId, f) && b.sintoma).forEach(b => {
+      mapSint[b.sintoma] = (mapSint[b.sintoma] || 0) + 1;
+    });
+    if (typeof renderBars === 'function') {
+      renderBars('chart-sintomas-freq', mapSint, v => `${v}x`, 'var(--corten)', 'Nenhum sintoma registrado.');
+      renderBars('chart-consultas-esp', mapEsp, v => `${v} consulta(s)`, 'var(--water)', 'Nenhuma consulta registrada.');
+    }
+  }
+
+  /* ===== 4. MEDICAÇÕES & COTAÇÕES (SITE VS PRESENCIAL) ===== */
+  function cancelarEdicaoMed() {
+    document.getElementById('med-edit-id').value = '';
+    ['med-nome', 'med-posologia', 'med-duracao', 'med-motivo', 'med-medico'].forEach(id => document.getElementById(id).value = '');
+    toggleFormBox('box-form-med', false);
+  }
+  function salvarMedicacaoSaude() {
+    const nome = document.getElementById('med-nome').value.trim();
+    if (!nome) return alert('Informe o medicamento.');
+    const db = ensureSaudeDB(loadDB());
+    const editId = document.getElementById('med-edit-id').value;
+    const payload = {
+      id: editId || ('med_' + Date.now()),
+      membroId: document.getElementById('med-membro').value,
+      nome,
+      posologia: document.getElementById('med-posologia').value.trim(),
+      status: document.getElementById('med-status').value,
+      inicio: document.getElementById('med-inicio').value,
+      duracao: document.getElementById('med-duracao').value.trim(),
+      motivo: document.getElementById('med-motivo').value.trim(),
+      medico: document.getElementById('med-medico').value.trim()
+    };
+    if (editId) {
+      const idx = db.saudeMedicacoes.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.saudeMedicacoes[idx] = payload;
+    } else db.saudeMedicacoes.unshift(payload);
+    if (saveDB(db)) { cancelarEdicaoMed(); renderAllSaude(); }
+  }
+  function editarMed(id) {
+    const m = ensureSaudeDB(loadDB()).saudeMedicacoes.find(x => String(x.id) === String(id));
+    if (!m) return;
+    document.getElementById('med-edit-id').value = m.id;
+    document.getElementById('med-membro').value = m.membroId;
+    document.getElementById('med-nome').value = m.nome || '';
+    document.getElementById('med-posologia').value = m.posologia || '';
+    document.getElementById('med-status').value = m.status || 'Em Tratamento';
+    document.getElementById('med-inicio').value = m.inicio || '';
+    document.getElementById('med-duracao').value = m.duracao || '';
+    document.getElementById('med-motivo').value = m.motivo || '';
+    document.getElementById('med-medico').value = m.medico || '';
+    toggleFormBox('box-form-med', true);
+  }
+  function removerMed(id) {
+    if (!confirm('Remover esta medicação?')) return;
+    const db = ensureSaudeDB(loadDB());
+    db.saudeMedicacoes = db.saudeMedicacoes.filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderAllSaude();
+  }
+  function renderMedicacoesSaude() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const list = db.saudeMedicacoes.filter(m => matchPaciente(m.membroId, f));
+    const el = document.getElementById('tabela-medicacoes');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhuma medicação registrada para este integrante.</div>'; return; }
+    el.innerHTML = `<table><thead><tr><th>Status</th><th>Medicamento</th><th>Paciente</th><th>Posologia / Duração</th><th>Indicação / Médico</th><th></th></tr></thead><tbody>
+      ${list.map(m => `<tr>
+        <td><span class="flag-badge ${m.status === 'Suspenso' ? 'flag-high' : 'flag-ok'}">${esc(m.status)}</span></td>
+        <td><strong>${esc(m.nome)}</strong></td>
+        <td>${esc(nomePaciente(db, m.membroId))}</td>
+        <td>${esc(m.posologia || '—')}${m.duracao ? `<div style="font-size:0.73rem;color:var(--muted)">${esc(m.duracao)} (Início: ${esc(formatDate(m.inicio))})</div>` : ''}</td>
+        <td>${esc(m.motivo || '—')}${m.medico ? ` • 👨‍⚕️ ${esc(m.medico)}` : ''}</td>
+        <td class="perm-create">
+          <button type="button" class="action-btn" style="color:var(--forest)" title="Cotar preço" onclick="iniciarCotacaoDesteRemedio('${escJs(m.nome)}')">💲</button>
+          <button type="button" class="action-btn edit-link" onclick="editarMed('${escJs(m.id)}')">✏️</button>
+          <button type="button" class="action-btn del-link" onclick="removerMed('${escJs(m.id)}')">✕</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  }
+  function iniciarCotacaoDesteRemedio(nome) {
+    toggleFormBox('box-form-cotacao-med', true);
+    document.getElementById('cotm-nome').value = nome;
+    document.getElementById('cotm-farmacia').focus();
+  }
+
+  function cancelarEdicaoCotacaoMed() {
+    document.getElementById('cotm-edit-id').value = '';
+    ['cotm-nome', 'cotm-apres', 'cotm-farmacia', 'cotm-site', 'cotm-presencial', 'cotm-url', 'cotm-obs'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('cotm-frete').value = '0';
+    toggleFormBox('box-form-cotacao-med', false);
+  }
+  function salvarCotacaoMed() {
+    const nome = document.getElementById('cotm-nome').value.trim();
+    const farmacia = document.getElementById('cotm-farmacia').value.trim();
+    const valorSite = parseFloat(document.getElementById('cotm-site').value) || 0;
+    const freteSite = parseFloat(document.getElementById('cotm-frete').value) || 0;
+    const valorPresencial = parseFloat(document.getElementById('cotm-presencial').value) || 0;
+    if (!nome || !farmacia || (valorSite <= 0 && valorPresencial <= 0)) return alert('Informe o medicamento, a farmácia e ao menos um valor (Site ou Presencial).');
+    const db = ensureSaudeDB(loadDB());
+    const editId = document.getElementById('cotm-edit-id').value;
+    const payload = {
+      id: editId || ('cotm_' + Date.now()),
+      nome, farmacia,
+      apres: document.getElementById('cotm-apres').value.trim() || '1 cx',
+      qtdUn: parseFloat(document.getElementById('cotm-qtd-un').value) || 1,
+      tipo: document.getElementById('cotm-tipo').value,
+      valorSite, freteSite, valorPresencial,
+      data: document.getElementById('cotm-data').value || new Date().toISOString().slice(0, 10),
+      url: document.getElementById('cotm-url').value.trim(),
+      obs: document.getElementById('cotm-obs').value.trim()
+    };
+    if (editId) {
+      const idx = db.saudeCotacoesMed.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.saudeCotacoesMed[idx] = payload;
+    } else db.saudeCotacoesMed.unshift(payload);
+    if (saveDB(db)) { cancelarEdicaoCotacaoMed(); renderAllSaude(); }
+  }
+  function removerCotacaoMed(id) {
+    if (!confirm('Excluir esta cotação de farmácia?')) return;
+    const db = ensureSaudeDB(loadDB());
+    db.saudeCotacoesMed = db.saudeCotacoesMed.filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderCotacoesMed();
+  }
+
+  function calcularMelhorCanalCotacao(c) {
+    const vSite = Number(c.valorSite) || 0;
+    const vFrete = Number(c.freteSite) || 0;
+    const totalSite = vSite > 0 ? +(vSite + vFrete).toFixed(2) : 0;
+    const vPres = Number(c.valorPresencial) || 0;
+    let melhor = 0, canal = '—';
+    if (totalSite > 0 && vPres > 0) {
+      melhor = Math.min(totalSite, vPres);
+      canal = totalSite < vPres ? '🌐 Site (c/ frete)' : (vPres < totalSite ? '🏪 Presencial' : '⚖️ Mesmo valor');
+    } else if (totalSite > 0) { melhor = totalSite; canal = '🌐 Site (c/ frete)'; }
+    else if (vPres > 0) { melhor = vPres; canal = '🏪 Presencial'; }
+    const un = (Number(c.qtdUn) > 0 && melhor > 0) ? +(melhor / Number(c.qtdUn)).toFixed(2) : 0;
+    return { totalSite, vPres, melhor, canal, un };
+  }
+
+  function renderCotacoesMed() {
+    const db = ensureSaudeDB(loadDB());
+    const q = (document.getElementById('busca-cot-med')?.value || '').trim().toLowerCase();
+    const filtradas = db.saudeCotacoesMed.filter(c => !q || `${c.nome} ${c.farmacia} ${c.tipo} ${c.obs || ''}`.toLowerCase().includes(q));
+    const el = document.getElementById('lista-cotacoes-med');
+    const resumoEl = document.getElementById('resumo-economia-med');
+    if (!filtradas.length) {
+      el.innerHTML = '<div class="empty-state">Nenhuma cotação de medicamento registrada ainda.</div>';
+      if (resumoEl) resumoEl.innerText = '';
+      return;
+    }
+
+    const grupos = new Map();
+    filtradas.forEach(c => {
+      const k = c.nome.trim().toLowerCase();
+      if (!grupos.has(k)) grupos.set(k, { nome: c.nome, itens: [] });
+      grupos.get(k).itens.push({ ...c, _calc: calcularMelhorCanalCotacao(c) });
+    });
+
+    let economiaAcumulada = 0;
+    el.innerHTML = Array.from(grupos.values()).map(g => {
+      g.itens.sort((a, b) => (a._calc.melhor || 999999) - (b._calc.melhor || 999999));
+      const todosPrecosValidos = [];
+      g.itens.forEach(i => {
+        if (i._calc.totalSite > 0) todosPrecosValidos.push(i._calc.totalSite);
+        if (i._calc.vPres > 0) todosPrecosValidos.push(i._calc.vPres);
+      });
+      const minP = todosPrecosValidos.length ? Math.min(...todosPrecosValidos) : 0;
+      const maxP = todosPrecosValidos.length ? Math.max(...todosPrecosValidos) : 0;
+      const ecoItem = maxP > minP ? +(maxP - minP).toFixed(2) : 0;
+      economiaAcumulada += ecoItem;
+
+      return `
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:0.98rem; color:var(--primary);">💊 ${esc(g.nome)}</strong>
+            ${ecoItem > 0 ? `<span class="flag-badge flag-ok">Economia entre canais/lojas: ${fmtBRL(ecoItem)}</span>` : ''}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Farmácia</th><th>Apresentação / Tipo</th><th>🌐 Site (+ Frete)</th><th>🏪 Presencial</th><th>Melhor Canal</th><th>R$/Unid.</th><th>Data / Obs</th><th></th></tr></thead>
+              <tbody>
+                ${g.itens.map((i, idx) => `
+                  <tr style="${idx === 0 ? 'background:rgba(45,90,60,0.09); font-weight:700;' : ''}">
+                    <td>${idx === 0 ? '🏆 ' : ''}${esc(i.farmacia)} ${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" style="color:var(--water); font-size:0.75rem;">[Site ↗]</a>` : ''}</td>
+                    <td>${esc(i.apres)} (${esc(i.tipo)})</td>
+                    <td>${i.valorSite > 0 ? `${fmtBRL(i._calc.totalSite)} <small style="color:var(--muted);font-weight:400">(${fmtBRL(i.valorSite)} + ${fmtBRL(i.freteSite)})</small>` : '—'}</td>
+                    <td>${i.valorPresencial > 0 ? fmtBRL(i.valorPresencial) : '—'}</td>
+                    <td style="color:var(--forest);">${esc(i._calc.canal)} (${fmtBRL(i._calc.melhor)})</td>
+                    <td>${i._calc.un > 0 ? fmtBRL(i._calc.un) : '—'}</td>
+                    <td style="font-weight:400; font-size:0.77rem;">${esc(formatDate(i.data))}${i.obs ? ` • ${esc(i.obs)}` : ''}</td>
+                    <td class="perm-create"><button type="button" class="action-btn del-link" onclick="removerCotacaoMed('${escJs(i.id)}')">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (resumoEl) resumoEl.innerText = economiaAcumulada > 0 ? `💰 Economia total mapeada nas cotações: ${fmtBRL(economiaAcumulada)}` : '';
+  }
+
+  function copiarCotacaoFarmaciaWhatsApp() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const ativos = db.saudeMedicacoes.filter(m => matchPaciente(m.membroId, f) && (m.status === 'Em Tratamento' || m.status === 'Uso Contínuo'));
+    const nomes = Array.from(new Set(ativos.length ? ativos.map(a => a.nome) : db.saudeCotacoesMed.map(c => c.nome)));
+    if (!nomes.length) return alert('Cadastre medicações em uso ou cotações primeiro.');
+    const msg = `Olá! Poderia informar o menor valor (balcão presencial e site/app com desconto de laboratório) para:\n\n` +
+      nomes.map((n, i) => `${i + 1}. ${n} — R$ ____`).join('\n');
+    navigator.clipboard?.writeText(msg).then(() => alert('Lista copiada para enviar no WhatsApp da farmácia!'));
+  }
+
+  /* ===== 5. INTERNAÇÕES ===== */
+  async function salvarInternacaoSaude() {
+    const entrada = document.getElementById('int-entrada').value;
+    const hospital = document.getElementById('int-hospital').value.trim();
+    const motivo = document.getElementById('int-motivo').value.trim();
+    if (!entrada || !hospital || !motivo) return alert('Informe data de entrada, hospital e motivo.');
+    const file = document.getElementById('int-foto').files[0];
+    const foto = file ? await compressImageFile(file, 1600, 0.88) : '';
+    const db = ensureSaudeDB(loadDB());
+    db.saudeInternacoes.unshift({
+      id: 'int_' + Date.now(),
+      membroId: document.getElementById('int-membro').value,
+      tipo: document.getElementById('int-tipo').value,
+      entrada,
+      alta: document.getElementById('int-alta').value,
+      hospital,
+      medico: document.getElementById('int-medico').value.trim(),
+      motivo,
+      resumo: document.getElementById('int-resumo').value.trim(),
+      foto
+    });
+    if (saveDB(db)) {
+      ['int-alta', 'int-hospital', 'int-medico', 'int-motivo', 'int-resumo', 'int-foto'].forEach(id => document.getElementById(id).value = '');
+      toggleFormBox('box-form-int', false);
+      renderAllSaude();
+    }
+  }
+  function removerInternacao(id) {
+    if (!confirm('Excluir este registro hospitalar?')) return;
+    const db = ensureSaudeDB(loadDB());
+    db.saudeInternacoes = db.saudeInternacoes.filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderAllSaude();
+  }
+  function renderInternacoesSaude() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const list = db.saudeInternacoes.filter(i => matchPaciente(i.membroId, f)).sort((a, b) => (b.entrada || '').localeCompare(a.entrada || ''));
+    const el = document.getElementById('lista-internacoes');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhuma internação ou cirurgia registrada.</div>'; return; }
+    el.innerHTML = list.map(i => {
+      const dIni = new Date(i.entrada + 'T12:00:00');
+      const dFim = i.alta ? new Date(i.alta + 'T12:00:00') : new Date();
+      const diff = Math.max(0, Math.round((dFim - dIni) / 86400000));
+      const diasTxt = !i.alta ? `🔴 Em internação (${diff}d)` : (diff === 0 ? 'Day-clinic (mesmo dia)' : `${diff} dia(s)`);
+      return `
+        <div class="sd-card tipo-internacao" style="margin-left:0;">
+          <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>🏥 ${esc(i.motivo)}</strong> <span class="badge-pill">👤 ${esc(nomePaciente(db, i.membroId))}</span> <span class="flag-badge ${i.alta ? 'flag-ok' : 'flag-high'}">${esc(diasTxt)}</span>
+              <div style="font-size:0.79rem; color:var(--muted); margin-top:3px;">
+                ${esc(i.tipo)} • 🏢 ${esc(i.hospital)} • Entrada: ${esc(formatDate(i.entrada))} ${i.alta ? `• Alta: ${esc(formatDate(i.alta))}` : ''} ${i.medico ? `• 👨‍⚕️ ${esc(i.medico)}` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              ${i.foto ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="abrirAnexoSaude('${escJs(i.foto)}', 'Sumário de Alta')">📄 Sumário</button>` : ''}
+              <button type="button" class="action-btn del-link perm-create" onclick="removerInternacao('${escJs(i.id)}')">✕</button>
+            </div>
+          </div>
+          ${i.resumo ? `<p style="margin:8px 0 0; font-size:0.84rem; white-space:pre-line;">${esc(i.resumo)}</p>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ===== 6. ESPECIALISTAS & AGENDA ===== */
+  function atalhoNovoEspecialista() {
+    switchSaudeTab('especialistas');
+    toggleFormBox('box-form-esp', true);
+    document.getElementById('esp-nome').focus();
+  }
+  function salvarEspecialistaSaude() {
+    const nome = document.getElementById('esp-nome').value.trim();
+    const area = document.getElementById('esp-area').value.trim();
+    if (!nome) return alert('Informe o nome do médico especialista.');
+    const db = ensureSaudeDB(loadDB());
+    const editId = document.getElementById('esp-edit-id').value;
+    const payload = {
+      id: editId || ('esp_' + Date.now()), nome, area,
+      crm: document.getElementById('esp-crm').value.trim(),
+      tel: document.getElementById('esp-tel').value.replace(/\D/g, ''),
+      clinica: document.getElementById('esp-clinica').value.trim(),
+      valor: document.getElementById('esp-valor').value.trim(),
+      obs: document.getElementById('esp-obs').value.trim()
+    };
+    if (editId) {
+      const idx = db.saudeEspecialistas.findIndex(x => String(x.id) === String(editId));
+      if (idx > -1) db.saudeEspecialistas[idx] = payload;
+    } else db.saudeEspecialistas.unshift(payload);
+    if (saveDB(db)) {
+      document.getElementById('esp-edit-id').value = '';
+      ['esp-nome', 'esp-area', 'esp-crm', 'esp-tel', 'esp-clinica', 'esp-valor', 'esp-obs'].forEach(id => document.getElementById(id).value = '');
+      toggleFormBox('box-form-esp', false);
+      renderAllSaude();
+    }
+  }
+  function removerEspecialista(id) {
+    if (!confirm('Remover especialista do diretório?')) return;
+    const db = ensureSaudeDB(loadDB());
+    db.saudeEspecialistas = db.saudeEspecialistas.filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderAllSaude();
+  }
+  function salvarAgendamentoSaude() {
+    const data = document.getElementById('ag-data').value;
+    const medico = document.getElementById('ag-medico').value;
+    const obs = document.getElementById('ag-obs').value.trim();
+    if (!data) return alert('Informe a data do agendamento.');
+    const db = ensureSaudeDB(loadDB());
+    db.saudeAgenda.unshift({
+      id: 'ag_' + Date.now(),
+      membroId: document.getElementById('ag-membro').value,
+      data, hora: document.getElementById('ag-hora').value,
+      medico, tipo: document.getElementById('ag-tipo').value,
+      local: document.getElementById('ag-local').value.trim(),
+      obs, status: 'Agendada'
+    });
+    if (saveDB(db)) {
+      ['ag-local', 'ag-obs'].forEach(id => document.getElementById(id).value = '');
+      toggleFormBox('box-form-agenda', false);
+      renderAllSaude();
+    }
+  }
+  function converterAgendaEmConsulta(agId) {
+    const db = ensureSaudeDB(loadDB());
+    const ag = db.saudeAgenda.find(x => String(x.id) === String(agId));
+    if (!ag) return;
+    ag.status = 'Realizada';
+    saveDB(db);
+    switchSaudeTab('consultas');
+    toggleFormBox('box-form-consulta', true);
+    document.getElementById('cons-membro').value = ag.membroId;
+    document.getElementById('cons-data').value = ag.data;
+    document.getElementById('cons-hora').value = ag.hora || '';
+    document.getElementById('cons-medico').value = ag.medico || '';
+    document.getElementById('cons-local').value = ag.local || '';
+    aoSelecionarMedicoConsulta();
+    renderAgendaEspecialistas();
+  }
+  function removerAgendamento(id) {
+    const db = ensureSaudeDB(loadDB());
+    db.saudeAgenda = db.saudeAgenda.filter(x => String(x.id) !== String(id));
     if (saveDB(db)) renderAllSaude();
   }
 
-  function renderVacinas(db) {
-    const membroId = document.getElementById('filtro-membro-saude')?.value;
-    const membro = (db.familia || []).find(m => m.id === membroId);
-    document.getElementById('vac-titulo').innerText = `Caderneta Vacinal • ${membro ? membro.nome : 'Integrante'}`;
+  function renderAgendaEspecialistas() {
+    const db = ensureSaudeDB(loadDB());
+    const f = getPacienteFiltro();
+    const agList = db.saudeAgenda.filter(a => matchPaciente(a.membroId, f)).sort((a, b) => `${a.data} ${a.hora || ''}`.localeCompare(`${b.data} ${b.hora || ''}`));
+    const agEl = document.getElementById('tabela-agenda-saude');
+    agEl.innerHTML = agList.length ? `<table><thead><tr><th>Data / Hora</th><th>Paciente</th><th>Tipo / Especialista</th><th>Local &amp; Preparo</th><th>Status / Ação</th></tr></thead><tbody>
+      ${agList.map(a => `<tr>
+        <td><strong>${esc(formatDate(a.data))}</strong> ${a.hora ? `• ${esc(a.hora)}` : ''}</td>
+        <td>${esc(nomePaciente(db, a.membroId))}</td>
+        <td><strong>${esc(a.tipo)}</strong> ${a.medico ? `• ${esc(a.medico)}` : ''}</td>
+        <td>${esc(a.local || '—')} ${a.obs ? `<div style="font-size:0.74rem;color:var(--corten)">⚠️ ${esc(a.obs)}</div>` : ''}</td>
+        <td>
+          ${a.status !== 'Realizada'
+            ? `<button type="button" class="btn-outline-corten perm-create" style="padding:4px 9px; font-size:0.74rem; border-color:var(--forest); color:var(--forest);" onclick="converterAgendaEmConsulta('${escJs(a.id)}')">✅ Transcrever Consulta</button>`
+            : '<span class="flag-badge flag-ok">Realizada</span>'}
+          <button type="button" class="action-btn del-link perm-create" onclick="removerAgendamento('${escJs(a.id)}')">✕</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>` : '<div class="empty-state">Nenhum retorno ou exame agendado.</div>';
 
-    const vacMap = (db.vacinas && db.vacinas[membroId]) || {};
-    document.getElementById('grid-vacinas').innerHTML = `
-      <div class="vac-grid">
-        ${(db.vacinasLista || []).map(v => {
-          const ok = !!vacMap[v];
-          return `
-            <label class="vac-item ${ok ? 'checked' : ''}">
-              <input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleVacina('${v.replace(/'/g, "\\'")}', this.checked)">
-              <span>${v}</span>
-            </label>
-          `;
-        }).join('')}
-      </div>
-    `;
+    const espEl = document.getElementById('grid-especialistas');
+    if (!db.saudeEspecialistas.length) {
+      espEl.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Nenhum médico especialista cadastrado ainda.</div>';
+      return;
+    }
+    espEl.innerHTML = db.saudeEspecialistas.map(e => {
+      const wpp = e.tel ? (e.tel.startsWith('55') ? `https://wa.me/${e.tel}` : `https://wa.me/55${e.tel}`) : '';
+      const qtdAtend = db.saudeConsultas.filter(c => c.medico === e.nome).length;
+      return `
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <strong style="color:var(--primary); font-size:0.96rem;">👨‍⚕️ ${esc(e.nome)}</strong>
+              <button type="button" class="action-btn del-link perm-create" onclick="removerEspecialista('${escJs(e.id)}')">✕</button>
+            </div>
+            <span class="badge-water" style="display:inline-block; margin-top:4px;">${esc(e.area || 'Especialista')} ${e.crm ? `• ${esc(e.crm)}` : ''}</span>
+            ${e.clinica ? `<div style="font-size:0.8rem; margin-top:6px;">🏥 ${esc(e.clinica)}</div>` : ''}
+            ${e.valor ? `<div style="font-size:0.79rem; color:var(--forest); font-weight:700; margin-top:3px;">💳 ${esc(e.valor)}</div>` : ''}
+            ${e.obs ? `<div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">🕒 ${esc(e.obs)}</div>` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border);">
+            <small style="color:var(--muted);">${qtdAtend} consulta(s) no histórico</small>
+            ${wpp ? `<a href="${wpp}" target="_blank" rel="noopener" class="btn-wpp">📲 Agendar</a>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
-  function toggleVacina(vacName, checked) {
-    const membroId = document.getElementById('filtro-membro-saude')?.value;
+  /* ===== 7. VACINAS ===== */
+  function renderVacinas(db) {
+    const f = getPacienteFiltro();
+    const membro = (db.familia || []).find(m => String(m.id) === String(f)) || db.familia[0];
+    const membroId = membro ? membro.id : '';
+    document.getElementById('vac-titulo').innerText = `💉 Caderneta Vacinal • ${membro ? membro.nome : 'Integrante'}`;
+    const vacMap = (db.vacinas && db.vacinas[membroId]) || {};
+    document.getElementById('grid-vacinas').innerHTML = `<div class="vac-grid">
+      ${(db.vacinasLista || []).map(v => {
+        const ok = !!vacMap[v];
+        return `<label class="vac-item ${ok ? 'checked' : ''}"><input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleVacina('${escJs(membroId)}', '${escJs(v)}', this.checked)"><span>${esc(v)}</span></label>`;
+      }).join('')}
+    </div>`;
+  }
+  function toggleVacina(membroId, vacName, checked) {
     if (!membroId) return;
-    const db = loadDB();
-    db.vacinas = db.vacinas || {};
+    const db = ensureSaudeDB(loadDB());
     db.vacinas[membroId] = db.vacinas[membroId] || {};
     db.vacinas[membroId][vacName] = checked;
     if (saveDB(db)) renderAllSaude();
   }
 
-  function renderAllSaude() {
-    const db = loadDB();
-    populateSaudeSelects(db);
-    renderSaudeKPIs(db);
-    renderHistoricoSaude();
-    renderVacinas(db);
+  /* ===== IMPORTAÇÃO INCREMENTAL JSON / IA (EXAMES, CONSULTAS, COTAÇÕES) ===== */
+  function baixarModeloJsonSaude() {
+    const db = ensureSaudeDB(loadDB());
+    const hoje = new Date().toISOString().slice(0, 10);
+    const pac = db.familia[0]?.id || 'fam_mavi';
+    const modelo = {
+      tipo: 'MIRANTE_AMAY_ADD_SAUDE',
+      versao: '1.0',
+      instrucoes_ia: [
+        'Use esta estrutura para incluir exames com biomarcadores, transcrições de consultas, medicações ou cotações de farmácia sem apagar dados.',
+        'Vincule membroId a um dos integrantes listados em contexto_familia.'
+      ],
+      contexto_familia: db.familia.map(f => ({ id: f.id, nome: f.nome })),
+      consultas: [{
+        membroId: pac, data: hoje, hora: '14:00', medico: 'Dr. Exemplo', esp: 'Clínica Médica', local: 'Consultório',
+        peso: 78, altura: 174, pa: '120/80', sintomas: ['Fadiga / Cansaço'], diag: 'Check-up anual',
+        transcricao: 'Resumo ou transcrição completa da consulta...', conduta: 'Solicitados exames laboratoriais.'
+      }],
+      exames: [{
+        membroId: pac, data: hoje, categoria: 'Sangue / Laboratorial', titulo: 'Hemograma e Painel Lipídico', lab: 'Laboratório',
+        laudo: 'Parâmetros dentro da normalidade.',
+        biomarcadores: [{ nome: 'Glicose Jejum', valor: 89, un: 'mg/dL', refMin: 70, refMax: 99 }]
+      }],
+      cotacoesMed: [{
+        nome: 'Vitamina D3 7.000 UI', apres: 'Cx 30 cáps', qtdUn: 30, tipo: 'Referência',
+        farmacia: 'Pague Menos', valorSite: 38.90, freteSite: 0, valorPresencial: 46.50, data: hoje, obs: 'Retirada em loja comprando pelo site'
+      }]
+    };
+    const blob = new Blob([JSON.stringify(modelo, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'MODELO_IA_INCLUIR_SAUDE.json';
+    a.click();
   }
 
+  function processarPayloadSaudeIncremental(payload) {
+    if (!payload || payload.tipo !== 'MIRANTE_AMAY_ADD_SAUDE') {
+      return alert('⚠️ Formato inválido. Gere o JSON com tipo "MIRANTE_AMAY_ADD_SAUDE".');
+    }
+    const db = ensureSaudeDB(loadDB());
+    const defMembro = getPacienteFiltro() !== 'ALL' ? getPacienteFiltro() : (db.familia[0]?.id || 'geral');
+    let cAdd = 0, eAdd = 0, mAdd = 0, cotAdd = 0;
+
+    (payload.consultas || []).forEach((c, i) => {
+      db.saudeConsultas.unshift({ id: 'cons_' + Date.now() + '_' + i, membroId: c.membroId || defMembro, ...c });
+      cAdd++;
+    });
+    (payload.exames || []).forEach((ex, i) => {
+      db.saudeExames.unshift({ id: 'ex_' + Date.now() + '_' + i, membroId: ex.membroId || defMembro, ...ex });
+      eAdd++;
+    });
+    (payload.medicacoes || []).forEach((m, i) => {
+      db.saudeMedicacoes.unshift({ id: 'med_' + Date.now() + '_' + i, membroId: m.membroId || defMembro, ...m });
+      mAdd++;
+    });
+    (payload.cotacoesMed || []).forEach((ct, i) => {
+      db.saudeCotacoesMed.unshift({ id: 'cotm_' + Date.now() + '_' + i, ...ct });
+      cotAdd++;
+    });
+
+    if (saveDB(db)) {
+      renderAllSaude();
+      alert(`✅ Prontuário atualizado sem apagar histórico!\n• ${cAdd} consulta(s)\n• ${eAdd} exame(s)\n• ${mAdd} medicação(ões)\n• ${cotAdd} cotação(ões)`);
+    }
+  }
+
+  async function colarJsonSaudeClipboard() {
+    try {
+      const raw = await navigator.clipboard.readText();
+      const m = String(raw || '').match(/```(?:json)?\s*([\s\S]*?)```/i);
+      processarPayloadSaudeIncremental(JSON.parse(m ? m[1] : raw));
+    } catch {
+      const manual = prompt('Cole aqui o JSON MIRANTE_AMAY_ADD_SAUDE:');
+      if (manual) {
+        try { processarPayloadSaudeIncremental(JSON.parse(manual)); }
+        catch { alert('❌ JSON inválido.'); }
+      }
+    }
+  }
+
+  function importarArquivoJsonSaude(ev) {
+    const f = ev.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+      try { processarPayloadSaudeIncremental(JSON.parse(e.target.result)); }
+      catch { alert('❌ Erro ao ler JSON de saúde.'); }
+      ev.target.value = '';
+    };
+    r.readAsText(f);
+  }
+
+  window.renderAllSaude = function () {
+    const db = ensureSaudeDB(loadDB());
+    populateSaudeSelects(db);
+    renderBannerAndKPIs(db);
+    renderChipsSintomasConsulta();
+    renderConsultasTimeline();
+    renderExamesSaude();
+    renderMedicacoesSaude();
+    renderCotacoesMed();
+    renderInternacoesSaude();
+    renderAgendaEspecialistas();
+    renderVacinas(db);
+    if (!document.getElementById('tab-graficos').classList.contains('hidden')) renderPainelGraficosSaude();
+  };
+
   if (checkAuthSession(true, false)) {
-    document.getElementById('sd-data').value = new Date().toISOString().slice(0, 10);
+    const today = new Date().toISOString().slice(0, 10);
+    ['cons-data', 'ex-data', 'bio-data', 'med-inicio', 'cotm-data', 'int-entrada', 'ag-data'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = today;
+    });
     renderAllSaude();
   }
 </script>
