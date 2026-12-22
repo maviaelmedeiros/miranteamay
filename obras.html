@@ -929,7 +929,7 @@
     <div class="card-header">
       <div>
         <h2 id="comp-form-title">🧱 Registrar Nota / Pedido de Compra</h2>
-        <small style="color:var(--muted);">Aceita pagamento à vista, a pagar ou parcial + fotos separadas da nota e dos materiais.</small>
+        <small style="color:var(--muted);">Aceita pagamento à vista, a pagar ou parcial + desconto em R$ ou % + fotos separadas da nota e dos materiais.</small>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <button type="button" class="btn-outline-corten" id="btn-add-item-lote-top" onclick="adicionarLinhaItemCompraLote()">+ Item na Nota</button>
@@ -2692,7 +2692,7 @@
     if (saveDB(db)) { abrirModalFVS(activeFVSEtapaIdx); renderEtapas(db); }
   }
 
-  /* ===== 3. COMPRAS & SERVIÇOS (POP-UP ÚNICO + PAGAMENTO PARCIAL + FOTOS NOTA/MATERIAL) ===== */
+  /* ===== 3. COMPRAS & SERVIÇOS (POP-UP ÚNICO + PAGAMENTO PARCIAL + DESCONTO R$/% + FOTOS NOTA/MATERIAL) ===== */
   function getCompraFotosMeta(c) {
     if (Array.isArray(c?.fotosDetalhadas) && c.fotosDetalhadas.length) {
       return c.fotosDetalhadas.filter(f => f && f.src);
@@ -2795,6 +2795,24 @@
     }
   }
 
+  function calcularDescontoCompraReais(somaBrutaItens) {
+    const raw = Math.max(0, parseFloat(document.getElementById('comp-desconto')?.value) || 0);
+    const tipo = document.getElementById('comp-desconto-tipo')?.value || 'VALOR';
+    if (tipo === 'PCT') {
+      const pct = Math.min(100, raw);
+      return {
+        tipo: 'PCT',
+        pct,
+        valorReais: +((somaBrutaItens * pct) / 100).toFixed(2)
+      };
+    }
+    return {
+      tipo: 'VALOR',
+      pct: somaBrutaItens > 0 ? +((raw / somaBrutaItens) * 100).toFixed(4) : 0,
+      valorReais: +Math.min(somaBrutaItens, raw).toFixed(2)
+    };
+  }
+
   function recalcTotalLoteCompra() {
     let somaItens = 0;
     document.querySelectorAll('#comp-lote-linhas-container .comp-lote-row').forEach(row => {
@@ -2804,21 +2822,28 @@
       row.querySelector('.cl-sub').innerText = fmtBRL(sub);
       somaItens += sub;
     });
-    const frete = parseFloat(document.getElementById('comp-frete')?.value) || 0;
-    const desc = parseFloat(document.getElementById('comp-desconto')?.value) || 0;
-    const total = Math.max(0, +(somaItens + frete - desc).toFixed(2));
+    const frete = Math.max(0, parseFloat(document.getElementById('comp-frete')?.value) || 0);
+    const descObj = calcularDescontoCompraReais(somaItens);
+    const total = Math.max(0, +(somaItens + frete - descObj.valorReais).toFixed(2));
     const st = document.getElementById('comp-status')?.value || 'A Pagar';
     const parcialPago = parseFloat(document.getElementById('comp-valor-pago-parcial')?.value) || 0;
 
     const badge = document.getElementById('comp-lote-total-badge');
     const saldoBadge = document.getElementById('comp-lote-saldo-badge');
     if (badge) badge.innerText = `Total: ${fmtBRL(total)}`;
+
+    const resumoDesc = descObj.valorReais > 0
+      ? (descObj.tipo === 'PCT'
+          ? `Desc. ${descObj.pct}% (-${fmtBRL(descObj.valorReais)}) • `
+          : `Desc. -${fmtBRL(descObj.valorReais)} • `)
+      : '';
+
     if (saldoBadge) {
       if (st === 'Parcial') {
         const rest = Math.max(0, total - parcialPago);
-        saldoBadge.innerText = `Pago agora: ${fmtBRL(Math.min(total, parcialPago))} • Saldo a Pagar: ${fmtBRL(rest)}`;
+        saldoBadge.innerText = `${resumoDesc}Pago agora: ${fmtBRL(Math.min(total, parcialPago))} • Saldo a Pagar: ${fmtBRL(rest)}`;
       } else {
-        saldoBadge.innerText = st === 'Pago' ? '100% Quitado' : '100% A Pagar';
+        saldoBadge.innerText = `${resumoDesc}${st === 'Pago' ? '100% Quitado' : '100% A Pagar'}`;
       }
     }
     return total;
@@ -2878,6 +2903,8 @@
     document.getElementById('comp-obs-pago-parcial').value = '';
     document.getElementById('comp-frete').value = '0';
     document.getElementById('comp-desconto').value = '0';
+    const tipoDescEl = document.getElementById('comp-desconto-tipo');
+    if (tipoDescEl) tipoDescEl.value = 'VALOR';
     document.getElementById('comp-marca-obs').value = '';
     document.getElementById('comp-nota-foto').value = '';
     const matInp = document.getElementById('comp-mat-foto');
@@ -2918,7 +2945,14 @@
     document.getElementById('comp-valor-pago-parcial').value = st === 'Parcial' ? getCompraPago(c) : '';
     document.getElementById('comp-obs-pago-parcial').value = '';
     document.getElementById('comp-frete').value = c.frete || 0;
-    document.getElementById('comp-desconto').value = c.desconto || 0;
+
+    const tipoDescSalvo = c.descontoTipo === 'PCT' ? 'PCT' : 'VALOR';
+    const tipoDescEl = document.getElementById('comp-desconto-tipo');
+    if (tipoDescEl) tipoDescEl.value = tipoDescSalvo;
+    document.getElementById('comp-desconto').value = tipoDescSalvo === 'PCT'
+      ? (Number(c.descontoPct) || 0)
+      : (Number(c.desconto) || 0);
+
     document.getElementById('comp-marca-obs').value = c.marca || '';
     document.getElementById('comp-nota-foto').value = '';
     const matInp = document.getElementById('comp-mat-foto');
@@ -2928,7 +2962,8 @@
     const cont = document.getElementById('comp-lote-linhas-container');
     cont.innerHTML = '';
     const qtdNum = Number(c.qtdNum ?? c.qtd) || 1;
-    const unitVal = Number(c.unit) > 0 ? Number(c.unit) : (qtdNum > 0 ? +((Number(c.valor) || 0) / qtdNum).toFixed(2) : 0);
+    const brutoBase = (Number(c.valor) || 0) - (Number(c.frete) || 0) + (Number(c.desconto) || 0);
+    const unitVal = Number(c.unit) > 0 ? Number(c.unit) : (qtdNum > 0 ? +(Math.max(0, brutoBase) / qtdNum).toFixed(2) : 0);
     adicionarLinhaItemCompraLote(c.tipoItem || 'PRODUTO', c.item || '', qtdNum, unitVal, c.etapa || '');
 
     document.getElementById('comp-form-title').innerText = `✏️ Editar Item • ${c.item}`;
@@ -2948,23 +2983,30 @@
     const statusSel = document.getElementById('comp-status').value || 'A Pagar';
     const valorParcialInput = Math.max(0, parseFloat(document.getElementById('comp-valor-pago-parcial').value) || 0);
     const obsParcialInput = document.getElementById('comp-obs-pago-parcial').value.trim() || 'Pagamento parcial';
-    const freteTotal = parseFloat(document.getElementById('comp-frete').value) || 0;
-    const descontoTotal = parseFloat(document.getElementById('comp-desconto').value) || 0;
+    const freteTotal = Math.max(0, parseFloat(document.getElementById('comp-frete').value) || 0);
     const marcaObs = document.getElementById('comp-marca-obs').value.trim();
     const filesNota = Array.from(document.getElementById('comp-nota-foto')?.files || []);
     const filesMat = Array.from(document.getElementById('comp-mat-foto')?.files || []);
     if (!data) return alert('Informe a data da compra.');
 
     const linhas = [];
+    let somaBruta = 0;
     document.querySelectorAll('#comp-lote-linhas-container .comp-lote-row').forEach(row => {
       const tipoItem = row.querySelector('.cl-tipo').value;
       const item = row.querySelector('.cl-item').value.trim();
       const etapa = row.querySelector('.cl-etapa').value;
       const qtdNum = parseFloat(row.querySelector('.cl-qtd').value) || 1;
       const unit = parseFloat(row.querySelector('.cl-unit').value) || 0;
-      if (item) linhas.push({ tipoItem, item, etapa, qtdNum, unit });
+      if (item) {
+        const subBruto = +(qtdNum * unit).toFixed(2);
+        somaBruta += subBruto;
+        linhas.push({ tipoItem, item, etapa, qtdNum, unit, subBruto });
+      }
     });
     if (!linhas.length) return alert('Adicione pelo menos um item na nota.');
+
+    const descObj = calcularDescontoCompraReais(somaBruta);
+    const descontoTotalReais = descObj.valorReais;
 
     const novasMetas = [];
     for (let i = 0; i < filesNota.length; i++) {
@@ -2984,7 +3026,7 @@
       const ln = linhas[0];
       if (idx > -1 && ln) {
         const atual = db.compras[idx];
-        const valor = Math.max(0, +((ln.qtdNum * ln.unit) + freteTotal - descontoTotal).toFixed(2));
+        const valor = Math.max(0, +(ln.subBruto + freteTotal - descontoTotalReais).toFixed(2));
 
         let valorPago = 0;
         let pagamentos = Array.isArray(atual.pagamentos) ? [...atual.pagamentos] : [];
@@ -3007,7 +3049,10 @@
           ...atual,
           tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
           item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
-          frete: freteTotal, desconto: descontoTotal,
+          frete: freteTotal,
+          desconto: descontoTotalReais,
+          descontoTipo: descObj.tipo,
+          descontoPct: descObj.pct,
           valor, valorPago, pagamentos, status: statusFinal, pago: pagoBool,
           marca: marcaObs
         };
@@ -3016,11 +3061,21 @@
     } else {
       const loteId = `lote_${data}_${(forn || 'geral').toLowerCase().replace(/\s+/g, '_')}_${hora || Date.now()}`;
       let saldoParcialDistribuir = statusSel === 'Parcial' ? valorParcialInput : 0;
+      let descAcumuladoRateio = 0;
 
       linhas.forEach((ln, i) => {
         const freteItem = i === 0 ? freteTotal : 0;
-        const descItem = i === 0 ? descontoTotal : 0;
-        const valor = Math.max(0, +((ln.qtdNum * ln.unit) + freteItem - descItem).toFixed(2));
+        let descItem = 0;
+        if (descontoTotalReais > 0 && somaBruta > 0) {
+          if (i === linhas.length - 1) {
+            descItem = Math.max(0, +(descontoTotalReais - descAcumuladoRateio).toFixed(2));
+          } else {
+            descItem = +((descontoTotalReais * ln.subBruto) / somaBruta).toFixed(2);
+            descAcumuladoRateio = +(descAcumuladoRateio + descItem).toFixed(2);
+          }
+        }
+
+        const valor = Math.max(0, +(ln.subBruto + freteItem - descItem).toFixed(2));
 
         let valorPagoItem = 0;
         let pagamentosItem = [];
@@ -3040,7 +3095,10 @@
           id: Date.now() + i, loteId,
           tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
           item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
-          frete: freteItem, desconto: descItem,
+          frete: freteItem,
+          desconto: descItem,
+          descontoTipo: descObj.tipo,
+          descontoPct: descObj.pct,
           valor, valorPago: valorPagoItem, pagamentos: pagamentosItem,
           status: statusFinal, pago: pagoBool,
           marca: marcaObs, notaFotos: []
@@ -3052,12 +3110,13 @@
 
         if (ln.tipoItem === 'PRODUTO') {
           let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === ln.item.toLowerCase());
+          const unitEfetivo = ln.qtdNum > 0 ? +(valor / ln.qtdNum).toFixed(2) : ln.unit;
           if (!prod) {
-            prod = { id: Date.now() + 100 + i, nome: ln.item, marca: marcaObs, categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: ln.qtdNum, preco: ln.unit || valor, origem: 'Comprado', historico: [] };
+            prod = { id: Date.now() + 100 + i, nome: ln.item, marca: marcaObs, categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: ln.qtdNum, preco: unitEfetivo || valor, origem: 'Comprado', historico: [] };
             db.produtos.unshift(prod);
-          } else if (ln.unit > 0) prod.preco = ln.unit;
+          } else if (unitEfetivo > 0) prod.preco = unitEfetivo;
           prod.historico = prod.historico || [];
-          prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: marcaObs, qtd: ln.qtdNum, unit: ln.unit || valor, total: valor });
+          prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: marcaObs, qtd: ln.qtdNum, unit: unitEfetivo || valor, total: valor });
         }
       });
     }
@@ -3106,7 +3165,7 @@
       if (!grupos.has(chave)) {
         grupos.set(chave, {
           chave, data: dataStr, hora: horaStr, forn: fornStr,
-          itens: [], fotos: [], fotosMeta: [], total: 0, pago: 0, aPagar: 0
+          itens: [], fotos: [], fotosMeta: [], total: 0, pago: 0, aPagar: 0, desconto: 0
         });
       }
       const g = grupos.get(chave);
@@ -3114,6 +3173,7 @@
       g.total = +(g.total + (Number(c.valor) || 0)).toFixed(2);
       g.pago = +(g.pago + getCompraPago(c)).toFixed(2);
       g.aPagar = +(g.aPagar + getCompraSaldo(c)).toFixed(2);
+      g.desconto = +(g.desconto + (Number(c.desconto) || 0)).toFixed(2);
 
       getCompraFotosMeta(c).forEach((fm, fotoIdx) => {
         if (fm.src && !g.fotosMeta.some(x => x.src === fm.src)) {
@@ -3488,10 +3548,11 @@
     const chaveSafe = escJs(atual.chave);
     const qtdNotas = atual.fotosMeta.filter(f => f.tipo !== 'MATERIAL').length;
     const qtdMats = atual.fotosMeta.filter(f => f.tipo === 'MATERIAL').length;
+    const infoDesc = atual.desconto > 0 ? ` • Desconto: -${fmtBRL(atual.desconto)}` : '';
 
     document.getElementById('modal-nota-titulo').innerText = `🏪 ${atual.forn}`;
     document.getElementById('modal-nota-subtitulo').innerText =
-      `📅 ${formatDate(atual.data)}${atual.hora ? ` às ${atual.hora}` : ''} • ${atual.itens.length} item(ns) • Total: ${fmtBRL(atual.total)} • Pago: ${fmtBRL(atual.pago)} • Saldo: ${fmtBRL(atual.aPagar)}`;
+      `📅 ${formatDate(atual.data)}${atual.hora ? ` às ${atual.hora}` : ''} • ${atual.itens.length} item(ns) • Líquido: ${fmtBRL(atual.total)}${infoDesc} • Pago: ${fmtBRL(atual.pago)} • Saldo: ${fmtBRL(atual.aPagar)}`;
 
     document.getElementById('modal-nota-conteudo').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; padding:10px 12px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
@@ -3548,7 +3609,7 @@
               <th>Item / Descrição</th>
               <th>Etapa</th>
               <th>Qtd x Unit.</th>
-              <th>Total</th>
+              <th>Total Líquido</th>
               <th>Pago / Saldo</th>
               <th>Pagamento</th>
               <th style="text-align:right;">Ações</th>
@@ -3560,6 +3621,10 @@
               const cls = st === 'Pago' ? 'pago' : (st === 'Parcial' ? 'parcial' : 'apagar');
               const pagoItem = getCompraPago(c);
               const saldoItem = getCompraSaldo(c);
+              const descItem = Number(c.desconto) || 0;
+              const descTag = descItem > 0
+                ? `<div style="font-size:0.71rem; color:var(--corten); font-weight:700;">Desc.: -${fmtBRL(descItem)}${c.descontoTipo === 'PCT' && c.descontoPct ? ` (${c.descontoPct}%)` : ''}</div>`
+                : '';
               const idSafe = escJs(c.id);
               return `
                 <tr class="click-edit-row" onclick="editarCompra('${idSafe}')">
@@ -3569,7 +3634,7 @@
                   </td>
                   <td>${esc(c.etapa)}</td>
                   <td style="font-size:0.8rem;">${esc(c.qtdNum || c.qtd || 1)} × ${c.unit > 0 ? fmtBRL(c.unit) : '—'}</td>
-                  <td><strong>${fmtBRL(c.valor)}</strong></td>
+                  <td><strong>${fmtBRL(c.valor)}</strong>${descTag}</td>
                   <td style="font-size:0.77rem;">
                     <span style="color:var(--forest); font-weight:700;">Pago: ${fmtBRL(pagoItem)}</span><br>
                     <span style="color:${saldoItem > 0 ? 'var(--danger)' : 'var(--muted)'};">Saldo: ${fmtBRL(saldoItem)}</span>
@@ -3616,7 +3681,7 @@
       <div class="fin-pill-card desconto click-edit-card ${filtroStatusCompras === 'TODOS' ? 'active-filter' : ''}" onclick="setFiltroStatusCompras('TODOS')">
         <span>📊 Total Geral Comprado</span>
         <strong style="color:var(--water);">${fmtBRL(fin.total)}</strong>
-        <small>${todas.length} lançamento(s)</small>
+        <small>${todas.length} lançamento(s)${fin.desconto > 0 ? ` • Economizado: ${fmtBRL(fin.desconto)}` : ''}</small>
       </div>
     `;
 
@@ -3681,7 +3746,7 @@
                 <span style="font-size:0.84rem; font-weight:800; color:${corValor};">${fmtBRL(l.total)}</span>
               </div>
               <div style="font-size:0.82rem; font-weight:700; color:var(--corten); margin-bottom:4px;">
-                🏪 ${esc(l.forn)} ${badgeFotos ? `• ${badgeFotos}` : ''}
+                🏪 ${esc(l.forn)} ${badgeFotos ? `• ${badgeFotos}` : ''}${l.desconto > 0 ? ` • 🏷️ -${fmtBRL(l.desconto)}` : ''}
               </div>
               <small style="display:block; color:var(--muted); font-size:0.75rem; line-height:1.35;">${l.itens.length} item(ns): ${esc(resumoItens)}</small>
             </div>
