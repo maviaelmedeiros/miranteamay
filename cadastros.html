@@ -8,223 +8,628 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=44">
   <style>
-    .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .tag-chip {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 12px; font-size: 0.82rem; font-weight: 600; color: var(--primary);
-      display: inline-flex; align-items: center; gap: 8px;
+    :root {
+      --primary: #221812; --corten: #b85d3b; --corten-soft: #f9ece6;
+      --forest: #2d5a3c; --forest-soft: #eaf5ee;
+      --danger: #c0392b; --danger-soft: #fdecea;
+      --water: #1d5675; --water-soft: #eaf3f8;
+      --teal: #0f766e; --teal-soft: #e6f7f5;
+      --indigo: #3b4cca; --indigo-soft: #eef0ff;
+      --purple: #6d28d9; --purple-soft: #f3eefe;
+      --amber: #b45309; --amber-soft: #fef3c7;
+      --bg: #f5f0ea; --bg-soft: #ebe3d9; --surface: #ffffff;
+      --border: #dfd5c8; --text: #2b211b; --muted: #7a6b60;
     }
+
+    #modal-contato-360, #modal-produto-360, #modal-servico-360, #modal-usuario-poder, #modal-rateio-regra, #modal-carrossel-edit { z-index: 1200 !important; }
+
+    /* SHELL LATERAL COLORIDO (MESMO PADRÃO DE OBRAS.HTML) */
+    .cad-shell {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    .cad-sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(34, 24, 18, 0.06);
+    }
+    .cad-sidebar-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+      border-bottom: 1px solid var(--bg-soft);
+      margin-bottom: 2px;
+    }
+    .cad-nav-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--primary);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .cad-nav-btn:hover { background: var(--bg); }
+    .cad-nav-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .cad-nav-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .nav-count {
+      font-size: 0.71rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--bg-soft); color: var(--primary); flex-shrink: 0;
+    }
+    .cad-nav-btn.active .nav-count { background: rgba(255,255,255,0.22); color: #fff; }
+    .cad-nav-btn.active[data-tab="fornecedores"] { background: var(--corten); color: #fff; }
+    .cad-nav-btn.active[data-tab="produtos"] { background: var(--forest); color: #fff; }
+    .cad-nav-btn.active[data-tab="usuarios"] { background: var(--water); color: #fff; }
+    .cad-nav-btn.active[data-tab="auditoria"] { background: var(--indigo); color: #fff; }
+    .cad-nav-btn.active[data-tab="rateios"] { background: var(--purple); color: #fff; }
+    .cad-nav-btn.active[data-tab="identidade"] { background: var(--teal); color: #fff; }
+    .cad-nav-btn.active[data-tab="listas"] { background: var(--amber); color: #fff; }
+
+    .mod-banner {
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;
+      border: 1px solid var(--border); border-left-width: 6px; background: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .mod-banner h2 { margin: 0; font-size: 1.08rem; color: var(--primary); }
+    .mod-banner small { color: var(--muted); font-size: 0.79rem; display: block; margin-top: 2px; }
+    .mod-forn { border-left-color: var(--corten); background: linear-gradient(90deg, var(--corten-soft) 0%, #fff 48%); }
+    .mod-prod { border-left-color: var(--forest); background: linear-gradient(90deg, var(--forest-soft) 0%, #fff 48%); }
+    .mod-usr { border-left-color: var(--water); background: linear-gradient(90deg, var(--water-soft) 0%, #fff 48%); }
+    .mod-aud { border-left-color: var(--indigo); background: linear-gradient(90deg, var(--indigo-soft) 0%, #fff 48%); }
+    .mod-rat { border-left-color: var(--purple); background: linear-gradient(90deg, var(--purple-soft) 0%, #fff 48%); }
+    .mod-id { border-left-color: var(--teal); background: linear-gradient(90deg, var(--teal-soft) 0%, #fff 48%); }
+    .mod-lst { border-left-color: var(--amber); background: linear-gradient(90deg, var(--amber-soft) 0%, #fff 48%); }
+
+    .click-edit-card { cursor: pointer; transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+    .click-edit-card:hover { transform: translateY(-1px); border-color: var(--corten) !important; box-shadow: 0 6px 16px rgba(34,24,18,0.08); }
+    tr.click-edit-row { cursor: pointer; transition: background 0.12s ease; }
+    tr.click-edit-row:hover td { background: #fdf6f2; }
+    .edit-hint-pill { font-size: 0.69rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    .kpi-colored { border-top: 4px solid var(--primary); }
+    .kpi-colored.c-corten { border-top-color: var(--corten); background: linear-gradient(180deg, var(--corten-soft) 0%, #fff 55%); }
+    .kpi-colored.c-forest { border-top-color: var(--forest); background: linear-gradient(180deg, var(--forest-soft) 0%, #fff 55%); }
+    .kpi-colored.c-water { border-top-color: var(--water); background: linear-gradient(180deg, var(--water-soft) 0%, #fff 55%); }
+    .kpi-colored.c-indigo { border-top-color: var(--indigo); background: linear-gradient(180deg, var(--indigo-soft) 0%, #fff 55%); }
+
+    .modal-360-card { max-width: 960px !important; width: 96vw; max-height: 92vh; overflow-y: auto; padding: 20px; }
+    .step-block { background: #fff; border: 1px solid var(--border); border-left-width: 5px; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .step-c1 { border-left-color: var(--corten); background: #fdf9f7; }
+    .step-c2 { border-left-color: var(--teal); background: #f6fbfa; }
+    .step-c3 { border-left-color: var(--forest); background: #f7fbf8; }
+    .step-c4 { border-left-color: var(--indigo); background: #f8f9ff; }
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 0.85rem; font-weight: 800; color: var(--primary); }
+
+    .role-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+    .role-pill.forn { background: var(--corten-soft); color: var(--corten); }
+    .role-pill.trab { background: var(--water-soft); color: var(--water); }
+    .role-pill.inativo { background: var(--danger-soft); color: var(--danger); }
+    .badge-best { background: var(--forest-soft); color: var(--forest); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .prod-thumb { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border); background: var(--bg-soft); }
+
+    .btn-wpp-sm { background: #1f7a44; color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer; }
+    .btn-maps-sm { background: var(--teal); color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-pix-sm { background: var(--amber-soft); color: var(--amber); border: 1px solid #f59e0b; padding: 4px 9px; border-radius: 8px; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
+
+    .filter-pill-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill-btn { background: #fff; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.77rem; font-weight: 700; cursor: pointer; }
+    .filter-pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .conv-card { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--indigo); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .orphan-row { display: grid; grid-template-columns: 95px 1.6fr 110px 1.3fr auto; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.81rem; }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; color: var(--primary); display: inline-flex; align-items: center; gap: 8px; }
     .tag-chip button { background: none; border: none; color: var(--danger); font-weight: 800; cursor: pointer; padding: 0 2px; }
-    .prod-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: var(--bg-soft); }
-    .badge-best { background: #e6f2ea; color: var(--forest); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .carousel-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-    .carousel-admin-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+
+    .carousel-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .carousel-admin-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--teal); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
     .carousel-admin-thumb { position: relative; height: 140px; background: #221812; }
     .carousel-admin-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .carousel-admin-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .carousel-admin-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
+
+    @media (max-width: 920px) {
+      .cad-shell { grid-template-columns: 1fr; }
+      .cad-sidebar { position: static; flex-direction: row; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding: 8px; }
+      .cad-sidebar::-webkit-scrollbar { display: none; }
+      .cad-sidebar-title { display: none; }
+      .cad-nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; }
+      .orphan-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="guest-mode">
-
 <header></header>
 
 <div class="container">
   <div class="page-top-bar">
     <div>
-      <h2>⚙️ Cadastros Gerais, Poderes &amp; Auditoria</h2>
-      <p>Produtos, serviços, usuários com permissões individuais/em lote, trilha de auditoria, fornecedores e identidade visual</p>
+      <h2>⚙️ Central Inteligente de Cadastros &amp; Auditoria</h2>
+      <p>Clique em qualquer fornecedor, trabalhador, produto, usuário ou regra para abrir a ficha 360º em pop-up</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn-outline-corten" onclick="exportBackup()">⬇ Exportar JSON</button>
-      <button class="btn-outline-corten" onclick="triggerGlobalRestore()">⬆ Importar JSON</button>
+      <button type="button" class="btn-outline-corten" onclick="abrirModalContato360()">+ Novo Contato (Forn./Equipe)</button>
+      <button type="button" class="btn-new-toggle" style="background:var(--forest);" onclick="abrirModalProduto360()">+ Novo Produto</button>
+      <button type="button" class="btn-outline-corten" onclick="exportBackup()">⬇ Backup JSON</button>
+      <button type="button" class="btn-outline-corten" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
     </div>
   </div>
 
   <div class="kpi-grid" id="cadastros-kpis"></div>
 
-  <div class="sub-tabs">
-    <button class="sub-tab-btn active" onclick="switchCadTab('usuarios', this)">🔐 Usuários &amp; Poderes</button>
-    <button class="sub-tab-btn" onclick="switchCadTab('auditoria', this)">🕵️ Tabela de Auditoria</button>
-    <button class="sub-tab-btn" onclick="switchCadTab('produtos', this)">📦 Produtos &amp; Preços</button>
-    <button class="sub-tab-btn" onclick="switchCadTab('fornecedores', this)">🤝 Fornecedores</button>
-    <button class="sub-tab-btn" onclick="switchCadTab('rateios', this)">⚖️ Regras de Rateio</button>
-    <button class="sub-tab-btn" onclick="switchCadTab('identidade', this)">🎨 Identidade &amp; Carrossel</button>
-    <button class="sub-tab-btn" onclick="switchCadTab('listas', this)">🗂️ Frota, Família &amp; Listas</button>
-  </div>
+  <div class="cad-shell">
+    <!-- MENU LATERAL COLORIDO -->
+    <aside class="cad-sidebar" role="tablist" aria-label="Módulos de Cadastros">
+      <div class="cad-sidebar-title">Gestão Central</div>
+      <button type="button" role="tab" data-tab="fornecedores" class="cad-nav-btn active" onclick="switchCadTab('fornecedores', this)">
+        <span class="cad-nav-label"><span class="cad-nav-dot" style="background:var(--corten);"></span>🤝 Fornecedores &amp; Equipe</span>
+        <span class="nav-count" id="cnt-cad-forn">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="produtos" class="cad-nav-btn" onclick="switchCadTab('produtos', this)">
+        <span class="cad-nav-label"><span class="cad-nav-dot" style="background:var(--forest);"></span>📦 Produtos &amp; Serviços</span>
+        <span class="nav-count" id="cnt-cad-prod">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="usuarios" class="cad-nav-btn" onclick="switchCadTab('usuarios', this)">
+        <span class="cad-nav-label"><span class="cad-nav-dot" style="background:var(--water);"></span>🔐 Usuários &amp; Poderes</span>
+        <span class="nav-count" id="cnt-cad-usr">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="auditoria" class="cad-nav-btn" onclick="switchCadTab('auditoria', this)">
+        <span class="cad-nav-label"><span class="cad-nav-dot" style="background:var(--indigo);"></span>🕵️ Auditoria Global</span>
+        <span class="nav-count" id="cnt-cad-aud">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="rateios" class="cad-nav-btn" onclick="switchCadTab('rateios', this)">
+        <span class="cad-nav-label"><span class="cad-nav-dot" style="background:var(--purple);"></span>⚖️ Regras de Rateio</span>
+        <span class="nav-count" id="cnt-cad-rat">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="identidade" class="cad-nav-btn" onclick="switchCadTab('identidade', this)">
+        <span class="cad-nav-label"><span class="cad-nav-dot" style="background:var(--teal);"></span>🎨 Marca &amp; Carrossel</span>
+        <span class="nav-count" id="cnt-cad-car">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="listas" class="cad-nav-btn" onclick="switchCadTab('listas', this)">
+        <span class="cad-nav-label"><span class="cad-nav-dot" style="background:var(--amber);"></span>🗂️ Categorias &amp; Listas</span>
+        <span class="nav-count" id="cnt-cad-lst">7</span>
+      </button>
+    </aside>
 
-  <!-- ABA 1: USUÁRIOS E PODERES (INDIVIDUAL E EM LOTE) -->
-  <div id="tab-usuarios" class="cad-tab-panel">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2>🔐 Usuários &amp; Poderes de Acesso</h2>
-          <small style="color:var(--muted);">Conceda permissões individualmente por usuário ou aplique perfis em lote para vários de uma vez</small>
+    <main>
+      <!-- 1. DIRETÓRIO ÚNICO: FORNECEDORES & EQUIPE -->
+      <div id="tab-fornecedores" class="cad-tab-panel">
+        <div class="mod-banner mod-forn">
+          <div>
+            <h2>🤝 Cadastro Único: Fornecedores, Prestadores &amp; Equipe</h2>
+            <small>Clique em qualquer linha para abrir WhatsApp, PIX, Maps, valores já pagos, saldo devedor e histórico de conversas</small>
+          </div>
+          <button type="button" class="btn-new-toggle" onclick="abrirModalContato360()">+ Novo Contato 360º</button>
         </div>
-        <button type="button" class="btn-new-toggle" onclick="abrirModalUsuarioPoder()">+ Novo Usuário</button>
-      </div>
 
-      <!-- Barra de Ações em Lote -->
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px; background:var(--bg); border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
-        <strong style="font-size:0.8rem; color:var(--primary);">⚡ Conceder Poderes em Lote (nos marcados):</strong>
-        <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('admin')">👑 Admin Total</button>
-        <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('arquiteto')">📐 Arquiteto (Obras + Ideias)</button>
-        <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('campo')">👷 Campo (Obras, Pomar, Água)</button>
-        <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('leitura')">👁️ Somente Leitura</button>
-      </div>
+        <div id="forn-alertas-orfaos"></div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th><input type="checkbox" style="width:auto;" onclick="document.querySelectorAll('.chk-usr-lote').forEach(c=>c.checked=this.checked)"></th>
-              <th>Usuário / Login</th>
-              <th>Função</th>
-              <th>Páginas Liberadas</th>
-              <th>Poderes Ativos</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="tabela-usuarios-poderes"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- ABA 2: TABELA PESQUISÁVEL DE REGISTROS & AUDITORIA -->
-  <div id="tab-auditoria" class="cad-tab-panel hidden">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2>🕵️ Tabela de Registros &amp; Auditoria</h2>
-          <small style="color:var(--muted);">Pesquise quem criou, alterou (antes → depois) ou excluiu qualquer registro do sistema</small>
+        <div class="card">
+          <div class="card-header" style="gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
+              <input type="search" id="busca-forn" placeholder="🔍 Buscar nome, cidade, PIX, especialidade, vendedor..." oninput="renderFornecedores()" style="max-width:300px;">
+              <select id="filtro-grupo-forn" style="max-width:210px;" onchange="renderFornecedores()"><option value="TODOS">Todas as Áreas</option></select>
+            </div>
+            <div class="filter-pill-bar" id="pills-papel-forn">
+              <button type="button" class="filter-pill-btn active" onclick="setFiltroPapelContato('ATIVOS', this)">✅ Todos Ativos</button>
+              <button type="button" class="filter-pill-btn" onclick="setFiltroPapelContato('LOJAS', this)">🏪 Lojas / Empresas</button>
+              <button type="button" class="filter-pill-btn" onclick="setFiltroPapelContato('EQUIPE', this)">👷 Equipe &amp; Prestadores</button>
+              <button type="button" class="filter-pill-btn" onclick="setFiltroPapelContato('SALDO', this)">⏳ Com Saldo a Pagar</button>
+              <button type="button" class="filter-pill-btn" onclick="setFiltroPapelContato('ARQUIVADOS', this)">🗄️ Arquivados</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="tabela-fornecedores"></div>
         </div>
-        <button type="button" class="btn-outline-corten" onclick="exportarAuditoriaCSV()">⬇ Exportar Auditoria (CSV)</button>
       </div>
 
-      <div class="form-grid">
-        <input type="text" id="aud-busca" placeholder="🔍 Pesquisar item, valor, usuário ou texto..." oninput="renderTabelaAuditoria()">
-        <select id="aud-filtro-usr" onchange="renderTabelaAuditoria()"><option value="TODOS">Todos Usuários</option></select>
-        <select id="aud-filtro-op" onchange="renderTabelaAuditoria()">
-          <option value="TODAS">Todas Operações</option>
-          <option value="CRIOU">CRIOU</option>
-          <option value="ALTEROU">ALTEROU</option>
-          <option value="EXCLUIU">EXCLUIU</option>
-        </select>
-        <select id="aud-filtro-mod" onchange="renderTabelaAuditoria()"><option value="TODOS">Todos Módulos</option></select>
+      <!-- 2. CATÁLOGO INTELIGENTE DE PRODUTOS & SERVIÇOS -->
+      <div id="tab-produtos" class="cad-tab-panel hidden">
+        <div class="mod-banner mod-prod">
+          <div>
+            <h2>📦 Catálogo Mestre Inteligente de Produtos &amp; Serviços</h2>
+            <small>Clique em qualquer produto para editar em cascata, ver histórico de preços, saldo em canteiro ou mesclar duplicados</small>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline-corten" onclick="sincronizarCatalogoComCompras()">🔄 Sincronizar c/ Compras &amp; RDO</button>
+            <button type="button" class="btn-outline-corten" style="border-color:var(--purple); color:var(--purple);" onclick="abrirModalServico360()">+ Serviço Tabelado</button>
+            <button type="button" class="btn-new-toggle" style="background:var(--forest);" onclick="abrirModalProduto360()">+ Novo Produto</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header" style="gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
+              <input type="search" id="busca-prod" placeholder="🔍 Buscar produto, marca ou fornecedor..." style="max-width:290px;" oninput="renderProdutos()">
+              <select id="filtro-cat-prod" style="max-width:210px;" onchange="renderProdutos()"><option value="TODAS">Todas Categorias</option></select>
+            </div>
+            <span id="resumo-catalogo-prod" style="font-size:0.8rem; font-weight:700; color:var(--forest);"></span>
+          </div>
+          <div class="table-wrap" id="tabela-produtos"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>🛠️ Catálogo de Serviços de Referência</h2>
+              <small style="color:var(--muted);">Clique na linha para editar valor de referência (hora máquina, diária, empreita)</small>
+            </div>
+            <button type="button" class="btn-outline-corten" onclick="abrirModalServico360()">+ Novo Serviço</button>
+          </div>
+          <div class="table-wrap" id="tabela-servicos-catalogo"></div>
+        </div>
       </div>
 
-      <div id="aud-contador" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px; font-weight:600;"></div>
+      <!-- 3. USUÁRIOS & PODERES -->
+      <div id="tab-usuarios" class="cad-tab-panel hidden">
+        <div class="mod-banner mod-usr">
+          <div>
+            <h2>🔐 Usuários &amp; Poderes de Acesso</h2>
+            <small>Clique em qualquer usuário para editar páginas e poderes em pop-up, ou aplique perfis em lote</small>
+          </div>
+          <button type="button" class="btn-new-toggle" style="background:var(--water);" onclick="abrirModalUsuarioPoder()">+ Novo Usuário</button>
+        </div>
 
-      <div class="table-wrap" style="max-height:520px; overflow-y:auto; border:1px solid var(--border); border-radius:12px;">
-        <table>
-          <thead>
-            <tr>
-              <th>Data / Hora</th>
-              <th>Usuário</th>
-              <th>Ação</th>
-              <th>Módulo</th>
-              <th>Registro</th>
-              <th>Detalhe / Alteração</th>
-            </tr>
-          </thead>
-          <tbody id="aud-tabela-linhas"></tbody>
-        </table>
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px; background:var(--bg); border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
+            <strong style="font-size:0.8rem; color:var(--primary);">⚡ Aplicar em Lote (nos marcados):</strong>
+            <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('admin')">👑 Admin Total</button>
+            <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('arquiteto')">📐 Arquiteto (Obras + Ideias)</button>
+            <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('campo')">👷 Campo (Obras, Pomar, Água)</button>
+            <button type="button" class="btn-outline-corten" onclick="aplicarPoderEmLote('leitura')">👁️ Somente Leitura</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" style="width:auto;" onclick="document.querySelectorAll('.chk-usr-lote').forEach(c=>c.checked=this.checked)"></th>
+                  <th>Usuário / Login</th>
+                  <th>Perfil</th>
+                  <th>Páginas Liberadas</th>
+                  <th>Poderes Ativos</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-usuarios-poderes"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <!-- 4. AUDITORIA GLOBAL -->
+      <div id="tab-auditoria" class="cad-tab-panel hidden">
+        <div class="mod-banner mod-aud">
+          <div>
+            <h2>🕵️ Trilha de Auditoria &amp; Histórico de Alterações</h2>
+            <small>Pesquise quem criou, alterou (antes → depois) ou excluiu qualquer registro do portal</small>
+          </div>
+          <button type="button" class="btn-outline-corten" onclick="exportarAuditoriaCSV()">⬇ Exportar CSV</button>
+        </div>
+
+        <div class="card">
+          <div class="form-grid">
+            <input type="text" id="aud-busca" placeholder="🔍 Pesquisar item, valor, usuário..." oninput="renderTabelaAuditoria()">
+            <select id="aud-filtro-usr" onchange="renderTabelaAuditoria()"><option value="TODOS">Todos Usuários</option></select>
+            <select id="aud-filtro-op" onchange="renderTabelaAuditoria()">
+              <option value="TODAS">Todas Operações</option>
+              <option value="CRIOU">CRIOU</option>
+              <option value="ALTEROU">ALTEROU</option>
+              <option value="EXCLUIU">EXCLUIU</option>
+            </select>
+            <select id="aud-filtro-mod" onchange="renderTabelaAuditoria()"><option value="TODOS">Todos Módulos</option></select>
+          </div>
+          <div id="aud-contador" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px; font-weight:700;"></div>
+          <div class="table-wrap" style="max-height:520px; overflow-y:auto; border:1px solid var(--border); border-radius:12px;">
+            <table>
+              <thead><tr><th>Data / Hora</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Registro</th><th>Detalhe</th></tr></thead>
+              <tbody id="aud-tabela-linhas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. REGRAS DE RATEIO -->
+      <div id="tab-rateios" class="cad-tab-panel hidden">
+        <div class="mod-banner mod-rat">
+          <div>
+            <h2>⚖️ Participantes &amp; Regras de Rateio Societário</h2>
+            <small>Clique em qualquer regra abaixo para editar os percentuais de cada sócio em pop-up</small>
+          </div>
+          <button type="button" class="btn-new-toggle" style="background:var(--purple);" onclick="abrirModalRegraRateio()">+ Nova Regra de Rateio</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; gap:8px; margin-bottom:10px; max-width:420px;">
+            <input type="text" id="novo-socio-nome" placeholder="Adicionar participante..." onkeydown="if(event.key==='Enter'){addItemLista('rateioSocios','novo-socio-nome');renderRateios();}">
+            <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="addItemLista('rateioSocios', 'novo-socio-nome'); renderRateios();">+ Sócio</button>
+          </div>
+          <div class="tag-cloud" id="cloud-rateioSocios" style="margin-bottom:18px;"></div>
+          <div class="table-wrap" id="tabela-regras-rateio"></div>
+        </div>
+      </div>
+
+      <!-- 6. IDENTIDADE & CARROSSEL -->
+      <div id="tab-identidade" class="cad-tab-panel hidden">
+        <div class="mod-banner mod-id">
+          <div>
+            <h2>🎨 Identidade Visual &amp; Carrossel da Capa</h2>
+            <small>Clique em qualquer foto do carrossel para editar título, legenda ou substituir imagem em pop-up</small>
+          </div>
+          <button type="button" class="btn-new-toggle" style="background:var(--teal);" onclick="abrirModalCarrossel()">+ Nova Foto no Carrossel</button>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header"><h2>Textos da Marca no Cabeçalho</h2></div>
+          <div class="form-grid">
+            <div><label>Título do Portal</label><input type="text" id="brand-site-title"></div>
+            <div><label>Subtítulo / Localização</label><input type="text" id="brand-site-subtitle"></div>
+          </div>
+          <button type="button" class="btn-primary" style="width:auto; background:var(--teal);" onclick="salvarTextosMarca()">Salvar Identidade</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Fotos Ativas no Carrossel Inicial</h2></div>
+          <div id="grid-carrossel-admin"></div>
+        </div>
+      </div>
+
+      <!-- 7. CATEGORIAS & LISTAS GLOBAIS -->
+      <div id="tab-listas" class="cad-tab-panel hidden">
+        <div class="mod-banner mod-lst">
+          <div>
+            <h2>🗂️ Categorias &amp; Listas Suspensas do Sistema</h2>
+            <small>Gerencie as opções que aparecem nos selects de Produtos, Fornecedores, Equipe, Água, Pomar, Imóveis e Finanças</small>
+          </div>
+        </div>
+        <div class="row" id="grid-listas-config"></div>
+      </div>
+    </main>
   </div>
+</div>
 
-  <!-- ABA 3: CATÁLOGO DE PRODUTOS -->
-  <div id="tab-produtos" class="cad-tab-panel hidden">
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-header"><h2 id="prod-form-title">Cadastrar Produto / Material no Catálogo</h2></div>
-      <input type="hidden" id="prod-edit-id">
+<!-- ==================== MODAIS POP-UP 360º ==================== -->
+
+<!-- 1. POP-UP 360º: CONTATO ÚNICO (FORNECEDOR + EQUIPE + FINANCEIRO + CONVERSAS) -->
+<div id="modal-contato-360" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModalContato360()">
+  <div class="modal-card modal-360-card">
+    <div class="card-header">
+      <div>
+        <h2 id="c360-titulo">🤝 Ficha 360º do Contato</h2>
+        <small id="c360-subtitulo" style="color:var(--muted);">Cadastro único sincronizado com Compras, Orçamentos, Equipe e RDO</small>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <a id="c360-btn-wpp-top" href="#" target="_blank" rel="noopener" class="btn-wpp-sm hidden">📲 WhatsApp</a>
+        <a id="c360-btn-maps-top" href="#" target="_blank" rel="noopener" class="btn-maps-sm hidden">🗺️ Maps</a>
+        <button type="button" class="action-btn del-link" onclick="fecharModalContato360()">Fechar ✕</button>
+      </div>
+    </div>
+
+    <input type="hidden" id="c360-id">
+
+    <!-- Bloco Financeiro Automático (visível ao editar contato existente) -->
+    <div id="c360-fin-strip" class="hidden" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; margin-bottom:14px;"></div>
+
+    <!-- Passo 1: Identidade & Papéis -->
+    <div class="step-block step-c1">
+      <div class="step-head">
+        <span>1. Identificação &amp; Papéis no Sistema</span>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <label style="margin:0; display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; cursor:pointer;">
+            <input type="checkbox" id="c360-papel-forn" style="width:auto;" checked> 🏪 Fornecedor / Loja / Empreiteiro
+          </label>
+          <label style="margin:0; display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; cursor:pointer; color:var(--water);">
+            <input type="checkbox" id="c360-papel-trab" style="width:auto;" onchange="toggleCamposEquipeC360()"> 👷 Equipe de Trabalho / RDO
+          </label>
+        </div>
+      </div>
       <div class="form-grid">
-        <div><label>Nome do Produto</label><input type="text" id="prod-nome"></div>
-        <div><label>Marca / Especificação</label><input type="text" id="prod-marca"></div>
-        <div><label>Categoria</label><select id="prod-cat"></select></div>
-        <div><label>Unidade</label><input type="text" id="prod-un" value="Unidade"></div>
+        <div style="grid-column: span 2;"><label>Nome Comercial ou Profissional</label><input type="text" id="c360-nome" placeholder="Ex.: Madeireira Jucurutu ou Odair"></div>
+        <div><label>Área / Grupo</label><select id="c360-grupo"></select></div>
+        <div><label>CNPJ / CPF (opcional)</label><input type="text" id="c360-doc" placeholder="Ex.: 47.313.161/0001-07"></div>
       </div>
       <div class="form-grid">
-        <div><label>Quantidade Padrão</label><input type="number" id="prod-qtd" step="0.01" value="1"></div>
-        <div><label>Preço Unitário Referência (R$)</label><input type="number" id="prod-preco" step="0.01" placeholder="0,00"></div>
-        <div><label>Situação</label><select id="prod-origem"><option value="A Comprar (Orçamento)">A Comprar (Orçamento)</option><option value="Comprado">Comprado</option></select></div>
-        <div><label>Foto (opcional)</label><input type="file" id="prod-foto" accept="image/*"></div>
+        <div style="grid-column: span 2;"><label>Especialidade / Função Principal</label><input type="text" id="c360-esp" placeholder="Ex.: Madeiramento e Madeirite 14mm / Pedreiro Principal"></div>
+        <div><label>Vendedor / Contato Interno</label><input type="text" id="c360-vendedor" placeholder="Ex.: Caio Cesar / Tandra / Wescley"></div>
+        <div>
+          <label>Situação Cadastral</label>
+          <select id="c360-ativo">
+            <option value="true">✅ Ativo</option>
+            <option value="false">🗄️ Arquivado / Inativo</option>
+          </select>
+        </div>
       </div>
-      <button class="btn-primary" id="btn-salvar-prod" onclick="salvarProduto()">+ Salvar Produto</button>
+
+      <div id="c360-equipe-box" class="hidden" style="margin-top:8px; padding-top:10px; border-top:1px dashed var(--border);">
+        <div class="form-grid" style="margin-bottom:0;">
+          <div><label style="color:var(--water); font-weight:700;">Vínculo na Equipe</label><select id="c360-vinculo"></select></div>
+          <div><label style="color:var(--water); font-weight:700;">Valor Base Diária / Mensal / Hora (R$)</label><input type="text" inputmode="decimal" id="c360-base" placeholder="Ex.: 200,00"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h2>Catálogo Unificado de Produtos</h2>
-        <input type="text" id="busca-prod" placeholder="Buscar produto..." style="max-width:260px;" oninput="renderProdutos()">
-      </div>
-      <div class="table-wrap" id="tabela-produtos"></div>
-    </div>
-  </div>
-
-  <!-- ABA 4: FORNECEDORES -->
-  <div id="tab-fornecedores" class="cad-tab-panel hidden">
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-header"><div><h2>Cadastro central de fornecedores e prestadores</h2><small style="color:var(--muted);">Esta mesma lista é usada em Compras, Orçamentos e no RDO. Cadastre aqui ou pelo atalho; não crie outro registro para o mesmo fornecedor.</small></div></div>
-      <input type="hidden" id="forn-edit-id">
+    <!-- Passo 2: WhatsApp, PIX, Localização & Logística na Serra -->
+    <div class="step-block step-c2">
+      <div class="step-head"><span>2. WhatsApp, Chave PIX, Endereço &amp; Logística na Serra</span></div>
       <div class="form-grid">
-        <div><label>Nome</label><input type="text" id="forn-nome"></div>
-        <div><label>Área / Grupo</label><select id="forn-grupo"></select></div>
-        <div><label>Especialidade</label><input type="text" id="forn-esp"></div>
-        <div><label>WhatsApp</label><input type="text" id="forn-tel"></div>
+        <div><label>WhatsApp / Telefone (DDD + Número)</label><input type="text" id="c360-tel" placeholder="Ex.: 84996477171"></div>
+        <div>
+          <label>Chave PIX</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="c360-pix" placeholder="CPF, CNPJ, Celular ou E-mail">
+            <button type="button" class="btn-pix-sm" title="Copiar PIX" onclick="copiarTextoInput('c360-pix', 'Chave PIX')">📋</button>
+          </div>
+        </div>
+        <div><label>Titular / Razão Social da Conta PIX</label><input type="text" id="c360-pix-titular" placeholder="Ex.: ALUMIFER LTDA"></div>
+        <div>
+          <label>Logística de Entrega na Serra</label>
+          <select id="c360-entrega">
+            <option value="">Não informada</option>
+            <option value="Entrega na Serra (Platô)">🚚 Entrega direto na Serra (Platô)</option>
+            <option value="Entrega só em Jucurutu">🏙️ Entrega somente na cidade (Jucurutu)</option>
+            <option value="Retirada na Loja">🏪 Somente retirada no balcão/loja</option>
+            <option value="Transportadora / Correios">📦 Transportadora / Mercado Livre</option>
+            <option value="Atuação Presencial no Canteiro">👷 Atuação presencial no canteiro</option>
+          </select>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary" id="btn-salvar-forn" onclick="salvarFornecedor()">Salvar fornecedor</button><button type="button" class="btn-outline-corten hidden" id="btn-cancelar-forn" onclick="limparFormFornecedor()">Cancelar edição</button></div>
-    </div>
-    <div class="card"><div class="card-header"><div><h2>Fornecedores cadastrados</h2><small style="color:var(--muted);">Arquive quem não atua mais; o histórico de compras e orçamentos será preservado.</small></div><input type="search" id="busca-forn" placeholder="Buscar fornecedor..." oninput="renderFornecedores()" style="max-width:260px;"></div><div id="forn-alertas" aria-live="polite"></div><div class="table-wrap" id="tabela-fornecedores"></div></div>
-  </div>
-
-  <!-- ABA 5: RATEIOS -->
-  <div id="tab-rateios" class="cad-tab-panel hidden">
-    <div class="card">
-      <div class="card-header"><h2>Participantes &amp; Regras de Rateio</h2></div>
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <input type="text" id="novo-socio-nome" placeholder="Novo participante...">
-        <button class="btn-primary" style="width:auto; margin-top:0;" onclick="addItemLista('rateioSocios', 'novo-socio-nome'); renderRateios();">Adicionar</button>
-      </div>
-      <div class="tag-cloud" id="cloud-rateioSocios"></div>
-      <div class="table-wrap" style="margin-top:16px;" id="tabela-regras-rateio"></div>
-    </div>
-  </div>
-
-  <!-- ABA 6: IDENTIDADE & CARROSSEL -->
-  <div id="tab-identidade" class="cad-tab-panel hidden">
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-header"><h2>Carrossel de Fotos da Página Inicial</h2></div>
       <div class="form-grid">
-        <div><label>Título da Foto</label><input type="text" id="car-titulo"></div>
-        <div><label>Legenda / Descrição</label><input type="text" id="car-subtitulo"></div>
-        <div><label>Imagem (ou Ctrl+V)</label><input type="file" id="car-arquivo" accept="image/*"></div>
+        <div><label>Política de Desconto / Condição Comercial</label><input type="text" id="c360-desconto-pol" placeholder="Ex.: 10% à vista (exceto tijolo/lajota) ou 15% PIX"></div>
+        <div><label>Endereço / Cidade</label><input type="text" id="c360-endereco" placeholder="Ex.: Rod. RN-118, Novo Horizonte - Jucurutu/RN"></div>
+        <div style="grid-column: span 2;"><label>Link do Google Maps (opcional)</label><input type="url" id="c360-maps" placeholder="https://maps.app.goo.gl/..."></div>
       </div>
-      <button class="btn-primary" onclick="adicionarFotoCarrossel()">+ Adicionar ao Carrossel</button>
-      <div id="grid-carrossel-admin" style="margin-top:16px;"></div>
+      <div>
+        <label>Observações Gerais do Contato</label>
+        <input type="text" id="c360-obs" placeholder="Anotações úteis, horário de funcionamento, dados bancários extras...">
+      </div>
     </div>
-  </div>
 
-  <!-- ABA 7: FROTA, FAMÍLIA & LISTAS -->
-  <div id="tab-listas" class="cad-tab-panel hidden">
-    <div class="row">
-      <div class="card">
-        <div class="card-header"><h2>Setores do Pomar</h2></div>
-        <div style="display:flex; gap:8px;"><input type="text" id="novo-setor-pomar"><button class="btn-primary" style="width:auto; margin-top:0;" onclick="addItemLista('pomarSetores', 'novo-setor-pomar')">+</button></div>
-        <div class="tag-cloud" id="cloud-pomarSetores"></div>
+    <!-- Passo 3: Histórico de Conversas, Ligações e Combinados -->
+    <div class="step-block step-c4">
+      <div class="step-head">
+        <span>3. Histórico de Conversas, Cotações Verbais &amp; Acordos</span>
+        <span id="c360-conv-count" style="font-size:0.75rem; color:var(--indigo);">0 registro(s)</span>
       </div>
-      <div class="card">
-        <div class="card-header"><h2>Imóveis</h2></div>
-        <div style="display:flex; gap:8px;"><input type="text" id="novo-imovel"><button class="btn-primary" style="width:auto; margin-top:0;" onclick="addItemLista('imoveisLista', 'novo-imovel')">+</button></div>
-        <div class="tag-cloud" id="cloud-imoveisLista"></div>
+      <div style="display:grid; grid-template-columns: 145px 1fr auto; gap:8px; margin-bottom:10px; align-items:start;">
+        <input type="date" id="c360-nova-conv-data">
+        <textarea id="c360-nova-conv-texto" rows="2" placeholder="Registrar ligação, acordo de preço, prazo prometido ou detalhe técnico..."></textarea>
+        <button type="button" class="btn-outline-corten" style="border-color:var(--indigo); color:var(--indigo); padding:10px 12px;" onclick="adicionarConversaBufferC360()">+ Incluir</button>
+      </div>
+      <div id="c360-conversas-lista" style="max-height:210px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Passo 4: Extrato de Compras, Pagamentos e Orçamentos Vinculados -->
+    <div id="c360-historico-fin-box" class="step-block step-c3 hidden">
+      <div class="step-head">
+        <span>4. Lançamentos Vinculados (Compras, Serviços &amp; Orçamentos)</span>
+        <a href="obras.html#tab-compras" style="font-size:0.76rem; color:var(--forest); font-weight:800; text-decoration:none;">Ir p/ Obras →</a>
+      </div>
+      <div id="c360-historico-fin-tabela" style="max-height:240px; overflow-y:auto;"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px;">
+      <button type="button" class="btn-outline-corten hidden" id="btn-arquivar-c360" style="border-color:var(--danger); color:var(--danger);" onclick="alternarArquivoContato360()">🗄️ Arquivar Contato</button>
+      <div style="display:flex; gap:10px; flex:1; justify-content:flex-end;">
+        <button type="button" class="btn-outline-corten" onclick="fecharModalContato360()">Cancelar</button>
+        <button type="button" class="btn-primary" style="width:auto; margin:0; background:var(--corten);" onclick="salvarContato360()">✅ Salvar Ficha 360º</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- MODAL EDITAR USUÁRIO & PODERES INDIVIDUAIS -->
+<!-- 2. POP-UP 360º: PRODUTO INTELIGENTE (EDIÇÃO EM CASCATA + MESCLAGEM + ESTOQUE + PREÇOS) -->
+<div id="modal-produto-360" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card modal-360-card">
+    <div class="card-header">
+      <div>
+        <h2 id="p360-titulo">📦 Ficha Inteligente do Produto</h2>
+        <small style="color:var(--muted);">Alterar o nome aqui atualiza automaticamente Compras, RDO e Orçamentos para manter tudo unificado</small>
+      </div>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-produto-360').classList.add('hidden')">Fechar ✕</button>
+    </div>
+
+    <input type="hidden" id="p360-id">
+
+    <div id="p360-kpis" class="hidden" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-bottom:14px;"></div>
+
+    <div class="step-block step-c3">
+      <div class="step-head"><span>Dados Mestre do Produto / Material</span></div>
+      <div class="form-grid">
+        <div style="grid-column: span 2;"><label>Nome Canônico do Produto</label><input type="text" id="p360-nome" placeholder="Ex.: Madeirite Plastificado 14mm (2,20x1,10m)"></div>
+        <div><label>Categoria</label><select id="p360-cat"></select></div>
+        <div><label>Unidade de Medida</label><input type="text" id="p360-un" placeholder="Unidade, Saco, Chapa, Metro, kg..."></div>
+      </div>
+      <div class="form-grid">
+        <div><label>Marca / Especificação Técnica</label><input type="text" id="p360-marca" placeholder="Ex.: Mizu CP II / Pinus 3m"></div>
+        <div><label>Qtd. Padrão de Compra</label><input type="text" inputmode="decimal" id="p360-qtd" value="1"></div>
+        <div><label>Preço Unitário Referência (R$)</label><input type="text" inputmode="decimal" id="p360-preco" placeholder="0,00"></div>
+        <div>
+          <label>Situação</label>
+          <select id="p360-origem">
+            <option value="Comprado">✅ Já Comprado</option>
+            <option value="Catálogo">📋 Catálogo Padrão</option>
+            <option value="A Comprar (Orçamento)">🛒 A Comprar (Orçamento)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div style="grid-column: span 2;"><label>Foto do Produto (opcional ou Ctrl+V)</label><input type="file" id="p360-foto" accept="image/*"></div>
+        <div id="p360-foto-preview-wrap" class="hidden" style="display:flex; align-items:center; gap:10px;">
+          <img id="p360-foto-preview" src="" alt="Foto produto" style="height:56px; width:56px; object-fit:cover; border-radius:10px; border:1px solid var(--border);">
+        </div>
+      </div>
+    </div>
+
+    <!-- Mesclagem de Produto Duplicado -->
+    <div id="p360-merge-box" class="step-block step-c1 hidden">
+      <div class="step-head"><span>🔀 Unificar / Mesclar com Outro Produto Duplicado</span></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="p360-merge-target" style="flex:1; min-width:240px;"></select>
+        <button type="button" class="btn-outline-corten" onclick="mesclarProdutoDuplicado()">🔀 Absorver Selecionado Neste Produto</button>
+      </div>
+      <small style="display:block; margin-top:5px; color:var(--muted);">Transfere todas as compras, consumos de RDO e cotações do item selecionado para este produto e remove a duplicata.</small>
+    </div>
+
+    <!-- Histórico de Preços Reais & Cotações -->
+    <div id="p360-hist-box" class="step-block step-c4 hidden">
+      <div class="step-head"><span>📊 Histórico de Compras Reais &amp; Cotações deste Material</span></div>
+      <div id="p360-hist-tabela" style="max-height:230px; overflow-y:auto;"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <button type="button" class="btn-outline-corten hidden" id="btn-excluir-p360" style="border-color:var(--danger); color:var(--danger);" onclick="excluirProduto360()">🗑️ Excluir do Catálogo</button>
+      <div style="display:flex; gap:10px; flex:1; justify-content:flex-end;">
+        <button type="button" class="btn-outline-corten" onclick="document.getElementById('modal-produto-360').classList.add('hidden')">Cancelar</button>
+        <button type="button" class="btn-primary" style="width:auto; margin:0; background:var(--forest);" onclick="salvarProduto360()">✅ Salvar Produto</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. POP-UP: SERVIÇO DO CATÁLOGO -->
+<div id="modal-servico-360" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:540px;">
+    <div class="card-header">
+      <h2 id="s360-titulo">🛠️ Serviço de Referência</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-servico-360').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="s360-id">
+    <div class="form-grid">
+      <div style="grid-column: 1 / -1;"><label>Nome do Serviço</label><input type="text" id="s360-nome" placeholder="Ex.: Hora Máquina Retroescavadeira"></div>
+      <div><label>Unidade</label><select id="s360-un"></select></div>
+      <div><label>Valor de Referência (R$)</label><input type="text" inputmode="decimal" id="s360-valor" placeholder="250,00"></div>
+      <div style="grid-column: 1 / -1;"><label>Prestadores Habituais</label><input type="text" id="s360-prestador" placeholder="Ex.: Erisson Retro / Januncio Jr"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" class="btn-outline-corten hidden" id="btn-excluir-s360" style="border-color:var(--danger); color:var(--danger);" onclick="excluirServico360()">🗑️ Excluir</button>
+      <button type="button" class="btn-primary" style="flex:1; margin:0; background:var(--purple);" onclick="salvarServico360()">Salvar Serviço</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. POP-UP: USUÁRIO & PODERES -->
 <div id="modal-usuario-poder" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card" style="max-width:560px;">
     <div class="card-header">
@@ -248,7 +653,7 @@
       <div><label>Senha</label><input type="text" id="usr-senha" placeholder="Ex: 1234"></div>
     </div>
 
-    <label style="font-weight:700; color:var(--corten); margin-top:8px;">Páginas Autorizadas (Individual):</label>
+    <label style="font-weight:700; color:var(--corten); margin-top:8px;">Páginas Autorizadas:</label>
     <div id="usr-paginas-checks" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0 12px;"></div>
 
     <label style="font-weight:700; color:var(--corten);">Poderes de Ação:</label>
@@ -259,22 +664,1035 @@
       <label style="display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" style="width:auto;" id="usr-pwr-financeiro"> Pode ver valores financeiros globais</label>
     </div>
 
-    <button type="button" class="btn-primary" onclick="salvarUsuarioPoder()">Salvar Usuário &amp; Poderes</button>
+    <div style="display:flex; justify-content:space-between; gap:10px;">
+      <button type="button" class="btn-outline-corten hidden" id="btn-excluir-usr-modal" style="border-color:var(--danger); color:var(--danger);" onclick="excluirUsuarioDoModal()">🗑️ Excluir Usuário</button>
+      <button type="button" class="btn-primary" style="flex:1; margin:0; background:var(--water);" onclick="salvarUsuarioPoder()">Salvar Usuário &amp; Poderes</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. POP-UP: REGRA DE RATEIO -->
+<div id="modal-rateio-regra" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2 id="rat-modal-titulo">⚖️ Regra de Rateio</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-rateio-regra').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="rat-edit-idx">
+    <div style="margin-bottom:12px;">
+      <label>Nome da Regra</label>
+      <input type="text" id="rat-nome" placeholder="Ex.: Rateio Estrada (4 Sócios)">
+    </div>
+    <label style="font-weight:700; color:var(--purple); margin-bottom:6px; display:block;">Percentual por Participante (Soma = 100%):</label>
+    <div id="rat-socios-inputs" class="form-grid"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" class="btn-outline-corten hidden" id="btn-excluir-rat" style="border-color:var(--danger); color:var(--danger);" onclick="excluirRegraRateio()">🗑️ Excluir</button>
+      <button type="button" class="btn-primary" style="flex:1; margin:0; background:var(--purple);" onclick="salvarRegraRateio()">Salvar Regra</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. POP-UP: FOTO DO CARROSSEL -->
+<div id="modal-carrossel-edit" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2 id="car-modal-titulo">🖼️ Foto do Carrossel</h2>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-carrossel-edit').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="car-edit-idx">
+    <div id="car-preview-wrap" class="hidden" style="margin-bottom:10px; background:#140e0a; border-radius:10px; overflow:hidden; text-align:center;">
+      <img id="car-preview-img" src="" alt="Preview" style="max-height:190px; width:100%; object-fit:cover; display:block;">
+    </div>
+    <div style="margin-bottom:10px;"><label>Título da Foto</label><input type="text" id="car-titulo" placeholder="Ex.: Horizonte da Serra João do Vale"></div>
+    <div style="margin-bottom:10px;"><label>Subtítulo / Descrição</label><textarea id="car-subtitulo" rows="2"></textarea></div>
+    <div style="margin-bottom:14px;"><label>Imagem (opcional ao editar, ou Ctrl+V)</label><input type="file" id="car-arquivo" accept="image/*"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px;">
+      <button type="button" class="btn-outline-corten hidden" id="btn-excluir-car" style="border-color:var(--danger); color:var(--danger);" onclick="excluirFotoCarrosselModal()">🗑️ Excluir</button>
+      <button type="button" class="btn-primary" style="flex:1; margin:0; background:var(--teal);" onclick="salvarFotoCarrosselModal()">Salvar no Carrossel</button>
+    </div>
   </div>
 </div>
 
 <nav class="bottom-nav auth-only"></nav>
+<script src="app.js?v=44"></script>
+<!-- COLE A PARTE 2/2 DO CADASTROS.HTML IMEDIATAMENTE ABAIXO -->
+  <script>
+  let filtroPapelContato = 'ATIVOS';
+  let c360ConversasBuffer = [];
 
-<script src="app.js"></script>
-<script>
-  function switchCadTab(tabName, btn) {
-    document.querySelectorAll('.cad-tab-panel').forEach(p => p.classList.add('hidden'));
-    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
-    if (btn) btn.classList.add('active');
+  function esc(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function escJs(v) {
+    return esc(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+  }
+  function parseMoedaFlex(val) {
+    if (typeof val === 'number') return isNaN(val) ? 0 : val;
+    let s = String(val ?? '').replace(/[R$\s%]/gi, '').trim();
+    if (!s) return 0;
+    if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (s.includes(',')) s = s.replace(',', '.');
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+  function formatarWppUrl(numRaw) {
+    const d = String(numRaw || '').replace(/\D/g, '');
+    if (!d) return '';
+    return d.startsWith('55') ? `https://wa.me/${d}` : `https://wa.me/55${d}`;
+  }
+  function copiarTextoInput(inputId, rotulo = 'Texto') {
+    const val = document.getElementById(inputId)?.value.trim();
+    if (!val) return alert(`Nenhuma informação preenchida em ${rotulo}.`);
+    navigator.clipboard?.writeText(val).then(() => alert(`${rotulo} copiado: ${val}`));
   }
 
-  /* ===== USUÁRIOS & PODERES (INDIVIDUAL E EM LOTE) ===== */
+  /* ===== FALLBACK CASO APP.JS AINDA ESTEJA EM CACHE ===== */
+  if (typeof window.upsertContato360 !== 'function') {
+    window.upsertContato360 = function (db, payload = {}) {
+      db.fornecedores = db.fornecedores || [];
+      db.trabalhadores = db.trabalhadores || [];
+      db.contatosCadastro = db.contatosCadastro || [];
+      const nome = String(payload.nome || '').trim();
+      const chave = normalizarChaveCadastro(nome);
+      if (!chave || chave === 'adutora') return null;
+
+      let forn = payload.id ? db.fornecedores.find(f => String(f.id) === String(payload.id)) : null;
+      let trab = payload.id ? db.trabalhadores.find(t => String(t.id) === String(payload.id)) : null;
+      if (!forn) forn = db.fornecedores.find(f => normalizarChaveCadastro(f.nome) === chave) || null;
+      if (!trab) trab = db.trabalhadores.find(t => normalizarChaveCadastro(t.nome) === chave) || null;
+
+      const nomeAntigo = forn?.nome || trab?.nome || nome;
+      const idUnico = forn?.id ?? trab?.id ?? (payload.id || novoIdCadastro('cad'));
+      const contatoId = `contato_${idUnico}`;
+      const ehTrabalhador = payload.ehTrabalhador !== undefined ? !!payload.ehTrabalhador : !!trab;
+      const papeis = ehTrabalhador ? ['fornecedor', 'trabalhador'] : ['fornecedor'];
+      const ativo = payload.ativo !== undefined ? !!payload.ativo : true;
+
+      const comum = {
+        id: idUnico, nome,
+        grupo: payload.grupo || forn?.grupo || 'Construção Civil',
+        esp: payload.esp ?? forn?.esp ?? trab?.funcao ?? '',
+        funcao: payload.esp ?? trab?.funcao ?? forn?.esp ?? '',
+        vinculo: payload.vinculo || trab?.vinculo || (ehTrabalhador ? 'Diária / Empreita' : 'Fornecedor Comercial'),
+        base: payload.base !== undefined ? Number(payload.base) || 0 : Number(trab?.base || 0),
+        tel: String(payload.tel ?? forn?.tel ?? trab?.tel ?? '').replace(/\D/g, ''),
+        pix: String(payload.pix ?? forn?.pix ?? trab?.pix ?? '').trim(),
+        pixTitular: String(payload.pixTitular ?? forn?.pixTitular ?? '').trim(),
+        doc: String(payload.doc ?? forn?.doc ?? '').trim(),
+        vendedor: String(payload.vendedor ?? forn?.vendedor ?? '').trim(),
+        entregaSerra: String(payload.entregaSerra ?? forn?.entregaSerra ?? '').trim(),
+        politicaDesconto: String(payload.politicaDesconto ?? forn?.politicaDesconto ?? '').trim(),
+        endereco: String(payload.endereco ?? forn?.endereco ?? trab?.endereco ?? '').trim(),
+        mapsUrl: String(payload.mapsUrl ?? forn?.mapsUrl ?? '').trim(),
+        obs: String(payload.obs ?? forn?.obs ?? '').trim(),
+        conversas: Array.isArray(payload.conversas) ? payload.conversas : (forn?.conversas || []),
+        ativo, statusCadastro: ativo ? 'ATIVO' : 'INATIVO', papeis, contatoId
+      };
+
+      if (forn) Object.assign(forn, comum); else db.fornecedores.unshift(comum);
+      if (ehTrabalhador) {
+        if (trab) Object.assign(trab, comum); else db.trabalhadores.unshift({ ...comum });
+      } else if (trab && payload.removerDeEquipe) {
+        db.trabalhadores = db.trabalhadores.filter(t => String(t.id) !== String(trab.id));
+      }
+      if (normalizarChaveCadastro(nomeAntigo) !== chave) {
+        const kAnt = normalizarChaveCadastro(nomeAntigo);
+        (db.compras || []).forEach(c => { if (normalizarChaveCadastro(c.forn) === kAnt) { c.forn = nome; c.fornecedorId = idUnico; } });
+        (db.orcamentosPropostas || []).forEach(p => { if (normalizarChaveCadastro(p.empresa) === kAnt) { p.empresa = nome; p.fornecedorId = idUnico; } });
+        (db.pagamentosTrab || []).forEach(p => { if (normalizarChaveCadastro(p.trabalhador) === kAnt) { p.trabalhador = nome; p.trabalhadorId = idUnico; } });
+      }
+      return { forn: comum };
+    };
+  }
+
+  if (typeof window.getContatoFinanceiro360 !== 'function') {
+    window.getContatoFinanceiro360 = function (db, idOuNome) {
+      const kBusca = normalizarChaveCadastro(idOuNome);
+      const forn = (db.fornecedores || []).find(f => String(f.id) === String(idOuNome) || normalizarChaveCadastro(f.nome) === kBusca);
+      const trab = (db.trabalhadores || []).find(t => String(t.id) === String(idOuNome) || normalizarChaveCadastro(t.nome) === kBusca);
+      const idAlvo = String(forn?.id ?? trab?.id ?? idOuNome);
+      const kNome = normalizarChaveCadastro(forn?.nome || trab?.nome || idOuNome);
+      const match = (rid, rnome) => (rid && String(rid) === idAlvo) || (kNome && normalizarChaveCadastro(rnome) === kNome);
+
+      let pagoObras = 0, aPagarObras = 0, descontoObtido = 0;
+      const compras = [];
+      (db.compras || []).forEach(c => {
+        if (!match(c.fornecedorId, c.forn)) return;
+        const tot = Number(c.valor) || 0;
+        const pago = typeof c.valorPago === 'number' ? Math.min(tot, c.valorPago) : ((c.pago === false || String(c.status).toLowerCase() === 'a pagar') ? 0 : tot);
+        const saldo = Math.max(0, +(tot - pago).toFixed(2));
+        pagoObras += pago; aPagarObras += saldo; descontoObtido += Number(c.desconto) || 0;
+        compras.push({ ...c, _pagoCalc: pago, _saldoCalc: saldo });
+      });
+      let pagoEquipeExtra = 0, aPagarEquipeExtra = 0;
+      const pgtosEquipe = [];
+      (db.pagamentosTrab || []).forEach(p => {
+        if (!match(p.trabalhadorId, p.trabalhador || p.nome)) return;
+        pgtosEquipe.push(p);
+        if (p.compraVinculadaId && compras.some(c => String(c.id) === String(p.compraVinculadaId))) return;
+        const v = Number(p.valor) || 0;
+        if (String(p.pgto || p.status).toLowerCase() === 'pago') pagoEquipeExtra += v; else aPagarEquipeExtra += v;
+      });
+      let pagoOutros = 0;
+      (db.agua || []).forEach(a => { if (match(a.fornecedorId, a.origem)) pagoOutros += Number(a.valor) || 0; });
+      (db.abastecimentos || []).forEach(a => { if (kNome && normalizarChaveCadastro(a.local) === kNome) pagoOutros += Number(a.total) || 0; });
+      const orcamentos = (db.orcamentosPropostas || []).filter(o => match(o.fornecedorId, o.empresa));
+      const rdosCount = (db.rdo || []).filter(r => String(r.equipe || '').split(/[,;/]+/).some(n => normalizarChaveCadastro(n) === kNome)).length;
+      return {
+        pagoTotal: +(pagoObras + pagoEquipeExtra + pagoOutros).toFixed(2),
+        aPagarTotal: +(aPagarObras + aPagarEquipeExtra).toFixed(2),
+        descontoObtido: +descontoObtido.toFixed(2),
+        compras: compras.sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))),
+        pgtosEquipe, orcamentos, rdosCount
+      };
+    };
+  }
+
+  /* ===== NAVEGAÇÃO LATERAL ===== */
+  function switchCadTab(tabName, btn = null) {
+    document.querySelectorAll('.cad-tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.cad-nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
+    const activeBtn = btn || document.querySelector(`.cad-nav-btn[data-tab="${tabName}"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+    try { history.replaceState(null, '', `#tab-${tabName}`); } catch {}
+  }
+
+  /* ===== 1. DIRETÓRIO ÚNICO DE CONTATOS 360º (FORNECEDORES & EQUIPE) ===== */
+  function obterDiretorioUnificadoContatos(db) {
+    const mapa = new Map();
+    const trabMap = new Map();
+    (db.trabalhadores || []).forEach(t => {
+      if (t && t.nome) trabMap.set(normalizarChaveCadastro(t.nome), t);
+    });
+
+    (db.fornecedores || []).forEach(f => {
+      if (!f || !f.nome) return;
+      const k = normalizarChaveCadastro(f.nome);
+      if (!k || k === 'adutora') return;
+      const tr = trabMap.get(k) || (db.trabalhadores || []).find(t => String(t.id) === String(f.id)) || null;
+      mapa.set(k, {
+        id: f.id,
+        nome: f.nome,
+        grupo: f.grupo || 'Construção Civil',
+        esp: f.esp || tr?.funcao || '',
+        vinculo: tr?.vinculo || f.vinculo || '',
+        base: Number(tr?.base ?? f.base) || 0,
+        tel: f.tel || tr?.tel || '',
+        pix: f.pix || tr?.pix || '',
+        pixTitular: f.pixTitular || '',
+        doc: f.doc || '',
+        vendedor: f.vendedor || '',
+        entregaSerra: f.entregaSerra || '',
+        politicaDesconto: f.politicaDesconto || '',
+        endereco: f.endereco || tr?.endereco || '',
+        mapsUrl: f.mapsUrl || '',
+        obs: f.obs || '',
+        conversas: Array.isArray(f.conversas) ? f.conversas : [],
+        ativo: f.ativo !== false && (tr ? tr.ativo !== false : true),
+        ehFornecedor: true,
+        ehTrabalhador: !!tr || (Array.isArray(f.papeis) && f.papeis.includes('trabalhador'))
+      });
+    });
+
+    (db.trabalhadores || []).forEach(t => {
+      if (!t || !t.nome) return;
+      const k = normalizarChaveCadastro(t.nome);
+      if (!k || mapa.has(k)) return;
+      mapa.set(k, {
+        id: t.id, nome: t.nome, grupo: 'Construção Civil', esp: t.funcao || '',
+        vinculo: t.vinculo || 'Diária / Empreita', base: Number(t.base) || 0,
+        tel: t.tel || '', pix: t.pix || '', pixTitular: '', doc: '', vendedor: '',
+        entregaSerra: 'Atuação Presencial no Canteiro', politicaDesconto: '',
+        endereco: t.endereco || '', mapsUrl: '', obs: '', conversas: [],
+        ativo: t.ativo !== false, ehFornecedor: true, ehTrabalhador: true
+      });
+    });
+
+    return Array.from(mapa.values()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
+  }
+
+  function setFiltroPapelContato(modo, btn) {
+    filtroPapelContato = modo;
+    document.querySelectorAll('#pills-papel-forn .filter-pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderFornecedores();
+  }
+
+  function vincularCompraOrfa(compraId, selectId) {
+    const fornId = document.getElementById(selectId)?.value;
+    if (!fornId) return alert('Selecione o fornecedor na lista.');
+    const db = loadDB();
+    const forn = (db.fornecedores || []).find(f => String(f.id) === String(fornId));
+    const comp = (db.compras || []).find(c => String(c.id) === String(compraId));
+    if (!forn || !comp) return;
+    comp.forn = forn.nome;
+    comp.fornecedorId = forn.id;
+    if (saveDB(db)) renderAllCadastros();
+  }
+
+  function renderFornecedores() {
+    const db = loadDB();
+    const todos = obterDiretorioUnificadoContatos(db);
+
+    // Painel de conciliação rápida das compras sem fornecedor (órfãs)
+    const orfas = (db.compras || []).filter(c => !c.forn || !String(c.forn).trim());
+    const boxOrfas = document.getElementById('forn-alertas-orfaos');
+    if (orfas.length) {
+      const optsForn = '<option value="">Vincular ao fornecedor...</option>' +
+        todos.filter(x => x.ativo).map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
+      boxOrfas.innerHTML = `
+        <div class="card" style="margin-bottom:16px; border-left:5px solid var(--amber); background:var(--amber-soft);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="color:var(--amber); font-size:0.88rem;">⚠️ ${orfas.length} compra(s)/serviço(s) sem fornecedor vinculado — Vincule em 1 clique:</strong>
+          </div>
+          ${orfas.map(c => `
+            <div class="orphan-row">
+              <span>📅 ${esc(formatDate(c.data))}</span>
+              <div><strong>${esc(c.item)}</strong><div style="font-size:0.72rem;color:var(--muted);">${esc(c.etapa)}</div></div>
+              <strong style="color:var(--primary);">${fmtBRL(c.valor)}</strong>
+              <select id="sel-orfa-${esc(c.id)}" style="padding:6px 8px; font-size:0.8rem;">${optsForn}</select>
+              <button type="button" class="btn-primary" style="width:auto; margin:0; padding:6px 12px; font-size:0.77rem; background:var(--corten);" onclick="vincularCompraOrfa('${escJs(c.id)}', 'sel-orfa-${escJs(c.id)}')">Vincular</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      boxOrfas.innerHTML = '';
+    }
+
+    const busca = normalizarChaveCadastro(document.getElementById('busca-forn')?.value || '');
+    const grupoSel = document.getElementById('filtro-grupo-forn')?.value || 'TODOS';
+
+    const enriquecidos = todos.map(c => ({ ...c, fin: getContatoFinanceiro360(db, c.id) }));
+    const filtrados = enriquecidos.filter(c => {
+      if (filtroPapelContato === 'ARQUIVADOS') { if (c.ativo) return false; }
+      else { if (!c.ativo) return false; }
+      if (filtroPapelContato === 'LOJAS' && c.ehTrabalhador) return false;
+      if (filtroPapelContato === 'EQUIPE' && !c.ehTrabalhador) return false;
+      if (filtroPapelContato === 'SALDO' && c.fin.aPagarTotal <= 0.009) return false;
+      if (grupoSel !== 'TODOS' && c.grupo !== grupoSel) return false;
+      if (busca && !normalizarChaveCadastro(`${c.nome} ${c.grupo} ${c.esp} ${c.tel} ${c.pix} ${c.endereco} ${c.vendedor} ${c.doc}`).includes(busca)) return false;
+      return true;
+    });
+
+    const el = document.getElementById('tabela-fornecedores');
+    if (!filtrados.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum contato encontrado para este filtro.</div>';
+      return;
+    }
+
+    el.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Nome / Papéis</th>
+            <th>Área &amp; Especialidade</th>
+            <th>Contato / PIX / Local</th>
+            <th>Já Pago</th>
+            <th>Saldo a Pagar</th>
+            <th style="text-align:right;">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtrados.map(c => {
+            const wpp = formatarWppUrl(c.tel);
+            const idSafe = escJs(c.id);
+            return `
+              <tr class="click-edit-row" onclick="abrirModalContato360('${idSafe}')">
+                <td>
+                  <strong style="font-size:0.9rem; color:var(--primary);">${esc(c.nome)}</strong>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
+                    ${c.ehTrabalhador
+                      ? `<span class="role-pill trab">👷 Equipe${c.base > 0 ? ` • ${fmtBRL(c.base)}` : ''}</span>`
+                      : `<span class="role-pill forn">🏪 Fornecedor</span>`}
+                    ${c.conversas.length ? `<span class="role-pill" style="background:var(--indigo-soft);color:var(--indigo);">💬 ${c.conversas.length}</span>` : ''}
+                    ${!c.ativo ? `<span class="role-pill inativo">Arquivado</span>` : ''}
+                  </div>
+                </td>
+                <td>
+                  <span style="font-size:0.78rem; font-weight:700; color:var(--corten);">${esc(c.grupo)}</span>
+                  <div style="font-size:0.76rem; color:var(--muted); max-width:250px;">${esc(c.esp || '—')}</div>
+                  ${c.entregaSerra ? `<small style="font-size:0.7rem; color:var(--teal); font-weight:700;">${esc(c.entregaSerra)}</small>` : ''}
+                </td>
+                <td onclick="event.stopPropagation()">
+                  <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+                    ${wpp ? `<a href="${esc(wpp)}" target="_blank" rel="noopener" class="btn-wpp-sm">📲 WhatsApp</a>` : ''}
+                    ${c.mapsUrl ? `<a href="${esc(c.mapsUrl)}" target="_blank" rel="noopener" class="btn-maps-sm">🗺️ Maps</a>` : ''}
+                    ${c.pix ? `<button type="button" class="btn-pix-sm" onclick="navigator.clipboard.writeText('${escJs(c.pix)}');alert('PIX copiado: ${escJs(c.pix)}')">📋 PIX</button>` : ''}
+                  </div>
+                  ${c.endereco ? `<div style="font-size:0.73rem; color:var(--muted); margin-top:3px;">📍 ${esc(c.endereco)}</div>` : ''}
+                </td>
+                <td>
+                  <strong style="color:${c.fin.pagoTotal > 0 ? 'var(--forest)' : 'var(--muted)'};">${fmtBRL(c.fin.pagoTotal)}</strong>
+                  <div style="font-size:0.71rem; color:var(--muted);">${c.fin.compras.length} lançamento(s)${c.fin.rdosCount ? ` • ${c.fin.rdosCount} RDO` : ''}</div>
+                </td>
+                <td>
+                  <strong style="color:${c.fin.aPagarTotal > 0 ? 'var(--danger)' : 'var(--muted)'};">${fmtBRL(c.fin.aPagarTotal)}</strong>
+                  ${c.fin.orcamentos.length ? `<div style="font-size:0.71rem; color:var(--purple); font-weight:700;">📊 ${c.fin.orcamentos.length} orçamento(s)</div>` : ''}
+                </td>
+                <td style="text-align:right; white-space:nowrap;" onclick="event.stopPropagation()">
+                  <button type="button" class="action-btn edit-link" onclick="abrirModalContato360('${idSafe}')">✏️ Ficha 360º</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function toggleCamposEquipeC360() {
+    const chk = document.getElementById('c360-papel-trab').checked;
+    document.getElementById('c360-equipe-box').classList.toggle('hidden', !chk);
+  }
+
+  function renderConversasBufferC360() {
+    const el = document.getElementById('c360-conversas-lista');
+    document.getElementById('c360-conv-count').innerText = `${c360ConversasBuffer.length} registro(s)`;
+    if (!c360ConversasBuffer.length) {
+      el.innerHTML = '<div style="font-size:0.79rem; color:var(--muted); padding:6px;">Nenhuma conversa ou combinado registrado ainda.</div>';
+      return;
+    }
+    el.innerHTML = c360ConversasBuffer.map((cv, idx) => `
+      <div class="conv-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:0.76rem; color:var(--indigo);">📅 ${esc(formatDate(cv.data))}</strong>
+          <button type="button" class="action-btn del-link" onclick="removerConversaBufferC360(${idx})">✕</button>
+        </div>
+        <div style="font-size:0.81rem; color:var(--text); white-space:pre-line;">${esc(cv.resumo)}</div>
+      </div>
+    `).join('');
+  }
+
+  function adicionarConversaBufferC360() {
+    const data = document.getElementById('c360-nova-conv-data').value || new Date().toISOString().slice(0, 10);
+    const resumo = document.getElementById('c360-nova-conv-texto').value.trim();
+    if (!resumo) return alert('Escreva o resumo da conversa ou combinado.');
+    c360ConversasBuffer.unshift({ id: 'conv_' + Date.now(), data, resumo });
+    document.getElementById('c360-nova-conv-texto').value = '';
+    renderConversasBufferC360();
+  }
+
+  function removerConversaBufferC360(idx) {
+    c360ConversasBuffer.splice(idx, 1);
+    renderConversasBufferC360();
+  }
+
+  function abrirModalContato360(id = '') {
+    const db = loadDB();
+    document.getElementById('c360-grupo').innerHTML = (db.fornGrupos || []).map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+    document.getElementById('c360-vinculo').innerHTML = (db.trabVinculos || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    document.getElementById('c360-nova-conv-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('c360-nova-conv-texto').value = '';
+
+    const lista = obterDiretorioUnificadoContatos(db);
+    const c = id !== '' ? lista.find(x => String(x.id) === String(id)) : null;
+
+    if (c) {
+      const fin = getContatoFinanceiro360(db, c.id);
+      document.getElementById('c360-id').value = c.id;
+      document.getElementById('c360-titulo').innerText = `🤝 ${c.nome}`;
+      document.getElementById('c360-nome').value = c.nome || '';
+      document.getElementById('c360-grupo').value = c.grupo || 'Construção Civil';
+      document.getElementById('c360-doc').value = c.doc || '';
+      document.getElementById('c360-esp').value = c.esp || '';
+      document.getElementById('c360-vendedor').value = c.vendedor || '';
+      document.getElementById('c360-ativo').value = c.ativo ? 'true' : 'false';
+      document.getElementById('c360-papel-forn').checked = true;
+      document.getElementById('c360-papel-trab').checked = !!c.ehTrabalhador;
+      document.getElementById('c360-vinculo').value = c.vinculo || 'Diária / Empreita';
+      document.getElementById('c360-base').value = c.base || '';
+      document.getElementById('c360-tel').value = c.tel || '';
+      document.getElementById('c360-pix').value = c.pix || '';
+      document.getElementById('c360-pix-titular').value = c.pixTitular || '';
+      document.getElementById('c360-entrega').value = c.entregaSerra || '';
+      document.getElementById('c360-desconto-pol').value = c.politicaDesconto || '';
+      document.getElementById('c360-endereco').value = c.endereco || '';
+      document.getElementById('c360-maps').value = c.mapsUrl || '';
+      document.getElementById('c360-obs').value = c.obs || '';
+      c360ConversasBuffer = JSON.parse(JSON.stringify(c.conversas || []));
+
+      const wppUrl = formatarWppUrl(c.tel);
+      const btnWpp = document.getElementById('c360-btn-wpp-top');
+      btnWpp.href = wppUrl || '#';
+      btnWpp.classList.toggle('hidden', !wppUrl);
+
+      const btnMaps = document.getElementById('c360-btn-maps-top');
+      btnMaps.href = c.mapsUrl || '#';
+      btnMaps.classList.toggle('hidden', !c.mapsUrl);
+
+      const strip = document.getElementById('c360-fin-strip');
+      strip.classList.remove('hidden');
+      strip.innerHTML = `
+        <div class="kpi-box kpi-colored c-forest" style="padding:10px 12px;">
+          <span>✅ Total Já Pago</span><strong style="color:var(--forest); font-size:1.05rem;">${fmtBRL(fin.pagoTotal)}</strong>
+          <small>${fin.compras.length} item(ns) em Obras</small>
+        </div>
+        <div class="kpi-box kpi-colored c-corten" style="padding:10px 12px;">
+          <span>⏳ Saldo A Pagar</span><strong style="color:${fin.aPagarTotal > 0 ? 'var(--danger)' : 'var(--muted)'}; font-size:1.05rem;">${fmtBRL(fin.aPagarTotal)}</strong>
+          <small>${fin.descontoObtido > 0 ? `Descontos: ${fmtBRL(fin.descontoObtido)}` : 'Sem pendências'}</small>
+        </div>
+        <div class="kpi-box kpi-colored c-indigo" style="padding:10px 12px;">
+          <span>📊 Orçamentos &amp; RDO</span><strong style="color:var(--indigo); font-size:1.05rem;">${fin.orcamentos.length} cot. • ${fin.rdosCount} RDO</strong>
+          <small>Histórico cruzado</small>
+        </div>
+      `;
+
+      const histBox = document.getElementById('c360-historico-fin-box');
+      if (fin.compras.length || fin.orcamentos.length) {
+        histBox.classList.remove('hidden');
+        document.getElementById('c360-historico-fin-tabela').innerHTML = `
+          <table>
+            <thead><tr><th>Data</th><th>Tipo / Item</th><th>Etapa</th><th>Valor Líquido</th><th>Status</th></tr></thead>
+            <tbody>
+              ${fin.compras.map(cp => `
+                <tr>
+                  <td>${esc(formatDate(cp.data))}</td>
+                  <td><strong>${esc(cp.item)}</strong></td>
+                  <td>${esc(cp.etapa)}</td>
+                  <td><strong>${fmtBRL(cp.valor)}</strong></td>
+                  <td style="color:${cp._saldoCalc > 0 ? 'var(--danger)' : 'var(--forest)'}; font-weight:700;">
+                    ${cp._saldoCalc > 0 ? `Falta ${fmtBRL(cp._saldoCalc)}` : '✅ Pago'}
+                  </td>
+                </tr>
+              `).join('')}
+              ${fin.orcamentos.map(o => `
+                <tr style="background:var(--purple-soft);">
+                  <td>${esc(formatDate(o.data))}</td>
+                  <td><strong>📊 Orçamento (${(o.itens || []).length} itens)</strong></td>
+                  <td>${esc(o.etapa || 'Geral')}</td>
+                  <td>Desc. ${o.descontoPct || 0}%</td>
+                  <td><strong>${esc(o.status)}</strong></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        histBox.classList.add('hidden');
+      }
+
+      const btnArq = document.getElementById('btn-arquivar-c360');
+      btnArq.classList.remove('hidden');
+      btnArq.innerText = c.ativo ? '🗄️ Arquivar Contato' : '♻️ Reativar Contato';
+    } else {
+      document.getElementById('c360-id').value = '';
+      document.getElementById('c360-titulo').innerText = '🤝 Novo Contato Unificado (Fornecedor / Equipe)';
+      ['c360-nome', 'c360-doc', 'c360-esp', 'c360-vendedor', 'c360-base', 'c360-tel', 'c360-pix', 'c360-pix-titular', 'c360-desconto-pol', 'c360-endereco', 'c360-maps', 'c360-obs'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('c360-ativo').value = 'true';
+      document.getElementById('c360-entrega').value = '';
+      document.getElementById('c360-papel-forn').checked = true;
+      document.getElementById('c360-papel-trab').checked = false;
+      c360ConversasBuffer = [];
+      document.getElementById('c360-fin-strip').classList.add('hidden');
+      document.getElementById('c360-historico-fin-box').classList.add('hidden');
+      document.getElementById('c360-btn-wpp-top').classList.add('hidden');
+      document.getElementById('c360-btn-maps-top').classList.add('hidden');
+      document.getElementById('btn-arquivar-c360').classList.add('hidden');
+    }
+
+    toggleCamposEquipeC360();
+    renderConversasBufferC360();
+    document.getElementById('modal-contato-360').classList.remove('hidden');
+  }
+
+  function fecharModalContato360() {
+    document.getElementById('modal-contato-360').classList.add('hidden');
+  }
+
+  function salvarContato360() {
+    const editId = document.getElementById('c360-id').value;
+    const nome = document.getElementById('c360-nome').value.trim();
+    if (!nome) return alert('Informe o nome do fornecedor ou profissional.');
+
+    // Se digitou texto de conversa e esqueceu de clicar em "+ Incluir", salva junto automaticamente
+    const textoConvPendente = document.getElementById('c360-nova-conv-texto').value.trim();
+    if (textoConvPendente) {
+      c360ConversasBuffer.unshift({
+        id: 'conv_' + Date.now(),
+        data: document.getElementById('c360-nova-conv-data').value || new Date().toISOString().slice(0, 10),
+        resumo: textoConvPendente
+      });
+    }
+
+    const db = loadDB();
+    if (!editId) {
+      const dup = (db.fornecedores || []).find(f => normalizarChaveCadastro(f.nome) === normalizarChaveCadastro(nome));
+      if (dup) return alert(`"${dup.nome}" já existe no cadastro! Clique na linha dele para editar.`);
+    }
+
+    const ehTrab = document.getElementById('c360-papel-trab').checked;
+    upsertContato360(db, {
+      id: editId || undefined,
+      nome,
+      grupo: document.getElementById('c360-grupo').value,
+      doc: document.getElementById('c360-doc').value.trim(),
+      esp: document.getElementById('c360-esp').value.trim(),
+      vendedor: document.getElementById('c360-vendedor').value.trim(),
+      ativo: document.getElementById('c360-ativo').value === 'true',
+      ehFornecedor: true,
+      ehTrabalhador: ehTrab,
+      removerDeEquipe: !ehTrab,
+      vinculo: document.getElementById('c360-vinculo').value,
+      base: parseMoedaFlex(document.getElementById('c360-base').value),
+      tel: document.getElementById('c360-tel').value,
+      pix: document.getElementById('c360-pix').value.trim(),
+      pixTitular: document.getElementById('c360-pix-titular').value.trim(),
+      entregaSerra: document.getElementById('c360-entrega').value,
+      politicaDesconto: document.getElementById('c360-desconto-pol').value.trim(),
+      endereco: document.getElementById('c360-endereco').value.trim(),
+      mapsUrl: document.getElementById('c360-maps').value.trim(),
+      obs: document.getElementById('c360-obs').value.trim(),
+      conversas: c360ConversasBuffer
+    });
+
+    if (saveDB(db)) {
+      fecharModalContato360();
+      renderAllCadastros();
+    }
+  }
+
+  function alternarArquivoContato360() {
+    const id = document.getElementById('c360-id').value;
+    if (!id) return;
+    const atualAtivo = document.getElementById('c360-ativo').value === 'true';
+    document.getElementById('c360-ativo').value = atualAtivo ? 'false' : 'true';
+    salvarContato360();
+  }
+
+  /* ===== 2. CATÁLOGO INTELIGENTE DE PRODUTOS & SERVIÇOS EM POP-UP 360º ===== */
+  function calcularInteligenciaProduto(db, prod) {
+    const k = normalizarChaveCadastro(prod.nome);
+    const comprasProd = (db.compras || []).filter(c =>
+      c.tipoItem !== 'SERVICO' &&
+      (String(c.produtoId || '') === String(prod.id) || normalizarChaveCadastro(c.item) === k)
+    );
+
+    let qtdComprada = 0, totalGasto = 0, menorUnit = 0, melhorForn = '', ultimoUnit = Number(prod.preco) || 0;
+    const comprasOrd = [...comprasProd].sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+    comprasOrd.forEach((c, idx) => {
+      const q = Number(c.qtdNum ?? c.qtd) || 1;
+      const tot = Number(c.valor) || 0;
+      const u = q > 0 && tot > 0 ? +(tot / q).toFixed(2) : (Number(c.unit) || 0);
+      qtdComprada += q;
+      totalGasto += tot;
+      if (idx === 0 && u > 0) ultimoUnit = u;
+      if (u > 0 && (menorUnit === 0 || u < menorUnit)) {
+        menorUnit = u;
+        melhorForn = c.forn || 'Não informado';
+      }
+    });
+
+    let qtdConsumidaRdo = 0;
+    (db.rdo || []).forEach(r => {
+      (r.materiaisDetalhados || []).forEach(m => {
+        if (normalizarChaveCadastro(m.nome) === k) qtdConsumidaRdo += Number(m.qtd) || 0;
+      });
+    });
+
+    const cotacoes = [];
+    (db.orcamentosPropostas || []).forEach(prop => {
+      const desc = Number(prop.descontoPct) || 0;
+      (prop.itens || []).forEach(it => {
+        if (normalizarChaveCadastro(it.nome) === k) {
+          const uLiq = +((Number(it.unitBruto) || 0) * (1 - desc / 100)).toFixed(2);
+          cotacoes.push({ data: prop.data, empresa: prop.empresa, qtd: it.qtd, unitLiq: uLiq, status: prop.status });
+        }
+      });
+    });
+
+    return {
+      qtdComprada: +qtdComprada.toFixed(2),
+      qtdConsumidaRdo: +qtdConsumidaRdo.toFixed(2),
+      saldoCanteiro: Math.max(0, +(qtdComprada - qtdConsumidaRdo).toFixed(2)),
+      totalGasto: +totalGasto.toFixed(2),
+      ultimoUnit,
+      menorUnit: menorUnit || ultimoUnit,
+      melhorForn,
+      compras: comprasOrd,
+      cotacoes
+    };
+  }
+
+  function renderProdutos() {
+    const db = loadDB();
+    const q = normalizarChaveCadastro(document.getElementById('busca-prod')?.value || '');
+    const catSel = document.getElementById('filtro-cat-prod')?.value || 'TODAS';
+
+    const lista = [...(db.produtos || [])]
+      .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR', { sensitivity: 'base' }))
+      .filter(p => {
+        if (catSel !== 'TODAS' && p.categoria !== catSel) return false;
+        if (q && !normalizarChaveCadastro(`${p.nome} ${p.marca} ${p.categoria} ${p.melhorFornecedorCompra || ''}`).includes(q)) return false;
+        return true;
+      });
+
+    document.getElementById('resumo-catalogo-prod').innerText = `${lista.length} produto(s) exibido(s)`;
+    const el = document.getElementById('tabela-produtos');
+    if (!lista.length) {
+      el.innerHTML = '<div class="empty-state">Nenhum produto encontrado no catálogo.</div>';
+      return;
+    }
+
+    el.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Produto / Especificação</th>
+            <th>Categoria</th>
+            <th>Saldo Canteiro</th>
+            <th>Último Preço</th>
+            <th>Menor Preço Histórico</th>
+            <th style="text-align:right;">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lista.map(p => {
+            const st = calcularInteligenciaProduto(db, p);
+            const idSafe = escJs(p.id);
+            return `
+              <tr class="click-edit-row" onclick="abrirModalProduto360('${idSafe}')">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    ${p.foto ? `<img src="${esc(p.foto)}" class="prod-thumb" alt="">` : ''}
+                    <div>
+                      <strong style="color:var(--primary);">${esc(p.nome)}</strong>
+                      ${p.marca ? `<div style="font-size:0.73rem; color:var(--muted);">${esc(p.marca)}</div>` : ''}
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge-best" style="background:var(--bg-soft); color:var(--primary);">${esc(p.categoria)}</span></td>
+                <td>
+                  ${st.qtdComprada > 0
+                    ? `<strong style="color:${st.saldoCanteiro > 0 ? 'var(--forest)' : 'var(--muted)'};">${st.saldoCanteiro} ${esc(p.un)}</strong>
+                       <div style="font-size:0.71rem; color:var(--muted);">Comp.: ${st.qtdComprada} • Usado: ${st.qtdConsumidaRdo}</div>`
+                    : `<span style="font-size:0.75rem; color:var(--muted);">Apenas catálogo</span>`}
+                </td>
+                <td><strong>${st.ultimoUnit > 0 ? `${fmtBRL(st.ultimoUnit)}/${esc(p.un)}` : '—'}</strong></td>
+                <td>
+                  ${st.menorUnit > 0
+                    ? `<strong style="color:var(--forest);">${fmtBRL(st.menorUnit)}</strong>
+                       ${st.melhorForn ? `<div style="font-size:0.71rem; color:var(--corten); font-weight:700;">🏆 ${esc(st.melhorForn)}</div>` : ''}`
+                    : '—'}
+                </td>
+                <td style="text-align:right;" onclick="event.stopPropagation()">
+                  <button type="button" class="action-btn edit-link" onclick="abrirModalProduto360('${idSafe}')">✏️ Editar</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+
+    renderServicosCatalogo(db);
+  }
+
+  function abrirModalProduto360(id = '') {
+    const db = loadDB();
+    document.getElementById('p360-cat').innerHTML = (db.prodCategorias || []).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    document.getElementById('p360-foto').value = '';
+    const p = id !== '' ? (db.produtos || []).find(x => String(x.id) === String(id)) : null;
+
+    if (p) {
+      const st = calcularInteligenciaProduto(db, p);
+      document.getElementById('p360-id').value = p.id;
+      document.getElementById('p360-titulo').innerText = `📦 ${p.nome}`;
+      document.getElementById('p360-nome').value = p.nome || '';
+      document.getElementById('p360-cat').value = p.categoria || 'Construção Básica';
+      document.getElementById('p360-un').value = p.un || 'Unidade';
+      document.getElementById('p360-marca').value = p.marca || '';
+      document.getElementById('p360-qtd').value = p.qtdPadrao || 1;
+      document.getElementById('p360-preco').value = st.ultimoUnit || p.preco || 0;
+      document.getElementById('p360-origem').value = st.compras.length ? 'Comprado' : (p.origem || 'Catálogo');
+
+      const prevWrap = document.getElementById('p360-foto-preview-wrap');
+      if (p.foto) {
+        document.getElementById('p360-foto-preview').src = p.foto;
+        prevWrap.classList.remove('hidden');
+      } else prevWrap.classList.add('hidden');
+
+      const kpis = document.getElementById('p360-kpis');
+      kpis.classList.remove('hidden');
+      kpis.innerHTML = `
+        <div class="kpi-box kpi-colored c-forest" style="padding:10px 12px;">
+          <span>📦 Saldo em Canteiro</span><strong>${st.saldoCanteiro} ${esc(p.un)}</strong>
+          <small>Comprado: ${st.qtdComprada} • RDO: ${st.qtdConsumidaRdo}</small>
+        </div>
+        <div class="kpi-box kpi-colored c-corten" style="padding:10px 12px;">
+          <span>💰 Total Investido</span><strong>${fmtBRL(st.totalGasto)}</strong>
+          <small>${st.compras.length} compra(s) registrada(s)</small>
+        </div>
+        <div class="kpi-box kpi-colored c-water" style="padding:10px 12px;">
+          <span>🏆 Melhor Preço Pago</span><strong style="color:var(--forest);">${st.menorUnit > 0 ? fmtBRL(st.menorUnit) : '—'}</strong>
+          <small>${esc(st.melhorForn || 'Sem histórico')}</small>
+        </div>
+      `;
+
+      // Opções para mesclar duplicatas
+      const outros = (db.produtos || [])
+        .filter(x => String(x.id) !== String(p.id))
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      const mergeBox = document.getElementById('p360-merge-box');
+      if (outros.length) {
+        mergeBox.classList.remove('hidden');
+        document.getElementById('p360-merge-target').innerHTML =
+          '<option value="">Selecione outro produto duplicado para absorver...</option>' +
+          outros.map(o => `<option value="${esc(o.id)}">${esc(o.nome)} (${fmtBRL(o.preco)})</option>`).join('');
+      } else mergeBox.classList.add('hidden');
+
+      const histBox = document.getElementById('p360-hist-box');
+      if (st.compras.length || st.cotacoes.length) {
+        histBox.classList.remove('hidden');
+        document.getElementById('p360-hist-tabela').innerHTML = `
+          <table>
+            <thead><tr><th>Data</th><th>Tipo</th><th>Fornecedor</th><th>Qtd</th><th>Unit. Líq.</th><th>Total</th></tr></thead>
+            <tbody>
+              ${st.compras.map(c => {
+                const q = Number(c.qtdNum ?? c.qtd) || 1;
+                const u = q > 0 ? +((Number(c.valor) || 0) / q).toFixed(2) : (Number(c.unit) || 0);
+                return `<tr><td>${esc(formatDate(c.data))}</td><td><span class="badge-best">Compra Real</span></td><td><strong>${esc(c.forn || '—')}</strong></td><td>${q} ${esc(p.un)}</td><td>${fmtBRL(u)}</td><td><strong>${fmtBRL(c.valor)}</strong></td></tr>`;
+              }).join('')}
+              ${st.cotacoes.map(ct => `
+                <tr style="background:var(--purple-soft);"><td>${esc(formatDate(ct.data))}</td><td><span class="role-pill" style="background:#fff;color:var(--purple);">Orçamento</span></td><td>${esc(ct.empresa)}</td><td>${ct.qtd} ${esc(p.un)}</td><td><strong>${fmtBRL(ct.unitLiq)}</strong></td><td>${esc(ct.status)}</td></tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else histBox.classList.add('hidden');
+
+      document.getElementById('btn-excluir-p360').classList.remove('hidden');
+    } else {
+      document.getElementById('p360-id').value = '';
+      document.getElementById('p360-titulo').innerText = '📦 Cadastrar Novo Produto no Catálogo';
+      ['p360-nome', 'p360-marca', 'p360-preco'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('p360-un').value = 'Unidade';
+      document.getElementById('p360-qtd').value = '1';
+      document.getElementById('p360-origem').value = 'Catálogo';
+      document.getElementById('p360-foto-preview-wrap').classList.add('hidden');
+      document.getElementById('p360-kpis').classList.add('hidden');
+      document.getElementById('p360-merge-box').classList.add('hidden');
+      document.getElementById('p360-hist-box').classList.add('hidden');
+      document.getElementById('btn-excluir-p360').classList.add('hidden');
+    }
+
+    document.getElementById('modal-produto-360').classList.remove('hidden');
+  }
+
+  async function salvarProduto360() {
+    const editId = document.getElementById('p360-id').value;
+    const nome = document.getElementById('p360-nome').value.trim();
+    if (!nome) return alert('Informe o nome do produto.');
+
+    const file = document.getElementById('p360-foto').files[0];
+    const novaFoto = file ? await compressImageFile(file, 900, 0.85) : '';
+    const db = loadDB();
+
+    if (editId) {
+      const p = (db.produtos || []).find(x => String(x.id) === String(editId));
+      if (!p) return;
+      const kAntigo = normalizarChaveCadastro(p.nome);
+      const kNovo = normalizarChaveCadastro(nome);
+
+      p.nome = nome;
+      p.categoria = document.getElementById('p360-cat').value;
+      p.un = document.getElementById('p360-un').value.trim() || 'Unidade';
+      p.marca = document.getElementById('p360-marca').value.trim();
+      p.qtdPadrao = parseMoedaFlex(document.getElementById('p360-qtd').value) || 1;
+      p.preco = parseMoedaFlex(document.getElementById('p360-preco').value);
+      p.origem = document.getElementById('p360-origem').value;
+      if (novaFoto) p.foto = novaFoto;
+
+      // Renomeação inteligente em cascata (Compras + RDO + Orçamentos)
+      if (kAntigo !== kNovo) {
+        (db.compras || []).forEach(c => {
+          if (c.tipoItem !== 'SERVICO' && (String(c.produtoId || '') === String(p.id) || normalizarChaveCadastro(c.item) === kAntigo)) {
+            c.item = nome;
+            c.produtoId = p.id;
+          }
+        });
+        (db.rdo || []).forEach(r => {
+          (r.materiaisDetalhados || []).forEach(m => {
+            if (normalizarChaveCadastro(m.nome) === kAntigo) m.nome = nome;
+          });
+        });
+        (db.orcamentosPropostas || []).forEach(prop => {
+          (prop.itens || []).forEach(it => {
+            if (normalizarChaveCadastro(it.nome) === kAntigo) it.nome = nome;
+          });
+        });
+      }
+    } else {
+      const dup = (db.produtos || []).find(x => normalizarChaveCadastro(x.nome) === normalizarChaveCadastro(nome));
+      if (dup) return alert(`"${dup.nome}" já está no catálogo! Clique nele para editar.`);
+      db.produtos.unshift({
+        id: Date.now(), nome,
+        categoria: document.getElementById('p360-cat').value,
+        un: document.getElementById('p360-un').value.trim() || 'Unidade',
+        marca: document.getElementById('p360-marca').value.trim(),
+        qtdPadrao: parseMoedaFlex(document.getElementById('p360-qtd').value) || 1,
+        preco: parseMoedaFlex(document.getElementById('p360-preco').value),
+        origem: document.getElementById('p360-origem').value,
+        foto: novaFoto,
+        historico: []
+      });
+    }
+
+    if (saveDB(db)) {
+      document.getElementById('modal-produto-360').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  function mesclarProdutoDuplicado() {
+    const idPrincipal = document.getElementById('p360-id').value;
+    const idAbsorver = document.getElementById('p360-merge-target').value;
+    if (!idPrincipal || !idAbsorver) return alert('Selecione o produto duplicado que deseja absorver.');
+
+    const db = loadDB();
+    const principal = (db.produtos || []).find(x => String(x.id) === String(idPrincipal));
+    const duplicado = (db.produtos || []).find(x => String(x.id) === String(idAbsorver));
+    if (!principal || !duplicado) return;
+    if (!confirm(`Unificar "${duplicado.nome}" dentro de "${principal.nome}"?\nTodas as compras, consumos de RDO e orçamentos serão transferidos.`)) return;
+
+    const kDup = normalizarChaveCadastro(duplicado.nome);
+    (db.compras || []).forEach(c => {
+      if (String(c.produtoId || '') === String(duplicado.id) || normalizarChaveCadastro(c.item) === kDup) {
+        c.item = principal.nome;
+        c.produtoId = principal.id;
+      }
+    });
+    (db.rdo || []).forEach(r => {
+      (r.materiaisDetalhados || []).forEach(m => {
+        if (normalizarChaveCadastro(m.nome) === kDup) m.nome = principal.nome;
+      });
+    });
+    (db.orcamentosPropostas || []).forEach(prop => {
+      (prop.itens || []).forEach(it => {
+        if (normalizarChaveCadastro(it.nome) === kDup) it.nome = principal.nome;
+      });
+    });
+
+    if (!principal.foto && duplicado.foto) principal.foto = duplicado.foto;
+    db.produtos = (db.produtos || []).filter(x => String(x.id) !== String(duplicado.id));
+
+    if (saveDB(db)) {
+      abrirModalProduto360(principal.id);
+      renderAllCadastros();
+    }
+  }
+
+  function excluirProduto360() {
+    const id = document.getElementById('p360-id').value;
+    if (!id || !confirm('Remover este item do catálogo de produtos? (As notas de compra já lançadas não serão apagadas)')) return;
+    const db = loadDB();
+    db.produtos = (db.produtos || []).filter(p => String(p.id) !== String(id));
+    if (saveDB(db)) {
+      document.getElementById('modal-produto-360').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  function sincronizarCatalogoComCompras() {
+    const db = loadDB();
+    let criados = 0;
+    (db.compras || []).filter(c => c.tipoItem !== 'SERVICO' && c.item).forEach((c, idx) => {
+      const k = normalizarChaveCadastro(c.item);
+      let prod = (db.produtos || []).find(p => normalizarChaveCadastro(p.nome) === k);
+      const q = Number(c.qtdNum ?? c.qtd) || 1;
+      const u = q > 0 && Number(c.valor) > 0 ? +((Number(c.valor) || 0) / q).toFixed(2) : (Number(c.unit) || 0);
+      if (!prod) {
+        prod = { id: Date.now() + idx, nome: c.item.trim(), marca: c.marca || '', categoria: 'Construção Básica', un: c.unidade || 'Unidade', qtdPadrao: q, preco: u, foto: '', origem: 'Comprado', historico: [] };
+        db.produtos.push(prod);
+        criados++;
+      } else if (u > 0 && !prod.preco) {
+        prod.preco = u;
+      }
+      c.produtoId = prod.id;
+    });
+    if (saveDB(db)) {
+      renderAllCadastros();
+      alert(`✅ Catálogo sincronizado! ${criados} produto(s) faltante(s) importado(s) das compras.`);
+    }
+  }
+
+  /* SERVIÇOS TABELADOS */
+  function renderServicosCatalogo(db) {
+    const list = db.servicosCatalogo || [];
+    const el = document.getElementById('tabela-servicos-catalogo');
+    if (!el) return;
+    el.innerHTML = list.length ? `
+      <table>
+        <thead><tr><th>Serviço</th><th>Unidade</th><th>Prestadores Habituais</th><th>Valor Ref.</th><th></th></tr></thead>
+        <tbody>
+          ${list.map(s => `
+            <tr class="click-edit-row" onclick="abrirModalServico360('${escJs(s.id)}')">
+              <td><strong>${esc(s.nome)}</strong></td>
+              <td>${esc(s.unidade)}</td>
+              <td>${esc(s.prestador || '—')}</td>
+              <td><strong style="color:var(--purple);">${fmtBRL(s.valorRef)}</strong></td>
+              <td style="text-align:right;"><span class="edit-hint-pill">✏️ Editar</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty-state">Nenhum serviço de referência cadastrado.</div>';
+  }
+
+  function abrirModalServico360(id = '') {
+    const db = loadDB();
+    document.getElementById('s360-un').innerHTML = (db.servUnidades || ['Diária', 'Hora', 'Empreita / Fechado']).map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+    const s = id !== '' ? (db.servicosCatalogo || []).find(x => String(x.id) === String(id)) : null;
+    document.getElementById('s360-id').value = s ? s.id : '';
+    document.getElementById('s360-titulo').innerText = s ? `✏️ ${s.nome}` : '🛠️ Novo Serviço Tabelado';
+    document.getElementById('s360-nome').value = s ? s.nome : '';
+    document.getElementById('s360-un').value = s ? s.unidade : 'Diária';
+    document.getElementById('s360-valor').value = s ? s.valorRef : '';
+    document.getElementById('s360-prestador').value = s ? (s.prestador || '') : '';
+    document.getElementById('btn-excluir-s360').classList.toggle('hidden', !s);
+    document.getElementById('modal-servico-360').classList.remove('hidden');
+  }
+
+  function salvarServico360() {
+    const id = document.getElementById('s360-id').value;
+    const nome = document.getElementById('s360-nome').value.trim();
+    if (!nome) return alert('Informe o nome do serviço.');
+    const db = loadDB();
+    db.servicosCatalogo = db.servicosCatalogo || [];
+    const payload = {
+      id: id || novoIdCadastro('srv'),
+      nome,
+      unidade: document.getElementById('s360-un').value,
+      valorRef: parseMoedaFlex(document.getElementById('s360-valor').value),
+      prestador: document.getElementById('s360-prestador').value.trim(),
+      historico: []
+    };
+    if (id) {
+      const idx = db.servicosCatalogo.findIndex(x => String(x.id) === String(id));
+      if (idx > -1) db.servicosCatalogo[idx] = { ...db.servicosCatalogo[idx], ...payload };
+    } else db.servicosCatalogo.unshift(payload);
+
+    if (saveDB(db)) {
+      document.getElementById('modal-servico-360').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  function excluirServico360() {
+    const id = document.getElementById('s360-id').value;
+    if (!id || !confirm('Excluir este serviço do catálogo?')) return;
+    const db = loadDB();
+    db.servicosCatalogo = (db.servicosCatalogo || []).filter(s => String(s.id) !== String(id));
+    if (saveDB(db)) {
+      document.getElementById('modal-servico-360').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  /* ===== 3. USUÁRIOS & PODERES EM POP-UP ===== */
   function renderTabelaUsuariosPoderes(db) {
     const tbody = document.getElementById('tabela-usuarios-poderes');
     if (!tbody) return;
@@ -290,15 +1708,14 @@
       ].filter(Boolean).join(' • ') || '👁️ Somente leitura';
 
       return `
-        <tr>
-          <td><input type="checkbox" class="chk-usr-lote" value="${idx}" style="width:auto;"></td>
-          <td><strong>${u.nome}</strong><br><small style="color:var(--muted);">Login: <code>${u.login}</code></small></td>
+        <tr class="click-edit-row" onclick="abrirModalUsuarioPoder(${idx})">
+          <td onclick="event.stopPropagation()"><input type="checkbox" class="chk-usr-lote" value="${idx}" style="width:auto;"></td>
+          <td><strong>${esc(u.nome)}</strong><br><small style="color:var(--muted);">Login: <code>${esc(u.login)}</code></small></td>
           <td>${u.role === 'admin' ? 'Administrador' : (u.role === 'viewer' ? 'Visualizador' : 'Personalizado')}</td>
-          <td style="max-width:260px; font-size:0.78rem;">${pags}</td>
+          <td style="max-width:260px; font-size:0.78rem;">${esc(pags)}</td>
           <td style="font-size:0.78rem;">${badges}</td>
-          <td>
+          <td onclick="event.stopPropagation()">
             <button type="button" class="action-btn edit-link" onclick="abrirModalUsuarioPoder(${idx})">✏️ Editar</button>
-            ${u.login !== 'mavi' ? `<button type="button" class="action-btn del-link" onclick="removerUsuario(${idx})">✕</button>` : ''}
           </td>
         </tr>
       `;
@@ -329,6 +1746,7 @@
       </label>
     `).join('');
 
+    document.getElementById('btn-excluir-usr-modal').classList.toggle('hidden', idx === null || u.login === 'mavi');
     document.getElementById('modal-usuario-poder').classList.remove('hidden');
   }
 
@@ -357,9 +1775,21 @@
           }
     };
     if (!obj.nome || !obj.login || !obj.senha) return alert('Preencha nome, login e senha.');
-    if (idxStr !== '') db.usuarios[Number(idxStr)] = obj;
+    if (idxStr !== '') db.usuarios[Number(idxStr)] = { ...db.usuarios[Number(idxStr)], ...obj };
     else db.usuarios.push(obj);
 
+    if (saveDB(db)) {
+      document.getElementById('modal-usuario-poder').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  function excluirUsuarioDoModal() {
+    const idxStr = document.getElementById('usr-edit-idx').value;
+    if (idxStr === '' || !confirm('Excluir este usuário?')) return;
+    const db = loadDB();
+    if (db.usuarios[Number(idxStr)]?.login === 'mavi') return;
+    db.usuarios.splice(Number(idxStr), 1);
     if (saveDB(db)) {
       document.getElementById('modal-usuario-poder').classList.add('hidden');
       renderAllCadastros();
@@ -379,11 +1809,11 @@
         u.poderes = { criar: true, editar: true, excluir: true, financeiro: true };
       } else if (perfil === 'arquiteto') {
         u.role = 'custom';
-        u.allowedPages = ['obras.html', 'ideias.html'];
+        u.allowedPages = ['index.html', 'obras.html', 'ideias.html'];
         u.poderes = { criar: true, editar: true, excluir: false, financeiro: false };
       } else if (perfil === 'campo') {
         u.role = 'custom';
-        u.allowedPages = ['obras.html', 'pomar.html', 'agua.html'];
+        u.allowedPages = ['index.html', 'obras.html', 'pomar.html', 'agua.html'];
         u.poderes = { criar: true, editar: true, excluir: false, financeiro: false };
       } else if (perfil === 'leitura') {
         u.role = 'viewer';
@@ -393,14 +1823,7 @@
     if (saveDB(db)) renderAllCadastros();
   }
 
-  function removerUsuario(idx) {
-    if (!confirm('Excluir este usuário?')) return;
-    const db = loadDB();
-    db.usuarios.splice(idx, 1);
-    if (saveDB(db)) renderAllCadastros();
-  }
-
-  /* ===== TABELA PESQUISÁVEL DE AUDITORIA ===== */
+  /* ===== 4. AUDITORIA ===== */
   function renderTabelaAuditoria() {
     const db = loadDB();
     const logs = Array.isArray(db.auditLog) ? db.auditLog : [];
@@ -410,9 +1833,9 @@
 
     const usrs = [...new Set(logs.map(l => l.usuario).filter(Boolean))];
     const mods = [...new Set(logs.map(l => l.modulo).filter(Boolean))];
-    selUsr.innerHTML = `<option value="TODOS">Todos Usuários (${usrs.length})</option>` + usrs.map(u => `<option value="${u}">${u}</option>`).join('');
+    selUsr.innerHTML = `<option value="TODOS">Todos Usuários (${usrs.length})</option>` + usrs.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
     if ([...selUsr.options].some(o => o.value === uVal)) selUsr.value = uVal;
-    selMod.innerHTML = `<option value="TODOS">Todos Módulos (${mods.length})</option>` + mods.map(m => `<option value="${m}">${m}</option>`).join('');
+    selMod.innerHTML = `<option value="TODOS">Todos Módulos (${mods.length})</option>` + mods.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     if ([...selMod.options].some(o => o.value === mVal)) selMod.value = mVal;
 
     const busca = (document.getElementById('aud-busca').value || '').toLowerCase().trim();
@@ -428,24 +1851,10 @@
 
     document.getElementById('aud-contador').innerText = `${filtrados.length} evento(s) encontrado(s)`;
     const tbody = document.getElementById('aud-tabela-linhas');
-    if (!filtrados.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="padding:18px; text-align:center; color:var(--muted);">Nenhum evento registrado para esta pesquisa.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = filtrados.slice(0, 300).map(l => {
+    tbody.innerHTML = filtrados.length ? filtrados.slice(0, 300).map(l => {
       const cor = l.acao === 'EXCLUIU' ? 'var(--danger)' : (l.acao === 'ALTEROU' ? 'var(--corten)' : 'var(--forest)');
-      return `
-        <tr>
-          <td style="white-space:nowrap;">${l.dataHora}</td>
-          <td><strong>${l.usuario}</strong></td>
-          <td style="color:${cor}; font-weight:800;">${l.acao}</td>
-          <td>${l.modulo}</td>
-          <td><strong>${l.item}</strong></td>
-          <td>${l.detalhe}</td>
-        </tr>
-      `;
-    }).join('');
+      return `<tr><td style="white-space:nowrap;">${esc(l.dataHora)}</td><td><strong>${esc(l.usuario)}</strong></td><td style="color:${cor};font-weight:800;">${esc(l.acao)}</td><td>${esc(l.modulo)}</td><td><strong>${esc(l.item)}</strong></td><td>${esc(l.detalhe)}</td></tr>`;
+    }).join('') : `<tr><td colspan="6" style="padding:18px;text-align:center;color:var(--muted);">Nenhum evento registrado.</td></tr>`;
   }
 
   function exportarAuditoriaCSV() {
@@ -459,180 +1868,259 @@
     a.click();
   }
 
-  /* ===== PRODUTOS, FORNECEDORES, RATEIOS, CARROSSEL & LISTAS ===== */
-  async function salvarProduto() {
-    const editId = document.getElementById('prod-edit-id').value;
-    const nome = document.getElementById('prod-nome').value.trim();
-    if (!nome) return alert('Informe o nome.');
-    const file = document.getElementById('prod-foto').files[0];
-    const foto = file ? await compressImageFile(file, 700, 0.8) : '';
-    const db = loadDB();
-    if (editId) {
-      const p = db.produtos.find(x => String(x.id) === String(editId));
-      if (p) {
-        p.nome = nome; p.marca = document.getElementById('prod-marca').value.trim();
-        p.categoria = document.getElementById('prod-cat').value; p.un = document.getElementById('prod-un').value.trim() || 'Unidade';
-        p.qtdPadrao = parseFloat(document.getElementById('prod-qtd').value) || 1; p.preco = parseFloat(document.getElementById('prod-preco').value) || 0;
-        p.origem = document.getElementById('prod-origem').value;
-        if (foto) p.foto = foto;
-      }
-      document.getElementById('prod-edit-id').value = '';
-    } else {
-      db.produtos.unshift({ id: Date.now(), nome, marca: document.getElementById('prod-marca').value.trim(), categoria: document.getElementById('prod-cat').value, un: document.getElementById('prod-un').value.trim() || 'Unidade', qtdPadrao: parseFloat(document.getElementById('prod-qtd').value) || 1, preco: parseFloat(document.getElementById('prod-preco').value) || 0, origem: document.getElementById('prod-origem').value, foto, historico: [] });
-    }
-    if (saveDB(db)) { ['prod-nome', 'prod-marca', 'prod-preco', 'prod-foto'].forEach(id => document.getElementById(id).value = ''); renderAllCadastros(); }
-  }
-
-  function renderProdutos() {
-    const db = loadDB();
-    const q = (document.getElementById('busca-prod')?.value || '').toLowerCase();
-    const list = (db.produtos || []).filter(p => !q || `${p.nome} ${p.marca} ${p.categoria}`.toLowerCase().includes(q));
-    document.getElementById('tabela-produtos').innerHTML = list.length ? `
-      <table><thead><tr><th>Produto</th><th>Situação</th><th>Unidade</th><th>Ref.</th><th></th></tr></thead><tbody>
-        ${list.map(p => `<tr><td><strong>${p.nome}</strong><div style="font-size:0.74rem;color:var(--muted)">${p.marca || ''}</div></td><td><span class="badge-best">${p.origem || 'Catálogo'}</span></td><td>${p.un}</td><td>${fmtBRL(p.preco)}</td><td><button class="action-btn del-link" onclick="removerProduto(${p.id})">✕</button></td></tr>`).join('')}
-      </tbody></table>
-    ` : '<div class="empty-state">Sem produtos.</div>';
-  }
-
-  function removerProduto(id) {
-    const db = loadDB();
-    db.produtos = db.produtos.filter(p => p.id !== id);
-    if (saveDB(db)) renderAllCadastros();
-  }
-
-  function limparFormFornecedor() {
-    document.getElementById('forn-edit-id').value = '';
-    ['forn-nome','forn-esp','forn-tel'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('forn-grupo').selectedIndex = 0;
-    document.getElementById('btn-salvar-forn').innerText = 'Salvar fornecedor';
-    document.getElementById('btn-cancelar-forn').classList.add('hidden');
-  }
-
-  function salvarFornecedor() {
-    const editId = document.getElementById('forn-edit-id').value;
-    const nome = document.getElementById('forn-nome').value.trim();
-    const grupo = document.getElementById('forn-grupo').value;
-    const esp = document.getElementById('forn-esp').value.trim();
-    const tel = document.getElementById('forn-tel').value.replace(/\D/g, '');
-    if (!nome) return alert('Informe o nome do fornecedor ou prestador.');
-    const db = loadDB();
-    let fornecedor;
-    if (editId) {
-      if (!renomearFornecedorCadastro(db, editId, nome)) return;
-      fornecedor = db.fornecedores.find(f => String(f.id) === String(editId));
-      if (!fornecedor) return;
-      fornecedor.grupo = grupo; fornecedor.esp = esp; fornecedor.tel = tel;
-      fornecedor.ativo = true; fornecedor.statusCadastro = 'ATIVO';
-    } else {
-      const existente = db.fornecedores.find(f => normalizarChaveCadastro(f.nome) === normalizarChaveCadastro(nome));
-      if (existente) return alert(`“${existente.nome}” já está no cadastro. Use Editar para ajustar o registro existente.`);
-      fornecedor = garantirFornecedorCadastro(db, { nome, grupo, esp, tel });
-      if (!fornecedor) return alert('Não foi possível criar o fornecedor. Confira possíveis duplicidades.');
-    }
-    if (saveDB(db)) { limparFormFornecedor(); renderAllCadastros(); }
-  }
-
-  function editarFornecedor(id) {
-    const db = loadDB(); const f = db.fornecedores.find(x => String(x.id) === String(id));
-    if (!f) return;
-    document.getElementById('forn-edit-id').value = f.id;
-    document.getElementById('forn-nome').value = f.nome || '';
-    document.getElementById('forn-grupo').value = f.grupo || '';
-    document.getElementById('forn-esp').value = f.esp || '';
-    document.getElementById('forn-tel').value = f.tel || '';
-    document.getElementById('btn-salvar-forn').innerText = 'Salvar alterações';
-    document.getElementById('btn-cancelar-forn').classList.remove('hidden');
-    switchCadTab('fornecedores', Array.from(document.querySelectorAll('.sub-tab-btn')).find(b => (b.getAttribute('onclick') || '').includes("'fornecedores'")));
-    document.getElementById('forn-nome').focus();
-  }
-
-  function renderFornecedores() {
-    const db = loadDB();
-    const busca = normalizarChaveCadastro(document.getElementById('busca-forn')?.value || '');
-    const todos = db.fornecedores || [];
-    const list = todos.filter(f => !busca || normalizarChaveCadastro(`${f.nome} ${f.grupo} ${f.esp} ${f.tel}`).includes(busca));
-    const dupeCount = Object.values(todos.reduce((acc,f) => { const k=normalizarChaveCadastro(f.nome); if(k)(acc[k]=acc[k]||[]).push(f); return acc; }, {})).filter(a=>a.length>1).length;
-    const comprasSemVinculo = (db.compras || []).filter(c => !c.fornecedorId).length;
-    const propostasSemVinculo = (db.orcamentosPropostas || []).filter(p => !p.fornecedorId).length;
-    document.getElementById('forn-alertas').innerHTML = (dupeCount || comprasSemVinculo || propostasSemVinculo) ? `<div class="rdo-review-warning" style="margin:0 0 12px;">${dupeCount ? `Existem ${dupeCount} nome(s) repetido(s) no cadastro de fornecedores. Confira o histórico antes de arquivar ou unir registros. ` : ''}${comprasSemVinculo ? `${comprasSemVinculo} compra(s)/serviço(s)` : ''}${comprasSemVinculo && propostasSemVinculo ? ' e ' : ''}${propostasSemVinculo ? `${propostasSemVinculo} proposta(s)` : ''}${comprasSemVinculo || propostasSemVinculo ? ' ainda sem vínculo automático; revise em Obras → Compras & Serviços.' : ''}</div>` : '';
-    document.getElementById('tabela-fornecedores').innerHTML = list.length ? `<table><thead><tr><th>Nome</th><th>Área</th><th>Especialidade</th><th>Situação</th><th class="admin-only">Ações</th></tr></thead><tbody>
-      ${list.map(f => `<tr><td><strong>${f.nome}</strong>${(db.contatosCadastro || []).some(c => String(c.fornecedorId || '') === String(f.id) && c.revisarVinculo) ? '<div style="font-size:.72rem;color:var(--corten)">Possível vínculo com trabalhador; conferir</div>' : ''}</td><td>${f.grupo || '—'}</td><td>${f.esp || '—'}</td><td>${f.ativo === false ? 'Inativo' : 'Ativo'}</td><td class="admin-only"><button class="action-btn edit-link" onclick="editarFornecedor('${String(f.id)}')">Editar</button> ${f.ativo === false ? '' : `<button class="action-btn del-link" onclick="removerFornecedor('${String(f.id)}')">Arquivar</button>`}</td></tr>`).join('')}
-      </tbody></table>` : '<div class="empty-state">Nenhum fornecedor encontrado.</div>';
-  }
-
-  function removerFornecedor(id) {
-    const f = loadDB().fornecedores.find(x => String(x.id) === String(id));
-    if (!f || !confirm(`Arquivar ${f.nome}? Compras e orçamentos antigos continuarão vinculados.`)) return;
-    const db = loadDB(); arquivarFornecedorCadastro(db, id);
-    if (saveDB(db)) renderAllCadastros();
-  }
-
+  /* ===== 5. REGRAS DE RATEIO EM POP-UP ===== */
   function renderRateios(db = loadDB()) {
-    document.getElementById('cloud-rateioSocios').innerHTML = (db.rateioSocios || []).map((s, i) => `<span class="tag-chip">${s} <button onclick="removeItemLista('rateioSocios', ${i}); renderRateios();">✕</button></span>`).join('');
-    document.getElementById('tabela-regras-rateio').innerHTML = `<table><thead><tr><th>Regra</th><th>Cotas</th></tr></thead><tbody>${(db.rateioRegras || []).map(r => `<tr><td><strong>${r.nome}</strong></td><td>${Object.entries(r.cotas || {}).map(([k, v]) => `${k}: ${v}%`).join(' • ')}</td></tr>`).join('')}</tbody></table>`;
+    document.getElementById('cloud-rateioSocios').innerHTML = (db.rateioSocios || []).map((s, i) =>
+      `<span class="tag-chip">${esc(s)} <button type="button" onclick="removeItemLista('rateioSocios', ${i}); renderRateios();">✕</button></span>`
+    ).join('');
+
+    document.getElementById('tabela-regras-rateio').innerHTML = `
+      <table>
+        <thead><tr><th>Nome da Regra</th><th>Divisão de Cotas (%)</th><th></th></tr></thead>
+        <tbody>
+          ${(db.rateioRegras || []).map((r, idx) => `
+            <tr class="click-edit-row" onclick="abrirModalRegraRateio(${idx})">
+              <td><strong>${esc(r.nome)}</strong></td>
+              <td>${Object.entries(r.cotas || {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => `<span class="badge-best" style="margin-right:6px;">${esc(k)}: ${v}%</span>`).join('')}</td>
+              <td style="text-align:right;"><span class="edit-hint-pill">✏️ Editar</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
   }
 
-  async function adicionarFotoCarrossel() {
-    const file = document.getElementById('car-arquivo').files[0];
-    if (!file) return alert('Selecione uma imagem.');
-    const src = await compressImageFile(file, 1600, 0.84);
+  function abrirModalRegraRateio(idx = null) {
     const db = loadDB();
-    db.galleryCarousel.push({ id: 'car_' + Date.now(), src, titulo: document.getElementById('car-titulo').value.trim() || 'Mirante Amay', subtitulo: document.getElementById('car-subtitulo').value.trim() });
-    if (saveDB(db)) { ['car-titulo', 'car-subtitulo', 'car-arquivo'].forEach(id => document.getElementById(id).value = ''); renderCarrosselAdmin(db); }
+    const r = idx !== null ? db.rateioRegras[idx] : { nome: '', cotas: { Mavi: 100 } };
+    document.getElementById('rat-edit-idx').value = idx !== null ? idx : '';
+    document.getElementById('rat-modal-titulo').innerText = idx !== null ? `⚖️ Editar Regra • ${r.nome}` : '⚖️ Nova Regra de Rateio';
+    document.getElementById('rat-nome').value = r.nome || '';
+    document.getElementById('rat-socios-inputs').innerHTML = (db.rateioSocios || ['Mavi']).map(s => `
+      <div>
+        <label>${esc(s)} (%)</label>
+        <input type="text" inputmode="decimal" class="inp-cota-socio" data-socio="${esc(s)}" value="${r.cotas?.[s] || 0}">
+      </div>
+    `).join('');
+    document.getElementById('btn-excluir-rat').classList.toggle('hidden', idx === null || r.id === 'rat_mavi_100');
+    document.getElementById('modal-rateio-regra').classList.remove('hidden');
+  }
+
+  function salvarRegraRateio() {
+    const idxStr = document.getElementById('rat-edit-idx').value;
+    const nome = document.getElementById('rat-nome').value.trim();
+    if (!nome) return alert('Informe o nome da regra.');
+    const cotas = {};
+    let soma = 0;
+    document.querySelectorAll('.inp-cota-socio').forEach(inp => {
+      const v = Math.max(0, parseMoedaFlex(inp.value));
+      if (v > 0) { cotas[inp.dataset.socio] = v; soma += v; }
+    });
+    if (Math.abs(soma - 100) > 0.1) return alert(`A soma das cotas deve fechar 100% (atual: ${soma}%).`);
+
+    const db = loadDB();
+    if (idxStr !== '') {
+      db.rateioRegras[Number(idxStr)] = { ...db.rateioRegras[Number(idxStr)], nome, cotas };
+    } else {
+      db.rateioRegras.push({ id: novoIdCadastro('rat'), nome, cotas });
+    }
+    if (saveDB(db)) {
+      document.getElementById('modal-rateio-regra').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  function excluirRegraRateio() {
+    const idxStr = document.getElementById('rat-edit-idx').value;
+    if (idxStr === '' || !confirm('Excluir esta regra de rateio?')) return;
+    const db = loadDB();
+    db.rateioRegras.splice(Number(idxStr), 1);
+    if (saveDB(db)) {
+      document.getElementById('modal-rateio-regra').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  /* ===== 6. IDENTIDADE & CARROSSEL EM POP-UP ===== */
+  function salvarTextosMarca() {
+    const db = loadDB();
+    db.siteTitle = document.getElementById('brand-site-title').value.trim() || 'MIRANTE AMAY';
+    db.siteSubtitle = document.getElementById('brand-site-subtitle').value.trim() || 'Refúgio • Serra João do Vale • RN';
+    if (saveDB(db)) { applyBrandIdentity(); alert('✅ Identidade atualizada!'); }
   }
 
   function renderCarrosselAdmin(db) {
+    document.getElementById('brand-site-title').value = db.siteTitle || 'MIRANTE AMAY';
+    document.getElementById('brand-site-subtitle').value = db.siteSubtitle || 'Refúgio • Serra João do Vale • RN';
     document.getElementById('grid-carrossel-admin').innerHTML = `<div class="carousel-admin-grid">${(db.galleryCarousel || []).map((s, idx) => `
-      <div class="carousel-admin-card">
-        <div class="carousel-admin-thumb"><img src="${s.src}"></div>
-        <div class="carousel-admin-body"><strong>${s.titulo}</strong><small>${s.subtitulo || ''}</small><button class="action-btn del-link" onclick="removerFotoCarrossel(${idx})">Excluir</button></div>
+      <div class="carousel-admin-card click-edit-card" onclick="abrirModalCarrossel(${idx})">
+        <div class="carousel-admin-thumb"><img src="${esc(s.src)}" alt="${esc(s.titulo)}"></div>
+        <div class="carousel-admin-body">
+          <div>
+            <strong>${esc(s.titulo)}</strong>
+            <small style="display:block; color:var(--muted); margin-top:3px;">${esc(s.subtitulo || '')}</small>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--bg-soft);">
+            <span class="edit-hint-pill">✏️ Editar em Pop-up</span>
+            <small style="color:var(--muted);">#${idx + 1}</small>
+          </div>
+        </div>
       </div>
     `).join('')}</div>`;
   }
 
-  function removerFotoCarrossel(idx) {
+  function abrirModalCarrossel(idx = null) {
     const db = loadDB();
-    if (db.galleryCarousel.length <= 1) return;
-    db.galleryCarousel.splice(idx, 1);
-    if (saveDB(db)) renderCarrosselAdmin(db);
+    const s = idx !== null ? db.galleryCarousel[idx] : null;
+    document.getElementById('car-edit-idx').value = idx !== null ? idx : '';
+    document.getElementById('car-modal-titulo').innerText = s ? '✏️ Editar Foto do Carrossel' : '🖼️ Nova Foto no Carrossel';
+    document.getElementById('car-titulo').value = s ? s.titulo : '';
+    document.getElementById('car-subtitulo').value = s ? (s.subtitulo || '') : '';
+    document.getElementById('car-arquivo').value = '';
+    const prev = document.getElementById('car-preview-wrap');
+    if (s && s.src) {
+      document.getElementById('car-preview-img').src = s.src;
+      prev.classList.remove('hidden');
+    } else prev.classList.add('hidden');
+    document.getElementById('btn-excluir-car').classList.toggle('hidden', !s || db.galleryCarousel.length <= 1);
+    document.getElementById('modal-carrossel-edit').classList.remove('hidden');
   }
 
+  async function salvarFotoCarrosselModal() {
+    const idxStr = document.getElementById('car-edit-idx').value;
+    const titulo = document.getElementById('car-titulo').value.trim() || 'Mirante Amay';
+    const subtitulo = document.getElementById('car-subtitulo').value.trim();
+    const file = document.getElementById('car-arquivo').files[0];
+    const novoSrc = file ? await compressImageFile(file, 1600, 0.86) : '';
+
+    const db = loadDB();
+    if (idxStr !== '') {
+      const atual = db.galleryCarousel[Number(idxStr)];
+      db.galleryCarousel[Number(idxStr)] = { ...atual, titulo, subtitulo, src: novoSrc || atual.src };
+    } else {
+      if (!novoSrc) return alert('Selecione ou cole uma imagem.');
+      db.galleryCarousel.push({ id: 'car_' + Date.now(), src: novoSrc, titulo, subtitulo });
+    }
+    if (saveDB(db)) {
+      document.getElementById('modal-carrossel-edit').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  function excluirFotoCarrosselModal() {
+    const idxStr = document.getElementById('car-edit-idx').value;
+    const db = loadDB();
+    if (idxStr === '' || db.galleryCarousel.length <= 1 || !confirm('Remover esta foto do carrossel?')) return;
+    db.galleryCarousel.splice(Number(idxStr), 1);
+    if (saveDB(db)) {
+      document.getElementById('modal-carrossel-edit').classList.add('hidden');
+      renderAllCadastros();
+    }
+  }
+
+  /* ===== 7. CATEGORIAS & LISTAS GLOBAIS ===== */
+  const LISTAS_EDITAVEIS = [
+    { key: 'prodCategorias', titulo: '📦 Categorias de Produtos' },
+    { key: 'fornGrupos', titulo: '🤝 Áreas de Fornecedores' },
+    { key: 'trabVinculos', titulo: '👷 Vínculos da Equipe' },
+    { key: 'aguaOrigens', titulo: '💧 Origens de Água' },
+    { key: 'pomarSetores', titulo: '🌱 Setores do Pomar' },
+    { key: 'imoveisLista', titulo: '🏠 Imóveis Cadastrados' },
+    { key: 'finCategorias', titulo: '💰 Categorias Financeiras' }
+  ];
+
   function addItemLista(key, inputId) {
-    const val = document.getElementById(inputId).value.trim();
+    const inp = document.getElementById(inputId);
+    const val = inp?.value.trim();
     if (!val) return;
     const db = loadDB();
     db[key] = db[key] || [];
     if (!db[key].includes(val)) db[key].push(val);
-    if (saveDB(db)) { document.getElementById(inputId).value = ''; renderListas(db); }
+    if (saveDB(db)) { inp.value = ''; renderAllCadastros(); }
   }
 
   function removeItemLista(key, idx) {
     const db = loadDB();
+    if (!Array.isArray(db[key])) return;
     db[key].splice(idx, 1);
-    if (saveDB(db)) renderListas(db);
+    if (saveDB(db)) renderAllCadastros();
   }
 
   function renderListas(db) {
-    ['pomarSetores', 'imoveisLista'].forEach(key => {
-      const el = document.getElementById(`cloud-${key}`);
-      if (el) el.innerHTML = (db[key] || []).map((item, i) => `<span class="tag-chip">${item} <button onclick="removeItemLista('${key}', ${i})">✕</button></span>`).join('');
-    });
+    const grid = document.getElementById('grid-listas-config');
+    if (!grid) return;
+    grid.innerHTML = LISTAS_EDITAVEIS.map(cfg => `
+      <div class="card">
+        <div class="card-header"><h2>${cfg.titulo}</h2></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="inp-lst-${cfg.key}" placeholder="Adicionar opção..." onkeydown="if(event.key==='Enter')addItemLista('${cfg.key}', 'inp-lst-${cfg.key}')">
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0;" onclick="addItemLista('${cfg.key}', 'inp-lst-${cfg.key}')">+</button>
+        </div>
+        <div class="tag-cloud">
+          ${(db[cfg.key] || []).map((item, i) => `<span class="tag-chip">${esc(item)} <button type="button" onclick="removeItemLista('${cfg.key}', ${i})">✕</button></span>`).join('')}
+        </div>
+      </div>
+    `).join('');
   }
 
+  /* ===== RENDERIZAÇÃO GERAL & KPIs ===== */
   function renderAllCadastros() {
     const db = loadDB();
-    document.getElementById('prod-cat').innerHTML = (db.prodCategorias || []).map(v => `<option value="${v}">${v}</option>`).join('');
-    document.getElementById('forn-grupo').innerHTML = (db.fornGrupos || []).map(v => `<option value="${v}">${v}</option>`).join('');
+    const contatos = obterDiretorioUnificadoContatos(db);
+    const ativos = contatos.filter(c => c.ativo);
+    const equipeCount = ativos.filter(c => c.ehTrabalhador).length;
+    const lojasCount = ativos.length - equipeCount;
+
+    const selGrupoForn = document.getElementById('filtro-grupo-forn');
+    if (selGrupoForn) {
+      const prev = selGrupoForn.value || 'TODOS';
+      selGrupoForn.innerHTML = '<option value="TODOS">Todas as Áreas</option>' + (db.fornGrupos || []).map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+      if ([...selGrupoForn.options].some(o => o.value === prev)) selGrupoForn.value = prev;
+    }
+
+    const selCatProd = document.getElementById('filtro-cat-prod');
+    if (selCatProd) {
+      const prev = selCatProd.value || 'TODAS';
+      selCatProd.innerHTML = '<option value="TODAS">Todas Categorias</option>' + (db.prodCategorias || []).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if ([...selCatProd.options].some(o => o.value === prev)) selCatProd.value = prev;
+    }
+
+    const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+    setCnt('cnt-cad-forn', ativos.length);
+    setCnt('cnt-cad-prod', (db.produtos || []).length);
+    setCnt('cnt-cad-usr', (db.usuarios || []).length);
+    setCnt('cnt-cad-aud', (db.auditLog || []).length);
+    setCnt('cnt-cad-rat', (db.rateioRegras || []).length);
+    setCnt('cnt-cad-car', (db.galleryCarousel || []).length);
+    setCnt('cnt-cad-lst', LISTAS_EDITAVEIS.length);
+
     document.getElementById('cadastros-kpis').innerHTML = `
-      <div class="kpi-box"><span>Usuários Ativos</span><strong>${(db.usuarios || []).length}</strong><small>Controle de poderes</small></div>
-      <div class="kpi-box"><span>Eventos Auditados</span><strong>${(db.auditLog || []).length}</strong><small>Trilha de alterações</small></div>
-      <div class="kpi-box"><span>Produtos Catálogo</span><strong>${(db.produtos || []).length}</strong><small>Comprados &amp; futuros</small></div>
-      <div class="kpi-box"><span>Fornecedores ativos</span><strong>${(db.fornecedores || []).filter(f => f.ativo !== false).length}</strong><small>Cadastro central de compras e serviços</small></div>
+      <div class="kpi-box kpi-colored c-corten click-edit-card" onclick="switchCadTab('fornecedores')">
+        <span>Contatos Ativos (360º)</span>
+        <strong style="color:var(--corten);">${ativos.length}</strong>
+        <small>🏪 ${lojasCount} Lojas • 👷 ${equipeCount} Equipe/Obra</small>
+      </div>
+      <div class="kpi-box kpi-colored c-forest click-edit-card" onclick="switchCadTab('produtos')">
+        <span>Catálogo de Produtos</span>
+        <strong style="color:var(--forest);">${(db.produtos || []).length}</strong>
+        <small>+ ${(db.servicosCatalogo || []).length} serviços tabelados</small>
+      </div>
+      <div class="kpi-box kpi-colored c-water click-edit-card" onclick="switchCadTab('usuarios')">
+        <span>Usuários &amp; Acessos</span>
+        <strong style="color:var(--water);">${(db.usuarios || []).length}</strong>
+        <small>Permissões individuais/lote</small>
+      </div>
+      <div class="kpi-box kpi-colored c-indigo click-edit-card" onclick="switchCadTab('auditoria')">
+        <span>Trilha de Auditoria</span>
+        <strong style="color:var(--indigo);">${(db.auditLog || []).length}</strong>
+        <small>Alterações rastreadas</small>
+      </div>
     `;
+
+    renderFornecedores();
+    renderProdutos();
     renderTabelaUsuariosPoderes(db);
     renderTabelaAuditoria();
-    renderProdutos();
-    renderFornecedores();
     renderRateios(db);
     renderCarrosselAdmin(db);
     renderListas(db);
@@ -640,11 +2128,8 @@
 
   if (checkAuthSession(true, true)) {
     renderAllCadastros();
-    const h = window.location.hash.replace('#tab-', '');
-    if (h && document.getElementById(`tab-${h}`)) {
-      const btn = Array.from(document.querySelectorAll('.sub-tab-btn')).find(b => b.getAttribute('onclick')?.includes(`'${h}'`));
-      switchCadTab(h, btn);
-    }
+    const h = window.location.hash.replace('#tab-', '').replace('#', '').trim();
+    if (h && document.getElementById(`tab-${h}`)) switchCadTab(h);
   }
 </script>
 </body>
