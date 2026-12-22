@@ -3093,11 +3093,32 @@
     })), 0);
   }
 
+  function excluirLoteCompraInteiro(chaveLote) {
+    const db = loadDB();
+    if (typeof canWrite === 'function' && !canWrite()) {
+      return alert('⚠️ Seu usuário atual está em modo somente leitura. Entre como Mavi (admin) para editar ou excluir.');
+    }
+    const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
+    if (!lote) return;
+    if (!confirm(`Excluir a nota inteira de "${lote.forn}" (${lote.itens.length} item/ns • ${fmtBRL(lote.total)})?`)) return;
+
+    const idsRemover = new Set(lote.itens.map(i => String(i.id)));
+    db.compras = (db.compras || []).filter(c => !idsRemover.has(String(c.id)));
+    if (saveDB(db)) {
+      activeChaveNotaModal = '';
+      document.getElementById('modal-nota-detalhe').classList.add('hidden');
+      renderAllObras();
+    }
+  }
+
   function abrirModalNotaDetalhe(chaveLote) {
     activeChaveNotaModal = chaveLote;
     const db = loadDB();
     const atual = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
-    if (!atual) return;
+    if (!atual) {
+      document.getElementById('modal-nota-detalhe').classList.add('hidden');
+      return;
+    }
 
     document.getElementById('modal-nota-titulo').innerText = `🏪 ${atual.forn}`;
     document.getElementById('modal-nota-subtitulo').innerText = `📅 ${formatDate(atual.data)}${atual.hora ? ` às ${atual.hora}` : ''} • ${atual.itens.length} item(ns) • Total: ${fmtBRL(atual.total)} • Pago: ${fmtBRL(atual.pago)} • Saldo: ${fmtBRL(atual.aPagar)}`;
@@ -3115,10 +3136,11 @@
           ${atual.aPagar > 0
             ? `<button type="button" class="btn-primary perm-create" style="width:auto; margin-top:0; background:var(--forest);" onclick="abrirModalPagamentoLote('${escJs(atual.chave)}')">💰 Pagar Parcial ou Quitar Nota</button>`
             : `<button type="button" class="btn-outline-corten perm-create" onclick="reabrirNotaInteira('${escJs(atual.chave)}')">⏳ Reabrir Pagamento</button>`}
+          <button type="button" class="btn-outline-corten perm-create" style="border-color:var(--danger); color:var(--danger);" onclick="excluirLoteCompraInteiro('${escJs(atual.chave)}')">🗑️ Excluir Nota</button>
         </div>
       </div>
 
-      <small style="display:block; color:var(--muted); margin-bottom:8px;">💡 Clique em qualquer linha abaixo para editar o item em pop-up, ou no botão de status para lançar pagamento parcial no item:</small>
+      <small style="display:block; color:var(--muted); margin-bottom:8px;">💡 Clique em qualquer linha (ou em ✏️) para editar o item em pop-up, ou no botão de status para pagamento parcial:</small>
       <div class="table-wrap">
         <table>
           <thead>
@@ -3129,7 +3151,7 @@
               <th>Total</th>
               <th>Pago / Saldo</th>
               <th>Pagamento</th>
-              <th></th>
+              <th style="text-align:right;">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -3138,8 +3160,9 @@
               const cls = st === 'Pago' ? 'pago' : (st === 'Parcial' ? 'parcial' : 'apagar');
               const pagoItem = getCompraPago(c);
               const saldoItem = getCompraSaldo(c);
+              const idSafe = String(c.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
               return `
-                <tr class="click-edit-row" onclick="editarCompra('${escJs(c.id)}')">
+                <tr class="click-edit-row" onclick="editarCompra('${idSafe}')">
                   <td>
                     <strong>${esc(c.item)}</strong>
                     ${c.marca ? `<div style="font-size:0.73rem; color:var(--muted);">${esc(c.marca)}</div>` : ''}
@@ -3152,12 +3175,13 @@
                     <span style="color:${saldoItem > 0 ? 'var(--danger)' : 'var(--muted)'};">Saldo: ${fmtBRL(saldoItem)}</span>
                   </td>
                   <td onclick="event.stopPropagation()">
-                    <button type="button" class="status-badge-btn ${cls}" onclick="abrirModalPagamentoCompra('${escJs(c.id)}')">
+                    <button type="button" class="status-badge-btn ${cls}" onclick="abrirModalPagamentoCompra('${idSafe}')">
                       ${st === 'Pago' ? '✅ Pago' : (st === 'Parcial' ? '🌓 Parcial' : '⏳ Pagar')}
                     </button>
                   </td>
-                  <td onclick="event.stopPropagation()">
-                    <button type="button" class="action-btn del-link" onclick="removerCompra('${escJs(c.id)}')">✕</button>
+                  <td style="text-align:right; white-space:nowrap;" onclick="event.stopPropagation()">
+                    <button type="button" class="action-btn edit-link" title="Editar item" onclick="editarCompra('${idSafe}')">✏️</button>
+                    <button type="button" class="action-btn del-link" title="Excluir item" onclick="removerCompra('${idSafe}')">✕</button>
                   </td>
                 </tr>
               `;
