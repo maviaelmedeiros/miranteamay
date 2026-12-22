@@ -462,52 +462,1215 @@
         </div>
       </div>
 
-      <!-- 3. COMPRAS & SERVIÇOS (VISÃO ÚNICA EM CARDS -> POP-UP + PAGAMENTO PARCIAL) -->
-      <div id="tab-compras" class="obra-tab-panel hidden">
-        <div class="mod-banner mod-compras">
-          <div>
-            <h2>🧱 Notas, Compras &amp; Serviços da Obra</h2>
-            <small>Clique em qualquer cartão de nota para abrir os itens, editar ou lançar pagamento parcial em pop-up</small>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <details class="json-menu-details">
-              <summary aria-label="Importar JSON de compras e fornecedores">📦 JSON ▾</summary>
-              <div class="json-menu-panel">
-                <button type="button" class="btn-outline-corten" onclick="baixarModeloImportacaoCompras()">📋 Modelo Compras (.json)</button>
-                <button type="button" class="btn-outline-corten perm-create" onclick="colarComprasDaAreaTransferencia()">📥 Colar Compras (JSON)</button>
-                <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="document.getElementById('inp-add-compras-json').click()">📂 Incluir Compras (.json)</button>
-                <div class="json-menu-sep"></div>
-                <button type="button" class="btn-outline-corten" onclick="baixarModeloImportacaoFornecedores()">📋 Modelo Fornecedores (.json)</button>
-                <button type="button" class="btn-outline-corten perm-create" onclick="colarFornecedoresDaAreaTransferencia()">📥 Colar Fornecedores (JSON)</button>
-                <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="document.getElementById('inp-add-fornecedores-json').click()">📂 Incluir Fornecedores (.json)</button>
+      /* ===== 3. COMPRAS & SERVIÇOS (POP-UP ÚNICO + PAGAMENTO PARCIAL + DESCONTO R$/% NO ITEM E NA NOTA + FOTOS) ===== */
+  function parseMoedaFlex(val) {
+    if (typeof val === 'number') return isNaN(val) ? 0 : val;
+    let s = String(val ?? '').replace(/[R$\s%]/gi, '').trim();
+    if (!s) return 0;
+    if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (s.includes(',')) s = s.replace(',', '.');
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function onInputDescontoCompra(inp) {
+    const txt = String(inp?.value || '');
+    if (txt.includes('%')) {
+      const sel = document.getElementById('comp-desconto-tipo');
+      if (sel) sel.value = 'PCT';
+    }
+    recalcTotalLoteCompra();
+  }
+
+  function getCompraFotosMeta(c) {
+    if (Array.isArray(c?.fotosDetalhadas) && c.fotosDetalhadas.length) {
+      return c.fotosDetalhadas.filter(f => f && f.src);
+    }
+    const legadas = Array.isArray(c?.notaFotos) && c.notaFotos.length
+      ? c.notaFotos
+      : (c?.notaFoto ? [c.notaFoto] : []);
+    return legadas.filter(Boolean).map((src, i) => ({
+      id: `cf_${c.id || Date.now()}_${i}`,
+      src,
+      tipo: 'NOTA',
+      legenda: `Nota / Recibo ${i + 1}`
+    }));
+  }
+
+  function getCompraFotosArray(c) {
+    return getCompraFotosMeta(c).map(f => f.src);
+  }
+
+  function aplicarFotosMetaNaCompra(db, compraObj, listaMeta) {
+    const limpa = (listaMeta || []).filter(f => f && f.src);
+    compraObj.fotosDetalhadas = limpa;
+    compraObj.notaFotos = limpa.map(f => f.src);
+    delete compraObj.notaFoto;
+
+    db.galeriaEtapas = db.galeriaEtapas || [];
+    limpa.forEach(f => {
+      const idxGal = db.galeriaEtapas.findIndex(g =>
+        String(g.compraFotoId || '') === String(f.id) ||
+        (g.compraId && String(g.compraId) === String(compraObj.id) && g.src === f.src)
+      );
+      if (f.tipo === 'MATERIAL') {
+        const legFinal = (f.legenda || '').trim() || `${compraObj.item || 'Materiais'} • ${compraObj.forn || ''}`.trim();
+        if (idxGal > -1) {
+          db.galeriaEtapas[idxGal] = {
+            ...db.galeriaEtapas[idxGal],
+            compraId: compraObj.id,
+            compraFotoId: f.id,
+            src: f.src,
+            etapa: compraObj.etapa || 'Casa Principal',
+            data: compraObj.data || new Date().toISOString().slice(0, 10),
+            legenda: legFinal
+          };
+        } else {
+          db.galeriaEtapas.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            compraId: compraObj.id,
+            compraFotoId: f.id,
+            etapa: compraObj.etapa || 'Casa Principal',
+            data: compraObj.data || new Date().toISOString().slice(0, 10),
+            legenda: legFinal,
+            src: f.src
+          });
+        }
+      } else if (idxGal > -1) {
+        db.galeriaEtapas.splice(idxGal, 1);
+      }
+    });
+  }
+
+  function onChangeStatusFormCompra() {
+    const st = document.getElementById('comp-status').value;
+    document.getElementById('wrap-comp-valor-pago-parcial').classList.toggle('hidden', st !== 'Parcial');
+    recalcTotalLoteCompra();
+  }
+
+  function adicionarLinhaItemCompraLote(tipo = 'PRODUTO', item = '', qtd = 1, unit = '', etapa = '') {
+    const container = document.getElementById('comp-lote-linhas-container');
+    if (!container) return;
+    const db = loadDB();
+    const etapaPadrao = etapa || document.getElementById('comp-etapa')?.value || (db.etapas?.[0]?.nome || 'Geral');
+    const etapasOpts = (db.etapas || []).map(e => `<option value="${esc(e.nome)}" ${e.nome === etapaPadrao ? 'selected' : ''}>${esc(e.nome)}</option>`).join('');
+
+    const row = document.createElement('div');
+    row.className = 'comp-lote-row';
+    row.innerHTML = `
+      <select class="cl-tipo">
+        <option value="PRODUTO" ${tipo === 'PRODUTO' ? 'selected' : ''}>📦 Material</option>
+        <option value="SERVICO" ${tipo === 'SERVICO' ? 'selected' : ''}>🛠️ Serviço</option>
+      </select>
+      <input type="text" class="cl-item" list="lista-catalogo-compra" value="${esc(item)}" placeholder="Descrição do item" onchange="autoPrecoLinhaCompraLote(this)">
+      <select class="cl-etapa">${etapasOpts}</select>
+      <input type="text" inputmode="decimal" class="cl-qtd" value="${qtd}" placeholder="Qtd" oninput="recalcTotalLoteCompra()">
+      <input type="text" inputmode="decimal" class="cl-unit" value="${unit}" placeholder="Unit. (R$)" oninput="recalcTotalLoteCompra()">
+      <strong class="cl-sub" style="font-size:0.82rem; color:var(--primary); text-align:right;">R$ 0,00</strong>
+      <button type="button" class="action-btn del-link" title="Remover linha" onclick="this.parentElement.remove(); recalcTotalLoteCompra();">✕</button>
+    `;
+    container.appendChild(row);
+    recalcTotalLoteCompra();
+  }
+
+  function autoPrecoLinhaCompraLote(inp) {
+    const nome = inp.value.trim().toLowerCase();
+    const row = inp.closest('.comp-lote-row');
+    if (!row) return;
+    const p = (loadDB().produtos || []).find(x => x.nome.toLowerCase() === nome);
+    if (p && p.preco > 0 && !row.querySelector('.cl-unit').value) {
+      row.querySelector('.cl-unit').value = p.preco;
+      recalcTotalLoteCompra();
+    }
+  }
+
+  function calcularDescontoCompraReais(somaBrutaItens) {
+    const inpStr = String(document.getElementById('comp-desconto')?.value || '');
+    const selEl = document.getElementById('comp-desconto-tipo');
+    if (inpStr.includes('%') && selEl) selEl.value = 'PCT';
+
+    const raw = Math.max(0, parseMoedaFlex(inpStr));
+    const tipo = selEl?.value || 'VALOR';
+    if (tipo === 'PCT') {
+      const pct = Math.min(100, raw);
+      return {
+        tipo: 'PCT',
+        pct,
+        valorReais: +((somaBrutaItens * pct) / 100).toFixed(2)
+      };
+    }
+    return {
+      tipo: 'VALOR',
+      pct: somaBrutaItens > 0 ? +((raw / somaBrutaItens) * 100).toFixed(4) : 0,
+      valorReais: +Math.min(somaBrutaItens, raw).toFixed(2)
+    };
+  }
+
+  function recalcTotalLoteCompra() {
+    let somaItens = 0;
+    document.querySelectorAll('#comp-lote-linhas-container .comp-lote-row').forEach(row => {
+      const q = parseMoedaFlex(row.querySelector('.cl-qtd').value);
+      const u = parseMoedaFlex(row.querySelector('.cl-unit').value);
+      const sub = +(q * u).toFixed(2);
+      row.querySelector('.cl-sub').innerText = fmtBRL(sub);
+      somaItens = +(somaItens + sub).toFixed(2);
+    });
+    const frete = Math.max(0, parseMoedaFlex(document.getElementById('comp-frete')?.value));
+    const descObj = calcularDescontoCompraReais(somaItens);
+    const total = Math.max(0, +(somaItens + frete - descObj.valorReais).toFixed(2));
+    const st = document.getElementById('comp-status')?.value || 'A Pagar';
+    const parcialPago = parseMoedaFlex(document.getElementById('comp-valor-pago-parcial')?.value);
+
+    const badge = document.getElementById('comp-lote-total-badge');
+    const saldoBadge = document.getElementById('comp-lote-saldo-badge');
+    if (badge) {
+      badge.innerText = descObj.valorReais > 0
+        ? `Bruto: ${fmtBRL(somaItens)} → Líquido: ${fmtBRL(total)}`
+        : `Total: ${fmtBRL(total)}`;
+    }
+
+    const resumoDesc = descObj.valorReais > 0
+      ? (descObj.tipo === 'PCT'
+          ? `🏷️ Desc. ${descObj.pct}% (-${fmtBRL(descObj.valorReais)}) • `
+          : `🏷️ Desc. -${fmtBRL(descObj.valorReais)} • `)
+      : '';
+
+    if (saldoBadge) {
+      if (st === 'Parcial') {
+        const rest = Math.max(0, total - parcialPago);
+        saldoBadge.innerText = `${resumoDesc}Pago agora: ${fmtBRL(Math.min(total, parcialPago))} • Saldo a Pagar: ${fmtBRL(rest)}`;
+      } else {
+        saldoBadge.innerText = `${resumoDesc}${st === 'Pago' ? '100% Quitado' : '100% A Pagar'}`;
+      }
+    }
+    return total;
+  }
+
+  function renderFotosExistentesNoFormCompra(c) {
+    const box = document.getElementById('comp-edit-fotos-existentes');
+    if (!box) return;
+    if (!c) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    const lista = getCompraFotosMeta(c);
+    if (!lista.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    const idSafe = escJs(c.id);
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <small style="display:block; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">
+        📸 Fotos deste item (${lista.length}) — Edite tipo/legenda ou exclua:
+      </small>
+      <div class="nota-fotos-strip" style="margin-bottom:0;">
+        ${lista.map((fm, idx) => {
+          const isMat = fm.tipo === 'MATERIAL';
+          return `
+            <div class="nota-foto-card ${isMat ? 'tipo-mat' : 'tipo-nota'}">
+              <span class="nota-foto-badge ${isMat ? 'mat' : 'nota'}">${isMat ? '📦 Material' : '🧾 Nota/Recibo'}</span>
+              <img src="${esc(fm.src)}" alt="${esc(fm.legenda)}" onclick="abrirFotoModal('${escJs(fm.src)}', '${escJs(c.item || c.forn || 'Compra')}', '${escJs(fm.legenda || '')}')">
+              <div class="nota-foto-body">
+                <span class="nota-foto-leg">${esc(fm.legenda || '')}</span>
+                <div class="nota-foto-actions">
+                  <button type="button" class="action-btn edit-link" onclick="abrirModalEditarFotoCompra('${idSafe}', ${idx}, '${escJs(activeChaveNotaModal || '')}')">✏️ Editar</button>
+                  <button type="button" class="action-btn del-link" onclick="removerFotoIndividualCompra('${idSafe}', ${idx}, '${escJs(activeChaveNotaModal || '')}')">✕ Excluir</button>
+                </div>
               </div>
-            </details>
-            <input type="file" id="inp-add-compras-json" accept=".json,application/json" class="hidden" onchange="importarComprasIncremental(event)">
-            <input type="file" id="inp-add-fornecedores-json" accept=".json,application/json" class="hidden" onchange="importarFornecedoresIncremental(event)">
-            <button type="button" class="btn-new-toggle perm-create" onclick="abrirModalNovaCompra()">+ Registrar Nota / Compra</button>
-          </div>
-        </div>
-
-        <div class="fin-status-strip" id="compras-fin-status-strip"></div>
-
-        <div class="card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
-              <select id="filtro-forn-notas-compra" aria-label="Filtrar por fornecedor" style="max-width:230px;" onchange="renderCompras(loadDB())">
-                <option value="ALL">Todos os Fornecedores</option>
-              </select>
-              <input type="text" id="busca-notas-compra" aria-label="Buscar item ou fornecedor" placeholder="Buscar material, serviço ou data..." style="max-width:240px;" oninput="renderCompras(loadDB())">
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="compras-filtro-pills"></div>
-          </div>
-          <div id="grid-resumo-lotes-compra" class="nota-resumo-grid"></div>
-        </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
 
-        <div class="card">
-          <div class="card-header"><h2>Investimento Consolidado por Etapa</h2></div>
-          <div id="chart-compras-etapa"></div>
+  function abrirModalNovaCompra(etapaPre = '', dataPre = '') {
+    populateSelects(loadDB());
+    document.getElementById('comp-edit-id').value = '';
+    document.getElementById('comp-data').value = dataPre || new Date().toISOString().slice(0, 10);
+    document.getElementById('comp-hora').value = new Date().toTimeString().slice(0, 5);
+    document.getElementById('comp-forn').value = '';
+    if (etapaPre) document.getElementById('comp-etapa').value = etapaPre;
+    syncRateioFromEtapa();
+    document.getElementById('comp-status').value = 'A Pagar';
+    document.getElementById('comp-valor-pago-parcial').value = '';
+    document.getElementById('comp-obs-pago-parcial').value = '';
+    document.getElementById('comp-frete').value = '0';
+    document.getElementById('comp-desconto').value = '0';
+    const tipoDescEl = document.getElementById('comp-desconto-tipo');
+    if (tipoDescEl) tipoDescEl.value = 'VALOR';
+    document.getElementById('comp-marca-obs').value = '';
+    document.getElementById('comp-nota-foto').value = '';
+    const matInp = document.getElementById('comp-mat-foto');
+    if (matInp) matInp.value = '';
+    renderFotosExistentesNoFormCompra(null);
+
+    document.getElementById('comp-form-title').innerText = '🧱 Registrar Nota / Pedido de Compra';
+    document.getElementById('btn-salvar-comp').innerText = '✅ Salvar Nota & Estoque';
+    document.getElementById('btn-excluir-comp-modal').classList.add('hidden');
+    document.getElementById('btn-add-item-lote-top').classList.remove('hidden');
+    document.getElementById('btn-add-item-lote-bottom').classList.remove('hidden');
+
+    const cont = document.getElementById('comp-lote-linhas-container');
+    cont.innerHTML = '';
+    adicionarLinhaItemCompraLote('PRODUTO', '', 1, '', etapaPre);
+    onChangeStatusFormCompra();
+    document.getElementById('modal-form-compra').classList.remove('hidden');
+  }
+
+  function fecharModalFormCompra() {
+    document.getElementById('modal-form-compra').classList.add('hidden');
+  }
+
+  function editarCompra(id) {
+    const db = loadDB();
+    populateSelects(db);
+    const c = (db.compras || []).find(x => String(x.id) === String(id));
+    if (!c) return;
+
+    const st = getCompraStatusLabel(c);
+    document.getElementById('comp-edit-id').value = c.id;
+    document.getElementById('comp-data').value = c.data || '';
+    document.getElementById('comp-hora').value = c.hora || '';
+    document.getElementById('comp-forn').innerHTML = renderFornecedoresSelectOptions(db, c.forn || '', c.forn || '');
+    document.getElementById('comp-etapa').value = c.etapa || '';
+    document.getElementById('comp-rateio').value = c.rateioId || 'rat_mavi_100';
+    document.getElementById('comp-status').value = st;
+    document.getElementById('comp-valor-pago-parcial').value = st === 'Parcial' ? getCompraPago(c) : '';
+    document.getElementById('comp-obs-pago-parcial').value = '';
+    document.getElementById('comp-frete').value = c.frete || 0;
+
+    const tipoDescSalvo = c.descontoTipo === 'PCT' ? 'PCT' : 'VALOR';
+    const tipoDescEl = document.getElementById('comp-desconto-tipo');
+    if (tipoDescEl) tipoDescEl.value = tipoDescSalvo;
+    document.getElementById('comp-desconto').value = tipoDescSalvo === 'PCT'
+      ? (Number(c.descontoPct) || 0)
+      : (Number(c.desconto) || 0);
+
+    document.getElementById('comp-marca-obs').value = c.marca || '';
+    document.getElementById('comp-nota-foto').value = '';
+    const matInp = document.getElementById('comp-mat-foto');
+    if (matInp) matInp.value = '';
+    renderFotosExistentesNoFormCompra(c);
+
+    const cont = document.getElementById('comp-lote-linhas-container');
+    cont.innerHTML = '';
+    const qtdNum = Number(c.qtdNum ?? c.qtd) || 1;
+    const brutoBase = (Number(c.valor) || 0) - (Number(c.frete) || 0) + (Number(c.desconto) || 0);
+    const unitVal = Number(c.unit) > 0 ? Number(c.unit) : (qtdNum > 0 ? +(Math.max(0, brutoBase) / qtdNum).toFixed(2) : 0);
+    adicionarLinhaItemCompraLote(c.tipoItem || 'PRODUTO', c.item || '', qtdNum, unitVal, c.etapa || '');
+
+    document.getElementById('comp-form-title').innerText = `✏️ Editar Item • ${c.item}`;
+    document.getElementById('btn-salvar-comp').innerText = 'Salvar Alterações';
+    document.getElementById('btn-excluir-comp-modal').classList.remove('hidden');
+    document.getElementById('btn-add-item-lote-top').classList.add('hidden');
+    document.getElementById('btn-add-item-lote-bottom').classList.add('hidden');
+    onChangeStatusFormCompra();
+    recalcTotalLoteCompra();
+    document.getElementById('modal-form-compra').classList.remove('hidden');
+  }
+
+  async function salvarCompraObra() {
+    const data = document.getElementById('comp-data').value;
+    const hora = document.getElementById('comp-hora').value || '';
+    const forn = document.getElementById('comp-forn').value.trim();
+    const rateioId = document.getElementById('comp-rateio').value || 'rat_mavi_100';
+    const statusSel = document.getElementById('comp-status').value || 'A Pagar';
+    const valorParcialInput = Math.max(0, parseMoedaFlex(document.getElementById('comp-valor-pago-parcial').value));
+    const obsParcialInput = document.getElementById('comp-obs-pago-parcial').value.trim() || 'Pagamento parcial';
+    const freteTotal = Math.max(0, parseMoedaFlex(document.getElementById('comp-frete').value));
+    const marcaObs = document.getElementById('comp-marca-obs').value.trim();
+    const filesNota = Array.from(document.getElementById('comp-nota-foto')?.files || []);
+    const filesMat = Array.from(document.getElementById('comp-mat-foto')?.files || []);
+    if (!data) return alert('Informe a data da compra.');
+
+    const linhas = [];
+    let somaBruta = 0;
+    document.querySelectorAll('#comp-lote-linhas-container .comp-lote-row').forEach(row => {
+      const tipoItem = row.querySelector('.cl-tipo').value;
+      const item = row.querySelector('.cl-item').value.trim();
+      const etapa = row.querySelector('.cl-etapa').value;
+      const qtdNum = parseMoedaFlex(row.querySelector('.cl-qtd').value) || 1;
+      const unit = parseMoedaFlex(row.querySelector('.cl-unit').value);
+      if (item) {
+        const subBruto = +(qtdNum * unit).toFixed(2);
+        somaBruta = +(somaBruta + subBruto).toFixed(2);
+        linhas.push({ tipoItem, item, etapa, qtdNum, unit, subBruto });
+      }
+    });
+    if (!linhas.length) return alert('Adicione pelo menos um item na nota.');
+
+    const descObj = calcularDescontoCompraReais(somaBruta);
+    const descontoTotalReais = descObj.valorReais;
+
+    const novasMetas = [];
+    for (let i = 0; i < filesNota.length; i++) {
+      const src = await compressImageFile(filesNota[i], 1920, 0.90);
+      novasMetas.push({ id: `cf_n_${Date.now()}_${i}`, src, tipo: 'NOTA', legenda: `Nota / Recibo • ${forn || linhas[0].item}` });
+    }
+    for (let i = 0; i < filesMat.length; i++) {
+      const src = await compressImageFile(filesMat[i], 1920, 0.90);
+      novasMetas.push({ id: `cf_m_${Date.now()}_${i}`, src, tipo: 'MATERIAL', legenda: `Materiais • ${linhas[0].item}${forn ? ' (' + forn + ')' : ''}` });
+    }
+
+    const editId = document.getElementById('comp-edit-id').value;
+    const db = loadDB();
+
+    if (editId) {
+      const idx = db.compras.findIndex(x => String(x.id) === String(editId));
+      const ln = linhas[0];
+      if (idx > -1 && ln) {
+        const atual = db.compras[idx];
+        const valor = Math.max(0, +(ln.subBruto + freteTotal - descontoTotalReais).toFixed(2));
+
+        let valorPago = 0;
+        let pagamentos = Array.isArray(atual.pagamentos) ? [...atual.pagamentos] : [];
+        if (statusSel === 'Pago') {
+          valorPago = valor;
+        } else if (statusSel === 'Parcial') {
+          valorPago = Math.min(valor, valorParcialInput);
+          if (!pagamentos.length && valorPago > 0) {
+            pagamentos = [{ id: 'pg_' + Date.now(), data, valor: valorPago, obs: obsParcialInput }];
+          }
+        } else {
+          valorPago = 0;
+          pagamentos = [];
+        }
+        const pagoBool = valor > 0 ? valorPago >= valor - 0.009 : statusSel === 'Pago';
+        const statusFinal = pagoBool ? 'Pago' : (valorPago > 0 ? 'Parcial' : 'A Pagar');
+
+        const metasCombinadas = [...getCompraFotosMeta(atual), ...novasMetas];
+        db.compras[idx] = {
+          ...atual,
+          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
+          item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
+          valorBruto: ln.subBruto,
+          frete: freteTotal,
+          desconto: descontoTotalReais,
+          descontoTipo: descObj.tipo,
+          descontoPct: descObj.pct,
+          valor, valorPago, pagamentos, status: statusFinal, pago: pagoBool,
+          marca: marcaObs
+        };
+        aplicarFotosMetaNaCompra(db, db.compras[idx], metasCombinadas);
+      }
+    } else {
+      const loteId = `lote_${data}_${(forn || 'geral').toLowerCase().replace(/\s+/g, '_')}_${hora || Date.now()}`;
+      let saldoParcialDistribuir = statusSel === 'Parcial' ? valorParcialInput : 0;
+      let descAcumuladoRateio = 0;
+
+      linhas.forEach((ln, i) => {
+        const freteItem = i === 0 ? freteTotal : 0;
+        let descItem = 0;
+        if (descontoTotalReais > 0 && somaBruta > 0) {
+          if (i === linhas.length - 1) {
+            descItem = Math.max(0, +(descontoTotalReais - descAcumuladoRateio).toFixed(2));
+          } else {
+            descItem = +((descontoTotalReais * ln.subBruto) / somaBruta).toFixed(2);
+            descAcumuladoRateio = +(descAcumuladoRateio + descItem).toFixed(2);
+          }
+        }
+
+        const valor = Math.max(0, +(ln.subBruto + freteItem - descItem).toFixed(2));
+
+        let valorPagoItem = 0;
+        let pagamentosItem = [];
+        if (statusSel === 'Pago') {
+          valorPagoItem = valor;
+          if (valor > 0) pagamentosItem.push({ id: `pg_${Date.now()}_${i}`, data, valor, obs: 'Pago no lançamento' });
+        } else if (statusSel === 'Parcial' && saldoParcialDistribuir > 0 && valor > 0) {
+          valorPagoItem = Math.min(valor, +saldoParcialDistribuir.toFixed(2));
+          saldoParcialDistribuir = Math.max(0, +(saldoParcialDistribuir - valorPagoItem).toFixed(2));
+          if (valorPagoItem > 0) pagamentosItem.push({ id: `pg_${Date.now()}_${i}`, data, valor: valorPagoItem, obs: obsParcialInput });
+        }
+
+        const pagoBool = valor > 0 ? valorPagoItem >= valor - 0.009 : statusSel === 'Pago';
+        const statusFinal = pagoBool ? 'Pago' : (valorPagoItem > 0 ? 'Parcial' : 'A Pagar');
+
+        const novaCompraObj = {
+          id: Date.now() + i, loteId,
+          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
+          item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
+          valorBruto: ln.subBruto,
+          frete: freteItem,
+          desconto: descItem,
+          descontoTipo: descObj.tipo,
+          descontoPct: descObj.pct,
+          valor, valorPago: valorPagoItem, pagamentos: pagamentosItem,
+          status: statusFinal, pago: pagoBool,
+          marca: marcaObs, notaFotos: []
+        };
+        if (i === 0 && novasMetas.length) {
+          aplicarFotosMetaNaCompra(db, novaCompraObj, novasMetas);
+        }
+        db.compras.unshift(novaCompraObj);
+
+        if (ln.tipoItem === 'PRODUTO') {
+          let prod = (db.produtos || []).find(p => p.nome.toLowerCase() === ln.item.toLowerCase());
+          const unitEfetivo = ln.qtdNum > 0 ? +(valor / ln.qtdNum).toFixed(2) : ln.unit;
+          if (!prod) {
+            prod = { id: Date.now() + 100 + i, nome: ln.item, marca: marcaObs, categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: ln.qtdNum, preco: unitEfetivo || valor, origem: 'Comprado', historico: [] };
+            db.produtos.unshift(prod);
+          } else if (unitEfetivo > 0) prod.preco = unitEfetivo;
+          prod.historico = prod.historico || [];
+          prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: marcaObs, qtd: ln.qtdNum, unit: unitEfetivo || valor, total: valor });
+        }
+      });
+    }
+
+    if (saveDB(db)) {
+      fecharModalFormCompra();
+      const lotesAtualizados = agruparComprasEmLotes(loadDB().compras || []);
+      renderAllObras();
+      if (activeChaveNotaModal && !document.getElementById('modal-nota-detalhe').classList.contains('hidden')) {
+        const aindaExiste = lotesAtualizados.some(l => l.chave === activeChaveNotaModal);
+        if (aindaExiste) abrirModalNotaDetalhe(activeChaveNotaModal);
+        else document.getElementById('modal-nota-detalhe').classList.add('hidden');
+      }
+    }
+  }
+
+  function excluirCompraDoModal() {
+    const id = document.getElementById('comp-edit-id').value;
+    if (!id) return;
+    fecharModalFormCompra();
+    removerCompra(id);
+  }
+
+  function removerCompra(id) {
+    if (typeof canWrite === 'function' && !canWrite()) {
+      return alert('⚠️ Seu perfil atual está em modo somente leitura.');
+    }
+    if (!confirm('Remover este item da compra?')) return;
+    const db = loadDB();
+    db.compras = (db.compras || []).filter(c => String(c.id) !== String(id));
+    db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => String(g.compraId || '') !== String(id));
+    if (saveDB(db)) {
+      renderAllObras();
+      if (activeChaveNotaModal && !document.getElementById('modal-nota-detalhe').classList.contains('hidden')) {
+        const aindaExiste = agruparComprasEmLotes(db.compras).some(l => l.chave === activeChaveNotaModal);
+        if (aindaExiste) abrirModalNotaDetalhe(activeChaveNotaModal);
+        else document.getElementById('modal-nota-detalhe').classList.add('hidden');
+      }
+    }
+  }
+
+  function agruparComprasEmLotes(lista) {
+    const grupos = new Map();
+    (lista || []).forEach(c => {
+      const dataStr = c.data || '0000-00-00';
+      const fornStr = (c.forn || 'Fornecedor não informado').trim();
+      const horaStr = (c.hora || '').trim();
+      const chave = `${dataStr}__${fornStr.toLowerCase()}__${horaStr}`;
+      if (!grupos.has(chave)) {
+        grupos.set(chave, {
+          chave, data: dataStr, hora: horaStr, forn: fornStr,
+          itens: [], fotos: [], fotosMeta: [], total: 0, pago: 0, aPagar: 0, desconto: 0
+        });
+      }
+      const g = grupos.get(chave);
+      g.itens.push(c);
+      g.total = +(g.total + (Number(c.valor) || 0)).toFixed(2);
+      g.pago = +(g.pago + getCompraPago(c)).toFixed(2);
+      g.aPagar = +(g.aPagar + getCompraSaldo(c)).toFixed(2);
+      g.desconto = +(g.desconto + (Number(c.desconto) || 0)).toFixed(2);
+
+      getCompraFotosMeta(c).forEach((fm, fotoIdx) => {
+        if (fm.src && !g.fotosMeta.some(x => x.src === fm.src)) {
+          g.fotos.push(fm.src);
+          g.fotosMeta.push({ ...fm, compraId: c.id, fotoIdx });
+        }
+      });
+    });
+
+    return Array.from(grupos.values()).sort((a, b) => {
+      const cmpData = b.data.localeCompare(a.data);
+      if (cmpData !== 0) return cmpData;
+      const cmpHora = (b.hora || '').localeCompare(a.hora || '');
+      if (cmpHora !== 0) return cmpHora;
+      return a.forn.localeCompare(b.forn, 'pt-BR');
+    });
+  }
+
+  function setFiltroStatusCompras(filtro) {
+    filtroStatusCompras = filtro;
+    renderCompras(loadDB());
+  }
+
+  function abrirModalPagamentoCompra(idItem) {
+    const db = loadDB();
+    const c = (db.compras || []).find(x => String(x.id) === String(idItem));
+    if (!c) return;
+    const total = Number(c.valor) || 0;
+    const pago = getCompraPago(c);
+    const saldo = getCompraSaldo(c);
+
+    document.getElementById('pgto-comp-modo').value = 'ITEM';
+    document.getElementById('pgto-comp-alvo').value = c.id;
+    document.getElementById('pgto-comp-titulo').innerText = `💰 Pagamento • ${c.item}`;
+    document.getElementById('pgto-comp-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pgto-comp-valor').value = saldo > 0 ? saldo.toFixed(2) : '';
+    document.getElementById('pgto-comp-obs').value = '';
+
+    document.getElementById('pgto-comp-resumo').innerHTML = `
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <span>🏪 <strong>${esc(c.forn || 'Fornecedor')}</strong></span>
+        <span>Total: <strong>${fmtBRL(total)}</strong></span>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:6px;">
+        <span style="color:var(--forest);">Já Pago: <strong>${fmtBRL(pago)}</strong></span>
+        <span style="color:var(--danger);">Saldo Restante: <strong>${fmtBRL(saldo)}</strong></span>
+      </div>
+    `;
+
+    const hist = Array.isArray(c.pagamentos) ? c.pagamentos : [];
+    document.getElementById('pgto-comp-historico').innerHTML = hist.length ? `
+      <small style="font-weight:800; color:var(--muted); display:block; margin-bottom:6px; text-transform:uppercase;">Baixas Registradas (${hist.length})</small>
+      ${hist.map((h, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; padding:6px 8px; background:#fff; border:1px solid var(--border); border-radius:8px; margin-bottom:4px;">
+          <span>📅 ${esc(formatDate(h.data))} • <strong>${fmtBRL(h.valor)}</strong> ${h.obs ? `(${esc(h.obs)})` : ''}</span>
+          <button type="button" class="action-btn del-link" title="Estornar baixa" onclick="estornarBaixaParcialItem('${escJs(c.id)}', ${i})">✕</button>
+        </div>
+      `).join('')}
+    ` : (pago > 0 ? `<div style="display:flex; justify-content:space-between; align-items:center; background:var(--forest-soft); padding:8px 10px; border-radius:8px; font-size:0.8rem;"><span>✅ Marcado como quitado (${fmtBRL(pago)})</span><button type="button" class="btn-outline-corten" style="padding:3px 8px; font-size:0.73rem;" onclick="reabrirItemQuitado('${escJs(c.id)}')">Reabrir Saldo</button></div>` : '');
+
+    document.getElementById('modal-pgto-compra').classList.remove('hidden');
+  }
+
+  function abrirModalPagamentoLote(chaveLote) {
+    const lotes = agruparComprasEmLotes(loadDB().compras || []);
+    const lote = lotes.find(l => l.chave === chaveLote);
+    if (!lote) return;
+
+    document.getElementById('pgto-comp-modo').value = 'LOTE';
+    document.getElementById('pgto-comp-alvo').value = chaveLote;
+    document.getElementById('pgto-comp-titulo').innerText = `💰 Pagamento na Nota • ${lote.forn}`;
+    document.getElementById('pgto-comp-data').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pgto-comp-valor').value = lote.aPagar > 0 ? lote.aPagar.toFixed(2) : '';
+    document.getElementById('pgto-comp-obs').value = '';
+
+    document.getElementById('pgto-comp-resumo').innerHTML = `
+      <div>🏪 <strong>${esc(lote.forn)}</strong> • 📅 ${esc(formatDate(lote.data))} (${lote.itens.length} itens)</div>
+      <div style="display:flex; justify-content:space-between; margin-top:6px;">
+        <span>Total: <strong>${fmtBRL(lote.total)}</strong></span>
+        <span style="color:var(--forest);">Pago: <strong>${fmtBRL(lote.pago)}</strong></span>
+        <span style="color:var(--danger);">Saldo: <strong>${fmtBRL(lote.aPagar)}</strong></span>
+      </div>
+      <small style="display:block; margin-top:6px; color:var(--muted);">Se informar um valor parcial menor que o saldo, o sistema abate automaticamente nos itens em aberto desta nota.</small>
+    `;
+    document.getElementById('pgto-comp-historico').innerHTML = '';
+    document.getElementById('modal-pgto-compra').classList.remove('hidden');
+  }
+
+  function preencherQuitacaoTotalCompra() {
+    const modo = document.getElementById('pgto-comp-modo').value;
+    const alvo = document.getElementById('pgto-comp-alvo').value;
+    const db = loadDB();
+    if (modo === 'LOTE') {
+      const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === alvo);
+      if (lote) document.getElementById('pgto-comp-valor').value = lote.aPagar.toFixed(2);
+    } else {
+      const c = (db.compras || []).find(x => String(x.id) === String(alvo));
+      if (c) document.getElementById('pgto-comp-valor').value = getCompraSaldo(c).toFixed(2);
+    }
+  }
+
+  function confirmarPagamentoCompra() {
+    const modo = document.getElementById('pgto-comp-modo').value;
+    const alvo = document.getElementById('pgto-comp-alvo').value;
+    const data = document.getElementById('pgto-comp-data').value;
+    const valorInformado = parseMoedaFlex(document.getElementById('pgto-comp-valor').value);
+    const obs = document.getElementById('pgto-comp-obs').value.trim();
+    if (!data || valorInformado <= 0) return alert('Informe a data e um valor maior que zero.');
+
+    const db = loadDB();
+    if (modo === 'LOTE') {
+      const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === alvo);
+      if (!lote) return;
+      let restanteDistribuir = +valorInformado.toFixed(2);
+      const idsLote = new Set(lote.itens.map(i => String(i.id)));
+
+      (db.compras || []).forEach(c => {
+        if (!idsLote.has(String(c.id)) || restanteDistribuir <= 0) return;
+        const saldoItem = getCompraSaldo(c);
+        if (saldoItem <= 0) return;
+        const abater = Math.min(saldoItem, restanteDistribuir);
+        const pagoAntes = getCompraPago(c);
+        c.pagamentos = Array.isArray(c.pagamentos) ? c.pagamentos : [];
+        if (pagoAntes > 0 && !c.pagamentos.length) {
+          c.pagamentos.push({ id: 'pg_ant_' + c.id, data: c.data || data, valor: pagoAntes, obs: 'Saldo anterior' });
+        }
+        c.pagamentos.unshift({ id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), data, valor: abater, obs: obs || 'Baixa na nota' });
+        c.valorPago = +(pagoAntes + abater).toFixed(2);
+        const totalItem = Number(c.valor) || 0;
+        c.pago = c.valorPago >= totalItem - 0.009;
+        c.status = c.pago ? 'Pago' : 'Parcial';
+        restanteDistribuir = +(restanteDistribuir - abater).toFixed(2);
+      });
+    } else {
+      const c = (db.compras || []).find(x => String(x.id) === String(alvo));
+      if (!c) return;
+      const total = Number(c.valor) || 0;
+      const pagoAntes = getCompraPago(c);
+      c.pagamentos = Array.isArray(c.pagamentos) ? c.pagamentos : [];
+      if (pagoAntes > 0 && !c.pagamentos.length) {
+        c.pagamentos.push({ id: 'pg_ant_' + c.id, data: c.data || data, valor: pagoAntes, obs: 'Pago anteriormente' });
+      }
+      const abater = total > 0 ? Math.min(Math.max(0, total - pagoAntes), valorInformado) : valorInformado;
+      c.pagamentos.unshift({ id: 'pg_' + Date.now(), data, valor: abater, obs });
+      c.valorPago = total > 0 ? Math.min(total, +(pagoAntes + abater).toFixed(2)) : +(pagoAntes + abater).toFixed(2);
+      c.pago = total > 0 ? c.valorPago >= total - 0.009 : true;
+      c.status = c.pago ? 'Pago' : (c.valorPago > 0 ? 'Parcial' : 'A Pagar');
+    }
+
+    if (saveDB(db)) {
+      document.getElementById('modal-pgto-compra').classList.add('hidden');
+      renderAllObras();
+      if (activeChaveNotaModal && !document.getElementById('modal-nota-detalhe').classList.contains('hidden')) {
+        abrirModalNotaDetalhe(activeChaveNotaModal);
+      }
+    }
+  }
+
+  function estornarBaixaParcialItem(idItem, idxPgto) {
+    const db = loadDB();
+    const c = (db.compras || []).find(x => String(x.id) === String(idItem));
+    if (!c || !Array.isArray(c.pagamentos)) return;
+    c.pagamentos.splice(idxPgto, 1);
+    const total = Number(c.valor) || 0;
+    c.valorPago = Math.min(total, +c.pagamentos.reduce((s, p) => s + (Number(p.valor) || 0), 0).toFixed(2));
+    c.pago = total > 0 && c.valorPago >= total - 0.009;
+    c.status = c.pago ? 'Pago' : (c.valorPago > 0 ? 'Parcial' : 'A Pagar');
+    if (saveDB(db)) {
+      abrirModalPagamentoCompra(idItem);
+      renderAllObras();
+      if (activeChaveNotaModal && !document.getElementById('modal-nota-detalhe').classList.contains('hidden')) {
+        abrirModalNotaDetalhe(activeChaveNotaModal);
+      }
+    }
+  }
+
+  function reabrirItemQuitado(idItem) {
+    const db = loadDB();
+    const c = (db.compras || []).find(x => String(x.id) === String(idItem));
+    if (!c) return;
+    c.valorPago = 0;
+    c.pagamentos = [];
+    c.pago = false;
+    c.status = 'A Pagar';
+    if (saveDB(db)) {
+      document.getElementById('modal-pgto-compra').classList.add('hidden');
+      renderAllObras();
+      if (activeChaveNotaModal && !document.getElementById('modal-nota-detalhe').classList.contains('hidden')) {
+        abrirModalNotaDetalhe(activeChaveNotaModal);
+      }
+    }
+  }
+
+  function reabrirNotaInteira(chaveLote) {
+    if (!confirm('Reabrir todos os itens desta nota como A Pagar?')) return;
+    const db = loadDB();
+    const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
+    if (!lote) return;
+    const ids = new Set(lote.itens.map(i => String(i.id)));
+    (db.compras || []).forEach(c => {
+      if (ids.has(String(c.id))) { c.valorPago = 0; c.pagamentos = []; c.pago = false; c.status = 'A Pagar'; }
+    });
+    if (saveDB(db)) { renderAllObras(); abrirModalNotaDetalhe(chaveLote); }
+  }
+
+  async function anexarFotoNotaNoLote(chaveLote, fileList, tipoFoto = 'NOTA') {
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    const db = loadDB();
+    const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
+    if (!lote || !lote.itens.length) return;
+    const alvo = (db.compras || []).find(c => String(c.id) === String(lote.itens[0].id));
+    if (!alvo) return;
+
+    const atuais = getCompraFotosMeta(alvo);
+    for (let i = 0; i < files.length; i++) {
+      const src = await compressImageFile(files[i], 1920, 0.90);
+      atuais.push({
+        id: `cf_${alvo.id}_${Date.now()}_${i}`,
+        src,
+        tipo: tipoFoto,
+        legenda: tipoFoto === 'MATERIAL'
+          ? `Materiais recebidos • ${lote.forn}`
+          : `Nota / Recibo • ${lote.forn}`
+      });
+    }
+    aplicarFotosMetaNaCompra(db, alvo, atuais);
+    if (saveDB(db)) {
+      renderAllObras();
+      abrirModalNotaDetalhe(chaveLote);
+    }
+  }
+
+  function abrirFotosLoteCompra(chaveLote, startIndex = 0) {
+    const lote = agruparComprasEmLotes(loadDB().compras || []).find(l => l.chave === chaveLote);
+    if (!lote || !lote.fotosMeta.length) return;
+    abrirLightboxLista(lote.fotosMeta.map((fm, i) => ({
+      src: fm.src,
+      titulo: `${fm.tipo === 'MATERIAL' ? '📦 Material' : '🧾 Nota/Recibo'} • ${lote.forn} (${formatDate(lote.data)}) — ${i + 1}/${lote.fotosMeta.length}`,
+      legenda: fm.legenda || `${lote.itens.length} item(ns) • Total: ${fmtBRL(lote.total)}`
+    })), startIndex);
+  }
+
+  function abrirModalEditarFotoCompra(compraId, fotoIdx, chaveLote = '') {
+    if (typeof canWrite === 'function' && !canWrite()) return;
+    const db = loadDB();
+    const c = (db.compras || []).find(x => String(x.id) === String(compraId));
+    if (!c) return;
+    const lista = getCompraFotosMeta(c);
+    const fm = lista[Number(fotoIdx)];
+    if (!fm) return;
+
+    document.getElementById('efc-compra-id').value = c.id;
+    document.getElementById('efc-foto-idx').value = fotoIdx;
+    document.getElementById('efc-chave-lote').value = chaveLote;
+    document.getElementById('efc-preview').src = fm.src;
+    document.getElementById('efc-preview').dataset.novoSrc = '';
+    document.getElementById('efc-tipo').value = fm.tipo === 'MATERIAL' ? 'MATERIAL' : 'NOTA';
+    document.getElementById('efc-legenda').value = fm.legenda || '';
+    document.getElementById('efc-novo-file').value = '';
+    document.getElementById('modal-editar-foto-compra').classList.remove('hidden');
+  }
+
+  async function previewSubstituirFotoCompra(inp) {
+    const file = inp.files && inp.files[0];
+    if (!file) return;
+    const novoSrc = await compressImageFile(file, 1920, 0.90);
+    const img = document.getElementById('efc-preview');
+    img.src = novoSrc;
+    img.dataset.novoSrc = novoSrc;
+  }
+
+  function salvarEdicaoFotoCompra() {
+    const compraId = document.getElementById('efc-compra-id').value;
+    const fotoIdx = Number(document.getElementById('efc-foto-idx').value);
+    const chaveLote = document.getElementById('efc-chave-lote').value;
+    const novoTipo = document.getElementById('efc-tipo').value;
+    const novaLegenda = document.getElementById('efc-legenda').value.trim();
+    const novoSrc = document.getElementById('efc-preview').dataset.novoSrc || '';
+
+    const db = loadDB();
+    const c = (db.compras || []).find(x => String(x.id) === String(compraId));
+    if (!c) return;
+    const lista = getCompraFotosMeta(c);
+    if (!lista[fotoIdx]) return;
+
+    lista[fotoIdx] = {
+      ...lista[fotoIdx],
+      src: novoSrc || lista[fotoIdx].src,
+      tipo: novoTipo,
+      legenda: novaLegenda || (novoTipo === 'MATERIAL' ? `Materiais • ${c.forn || ''}` : `Nota / Recibo • ${c.forn || ''}`)
+    };
+    aplicarFotosMetaNaCompra(db, c, lista);
+
+    if (saveDB(db)) {
+      document.getElementById('modal-editar-foto-compra').classList.add('hidden');
+      renderAllObras();
+      if (!document.getElementById('modal-form-compra').classList.contains('hidden')) {
+        renderFotosExistentesNoFormCompra(c);
+      }
+      if (chaveLote && !document.getElementById('modal-nota-detalhe').classList.contains('hidden')) {
+        abrirModalNotaDetalhe(chaveLote);
+      }
+    }
+  }
+
+  function removerFotoIndividualCompra(compraId, fotoIdx, chaveLote = '') {
+    if (typeof canWrite === 'function' && !canWrite()) {
+      return alert('⚠️ Seu perfil atual está em modo somente leitura.');
+    }
+    if (!confirm('Excluir esta foto da compra?')) return;
+    const db = loadDB();
+    const c = (db.compras || []).find(x => String(x.id) === String(compraId));
+    if (!c) return;
+    const lista = getCompraFotosMeta(c);
+    const removida = lista[Number(fotoIdx)];
+    if (!removida) return;
+
+    lista.splice(Number(fotoIdx), 1);
+    if (removida.id) {
+      db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => String(g.compraFotoId || '') !== String(removida.id));
+    }
+    aplicarFotosMetaNaCompra(db, c, lista);
+
+    if (saveDB(db)) {
+      document.getElementById('modal-editar-foto-compra')?.classList.add('hidden');
+      renderAllObras();
+      if (!document.getElementById('modal-form-compra').classList.contains('hidden')) {
+        renderFotosExistentesNoFormCompra(c);
+      }
+      if (chaveLote && !document.getElementById('modal-nota-detalhe').classList.contains('hidden')) {
+        abrirModalNotaDetalhe(chaveLote);
+      }
+    }
+  }
+
+  function excluirFotoCompraDoModal() {
+    const compraId = document.getElementById('efc-compra-id').value;
+    const fotoIdx = document.getElementById('efc-foto-idx').value;
+    const chaveLote = document.getElementById('efc-chave-lote').value;
+    removerFotoIndividualCompra(compraId, fotoIdx, chaveLote);
+  }
+
+  function excluirLoteCompraInteiro(chaveLote) {
+    const db = loadDB();
+    if (typeof canWrite === 'function' && !canWrite()) {
+      return alert('⚠️ Seu usuário atual está em modo somente leitura. Entre como Mavi (admin) para editar ou excluir.');
+    }
+    const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
+    if (!lote) return;
+    if (!confirm(`Excluir a nota inteira de "${lote.forn}" (${lote.itens.length} item/ns • ${fmtBRL(lote.total)})?`)) return;
+
+    const idsRemover = new Set(lote.itens.map(i => String(i.id)));
+    db.compras = (db.compras || []).filter(c => !idsRemover.has(String(c.id)));
+    db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => !idsRemover.has(String(g.compraId || '')));
+    if (saveDB(db)) {
+      activeChaveNotaModal = '';
+      document.getElementById('modal-nota-detalhe').classList.add('hidden');
+      renderAllObras();
+    }
+  }
+
+  function aplicarDescontoNoLoteInteiro(chaveLote) {
+    if (typeof canWrite === 'function' && !canWrite()) {
+      return alert('⚠️ Seu usuário está em modo somente leitura.');
+    }
+    const inpVal = document.getElementById('lote-desc-input')?.value || '0';
+    const selEl = document.getElementById('lote-desc-tipo');
+    if (String(inpVal).includes('%') && selEl) selEl.value = 'PCT';
+
+    const raw = Math.max(0, parseMoedaFlex(inpVal));
+    const tipo = selEl?.value || 'PCT';
+
+    const db = loadDB();
+    const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
+    if (!lote || !lote.itens.length) return;
+
+    const itensMap = new Map();
+    let somaBrutaLote = 0;
+    lote.itens.forEach(itemLote => {
+      const c = (db.compras || []).find(x => String(x.id) === String(itemLote.id));
+      if (!c) return;
+      const qtd = Number(c.qtdNum ?? c.qtd) || 1;
+      const bruto = Number(c.unit) > 0
+        ? +(qtd * Number(c.unit)).toFixed(2)
+        : +((Number(c.valor) || 0) - (Number(c.frete) || 0) + (Number(c.desconto) || 0)).toFixed(2);
+      somaBrutaLote = +(somaBrutaLote + bruto).toFixed(2);
+      itensMap.set(String(c.id), { ref: c, bruto });
+    });
+
+    if (somaBrutaLote <= 0) return alert('Os itens desta nota estão com valor bruto zero.');
+
+    const pctEfetivo = tipo === 'PCT'
+      ? Math.min(100, raw)
+      : +((Math.min(somaBrutaLote, raw) / somaBrutaLote) * 100).toFixed(4);
+    const descontoTotalReais = tipo === 'PCT'
+      ? +((somaBrutaLote * pctEfetivo) / 100).toFixed(2)
+      : +Math.min(somaBrutaLote, raw).toFixed(2);
+
+    const entradas = Array.from(itensMap.values());
+    let acumulado = 0;
+
+    entradas.forEach((entry, idx) => {
+      const c = entry.ref;
+      const frete = Number(c.frete) || 0;
+      let descItem = 0;
+      if (descontoTotalReais > 0) {
+        if (idx === entradas.length - 1) {
+          descItem = Math.max(0, +(descontoTotalReais - acumulado).toFixed(2));
+        } else {
+          descItem = +((descontoTotalReais * entry.bruto) / somaBrutaLote).toFixed(2);
+          acumulado = +(acumulado + descItem).toFixed(2);
+        }
+      }
+      const novoValor = Math.max(0, +(entry.bruto + frete - descItem).toFixed(2));
+      const estavaPago = getCompraStatusLabel(c) === 'Pago';
+      const pagoAntigo = getCompraPago(c);
+
+      c.valorBruto = entry.bruto;
+      c.desconto = descItem;
+      c.descontoTipo = tipo;
+      c.descontoPct = pctEfetivo;
+      c.valor = novoValor;
+
+      if (estavaPago) {
+        c.valorPago = novoValor;
+        c.pago = true;
+        c.status = 'Pago';
+      } else if (pagoAntigo > 0) {
+        c.valorPago = Math.min(novoValor, pagoAntigo);
+        c.pago = c.valorPago >= novoValor - 0.009;
+        c.status = c.pago ? 'Pago' : 'Parcial';
+      }
+    });
+
+    if (saveDB(db)) {
+      renderAllObras();
+      abrirModalNotaDetalhe(chaveLote);
+    }
+  }
+
+  function abrirModalNotaDetalhe(chaveLote) {
+    activeChaveNotaModal = chaveLote;
+    const db = loadDB();
+    const atual = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
+    if (!atual) {
+      document.getElementById('modal-nota-detalhe').classList.add('hidden');
+      return;
+    }
+
+    const chaveSafe = escJs(atual.chave);
+    const qtdNotas = atual.fotosMeta.filter(f => f.tipo !== 'MATERIAL').length;
+    const qtdMats = atual.fotosMeta.filter(f => f.tipo === 'MATERIAL').length;
+    const brutoNota = +(atual.total + atual.desconto).toFixed(2);
+    const infoDesc = atual.desconto > 0 ? ` (Bruto: ${fmtBRL(brutoNota)} • Desc.: -${fmtBRL(atual.desconto)})` : '';
+
+    const primeiroComDesc = atual.itens.find(x => (Number(x.desconto) || 0) > 0);
+    const tipoDescPadrao = primeiroComDesc?.descontoTipo === 'VALOR' ? 'VALOR' : 'PCT';
+    const valDescPadrao = primeiroComDesc
+      ? (tipoDescPadrao === 'PCT' ? (primeiroComDesc.descontoPct || 0) : atual.desconto)
+      : '';
+
+    document.getElementById('modal-nota-titulo').innerText = `🏪 ${atual.forn}`;
+    document.getElementById('modal-nota-subtitulo').innerText =
+      `📅 ${formatDate(atual.data)}${atual.hora ? ` às ${atual.hora}` : ''} • ${atual.itens.length} item(ns) • Líquido: ${fmtBRL(atual.total)}${infoDesc} • Pago: ${fmtBRL(atual.pago)} • Saldo: ${fmtBRL(atual.aPagar)}`;
+
+    document.getElementById('modal-nota-conteudo').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding:10px 12px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="btn-outline-corten perm-create" style="margin:0; cursor:pointer;">
+            🧾 + Foto da Nota (${qtdNotas})
+            <input type="file" accept="image/*" multiple style="display:none;" onchange="anexarFotoNotaNoLote('${chaveSafe}', this.files, 'NOTA')">
+          </label>
+          <label class="btn-outline-corten perm-create" style="margin:0; cursor:pointer; border-color:var(--forest); color:var(--forest);">
+            📦 + Foto dos Materiais (${qtdMats})
+            <input type="file" accept="image/*" multiple style="display:none;" onchange="anexarFotoNotaNoLote('${chaveSafe}', this.files, 'MATERIAL')">
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${atual.aPagar > 0
+            ? `<button type="button" class="btn-primary perm-create" style="width:auto; margin-top:0; background:var(--forest);" onclick="abrirModalPagamentoLote('${chaveSafe}')">💰 Pagar Parcial ou Quitar Nota</button>`
+            : `<button type="button" class="btn-outline-corten perm-create" onclick="reabrirNotaInteira('${chaveSafe}')">⏳ Reabrir Pagamento</button>`}
+          <button type="button" class="btn-outline-corten perm-create" style="border-color:var(--danger); color:var(--danger);" onclick="excluirLoteCompraInteiro('${chaveSafe}')">🗑️ Excluir Nota</button>
         </div>
       </div>
+
+      <div class="perm-create" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding:10px 14px; background:var(--corten-soft); border:1px solid var(--corten); border-radius:12px;">
+        <div style="font-size:0.81rem; color:var(--primary);">
+          <strong>🏷️ Desconto na Nota Inteira:</strong>
+          <span style="color:var(--muted);">rateia proporcionalmente nos ${atual.itens.length} item(ns)</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <input type="text" inputmode="decimal" id="lote-desc-input" value="${valDescPadrao}" placeholder="Ex: 10" style="width:95px; padding:6px 10px; background:#fff;" onkeydown="if(event.key==='Enter')aplicarDescontoNoLoteInteiro('${chaveSafe}')">
+          <select id="lote-desc-tipo" style="width:68px; padding:6px; font-weight:800; color:var(--corten); background:#fff;">
+            <option value="PCT" ${tipoDescPadrao === 'PCT' ? 'selected' : ''}>%</option>
+            <option value="VALOR" ${tipoDescPadrao === 'VALOR' ? 'selected' : ''}>R$</option>
+          </select>
+          <button type="button" class="btn-primary" style="width:auto; margin:0; padding:7px 14px; font-size:0.79rem; background:var(--corten);" onclick="aplicarDescontoNoLoteInteiro('${chaveSafe}')">Aplicar na Nota</button>
+          ${atual.desconto > 0 ? `<button type="button" class="btn-outline-corten" style="padding:6px 10px; font-size:0.76rem;" onclick="document.getElementById('lote-desc-input').value='0'; aplicarDescontoNoLoteInteiro('${chaveSafe}')">Zerar</button>` : ''}
+        </div>
+      </div>
+
+      ${atual.fotosMeta.length ? `
+        <div style="margin-bottom:14px;">
+          <small style="display:block; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">
+            📸 Arquivos desta Compra (${atual.fotosMeta.length}) — Clique na imagem para ampliar ou em ✏️ Editar / ✕ Excluir:
+          </small>
+          <div class="nota-fotos-strip">
+            ${atual.fotosMeta.map((fm, idxGlobal) => {
+              const isMat = fm.tipo === 'MATERIAL';
+              const idCompSafe = escJs(fm.compraId);
+              return `
+                <div class="nota-foto-card ${isMat ? 'tipo-mat' : 'tipo-nota'}">
+                  <span class="nota-foto-badge ${isMat ? 'mat' : 'nota'}">${isMat ? '📦 Material' : '🧾 Nota/Recibo'}</span>
+                  <img src="${esc(fm.src)}" alt="${esc(fm.legenda)}" onclick="abrirFotosLoteCompra('${chaveSafe}', ${idxGlobal})">
+                  <div class="nota-foto-body">
+                    <span class="nota-foto-leg">${esc(fm.legenda || (isMat ? 'Foto dos materiais' : 'Foto da nota'))}</span>
+                    <div class="nota-foto-actions">
+                      <button type="button" class="action-btn edit-link" onclick="abrirModalEditarFotoCompra('${idCompSafe}', ${fm.fotoIdx}, '${chaveSafe}')">✏️ Editar</button>
+                      <button type="button" class="action-btn del-link" title="Excluir esta foto" onclick="removerFotoIndividualCompra('${idCompSafe}', ${fm.fotoIdx}, '${chaveSafe}')">✕ Excluir</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <small style="display:block; color:var(--muted); margin-bottom:8px;">💡 Clique em qualquer linha (ou em ✏️) para editar um item individual em pop-up:</small>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item / Descrição</th>
+              <th>Etapa</th>
+              <th>Qtd x Unit.</th>
+              <th>Total Líquido</th>
+              <th>Pago / Saldo</th>
+              <th>Pagamento</th>
+              <th style="text-align:right;">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${atual.itens.map(c => {
+              const st = getCompraStatusLabel(c);
+              const cls = st === 'Pago' ? 'pago' : (st === 'Parcial' ? 'parcial' : 'apagar');
+              const pagoItem = getCompraPago(c);
+              const saldoItem = getCompraSaldo(c);
+              const descItem = Number(c.desconto) || 0;
+              const descTag = descItem > 0
+                ? `<div style="font-size:0.71rem; color:var(--corten); font-weight:700;">Desc.: -${fmtBRL(descItem)}${c.descontoTipo === 'PCT' && c.descontoPct ? ` (${c.descontoPct}%)` : ''}</div>`
+                : '';
+              const idSafe = escJs(c.id);
+              return `
+                <tr class="click-edit-row" onclick="editarCompra('${idSafe}')">
+                  <td>
+                    <strong>${esc(c.item)}</strong>
+                    ${c.marca ? `<div style="font-size:0.73rem; color:var(--muted);">${esc(c.marca)}</div>` : ''}
+                  </td>
+                  <td>${esc(c.etapa)}</td>
+                  <td style="font-size:0.8rem;">${esc(c.qtdNum || c.qtd || 1)} × ${c.unit > 0 ? fmtBRL(c.unit) : '—'}</td>
+                  <td><strong>${fmtBRL(c.valor)}</strong>${descTag}</td>
+                  <td style="font-size:0.77rem;">
+                    <span style="color:var(--forest); font-weight:700;">Pago: ${fmtBRL(pagoItem)}</span><br>
+                    <span style="color:${saldoItem > 0 ? 'var(--danger)' : 'var(--muted)'};">Saldo: ${fmtBRL(saldoItem)}</span>
+                  </td>
+                  <td onclick="event.stopPropagation()">
+                    <button type="button" class="status-badge-btn ${cls}" onclick="abrirModalPagamentoCompra('${idSafe}')">
+                      ${st === 'Pago' ? '✅ Pago' : (st === 'Parcial' ? '🌓 Parcial' : '⏳ Pagar')}
+                    </button>
+                  </td>
+                  <td style="text-align:right; white-space:nowrap;" onclick="event.stopPropagation()">
+                    <button type="button" class="action-btn edit-link" title="Editar item" onclick="editarCompra('${idSafe}')">✏️</button>
+                    <button type="button" class="action-btn del-link" title="Excluir item" onclick="removerCompra('${idSafe}')">✕</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    document.getElementById('modal-nota-detalhe').classList.remove('hidden');
+  }
+
+  function renderCompras(db) {
+    const todas = db.compras || [];
+    const fin = calcularResumoFinanceiroLista(todas);
+
+    document.getElementById('compras-fin-status-strip').innerHTML = `
+      <div class="fin-pill-card apagar click-edit-card ${filtroStatusCompras === 'APAGAR' ? 'active-filter' : ''}" onclick="setFiltroStatusCompras('APAGAR')">
+        <span>⏳ Saldo a Pagar (Abertos + Parciais)</span>
+        <strong style="color:var(--danger);">${fmtBRL(fin.aPagar)}</strong>
+        <small>${fin.qtdPendentes} item(ns) com saldo pendente</small>
+      </div>
+      <div class="fin-pill-card parcial click-edit-card ${filtroStatusCompras === 'PARCIAL' ? 'active-filter' : ''}" onclick="setFiltroStatusCompras('PARCIAL')">
+        <span>🌓 Em Pagamento Parcial</span>
+        <strong style="color:var(--amber);">${fin.qtdParciais} item(ns)</strong>
+        <small>Clique para filtrar notas parciais</small>
+      </div>
+      <div class="fin-pill-card pago click-edit-card ${filtroStatusCompras === 'PAGO' ? 'active-filter' : ''}" onclick="setFiltroStatusCompras('PAGO')">
+        <span>✅ Total Efetivamente Pago</span>
+        <strong style="color:var(--forest);">${fmtBRL(fin.pago)}</strong>
+        <small>Inclui quitações e adiantamentos</small>
+      </div>
+      <div class="fin-pill-card desconto click-edit-card ${filtroStatusCompras === 'TODOS' ? 'active-filter' : ''}" onclick="setFiltroStatusCompras('TODOS')">
+        <span>📊 Total Geral Comprado</span>
+        <strong style="color:var(--water);">${fmtBRL(fin.total)}</strong>
+        <small>${todas.length} lançamento(s)${fin.desconto > 0 ? ` • Economizado: ${fmtBRL(fin.desconto)}` : ''}</small>
+      </div>
+    `;
+
+    const selForn = document.getElementById('filtro-forn-notas-compra');
+    if (selForn) {
+      const fornAtual = selForn.value || 'ALL';
+      const nomesForns = ordenarAlfabetico(Array.from(new Set(todas.map(c => (c.forn || '').trim()).filter(Boolean))));
+      selForn.innerHTML = '<option value="ALL">Todos os Fornecedores</option>' +
+        nomesForns.map(f => `<option value="${esc(f)}" ${f === fornAtual ? 'selected' : ''}>🏪 ${esc(f)}</option>`).join('');
+    }
+    const filtroForn = selForn?.value || 'ALL';
+    const qBusca = (document.getElementById('busca-notas-compra')?.value || '').trim().toLowerCase();
+
+    const pillsEl = document.getElementById('compras-filtro-pills');
+    if (pillsEl) {
+      pillsEl.innerHTML = `
+        <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.77rem; ${filtroStatusCompras==='APAGAR'?'background:var(--danger);border-color:var(--danger);color:#fff;':''}" onclick="setFiltroStatusCompras('APAGAR')">⏳ Com Saldo</button>
+        <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.77rem; ${filtroStatusCompras==='PARCIAL'?'background:var(--amber);border-color:var(--amber);color:#fff;':''}" onclick="setFiltroStatusCompras('PARCIAL')">🌓 Parciais</button>
+        <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.77rem; ${filtroStatusCompras==='PAGO'?'background:var(--forest);border-color:var(--forest);color:#fff;':''}" onclick="setFiltroStatusCompras('PAGO')">✅ Pagas</button>
+        <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.77rem; ${filtroStatusCompras==='TODOS'?'background:var(--water);border-color:var(--water);color:#fff;':''}" onclick="setFiltroStatusCompras('TODOS')">📋 Todas</button>
+      `;
+    }
+
+    const todosLotes = agruparComprasEmLotes(todas);
+    const lotesFiltrados = todosLotes.filter(l => {
+      const isPago = l.total > 0 ? l.aPagar <= 0.009 : l.itens.every(i => getCompraStatusLabel(i) === 'Pago');
+      const isParcial = !isPago && (l.pago > 0 || l.itens.some(i => getCompraStatusLabel(i) === 'Parcial'));
+      if (filtroStatusCompras === 'APAGAR' && isPago) return false;
+      if (filtroStatusCompras === 'PARCIAL' && !isParcial) return false;
+      if (filtroStatusCompras === 'PAGO' && !isPago) return false;
+      if (filtroForn !== 'ALL' && l.forn !== filtroForn) return false;
+      if (qBusca) {
+        const txt = `${l.forn} ${l.data} ${l.itens.map(i => `${i.item} ${i.marca || ''} ${i.etapa || ''}`).join(' ')}`.toLowerCase();
+        if (!txt.includes(qBusca)) return false;
+      }
+      return true;
+    });
+
+    const gridResumo = document.getElementById('grid-resumo-lotes-compra');
+    if (!lotesFiltrados.length) {
+      gridResumo.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Nenhuma nota de compra encontrada para este filtro.</div>';
+    } else {
+      gridResumo.innerHTML = lotesFiltrados.map(l => {
+        const isPago = l.total > 0 ? l.aPagar <= 0.009 : l.itens.every(i => getCompraStatusLabel(i) === 'Pago');
+        const isParcial = !isPago && (l.pago > 0 || l.itens.some(i => getCompraStatusLabel(i) === 'Parcial'));
+        const cls = isPago ? 'pago' : (isParcial ? 'parcial' : 'pendente');
+        const corValor = isPago ? 'var(--forest)' : (isParcial ? 'var(--amber)' : 'var(--danger)');
+        const pctPago = l.total > 0 ? Math.min(100, Math.round((l.pago / l.total) * 100)) : (isPago ? 100 : 0);
+        const resumoItens = l.itens.slice(0, 3).map(i => i.item).join(', ') + (l.itens.length > 3 ? ` (+${l.itens.length - 3})` : '');
+        const qtdNotas = l.fotosMeta.filter(f => f.tipo !== 'MATERIAL').length;
+        const qtdMats = l.fotosMeta.filter(f => f.tipo === 'MATERIAL').length;
+        const badgeFotos = [
+          qtdNotas > 0 ? `🧾 ${qtdNotas}` : '',
+          qtdMats > 0 ? `📦 ${qtdMats}` : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+          <div class="nota-resumo-card click-edit-card ${cls}" onclick="abrirModalNotaDetalhe('${escJs(l.chave)}')">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <strong style="font-size:0.86rem; color:var(--primary);">📅 ${esc(formatDate(l.data))}${l.hora ? ` • ${esc(l.hora)}` : ''}</strong>
+                <span style="font-size:0.84rem; font-weight:800; color:${corValor};">${fmtBRL(l.total)}</span>
+              </div>
+              <div style="font-size:0.82rem; font-weight:700; color:var(--corten); margin-bottom:4px;">
+                🏪 ${esc(l.forn)} ${badgeFotos ? `• ${badgeFotos}` : ''}${l.desconto > 0 ? ` • 🏷️ -${fmtBRL(l.desconto)}` : ''}
+              </div>
+              <small style="display:block; color:var(--muted); font-size:0.75rem; line-height:1.35;">${l.itens.length} item(ns): ${esc(resumoItens)}</small>
+            </div>
+            <div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.06);">
+              <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
+                <span style="color:${corValor};">${isPago ? '✅ Quitado' : (isParcial ? `🌓 Pago ${fmtBRL(l.pago)} (${pctPago}%)` : '⏳ Pendente')}</span>
+                ${!isPago ? `<span style="color:var(--danger);">Falta: ${fmtBRL(l.aPagar)}</span>` : '<span class="edit-hint-pill">Ver Nota</span>'}
+              </div>
+              ${isParcial ? `<div class="nota-mini-bar"><div class="nota-mini-fill" style="width:${pctPago}%; background:var(--amber);"></div></div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const mapEtapa = {};
+    todas.forEach(c => { mapEtapa[c.etapa] = (mapEtapa[c.etapa] || 0) + (Number(c.valor) || 0); });
+    renderBars('chart-compras-etapa', mapEtapa, fmtBRL, 'var(--corten)', 'Nenhuma despesa registrada.');
+  }
 
       <!-- 4. GALERIA & GPS -->
       <div id="tab-galeria" class="obra-tab-panel hidden">
@@ -962,7 +2125,7 @@
         <div class="form-grid" style="margin-bottom:0;">
           <div>
             <label style="color:var(--amber); font-weight:800;">Valor Já Pago Agora (R$)</label>
-            <input type="number" id="comp-valor-pago-parcial" step="0.01" placeholder="Ex.: 500,00" oninput="recalcTotalLoteCompra()">
+            <input type="text" inputmode="decimal" id="comp-valor-pago-parcial" placeholder="Ex.: 500,00" oninput="recalcTotalLoteCompra()">
           </div>
           <div>
             <label style="color:var(--amber); font-weight:800;">Observação do Pagamento Parcial</label>
@@ -982,9 +2145,9 @@
         <div><label>Regra de Rateio</label><div class="select-add-wrap"><select id="comp-rateio"></select></div></div>
         <div>
           <label>Frete (R$) &amp; Desconto (R$ ou %)</label>
-          <div style="display:grid; grid-template-columns: 0.85fr 1fr 68px; gap:6px; align-items:center;">
-            <input type="number" id="comp-frete" step="0.01" min="0" value="0" placeholder="Frete R$" title="Valor do Frete (R$)" oninput="recalcTotalLoteCompra()">
-            <input type="number" id="comp-desconto" step="0.01" min="0" value="0" placeholder="Desconto" title="Valor ou Percentual de Desconto" oninput="recalcTotalLoteCompra()">
+          <div style="display:grid; grid-template-columns: 0.85fr 1fr 72px; gap:6px; align-items:center;">
+            <input type="text" inputmode="decimal" id="comp-frete" value="0" placeholder="Frete R$" title="Valor do Frete (R$)" oninput="recalcTotalLoteCompra()">
+            <input type="text" inputmode="decimal" id="comp-desconto" value="0" placeholder="Ex: 10 ou 10%" title="Digite valor ou % (ex: 10%)" oninput="onInputDescontoCompra(this)">
             <select id="comp-desconto-tipo" aria-label="Tipo de desconto" style="padding:8px 6px; font-weight:800; color:var(--corten);" onchange="recalcTotalLoteCompra()">
               <option value="VALOR">R$</option>
               <option value="PCT">%</option>
