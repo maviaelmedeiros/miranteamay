@@ -981,10 +981,14 @@
         </div>
         <div><label>Regra de Rateio</label><div class="select-add-wrap"><select id="comp-rateio"></select></div></div>
         <div>
-          <label>Frete / Desconto Geral (R$)</label>
-          <div style="display:flex; gap:6px;">
-            <input type="number" id="comp-frete" step="0.01" value="0" placeholder="Frete" oninput="recalcTotalLoteCompra()">
-            <input type="number" id="comp-desconto" step="0.01" value="0" placeholder="Desc." oninput="recalcTotalLoteCompra()">
+          <label>Frete (R$) &amp; Desconto (R$ ou %)</label>
+          <div style="display:grid; grid-template-columns: 0.85fr 1fr 68px; gap:6px; align-items:center;">
+            <input type="number" id="comp-frete" step="0.01" min="0" value="0" placeholder="Frete R$" title="Valor do Frete (R$)" oninput="recalcTotalLoteCompra()">
+            <input type="number" id="comp-desconto" step="0.01" min="0" value="0" placeholder="Desconto" title="Valor ou Percentual de Desconto" oninput="recalcTotalLoteCompra()">
+            <select id="comp-desconto-tipo" aria-label="Tipo de desconto" style="padding:8px 6px; font-weight:800; color:var(--corten);" onchange="recalcTotalLoteCompra()">
+              <option value="VALOR">R$</option>
+              <option value="PCT">%</option>
+            </select>
           </div>
         </div>
         <div>
