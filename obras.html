@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
-  <link rel="stylesheet" href="style.css?v=43">
+  <link rel="stylesheet" href="style.css?v=44">
   <style>
     /* HIERARQUIA DE Z-INDEX DOS POP-UPS */
     #modal-nota-detalhe, #modal-etapa-detalhe { z-index: 1050 !important; }
@@ -285,6 +285,7 @@
     .rdo-timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
     .rdo-card { position: relative; background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--water); border-radius: 14px; padding: 15px 17px; margin-bottom: 14px; }
     .rdo-card::before { content: ""; position: absolute; left: -24px; top: 20px; width: 11px; height: 11px; border-radius: 50%; background: var(--water); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--water); }
+    .rdo-card.marco-done::before { background: var(--forest); box-shadow: 0 0 0 1px var(--forest); }
     .rdo-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
     .rdo-photos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
     .rdo-photo-thumb { width: 128px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
@@ -315,6 +316,7 @@
     .drawer-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; background: #fff; border-radius: 10px; overflow: hidden; }
     .drawer-table th, .drawer-table td { padding: 8px 10px; border-bottom: 1px solid var(--bg-soft); text-align: left; }
 
+    /* CLASSES RESTAURADAS DE GALERIA, PDFs, GPS E WHATSAPP */
     .obra-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
     .obra-photo-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--teal); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
     .obra-photo-card img { width: 100%; height: 160px; object-fit: cover; display: block; cursor: zoom-in; }
@@ -389,7 +391,7 @@
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
       <button type="button" class="btn-outline-corten" onclick="abrirModalNovaCompra()">+ Nota / Compra</button>
-      <button type="button" class="btn-new-toggle" style="background:var(--water);" onclick="abrirModalNovoRDO()">+ Novo Registro Único</button>
+      <button type="button" class="btn-new-toggle" style="background:var(--water);" onclick="abrirModalNovoRDO()">+ Registrar Marco / Diário</button>
     </div>
   </div>
 
@@ -400,7 +402,7 @@
     <aside class="obras-sidebar" role="tablist" aria-label="Menu lateral de Engenharia e Obras">
       <div class="obras-sidebar-title">Módulos da Obra</div>
       <button type="button" role="tab" data-tab="rdo" aria-selected="true" class="obras-nav-btn active" onclick="switchObraTab('rdo', this)">
-        <span class="obras-nav-label"><span class="obras-nav-dot" style="background:var(--water);"></span>📋 Registro Único</span>
+        <span class="obras-nav-label"><span class="obras-nav-dot" style="background:var(--water);"></span>🏆 Marcos &amp; Diário</span>
         <span class="nav-count" id="cnt-tab-rdo">0</span>
       </button>
       <button type="button" role="tab" data-tab="etapas" aria-selected="false" class="obras-nav-btn" onclick="switchObraTab('etapas', this)">
@@ -431,16 +433,21 @@
 
     <!-- ÁREA PRINCIPAL -->
     <main class="obras-main">
-      <!-- 1. REGISTRO ÚNICO (RDO) -->
+      <!-- 1. HISTÓRICO CRONOLÓGICO DE MARCOS (ETAPAS CONCLUÍDAS) & DIÁRIO -->
       <div id="tab-rdo" class="obra-tab-panel">
         <div class="mod-banner mod-rdo">
           <div>
-            <h2>📋 Histórico Cronológico da Obra (RDO)</h2>
-            <small>Clique em qualquer registro abaixo para editar em pop-up, ou cadastre um novo dia</small>
+            <h2>🏆 Histórico Cronológico de Marcos da Obra</h2>
+            <small>Exibe etapas finalizadas (ex.: Cisterna, Estrada, Wallbox). Tratativas e rotina ficam nas Fichas 360º de Contatos e no Diário</small>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input type="text" id="rdo-filtro" aria-label="Filtrar RDO" placeholder="Filtrar etapa, equipe, material ou data..." style="max-width:260px;" oninput="renderRDO()">
-            <button type="button" class="btn-new-toggle perm-create" style="background:var(--water);" onclick="abrirModalNovoRDO()">+ Novo Registro do Dia</button>
+            <div class="view-switch-pill" id="rdo-view-pills">
+              <button type="button" id="btn-rdo-view-marcos" class="active" onclick="setModoCronologicoObra('MARCOS', this)">🏆 Etapas Concluídas</button>
+              <button type="button" id="btn-rdo-view-diario" onclick="setModoCronologicoObra('DIARIO', this)">👷 Diário Técnico</button>
+              <button type="button" id="btn-rdo-view-todos" onclick="setModoCronologicoObra('TODOS', this)">📋 Tudo</button>
+            </div>
+            <input type="text" id="rdo-filtro" aria-label="Filtrar histórico" placeholder="Filtrar etapa ou entrega..." style="max-width:205px;" oninput="renderRDO()">
+            <button type="button" class="btn-new-toggle perm-create" style="background:var(--water);" onclick="abrirModalNovoRDO()">+ Registrar Marco / Diário</button>
           </div>
         </div>
         <div class="card">
@@ -453,7 +460,7 @@
         <div class="mod-banner mod-etapas">
           <div>
             <h2>📊 Frentes de Execução &amp; Checklist FVS</h2>
-            <small>Clique em qualquer etapa para abrir o painel detalhado ou editar orçamento, rateio e avanço em pop-up</small>
+            <small>Ao concluir uma etapa em 100%, o Marco Consolidado é publicado automaticamente no Histórico Cronológico</small>
           </div>
           <button type="button" class="btn-new-toggle perm-create" style="background:var(--forest);" onclick="abrirModalNovaEtapa()">+ Nova Etapa</button>
         </div>
@@ -518,7 +525,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-outline-corten perm-create" style="border-color:var(--teal); color:var(--teal);" onclick="abrirModalNovoGPS()">+ Ponto GPS</button>
-            <button type="button" class="btn-new-toggle perm-create" style="background:var(--teal);" onclick="abrirModalNovoRDO()">+ Fotos via RDO</button>
+            <button type="button" class="btn-new-toggle perm-create" style="background:var(--teal);" onclick="abrirModalNovoRDO()">+ Fotos via Registro</button>
           </div>
         </div>
 
@@ -681,7 +688,7 @@
         <div class="card">
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center; justify-content:space-between;">
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <div class="view-switch-pill">
+              <div class="view-switch-pill" id="orc-view-pills">
                 <button type="button" id="btn-view-orc-forn" class="active" onclick="setModoVisaoOrcamento('fornecedor', this)">🏢 Por Fornecedor</button>
                 <button type="button" id="btn-view-orc-prod" onclick="setModoVisaoOrcamento('produto', this)">📦 Comparar por Produto</button>
               </div>
@@ -731,15 +738,15 @@
   </div>
 </div>
 <!-- COLE A PARTE 2/3 IMEDIATAMENTE ABAIXO -->
-<!-- ==================== MODAIS POP-UP UNIVERSAIS ==================== -->
+  <!-- ==================== MODAIS POP-UP UNIVERSAIS ==================== -->
 
-<!-- 1. MODAL POP-UP: NOVO / EDITAR REGISTRO ÚNICO (RDO) -->
+<!-- 1. MODAL POP-UP: NOVO / EDITAR REGISTRO ÚNICO (MARCO OU DIÁRIO) -->
 <div id="modal-form-rdo" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModalRDO()">
   <div class="modal-card rdo-modal-card">
     <div class="card-header">
       <div>
         <h2 id="rdo-form-title">📋 Registro Único de Execução</h2>
-        <small style="color:var(--muted);">Alimenta automaticamente Etapas, Estoque, Compras, Galeria e GPS.</small>
+        <small style="color:var(--muted);">Alimenta Etapas, Estoque, Compras, Galeria e GPS. Marque a opção verde para publicar no Cronológico de Marcos.</small>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn-outline-corten perm-create" onclick="duplicarUltimoRDO()">📋 Repetir Último Dia</button>
@@ -750,6 +757,9 @@
     <div class="step-block step-c1">
       <div class="step-block-head">
         <span class="step-badge"><span class="step-num">1</span> Onde &amp; Quando</span>
+        <label style="margin:0; display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:800; color:var(--forest); background:var(--forest-soft); padding:4px 10px; border-radius:999px; border:1px solid var(--forest); cursor:pointer;">
+          <input type="checkbox" id="rdo-marco-concluido" style="width:auto; margin:0;"> 🏆 Etapa / Entrega Concluída (Exibir no Cronológico)
+        </label>
       </div>
       <div class="form-grid">
         <div>
@@ -768,6 +778,7 @@
             <option value="⛅ Parcialmente Nublado">⛅ Parcialmente Nublado</option>
             <option value="🌦️ Chuva Leve (Sem Impacto)">🌦️ Chuva Leve (Sem Impacto)</option>
             <option value="🌧️ Chuva Forte / Terreno Impraticável">🌧️ Chuva Forte / Terreno Impraticável</option>
+            <option value="☀️ Etapa Finalizada">☀️ Etapa Finalizada</option>
           </select>
         </div>
       </div>
@@ -811,7 +822,7 @@
       <div id="rdo-materiais-checklist" class="rdo-mat-box" style="margin-bottom:10px;"></div>
       <input type="hidden" id="rdo-mat-usado">
       <div id="rdo-fin-linhas-wrap" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
-        <label style="font-size:0.78rem; color:var(--primary); margin-bottom:6px;">Compra ou serviço lançado junto ao RDO:</label>
+        <label style="font-size:0.78rem; color:var(--primary); margin-bottom:6px;">Compra ou serviço lançado junto ao registro:</label>
         <div id="rdo-fin-linhas-container"></div>
       </div>
     </div>
@@ -821,18 +832,18 @@
         <span class="step-badge"><span class="step-num">4</span> Atividades Executadas, Próximos Passos &amp; Ocorrências</span>
       </div>
       <div style="margin-bottom:10px;">
-        <label>Descrição das Atividades Executadas</label>
-        <textarea id="rdo-atividades" rows="3" placeholder="Descreva de forma objetiva o serviço executado no dia..."></textarea>
+        <label>Descrição das Atividades / Resumo da Entrega</label>
+        <textarea id="rdo-atividades" rows="3" placeholder="Descreva o marco concluído ou a atividade técnica executada..."></textarea>
       </div>
       <div class="form-grid">
-        <div><label>Próximos Passos</label><input type="text" id="rdo-proximo" placeholder="Ex.: Iniciar alvenaria após cura do baldrame"></div>
-        <div><label>Ocorrências / Imprevistos</label><input type="text" id="rdo-problemas" placeholder="Ex.: Sem ocorrências"></div>
+        <div><label>Próximos Passos (opcional)</label><input type="text" id="rdo-proximo" placeholder="Ex.: Iniciar alvenaria após cura do baldrame"></div>
+        <div><label>Ocorrências / Imprevistos (opcional)</label><input type="text" id="rdo-problemas" placeholder="Ex.: Sem ocorrências"></div>
       </div>
     </div>
 
     <div class="step-block step-c5">
       <div class="step-block-head">
-        <span class="step-badge"><span class="step-num">5</span> Fotos do Dia &amp; GPS</span>
+        <span class="step-badge"><span class="step-num">5</span> Fotos do Registro &amp; GPS</span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <span id="rdo-fotos-count-badge" style="font-size:0.75rem; color:var(--teal); font-weight:700;">0 foto(s)</span>
           <button type="button" class="btn-outline-corten perm-create" style="padding:4px 10px; font-size:0.75rem;" onclick="abrirModalSelecionarFotosGaleriaRdo()">🖼️ Vincular da Galeria</button>
@@ -859,7 +870,7 @@
       <button type="button" class="btn-outline-corten hidden" id="btn-excluir-rdo-modal" style="border-color:var(--danger); color:var(--danger);" onclick="excluirRdoDoModal()">🗑️ Excluir Registro</button>
       <div style="display:flex; gap:10px; flex:1; justify-content:flex-end;">
         <button type="button" class="btn-outline-corten" onclick="fecharModalRDO()">Cancelar</button>
-        <button type="button" class="btn-primary perm-create" id="btn-salvar-rdo" style="background:var(--water); margin-top:0;" onclick="salvarRDO()">✅ Salvar Registro Único</button>
+        <button type="button" class="btn-primary perm-create" id="btn-salvar-rdo" style="background:var(--water); margin-top:0;" onclick="salvarRDO()">✅ Salvar Registro</button>
       </div>
     </div>
   </div>
@@ -906,7 +917,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn-outline-corten" id="btn-modal-etapa-edit">✏️ Editar Etapa</button>
         <button type="button" class="btn-outline-corten" id="btn-modal-etapa-fvs" style="border-color:var(--forest); color:var(--forest);">☑️ Checklist FVS</button>
-        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-rdo" style="border-color:var(--water); color:var(--water);">+ Novo RDO</button>
+        <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-rdo" style="border-color:var(--water); color:var(--water);">+ Registrar Marco/Diário</button>
         <button type="button" class="btn-outline-corten perm-create" id="btn-modal-etapa-add-compra">+ Lançar Compra</button>
         <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-etapa-detalhe').classList.add('hidden')">Fechar ✕</button>
       </div>
@@ -1035,7 +1046,7 @@
   </div>
 </div>
 
-<!-- 5. MODAL POP-UP: DETALHE DA NOTA DE COMPRA (SUBSTITUI VISÃO DUPLICADA) -->
+<!-- 5. MODAL POP-UP: DETALHE DA NOTA DE COMPRA -->
 <div id="modal-nota-detalhe" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-card rdo-modal-card">
     <div class="card-header">
@@ -1043,7 +1054,10 @@
         <h2 id="modal-nota-titulo">🧾 Nota de Compra</h2>
         <span id="modal-nota-subtitulo" style="font-size:0.8rem; color:var(--muted);"></span>
       </div>
-      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-nota-detalhe').classList.add('hidden')">Fechar ✕</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a id="btn-nota-ficha-forn" href="cadastros.html#tab-fornecedores" class="btn-outline-corten admin-only" style="padding:5px 10px; font-size:0.76rem; text-decoration:none;">🤝 Ficha 360º</a>
+        <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-nota-detalhe').classList.add('hidden')">Fechar ✕</button>
+      </div>
     </div>
     <div id="modal-nota-conteudo"></div>
   </div>
@@ -1108,7 +1122,7 @@
     <div class="card-header">
       <div>
         <h2>🖼️ Vincular Fotos da Galeria ao Registro</h2>
-        <small style="color:var(--muted);">Marque as imagens já salvas na Galeria para vincular a este dia</small>
+        <small style="color:var(--muted);">Marque as imagens já salvas na Galeria para vincular a este marco ou dia</small>
       </div>
       <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-rdo-galeria-picker').classList.add('hidden')">Fechar ✕</button>
     </div>
@@ -1296,8 +1310,8 @@
       </div>
     </div>
     <div class="form-grid">
-      <div><label>Desconto à Vista (%)</label><input type="number" step="0.1" id="orc-desc-pct" value="0" oninput="recalcModalOrcamento()"></div>
-      <div><label>Frete / Instalação Extra (R$)</label><input type="number" step="0.01" id="orc-frete" value="0" oninput="recalcModalOrcamento()"></div>
+      <div><label>Desconto à Vista (%)</label><input type="text" inputmode="decimal" id="orc-desc-pct" value="0" oninput="recalcModalOrcamento()"></div>
+      <div><label>Frete / Instalação Extra (R$)</label><input type="text" inputmode="decimal" id="orc-frete" value="0" oninput="recalcModalOrcamento()"></div>
       <div style="grid-column: span 2;"><label>Prazo de Entrega &amp; Condições</label><input type="text" id="orc-obs" placeholder="Ex: Entrega na Serra João do Vale • PIX"></div>
     </div>
     <div style="margin: 10px 0 6px; display:flex; justify-content:space-between; align-items:center;">
@@ -1460,13 +1474,14 @@
 
 <nav class="bottom-nav auth-only"></nav>
 
-<script src="app.js?v=43"></script>
-<script src="llm-import.js?v=43"></script>
+<script src="app.js?v=44"></script>
+<script src="llm-import.js?v=44"></script>
 <script>
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null, activeChaveNotaModal = '';
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
   let filtroStatusCompras = 'APAGAR';
+  let modoCronologicoObra = 'MARCOS';
 
   let rdoFotosBuffer = [];
   let rdoGaleriaLinkedIds = new Set();
@@ -1518,6 +1533,14 @@
 
   window.sincronizarContatoUnificado = function (db, registro, origem = 'fornecedor') {
     if (!db || !registro || !registro.nome) return null;
+    if (typeof window.upsertContato360 === 'function') {
+      const res = window.upsertContato360(db, {
+        ...registro,
+        ehFornecedor: true,
+        ehTrabalhador: origem === 'trabalhador' || !!registro.papelEquipe
+      });
+      return origem === 'trabalhador' ? (res?.trab || res?.forn) : res?.forn;
+    }
     db.fornecedores = db.fornecedores || [];
     db.trabalhadores = db.trabalhadores || [];
     const chave = normalizarChaveCadastro(registro.nome);
@@ -1659,9 +1682,16 @@
     try { history.replaceState(null, '', `#tab-${realTab}`); } catch {}
   }
 
+  function isRdoMarcoConcluido(db, r) {
+    if (typeof r?.marcoConcluido === 'boolean') return r.marcoConcluido;
+    const et = (db.etapas || []).find(e => e.nome === (r?.frente || r?.etapa));
+    return et ? (Number(et.pct) || 0) >= 100 : false;
+  }
+
   function atualizarContadoresSidebar(db) {
     const setCnt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-    setCnt('cnt-tab-rdo', (db.rdo || []).length);
+    const qtdMarcos = (db.rdo || []).filter(r => isRdoMarcoConcluido(db, r)).length;
+    setCnt('cnt-tab-rdo', qtdMarcos);
     setCnt('cnt-tab-etapas', (db.etapas || []).length);
     setCnt('cnt-tab-compras', agruparComprasEmLotes(db.compras || []).length);
     setCnt('cnt-tab-galeria', getChronologicalPhotoListForEtapa(db).length);
@@ -1724,12 +1754,13 @@
     const orcado = db.etapas.reduce((s, e) => s + (Number(e.orcamento) || 0), 0);
     const fin = calcularResumoFinanceiroLista(db.compras || []);
     const abertas = (db.pendenciasObra || []).filter(p => p.status !== 'Resolvida').length;
+    const concluidas = (db.etapas || []).filter(e => (Number(e.pct) || 0) >= 100).length;
 
     document.getElementById('obras-kpis').innerHTML = `
       <div class="kpi-box kpi-colored c-forest click-edit-card" onclick="switchObraTab('etapas')">
         <span>Avanço Físico Médio</span>
         <strong style="color:var(--forest);">${avanco}%</strong>
-        <small>${db.etapas.length} etapas • ${db.rdo.length} RDOs</small>
+        <small>${concluidas}/${db.etapas.length} etapas concluídas</small>
       </div>
       <div class="kpi-box kpi-colored c-water click-edit-card" onclick="switchObraTab('cotacoes')">
         <span>Orçamento Previsto</span>
@@ -1822,7 +1853,14 @@
     return items.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
   }
 
-  /* ===== 1. REGISTRO ÚNICO (RDO) EM POP-UP ===== */
+  /* ===== 1. MARCOS CONCLUÍDOS & DIÁRIO (RDO) EM POP-UP ===== */
+  function setModoCronologicoObra(modo, btn) {
+    modoCronologicoObra = modo;
+    document.querySelectorAll('#rdo-view-pills button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderRDO();
+  }
+
   function obterOpcoesCatalogoRdo(db, tipo) {
     const set = new Set();
     if (tipo === 'equipe') {
@@ -1889,7 +1927,17 @@
     if (saveDB(db)) renderChipsEquipeEquipRdo();
   }
 
-  function onChangeFrenteRdo() { renderChecklistMateriaisRdo(); }
+  function onChangeFrenteRdo() {
+    const db = loadDB();
+    const frente = document.getElementById('rdo-frente')?.value || '';
+    const editId = document.getElementById('rdo-edit-id')?.value || '';
+    if (!editId) {
+      const et = (db.etapas || []).find(e => e.nome === frente);
+      const chkMarco = document.getElementById('rdo-marco-concluido');
+      if (chkMarco && et) chkMarco.checked = (Number(et.pct) || 0) >= 100;
+    }
+    renderChecklistMateriaisRdo();
+  }
 
   function obterMateriaisDisponiveisRdo(db, frenteSelecionada, mostrarTodas) {
     const prodMap = new Map();
@@ -2213,6 +2261,8 @@
   function limparCamposModalRDO() {
     document.getElementById('rdo-edit-id').value = '';
     document.getElementById('rdo-data').value = new Date().toISOString().slice(0, 10);
+    const chkMarco = document.getElementById('rdo-marco-concluido');
+    if (chkMarco) chkMarco.checked = false;
     ['rdo-horas', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
@@ -2229,12 +2279,18 @@
   }
 
   function abrirModalNovoRDO(etapaPre = '', dataPre = '') {
-    populateSelects(loadDB());
+    const db = loadDB();
+    populateSelects(db);
     limparCamposModalRDO();
     if (etapaPre) document.getElementById('rdo-frente').value = etapaPre;
     if (dataPre) document.getElementById('rdo-data').value = dataPre;
-    document.getElementById('rdo-form-title').innerText = '📋 Novo Registro Único do Dia';
-    document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro Único';
+    const frenteSel = document.getElementById('rdo-frente').value;
+    const etObj = (db.etapas || []).find(e => e.nome === frenteSel);
+    const chkMarco = document.getElementById('rdo-marco-concluido');
+    if (chkMarco && etObj) chkMarco.checked = (Number(etObj.pct) || 0) >= 100;
+
+    document.getElementById('rdo-form-title').innerText = '📋 Novo Registro (Marco de Etapa ou Diário)';
+    document.getElementById('btn-salvar-rdo').innerText = '✅ Salvar Registro';
     document.getElementById('btn-excluir-rdo-modal').classList.add('hidden');
     renderChipsEquipeEquipRdo();
     renderChecklistMateriaisRdo();
@@ -2278,6 +2334,7 @@
     const data = document.getElementById('rdo-data').value;
     const horas = parseFloat(document.getElementById('rdo-horas').value) || 0;
     const clima = document.getElementById('rdo-clima').value;
+    const marcoConcluido = !!document.getElementById('rdo-marco-concluido')?.checked;
     const equipe = Array.from(rdoEquipeSelecionada).join(', ');
     const equipamentos = Array.from(rdoEquipSelecionado).join(', ');
     const { detalhados: materiaisDetalhados } = coletarMateriaisMarcadosRdo();
@@ -2365,9 +2422,12 @@
     const legendasSincronizadas = idsFinaisGaleria.map(gid => galMap.get(String(gid))?.legenda || '');
 
     const payloadRdo = {
-      id: rdoRegistroId, frente, data, horas, clima, equipe, equipeIds, equipamentos,
-      materiaisUsados: resumoMateriaisFinal, materiaisDetalhados, atividades, proximo, problemas, localDesc,
+      id: rdoRegistroId, frente, etapa: frente, data, horas, clima, equipe, equipeIds, equipamentos,
+      materiaisUsados: resumoMateriaisFinal, materiaisDetalhados, atividades, proximo, problemas,
+      ocorrencias: problemas, localDesc,
       lat: isNaN(lat) ? null : lat, lon: isNaN(lon) ? null : lon,
+      marcoConcluido,
+      tipoRegistro: marcoConcluido ? 'MARCO_ETAPA' : 'DIARIO_CAMPO',
       galeriaIds: idsFinaisGaleria, fotos: fotosSincronizadas, fotosLegendas: legendasSincronizadas
     };
 
@@ -2392,14 +2452,16 @@
 
     limparCamposModalRDO();
     document.getElementById('rdo-edit-id').value = r.id;
-    document.getElementById('rdo-frente').value = r.frente;
+    document.getElementById('rdo-frente').value = r.frente || r.etapa || '';
     document.getElementById('rdo-data').value = r.data;
     document.getElementById('rdo-horas').value = r.horas || '';
     document.getElementById('rdo-clima').value = r.clima || '☀️ Sol / Tempo Aberto';
+    const chkMarco = document.getElementById('rdo-marco-concluido');
+    if (chkMarco) chkMarco.checked = isRdoMarcoConcluido(db, r);
     document.getElementById('rdo-mat-usado').value = r.materiaisUsados || '';
     document.getElementById('rdo-atividades').value = r.atividades || '';
     document.getElementById('rdo-proximo').value = r.proximo || '';
-    document.getElementById('rdo-problemas').value = r.problemas || '';
+    document.getElementById('rdo-problemas').value = r.problemas || r.ocorrencias || '';
     document.getElementById('rdo-local-desc').value = r.localDesc || '';
     document.getElementById('rdo-lat').value = r.lat ?? '';
     document.getElementById('rdo-lon').value = r.lon ?? '';
@@ -2441,7 +2503,7 @@
   }
 
   function removerRDO(id) {
-    if (!confirm('Excluir este registro diário? (As fotos permanecem salvas na Galeria)')) return;
+    if (!confirm('Excluir este registro? (As fotos permanecem salvas na Galeria)')) return;
     const db = loadDB();
     db.rdo = (db.rdo || []).filter(r => String(r.id) !== String(id));
     if (saveDB(db)) renderAllObras();
@@ -2449,41 +2511,72 @@
 
   function renderRDO() {
     const db = loadDB();
+    const todos = db.rdo || [];
+    const qtdMarcos = todos.filter(r => isRdoMarcoConcluido(db, r)).length;
+    const qtdDiario = todos.length - qtdMarcos;
+
+    const btnM = document.getElementById('btn-rdo-view-marcos');
+    const btnD = document.getElementById('btn-rdo-view-diario');
+    const btnT = document.getElementById('btn-rdo-view-todos');
+    if (btnM) btnM.innerText = `🏆 Etapas Concluídas (${qtdMarcos})`;
+    if (btnD) btnD.innerText = `👷 Diário Técnico (${qtdDiario})`;
+    if (btnT) btnT.innerText = `📋 Tudo (${todos.length})`;
+
     const q = (document.getElementById('rdo-filtro')?.value || '').toLowerCase();
-    const list = (db.rdo || [])
-      .filter(r => !q || `${r.frente} ${r.equipe} ${r.equipamentos || ''} ${r.materiaisUsados || ''} ${r.atividades} ${r.data}`.toLowerCase().includes(q))
+    const list = todos
+      .filter(r => {
+        const ehMarco = isRdoMarcoConcluido(db, r);
+        if (modoCronologicoObra === 'MARCOS' && !ehMarco) return false;
+        if (modoCronologicoObra === 'DIARIO' && ehMarco) return false;
+        return !q || `${r.frente || r.etapa || ''} ${r.equipe || ''} ${r.equipamentos || ''} ${r.materiaisUsados || ''} ${r.atividades || ''} ${r.data || ''}`.toLowerCase().includes(q);
+      })
       .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
 
     const el = document.getElementById('lista-rdo');
-    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro diário encontrado.</div>'; return; }
+    if (!list.length) {
+      el.innerHTML = `<div class="empty-state">${modoCronologicoObra === 'MARCOS'
+        ? 'Nenhum marco de etapa concluída encontrado. Ao concluir uma etapa em 100% (ex.: Casa Principal), o marco consolidado entra aqui automaticamente.'
+        : 'Nenhum registro de diário técnico em andamento encontrado.'}</div>`;
+      return;
+    }
 
     el.innerHTML = `<div class="rdo-timeline">${list.map(r => {
+      const ehMarco = isRdoMarcoConcluido(db, r);
+      const frenteNome = r.frente || r.etapa || 'Etapa';
       const fotosResolvidas = resolverFotosDeUmRdo(db, r);
       const lightboxLista = fotosResolvidas.map(f => ({ src: f.src, titulo: f.titulo, legenda: f.legenda }));
+      const comprasEtapa = ehMarco ? (db.compras || []).filter(c => c.etapa === frenteNome) : [];
+      const totalEtapa = comprasEtapa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
+
       return `
-        <div class="rdo-card click-edit-card" onclick="editarRDO('${escJs(r.id)}')">
+        <div class="rdo-card click-edit-card ${ehMarco ? 'marco-done' : ''}" style="border-left-color:${ehMarco ? 'var(--forest)' : 'var(--water)'};" onclick="editarRDO('${escJs(r.id)}')">
           <div class="rdo-head">
             <div>
-              <strong style="font-size:0.98rem; color:var(--primary);">${esc(r.frente)}</strong>
-              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
-                📅 ${esc(formatDate(r.data))} • ⏱️ ${esc(r.horas || 0)}h • ${esc(r.clima || '')}
-                ${r.equipe ? `• 👷 ${esc(r.equipe)}` : ''}
-                ${r.equipamentos ? `• 🚜 ${esc(r.equipamentos)}` : ''}
-                ${r.criadoPor ? `• 👤 ${esc(r.criadoPor)}` : ''}
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:1rem; color:var(--primary);">${ehMarco ? '🏆' : '👷'} ${esc(frenteNome)}</strong>
+                <span class="badge-rat" style="${ehMarco ? 'background:var(--forest-soft);color:var(--forest);' : 'background:var(--water-soft);color:var(--water);'}">
+                  ${ehMarco ? '✅ Etapa Finalizada' : '⏳ Diário Técnico'}
+                </span>
+                ${ehMarco && totalEtapa > 0 ? `<span class="badge-money">Investimento Consolidado: ${fmtBRL(totalEtapa)}</span>` : ''}
+              </div>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
+                📅 ${esc(formatDate(r.data))}${r.horas ? ` • ⏱️ ${esc(r.horas)}h` : ''}${r.clima ? ` • ${esc(r.clima)}` : ''}
+                ${r.equipe ? ` • 👷 ${esc(r.equipe)}` : ''}
+                ${r.equipamentos ? ` • 🚜 ${esc(r.equipamentos)}` : ''}
               </div>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <span class="edit-hint-pill">✏️ Editar em Pop-up</span>
+              <span class="edit-hint-pill">✏️ Editar</span>
               <button type="button" class="action-btn del-link" title="Excluir registro" onclick="event.stopPropagation(); removerRDO('${escJs(r.id)}')">✕</button>
             </div>
           </div>
           <p style="margin:0 0 6px; font-size:0.88rem; line-height:1.45;">${esc(r.atividades)}</p>
           ${r.materiaisUsados ? `<div style="font-size:0.8rem; color:var(--primary); background:var(--corten-soft); padding:6px 10px; border-radius:8px; margin-bottom:6px;">🧱 <strong>Materiais &amp; Serviços:</strong> ${esc(r.materiaisUsados)}</div>` : ''}
-          ${r.problemas ? `<div style="font-size:0.8rem; color:var(--danger); background:var(--danger-soft); padding:6px 10px; border-radius:8px; margin-bottom:6px;">⚠️ <strong>Ocorrências:</strong> ${esc(r.problemas)}</div>` : ''}
-          ${r.proximo ? `<div style="font-size:0.8rem; color:var(--forest); background:var(--forest-soft); padding:6px 10px; border-radius:8px; margin-bottom:6px;">➡️ <strong>Próximos passos:</strong> ${esc(r.proximo)}</div>` : ''}
+          ${!ehMarco && (r.problemas || r.ocorrencias) ? `<div style="font-size:0.8rem; color:var(--danger); background:var(--danger-soft); padding:6px 10px; border-radius:8px; margin-bottom:6px;">⚠️ <strong>Ocorrências:</strong> ${esc(r.problemas || r.ocorrencias)}</div>` : ''}
+          ${!ehMarco && r.proximo ? `<div style="font-size:0.8rem; color:var(--forest); background:var(--forest-soft); padding:6px 10px; border-radius:8px; margin-bottom:6px;">➡️ <strong>Próximos passos:</strong> ${esc(r.proximo)}</div>` : ''}
           ${fotosResolvidas.length ? `<div class="rdo-photos" onclick="event.stopPropagation()">${fotosResolvidas.map((f, i) => `
             <div class="rdo-photo-thumb">
-              <img src="${esc(f.src)}" alt="${esc(f.legenda || r.frente)}" onclick="abrirLightboxLista(${esc(JSON.stringify(lightboxLista))}, ${i})">
+              <img src="${esc(f.src)}" alt="${esc(f.legenda || frenteNome)}" onclick="abrirLightboxLista(${esc(JSON.stringify(lightboxLista))}, ${i})">
               ${f.legenda ? `<small title="${esc(f.legenda)}">${esc(f.legenda)}</small>` : ''}
             </div>
           `).join('')}</div>` : ''}
@@ -2492,7 +2585,7 @@
     }).join('')}</div>`;
   }
 
-  /* ===== 2. ETAPAS & FVS EM POP-UP ===== */
+  /* ===== 2. ETAPAS & FVS EM POP-UP (GERA MARCO AUTOMÁTICO AO FECHAR EM 100%) ===== */
   function abrirModalNovaEtapa() {
     populateSelects(loadDB());
     document.getElementById('etapa-edit-idx').value = '';
@@ -2529,19 +2622,55 @@
     const pct = Math.min(100, Math.max(0, parseInt(document.getElementById('nova-etapa-pct').value, 10) || 0));
     if (!nome) return alert('Informe o nome da etapa.');
     const db = loadDB();
+    let concluiuAgora = false;
 
     if (editIdx !== '') {
       const idx = parseInt(editIdx, 10);
       const oldName = db.etapas[idx].nome;
+      const oldPct = Number(db.etapas[idx].pct) || 0;
+      concluiuAgora = oldPct < 100 && pct === 100;
       db.etapas[idx] = { ...db.etapas[idx], nome, orcamento, pct, rateioId };
       if (oldName !== nome) {
-        (db.rdo || []).forEach(r => { if (r.frente === oldName) r.frente = nome; });
+        (db.rdo || []).forEach(r => { if (r.frente === oldName) r.frente = nome; if (r.etapa === oldName) r.etapa = nome; });
         (db.compras || []).forEach(c => { if (c.etapa === oldName) c.etapa = nome; });
         (db.galeriaEtapas || []).forEach(g => { if (g.etapa === oldName) g.etapa = nome; });
       }
     } else {
+      concluiuAgora = pct === 100;
       db.etapas.push({ nome, orcamento, pct, rateioId, checklist: [] });
     }
+
+    if (concluiuAgora) {
+      db.rdo = db.rdo || [];
+      const jaTemMarco = db.rdo.some(r => (r.frente || r.etapa) === nome && r.marcoConcluido === true);
+      if (!jaTemMarco) {
+        const hoje = new Date().toISOString().slice(0, 10);
+        const fotosEtapa = (db.galeriaEtapas || []).filter(g => g.etapa === nome);
+        const rdosAntigos = db.rdo.filter(r => (r.frente || r.etapa) === nome);
+        const equipeUnica = Array.from(new Set(rdosAntigos.flatMap(r => String(r.equipe || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean)))).join(', ');
+        db.rdo.unshift({
+          id: `marco_${Date.now()}`,
+          frente: nome,
+          etapa: nome,
+          data: hoje,
+          horas: rdosAntigos.reduce((s, r) => s + (Number(r.horas) || 0), 0),
+          clima: '☀️ Etapa Finalizada',
+          equipe: equipeUnica,
+          equipamentos: '',
+          materiaisUsados: '',
+          materiaisDetalhados: [],
+          atividades: `Etapa 100% Concluída — Entrega consolidada da frente "${nome}".`,
+          proximo: '',
+          problemas: '',
+          marcoConcluido: true,
+          tipoRegistro: 'MARCO_ETAPA',
+          galeriaIds: fotosEtapa.map(g => String(g.id)),
+          fotos: fotosEtapa.map(g => g.src),
+          fotosLegendas: fotosEtapa.map(g => g.legenda || '')
+        });
+      }
+    }
+
     if (saveDB(db)) {
       document.getElementById('modal-form-etapa').classList.add('hidden');
       renderAllObras();
@@ -2581,7 +2710,7 @@
         <div class="etapa-item click-edit-card" style="border-left-color:${cor};" onclick="abrirModalEtapaDetalhe(${idx})">
           <div class="etapa-top">
             <div>
-              <strong>📊 ${esc(e.nome)}</strong>
+              <strong>${pct >= 100 ? '🏆' : '📊'} ${esc(e.nome)}</strong>
               <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="badge-rat">⚖️ ${esc(regrasMap[e.rateioId] || 'Exclusivo Mavi (100%)')}</span>
                 <span style="font-size:0.74rem; color:var(--muted);">🧱 ${comprasEtapa.length} item(ns) • 📷 ${fotosCount} foto(s)</span>
@@ -3046,6 +3175,7 @@
 
     const editId = document.getElementById('comp-edit-id').value;
     const db = loadDB();
+    const fornObj = forn ? buscarFornecedorPorIdOuNome(db, forn) : null;
 
     if (editId) {
       const idx = db.compras.findIndex(x => String(x.id) === String(editId));
@@ -3073,7 +3203,8 @@
         const metasCombinadas = [...getCompraFotosMeta(atual), ...novasMetas];
         db.compras[idx] = {
           ...atual,
-          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
+          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId,
+          forn, fornecedorId: fornObj ? fornObj.id : (atual.fornecedorId || ''),
           item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
           valorBruto: ln.subBruto,
           frete: freteTotal,
@@ -3120,7 +3251,8 @@
 
         const novaCompraObj = {
           id: Date.now() + i, loteId,
-          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId, forn,
+          tipoItem: ln.tipoItem, data, hora, etapa: ln.etapa, rateioId,
+          forn, fornecedorId: fornObj ? fornObj.id : '',
           item: ln.item, qtd: `${ln.qtdNum}`, qtdNum: ln.qtdNum, unit: ln.unit,
           valorBruto: ln.subBruto,
           frete: freteItem,
@@ -3143,8 +3275,9 @@
             prod = { id: Date.now() + 100 + i, nome: ln.item, marca: marcaObs, categoria: 'Construção Básica', un: 'Unidade', qtdPadrao: ln.qtdNum, preco: unitEfetivo || valor, origem: 'Comprado', historico: [] };
             db.produtos.unshift(prod);
           } else if (unitEfetivo > 0) prod.preco = unitEfetivo;
+          novaCompraObj.produtoId = prod.id;
           prod.historico = prod.historico || [];
-          prod.historico.unshift({ data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: marcaObs, qtd: ln.qtdNum, unit: unitEfetivo || valor, total: valor });
+          prod.historico.unshift({ compraId: novaCompraObj.id, data, tipo: 'Compra Real', fornecedor: forn || 'Não informado', marca: marcaObs, qtd: ln.qtdNum, unit: unitEfetivo || valor, total: valor, etapa: ln.etapa });
         }
       });
     }
@@ -3671,6 +3804,12 @@
     document.getElementById('modal-nota-subtitulo').innerText =
       `📅 ${formatDate(atual.data)}${atual.hora ? ` às ${atual.hora}` : ''} • ${atual.itens.length} item(ns) • Líquido: ${fmtBRL(atual.total)}${infoDesc} • Pago: ${fmtBRL(atual.pago)} • Saldo: ${fmtBRL(atual.aPagar)}`;
 
+    const btnFichaForn = document.getElementById('btn-nota-ficha-forn');
+    if (btnFichaForn) {
+      btnFichaForn.href = `cadastros.html#tab-fornecedores`;
+      btnFichaForn.title = `Abrir Ficha 360º de ${atual.forn} em Cadastros`;
+    }
+
     document.getElementById('modal-nota-conteudo').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding:10px 12px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -3997,7 +4136,7 @@
             <div>
               <small style="color:var(--teal); font-weight:700;">📅 ${esc(formatDate(g.data))} • ${esc(g.etapa)}</small>
               <strong style="display:block; margin-top:3px;">${esc(g.legenda)}</strong>
-              ${qtdRdos > 0 ? `<span style="display:inline-block; margin-top:5px; font-size:0.7rem; background:var(--forest-soft); color:var(--forest); padding:2px 8px; border-radius:999px; font-weight:700;">📋 Em ${qtdRdos} RDO(s)</span>` : ''}
+              ${qtdRdos > 0 ? `<span style="display:inline-block; margin-top:5px; font-size:0.7rem; background:var(--forest-soft); color:var(--forest); padding:2px 8px; border-radius:999px; font-weight:700;">📋 Em ${qtdRdos} registro(s)</span>` : ''}
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:6px; border-top:1px solid var(--bg-soft);">
               <span class="edit-hint-pill">✏️ Editar</span>
@@ -4514,7 +4653,7 @@
   /* ===== 6. ORÇAMENTOS & COTAÇÕES EM POP-UP ===== */
   function setModoVisaoOrcamento(modo, btn) {
     modoVisaoOrcamento = modo;
-    document.querySelectorAll('.view-switch-pill button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#orc-view-pills button').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     renderComparativoOrcamentos();
   }
@@ -4590,10 +4729,10 @@
     const row = document.createElement('div');
     row.className = 'orc-item-row';
     row.innerHTML = `
-      <input type="text" class="orc-inp-nome" value="${esc(nome)}" placeholder="Descrição do produto">
+      <input type="text" class="orc-inp-nome" list="lista-catalogo-compra" value="${esc(nome)}" placeholder="Descrição do produto">
       <input type="text" class="orc-inp-un" value="${esc(un)}" placeholder="Unidade">
-      <input type="number" class="orc-inp-qtd" step="0.01" value="${qtd}" placeholder="Qtd" oninput="recalcModalOrcamento()">
-      <input type="number" class="orc-inp-unit" step="0.01" value="${unitBruto}" placeholder="Unitário (R$)" oninput="recalcModalOrcamento()">
+      <input type="text" inputmode="decimal" class="orc-inp-qtd" value="${qtd}" placeholder="Qtd" oninput="recalcModalOrcamento()">
+      <input type="text" inputmode="decimal" class="orc-inp-unit" value="${unitBruto}" placeholder="Unitário (R$)" oninput="recalcModalOrcamento()">
       <strong class="orc-row-sub" style="font-size:0.84rem; color:var(--primary); text-align:right;">R$ 0,00</strong>
       <button type="button" class="action-btn del-link" onclick="this.parentElement.remove(); recalcModalOrcamento();">✕</button>
     `;
@@ -4601,12 +4740,12 @@
   }
 
   function recalcModalOrcamento() {
-    const descPct = parseFloat(document.getElementById('orc-desc-pct')?.value) || 0;
-    const frete = parseFloat(document.getElementById('orc-frete')?.value) || 0;
+    const descPct = parseMoedaFlex(document.getElementById('orc-desc-pct')?.value);
+    const frete = parseMoedaFlex(document.getElementById('orc-frete')?.value);
     let totalBruto = 0;
     document.querySelectorAll('#orc-linhas-container .orc-item-row').forEach(row => {
-      const q = parseFloat(row.querySelector('.orc-inp-qtd').value) || 0;
-      const u = parseFloat(row.querySelector('.orc-inp-unit').value) || 0;
+      const q = parseMoedaFlex(row.querySelector('.orc-inp-qtd').value);
+      const u = parseMoedaFlex(row.querySelector('.orc-inp-unit').value);
       const sub = q * u;
       row.querySelector('.orc-row-sub').innerText = fmtBRL(sub);
       totalBruto += sub;
@@ -4623,8 +4762,8 @@
     const data = document.getElementById('orc-data').value;
     const etapa = document.getElementById('orc-etapa').value;
     const status = document.getElementById('orc-status').value;
-    const descontoPct = parseFloat(document.getElementById('orc-desc-pct').value) || 0;
-    const frete = parseFloat(document.getElementById('orc-frete').value) || 0;
+    const descontoPct = parseMoedaFlex(document.getElementById('orc-desc-pct').value);
+    const frete = parseMoedaFlex(document.getElementById('orc-frete').value);
     const obs = document.getElementById('orc-obs').value.trim();
     if (!empresa) return alert('Selecione ou adicione o fornecedor clicando no botão +.');
 
@@ -4632,20 +4771,25 @@
     document.querySelectorAll('#orc-linhas-container .orc-item-row').forEach(row => {
       const nome = row.querySelector('.orc-inp-nome').value.trim();
       const un = row.querySelector('.orc-inp-un').value.trim() || 'Unidade';
-      const qtd = parseFloat(row.querySelector('.orc-inp-qtd').value) || 1;
-      const unitBruto = parseFloat(row.querySelector('.orc-inp-unit').value) || 0;
+      const qtd = parseMoedaFlex(row.querySelector('.orc-inp-qtd').value) || 1;
+      const unitBruto = parseMoedaFlex(row.querySelector('.orc-inp-unit').value);
       if (nome) itens.push({ nome, un, qtd, unitBruto });
     });
     if (!itens.length) return alert('Adicione pelo menos um produto no orçamento.');
 
     const db = loadDB();
     getOrcamentosEstruturados(db);
+    const fornObj = buscarFornecedorPorIdOuNome(db, empresa);
     const editId = document.getElementById('orc-edit-id').value;
-    const payload = { id: editId || ('prop_' + Date.now()), empresa, data, etapa, status, descontoPct, frete, obs, itens };
+    const payload = {
+      id: editId || ('prop_' + Date.now()),
+      empresa, fornecedorId: fornObj ? fornObj.id : '',
+      data, etapa, status, descontoPct, frete, obs, itens
+    };
 
     if (editId) {
       const idx = db.orcamentosPropostas.findIndex(p => String(p.id) === String(editId));
-      if (idx > -1) db.orcamentosPropostas[idx] = payload;
+      if (idx > -1) db.orcamentosPropostas[idx] = { ...db.orcamentosPropostas[idx], ...payload };
     } else {
       db.orcamentosPropostas.unshift(payload);
     }
@@ -4693,6 +4837,7 @@
         const bruto = (prop.itens || []).reduce((s, it) => s + ((Number(it.qtd) || 1) * (Number(it.unitBruto) || 0)), 0);
         const descVal = bruto * ((Number(prop.descontoPct) || 0) / 100);
         const liquido = Math.max(0, bruto - descVal + (Number(prop.frete) || 0));
+        const pctFmt = Number(prop.descontoPct) > 0 ? +Number(prop.descontoPct).toFixed(2) : 0;
 
         return `
           <div class="click-edit-card" onclick="abrirModalNovoOrcamento('${escJs(prop.id)}')" style="padding:16px; border:1px solid var(--border); border-left:5px solid var(--purple); border-radius:14px; background:#fff;">
@@ -4707,7 +4852,7 @@
               </div>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <div style="text-align:right; margin-right:4px;">
-                  ${prop.descontoPct > 0 ? `<small style="display:block; font-size:0.72rem; color:var(--muted);">Bruto: ${fmtBRL(bruto)} (-${prop.descontoPct}%)</small>` : ''}
+                  ${pctFmt > 0 ? `<small style="display:block; font-size:0.72rem; color:var(--muted);">Bruto: ${fmtBRL(bruto)} (-${pctFmt}%)</small>` : ''}
                   <strong style="font-size:1.05rem; color:var(--forest);">Total: ${fmtBRL(liquido)}</strong>
                 </div>
                 <span class="edit-hint-pill">✏️ Editar</span>
@@ -4721,7 +4866,7 @@
                     <th>Produto / Especificação</th>
                     <th>Qtd</th>
                     <th>Unit. Bruto</th>
-                    ${prop.descontoPct > 0 ? `<th>Unit. Líq. (-${prop.descontoPct}%)</th>` : ''}
+                    ${pctFmt > 0 ? `<th>Unit. Líq. (-${pctFmt}%)</th>` : ''}
                     <th>Subtotal Líq.</th>
                   </tr>
                 </thead>
@@ -4735,7 +4880,7 @@
                         <td><strong>${esc(it.nome)}</strong></td>
                         <td>${q} ${esc(it.un || 'un')}</td>
                         <td>${uBruto > 0 ? fmtBRL(uBruto) : '<span style="color:var(--muted);">Aguardando</span>'}</td>
-                        ${prop.descontoPct > 0 ? `<td style="color:var(--forest); font-weight:700;">${uLiq > 0 ? fmtBRL(uLiq) : '—'}</td>` : ''}
+                        ${pctFmt > 0 ? `<td style="color:var(--forest); font-weight:700;">${uLiq > 0 ? fmtBRL(uLiq) : '—'}</td>` : ''}
                         <td><strong>${uLiq > 0 ? fmtBRL(uLiq * q) : '—'}</strong></td>
                       </tr>
                     `;
@@ -4751,7 +4896,7 @@
       const mapaProds = new Map();
       filtradas.forEach(prop => {
         (prop.itens || []).forEach(it => {
-          const chave = it.nome.trim().toLowerCase();
+          const chave = normalizarChaveCadastro(it.nome);
           if (!mapaProds.has(chave)) mapaProds.set(chave, { nome: it.nome, un: it.un || 'un', ofertas: [] });
           const uBruto = Number(it.unitBruto) || 0;
           const uLiq = uBruto * (1 - ((Number(prop.descontoPct) || 0) / 100));
@@ -5051,10 +5196,10 @@
   function quickAddFornecedorObra(selectId) {
     abrirQuickAdd({
       title: 'Cadastro unificado de fornecedores', label: 'Nome do fornecedor / prestador',
-      placeholder: 'Pesquise ou cadastre', selectId,
+      placeholder: 'Pesquise ou cadastre', extraLabel: 'WhatsApp / Telefone (opcional)', selectId,
       getItems: db => ordenarAlfabetico((db.fornecedores || []).filter(f => f.ativo !== false), 'nome').map(f => ({ id: f.id, label: f.nome, value: f.nome })),
-      onSave: (db, nome) => {
-        const forn = garantirFornecedorCadastro(db, { nome });
+      onSave: (db, nome, tel) => {
+        const forn = garantirFornecedorCadastro(db, { nome, tel });
         return forn ? forn.nome : false;
       },
       onEdit: (db, item, novoNome) => renomearFornecedorCadastro(db, item.id, novoNome),
@@ -5123,7 +5268,7 @@
         data: hoje, hora: '10:30', forn: forns[0] || 'Exemplo Fornecedor',
         etapa: etapas[0] || 'Casa Principal', rateioId: (rateios[0] && rateios[0].id) || 'rat_mavi_100',
         status: 'A Pagar', valorPago: 0, frete: 0, desconto: 0,
-        itens: [{ tipoItem: 'PRODUTO', item: 'Cimento 40kg', qtdNum: 20, unit: 34.00, valor: 680.00, marca: '' }]
+        itens: [{ tipoItem: 'PRODUTO', item: 'Cimento Estrutural (Saco 40kg)', qtdNum: 20, unit: 41.00, valor: 820.00, marca: '' }]
       }],
       pendencias: []
     }, 'MODELO_IA_INCLUIR_COMPRAS.json');
@@ -5161,14 +5306,30 @@
           let saldoParcialLote = Number(lote.valorPago) || 0;
           const loteId = `lote_${data}_${_normInc(fornFinal).replace(/[^a-z0-9]/g, '_')}_${li}`;
 
-          (lote.itens || []).forEach((it, ii) => {
+          const itensArr = Array.isArray(lote.itens) ? lote.itens : [];
+          const temDescPorItem = itensArr.some(x => (Number(x.desconto) || 0) > 0);
+          const descGlobalLote = !temDescPorItem ? (Number(lote.desconto) || 0) : 0;
+          const somaBrutaLote = itensArr.reduce((s, x) => s + ((Number(x.qtdNum ?? x.qtd) || 1) * (Number(x.unit ?? x.valorUnit) || 0)), 0);
+          let descAcum = 0;
+
+          itensArr.forEach((it, ii) => {
             const qtdNum = Number(it.qtdNum ?? it.qtd) || 1;
             const unit = Number(it.unit ?? it.valorUnit) || 0;
+            const subBruto = +(qtdNum * unit).toFixed(2);
             const frete = ii === 0 ? (Number(lote.frete) || Number(it.frete) || 0) : (Number(it.frete) || 0);
-            const desconto = ii === 0 ? (Number(lote.desconto) || Number(it.desconto) || 0) : (Number(it.desconto) || 0);
-            const valor = (it.valor !== undefined && Number(it.valor) >= 0 && (Number(it.valor) > 0 || unit === 0))
+
+            let desconto = Number(it.desconto) || 0;
+            if (!temDescPorItem && descGlobalLote > 0 && somaBrutaLote > 0) {
+              if (ii === itensArr.length - 1) desconto = Math.max(0, +(descGlobalLote - descAcum).toFixed(2));
+              else {
+                desconto = +((descGlobalLote * subBruto) / somaBrutaLote).toFixed(2);
+                descAcum = +(descAcum + desconto).toFixed(2);
+              }
+            }
+
+            const valor = (it.valor !== undefined && Number(it.valor) >= 0 && (Number(it.valor) > 0 || unit === 0) && !(descGlobalLote > 0 && Number(it.valor) === subBruto))
               ? Number(it.valor)
-              : Math.max(0, Number((qtdNum * unit + frete - desconto).toFixed(2)));
+              : Math.max(0, Number((subBruto + frete - desconto).toFixed(2)));
 
             const jaExiste = db.compras.some(c =>
               c.data === data && _normInc(c.forn) === _normInc(fornFinal) &&
@@ -5191,7 +5352,8 @@
               id: ts + li * 100 + ii, loteId, tipoItem: it.tipoItem || 'PRODUTO',
               data, hora, etapa: it.etapa || etapaFinal, rateioId: rateioFinal,
               forn: fornFinal, fornecedorId: fornObj ? fornObj.id : '',
-              item: String(it.item || 'Material').trim(), qtd: String(qtdNum), qtdNum, unit, frete, desconto,
+              item: String(it.item || 'Material').trim(), qtd: String(qtdNum), qtdNum, unit,
+              valorBruto: subBruto, frete, desconto,
               valor, valorPago: vPago, pagamentos: vPago > 0 ? [{ id: `pg_${ts}_${ii}`, data, valor: vPago, obs: 'Importado via JSON' }] : [],
               status: stFinal, pago: pagoBool, marca: it.marca || it.obs || '', notaFotos: []
             });
