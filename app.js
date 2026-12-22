@@ -343,23 +343,235 @@ function arquivarFornecedorCadastro(db, id) {
   return true;
 }
 
+function upsertContato360(db, payload = {}) {
+  db.fornecedores = db.fornecedores || [];
+  db.trabalhadores = db.trabalhadores || [];
+  db.contatosCadastro = db.contatosCadastro || [];
+
+  const nome = String(payload.nome || '').trim();
+  const chave = normalizarChaveCadastro(nome);
+  if (!chave || chave === 'adutora') return null;
+
+  let forn = payload.id !== undefined && payload.id !== ''
+    ? db.fornecedores.find(f => String(f.id) === String(payload.id))
+    : null;
+  let trab = payload.id !== undefined && payload.id !== ''
+    ? db.trabalhadores.find(t => String(t.id) === String(payload.id))
+    : null;
+
+  if (!forn) forn = db.fornecedores.find(f => normalizarChaveCadastro(f.nome) === chave) || null;
+  if (!trab) trab = db.trabalhadores.find(t => normalizarChaveCadastro(t.nome) === chave) || null;
+
+  const nomeAntigo = forn?.nome || trab?.nome || nome;
+  const idUnico = forn?.id ?? trab?.id ?? (payload.id || novoIdCadastro('cad'));
+  const contatoId = `contato_${idUnico}`;
+
+  const ehFornecedor = payload.ehFornecedor !== undefined ? !!payload.ehFornecedor : true;
+  const ehTrabalhador = payload.ehTrabalhador !== undefined ? !!payload.ehTrabalhador : !!trab;
+  const papeis = [];
+  if (ehFornecedor || ehTrabalhador) papeis.push('fornecedor');
+  if (ehTrabalhador) papeis.push('trabalhador');
+
+  const tel = String(payload.tel ?? forn?.tel ?? trab?.tel ?? '').replace(/\D/g, '');
+  const pix = String(payload.pix ?? forn?.pix ?? trab?.pix ?? '').trim();
+  const pixTitular = String(payload.pixTitular ?? forn?.pixTitular ?? trab?.pixTitular ?? '').trim();
+  const doc = String(payload.doc ?? forn?.doc ?? trab?.doc ?? '').trim();
+  const vendedor = String(payload.vendedor ?? forn?.vendedor ?? '').trim();
+  const entregaSerra = String(payload.entregaSerra ?? forn?.entregaSerra ?? '').trim();
+  const politicaDesconto = String(payload.politicaDesconto ?? forn?.politicaDesconto ?? '').trim();
+  const endereco = String(payload.endereco ?? forn?.endereco ?? trab?.endereco ?? '').trim();
+  const mapsUrl = String(payload.mapsUrl ?? forn?.mapsUrl ?? '').trim();
+  const grupo = String(payload.grupo ?? forn?.grupo ?? 'Construção Civil').trim() || 'Construção Civil';
+  const esp = String(payload.esp ?? payload.funcao ?? forn?.esp ?? trab?.funcao ?? '').trim();
+  const vinculo = String(payload.vinculo ?? trab?.vinculo ?? (ehTrabalhador ? 'Diária / Empreita' : 'Fornecedor Comercial')).trim();
+  const base = payload.base !== undefined ? (Number(payload.base) || 0) : (Number(trab?.base ?? forn?.base) || 0);
+  const obs = String(payload.obs ?? forn?.obs ?? trab?.obs ?? '').trim();
+  const ativo = payload.ativo !== undefined ? !!payload.ativo : (forn ? forn.ativo !== false : (trab ? trab.ativo !== false : true));
+  const conversas = Array.isArray(payload.conversas)
+    ? payload.conversas
+    : (Array.isArray(forn?.conversas) ? forn.conversas : []);
+
+  const dadosComuns = {
+    id: idUnico, nome, grupo, esp, funcao: esp, vinculo, base,
+    tel, pix, pixTitular, doc, vendedor, entregaSerra, politicaDesconto,
+    endereco, mapsUrl, obs, conversas, ativo,
+    statusCadastro: ativo ? 'ATIVO' : 'INATIVO',
+    papeis, contatoId,
+    tipoContato: ehTrabalhador ? 'EQUIPE_PRESTADOR' : 'EMPRESA_FORNECEDOR'
+  };
+
+  if (forn) {
+    Object.assign(forn, dadosComuns);
+  } else {
+    forn = { ...dadosComuns, criadoEm: new Date().toISOString() };
+    db.fornecedores.unshift(forn);
+  }
+
+  if (ehTrabalhador) {
+    if (trab) {
+      Object.assign(trab, dadosComuns);
+    } else {
+      trab = { ...dadosComuns, criadoEm: new Date().toISOString() };
+      db.trabalhadores.unshift(trab);
+    }
+  } else if (trab && payload.removerDeEquipe === true) {
+    db.trabalhadores = db.trabalhadores.filter(t => String(t.id) !== String(trab.id));
+    trab = null;
+  }
+
+  // Propaga renomeação em cascata se o nome mudou
+  if (normalizarChaveCadastro(nomeAntigo) !== chave) {
+    const kAnt = normalizarChaveCadastro(nomeAntigo);
+    (db.compras || []).forEach(c => {
+      if (String(c.fornecedorId || '') === String(idUnico) || normalizarChaveCadastro(c.forn) === kAnt) {
+        c.forn = nome; c.fornecedorId = idUnico;
+      }
+    });
+    (db.orcamentosPropostas || []).forEach(p => {
+      if (String(p.fornecedorId || '') === String(idUnico) || normalizarChaveCadastro(p.empresa) === kAnt) {
+        p.empresa = nome; p.fornecedorId = idUnico;
+      }
+    });
+    (db.pagamentosTrab || []).forEach(p => {
+      if (String(p.trabalhadorId || '') === String(idUnico) || normalizarChaveCadastro(p.trabalhador || p.nome) === kAnt) {
+        p.trabalhador = nome; p.trabalhadorId = idUnico;
+      }
+    });
+  }
+
+  let ent = db.contatosCadastro.find(c =>
+    String(c.id) === contatoId ||
+    String(c.fornecedorId || '') === String(idUnico) ||
+    String(c.trabalhadorId || '') === String(idUnico)
+  );
+  const entPayload = {
+    id: contatoId, nome, grupo, esp, vinculo, base, tel, pix, pixTitular, doc,
+    vendedor, entregaSerra, politicaDesconto, endereco, mapsUrl, obs,
+    papeis, ativo, revisarVinculo: false, origem: 'cadastro_unificado',
+    fornecedorId: forn.id, trabalhadorId: trab ? trab.id : null
+  };
+  if (ent) Object.assign(ent, entPayload);
+  else db.contatosCadastro.unshift(entPayload);
+
+  db.equipeRdoCatalogo = Array.from(new Set((db.trabalhadores || []).filter(t => t.ativo !== false).map(t => t.nome).filter(Boolean)));
+  return { forn, trab, contato: ent || entPayload };
+}
+
+function getContatoFinanceiro360(db, idOuNome) {
+  const chaveBusca = normalizarChaveCadastro(idOuNome);
+  const forn = (db.fornecedores || []).find(f => String(f.id) === String(idOuNome) || normalizarChaveCadastro(f.nome) === chaveBusca);
+  const trab = (db.trabalhadores || []).find(t => String(t.id) === String(idOuNome) || normalizarChaveCadastro(t.nome) === chaveBusca);
+  const idAlvo = String(forn?.id ?? trab?.id ?? idOuNome);
+  const chaveNome = normalizarChaveCadastro(forn?.nome || trab?.nome || idOuNome);
+
+  const matchNomeOuId = (regId, regNome) =>
+    (regId !== undefined && regId !== '' && String(regId) === idAlvo) ||
+    (chaveNome && normalizarChaveCadastro(regNome) === chaveNome);
+
+  let pagoObras = 0, aPagarObras = 0, descontoObtido = 0;
+  const comprasVinc = [];
+  (db.compras || []).forEach(c => {
+    if (!matchNomeOuId(c.fornecedorId, c.forn)) return;
+    const total = Number(c.valor) || 0;
+    let pago = 0;
+    if (typeof c.valorPago === 'number' && !isNaN(c.valorPago)) pago = Math.min(total, Math.max(0, c.valorPago));
+    else if (Array.isArray(c.pagamentos) && c.pagamentos.length) pago = Math.min(total, c.pagamentos.reduce((s, p) => s + (Number(p.valor) || 0), 0));
+    else pago = (String(c.status || '').toLowerCase() === 'a pagar' || c.pago === false) ? 0 : total;
+    const saldo = Math.max(0, +(total - pago).toFixed(2));
+    pagoObras += pago;
+    aPagarObras += saldo;
+    descontoObtido += Number(c.desconto) || 0;
+    comprasVinc.push({ ...c, _pagoCalc: pago, _saldoCalc: saldo });
+  });
+
+  // Pagamentos de Equipe NÃO vinculados a compras (evita somar 2x Odair, Odacir, Ademir, Enildo etc.)
+  let pagoEquipeExtra = 0, aPagarEquipeExtra = 0;
+  const pgtosEquipe = [];
+  (db.pagamentosTrab || []).forEach(p => {
+    if (!matchNomeOuId(p.trabalhadorId, p.trabalhador || p.nome)) return;
+    pgtosEquipe.push(p);
+    if (p.compraVinculadaId && comprasVinc.some(c => String(c.id) === String(p.compraVinculadaId))) return;
+    const val = Number(p.valor) || 0;
+    const st = String(p.pgto || p.status || '').toLowerCase();
+    if (st === 'pago') pagoEquipeExtra += val;
+    else aPagarEquipeExtra += val;
+  });
+
+  // Outros módulos (Água, Pomar, Frota)
+  let pagoOutros = 0;
+  (db.agua || []).forEach(a => {
+    if (matchNomeOuId(a.fornecedorId, a.origem) || (chaveNome && normalizarChaveCadastro(a.obs).includes(chaveNome))) {
+      pagoOutros += Number(a.valor) || 0;
+    }
+  });
+  (db.abastecimentos || []).forEach(a => {
+    if (chaveNome && normalizarChaveCadastro(a.local) === chaveNome) pagoOutros += Number(a.total) || 0;
+  });
+  (db.pomarCompras || []).forEach(pc => {
+    const jaEmCompras = (db.compras || []).some(c => Array.isArray(c.pomarCompraVinculadaIds) && c.pomarCompraVinculadaIds.includes(pc.id));
+    if (!jaEmCompras && chaveNome && normalizarChaveCadastro(pc.fornecedor) === chaveNome) {
+      pagoOutros += Number(pc.valor) || 0;
+    }
+  });
+
+  const orcamentos = (db.orcamentosPropostas || []).filter(o => matchNomeOuId(o.fornecedorId, o.empresa));
+  const rdosPresente = (db.rdo || []).filter(r =>
+    (Array.isArray(r.equipeIds) && r.equipeIds.some(eid => String(eid) === idAlvo)) ||
+    String(r.equipe || '').split(/[,;/]+/).some(n => normalizarChaveCadastro(n) === chaveNome)
+  );
+
+  return {
+    pagoTotal: +(pagoObras + pagoEquipeExtra + pagoOutros).toFixed(2),
+    aPagarTotal: +(aPagarObras + aPagarEquipeExtra).toFixed(2),
+    pagoObras: +pagoObras.toFixed(2),
+    pagoEquipeExtra: +pagoEquipeExtra.toFixed(2),
+    pagoOutros: +pagoOutros.toFixed(2),
+    descontoObtido: +descontoObtido.toFixed(2),
+    compras: comprasVinc.sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))),
+    pgtosEquipe: pgtosEquipe.sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))),
+    orcamentos,
+    rdosCount: rdosPresente.length
+  };
+}
+
 function normalizarCadastrosObra(db) {
   db.trabalhadores = (db.trabalhadores || []).map(t => ({ ...t, ativo: t.ativo !== false && t.statusCadastro !== 'INATIVO', statusCadastro: t.statusCadastro || 'ATIVO' }));
   db.fornecedores = (db.fornecedores || []).map(f => ({ ...f, ativo: f.ativo !== false && f.statusCadastro !== 'INATIVO', statusCadastro: f.statusCadastro || 'ATIVO', conversas: f.conversas || [] }));
   db.contatosCadastro = db.contatosCadastro || [];
   db.equipeRdoCatalogo = db.equipeRdoCatalogo || [];
 
-  const nomesLegados = new Set(db.equipeRdoCatalogo.map(n => String(n || '').trim()).filter(Boolean));
-  (db.rdo || []).forEach(r => String(r.equipe || '').split(/[,;/]+/).map(n => n.trim()).filter(Boolean).forEach(n => nomesLegados.add(n)));
-  for (const nome of nomesLegados) {
-    const chave = normalizarChaveCadastro(nome);
-    if (!chave || db.trabalhadores.some(t => normalizarChaveCadastro(t.nome) === chave)) continue;
-    const id = `legado_${hashCadastro(chave)}`;
-    const pendente = { id, nome, vinculo: 'A confirmar', funcao: 'Cadastro recuperado do RDO; conferir', base: 0, pix: '', statusCadastro: 'REVISAR', ativo: true, legadoRdo: true };
-    db.trabalhadores.push(pendente);
-  }
-  db.equipeRdoCatalogo = Array.from(new Set(db.trabalhadores.map(t => String(t.nome || '').trim()).filter(Boolean)));
-  db.trabalhadores.forEach(t => vincularEntidadeCadastro(db, 'trabalhador', t));
+  // Ignora nomes de usuários/sócios/arquiteto para nunca recriar fantasmas legado_* ao salvar RDO
+  const nomesIgnorarEquipe = new Set([
+    'mavi', 'sidney', 'karol', 'adutora',
+    ...(db.rateioSocios || []).map(s => normalizarChaveCadastro(s)),
+    ...(db.usuarios || []).map(u => normalizarChaveCadastro(u.login)),
+    ...(db.usuarios || []).map(u => normalizarChaveCadastro(String(u.nome || '').split('(')[0]))
+  ]);
+
+  db.equipeRdoCatalogo = Array.from(new Set(
+    db.trabalhadores.filter(t => t.ativo !== false && !nomesIgnorarEquipe.has(normalizarChaveCadastro(t.nome)))
+      .map(t => String(t.nome || '').trim()).filter(Boolean)
+  ));
+
+  // Garante que todo trabalhador também exista espelhado em fornecedores (prestador unificado)
+  db.trabalhadores.forEach(t => {
+    vincularEntidadeCadastro(db, 'trabalhador', t);
+    const k = normalizarChaveCadastro(t.nome);
+    let f = db.fornecedores.find(x => String(x.id) === String(t.id) || normalizarChaveCadastro(x.nome) === k);
+    if (!f && k) {
+      f = {
+        id: t.id, nome: t.nome, grupo: 'Construção Civil', esp: t.funcao || 'Mão de Obra / Serviços',
+        tel: t.tel || '', pix: t.pix || '', endereco: t.endereco || '', mapsUrl: '',
+        conversas: [], ativo: t.ativo !== false, statusCadastro: t.statusCadastro || 'ATIVO',
+        tipoContato: 'EQUIPE_PRESTADOR', contatoId: t.contatoId
+      };
+      db.fornecedores.push(f);
+    } else if (f) {
+      if (!f.pix && t.pix) f.pix = t.pix;
+      if (!f.tel && t.tel) f.tel = t.tel;
+      if (!f.endereco && t.endereco) f.endereco = t.endereco;
+    }
+  });
   db.fornecedores.forEach(f => vincularEntidadeCadastro(db, 'fornecedor', f));
 
   db.pagamentosTrab = (db.pagamentosTrab || []).map(p => {
@@ -440,6 +652,7 @@ function normalizeDBStructure(db) {
   db.rateioSocios = db.rateioSocios || ['Mavi', 'Jedson', 'Judson', 'Manel', 'Gleydson'];
   db.rateioRegras = (db.rateioRegras && db.rateioRegras.length) ? db.rateioRegras : JSON.parse(JSON.stringify(DEFAULT_RATEIO_REGRAS));
   db.etapas = (db.etapas || []).map(e => ({
+    ...e,
     nome: e.nome, orcamento: Number(e.orcamento) || 0, pct: Number(e.pct) || 0,
     rateioId: e.rateioId || 'rat_mavi_100', checklist: e.checklist || []
   }));
@@ -461,8 +674,10 @@ function normalizeDBStructure(db) {
 
   db.fornecedores = (db.fornecedores || []).map(f => ({ ...f, conversas: f.conversas || [] }));
   db.fornGrupos = db.fornGrupos || ['Construção Civil', 'Pomar & Agrofloresta', 'Recursos Hídricos / Pipa', 'Frota & Oficina', 'Energia Solar & Elétrica', 'Outros Serviços'];
-  db.prodCategorias = db.prodCategorias || ['Construção Básica', 'Hidráulica', 'Elétrica', 'Tintas & Acabamentos', 'Madeira & Cobertura', 'Ferramentas & EPI'];
+  db.prodCategorias = db.prodCategorias || ['Construção Básica', 'Hidráulica', 'Elétrica', 'Tintas & Acabamentos', 'Madeira & Cobertura', 'Ferramentas & EPI', 'Elétrica / EV', 'Conectividade', 'Segurança', 'Pomar'];
+  // Preserva ...p integralmente (aliases, saldoEstoque, menorPrecoCompra, codigoRef, obs, etc.)
   db.produtos = (db.produtos || []).map(p => ({
+    ...p,
     id: p.id || Date.now() + Math.random(), nome: p.nome, marca: p.marca || '',
     categoria: p.categoria || 'Construção Básica', un: p.un || 'Unidade',
     qtdPadrao: Number(p.qtdPadrao) || 1, preco: Number(p.preco) || 0,
@@ -470,6 +685,7 @@ function normalizeDBStructure(db) {
   }));
   db.servUnidades = db.servUnidades || ['Hora', 'Diária', 'Metro Linear', 'Metro Quadrado (m²)', 'Empreita / Fechado', 'Mensal'];
   db.servicosCatalogo = (db.servicosCatalogo || []).map(s => ({
+    ...s,
     id: s.id || Date.now() + Math.random(), nome: s.nome, unidade: s.unidade || 'Diária',
     prestador: s.prestador || '', valorRef: Number(s.valorRef) || 0, historico: s.historico || []
   }));
@@ -480,7 +696,7 @@ function normalizeDBStructure(db) {
   db.familia = db.familia || [];
   db.famPapeis = db.famPapeis || ['Titular', 'Cônjuge', 'Filho(a)', 'Familiar'];
   db.sanguesLista = db.sanguesLista || ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-  db.aguaOrigens = db.aguaOrigens || ['CAERN (Adutora / Fatura)', 'Carro-Pipa Avulso', 'Captação Chuva (Cisterna)'];
+  db.aguaOrigens = db.aguaOrigens || ['Carro-Pipa Avulso', 'Associação Comunitária Chã do Cajueiro', 'Captação Chuva (Cisterna 54.000L)'];
   db.imoveisLista = db.imoveisLista || [];
   db.pomarSetores = db.pomarSetores || [];
   db.pomarStatusLista = db.pomarStatusLista || ['🌱 Recém-plantada / Adaptação', '🌿 Desenvolvimento Vegetativo', '🌸 Floração', '🥭 Frutificação / Colheita', '🩺 Em Tratamento / Poda'];
@@ -941,18 +1157,22 @@ function getRateioSummary(db) {
 }
 
 function getConsolidatedFinancials(db) {
-  const receitas = db.financas.filter(f => f.tipo === 'Receita').reduce((s, f) => s + (Number(f.valor) || 0), 0);
-  const despDiretas = db.financas.filter(f => f.tipo === 'Despesa').reduce((s, f) => s + (Number(f.valor) || 0), 0);
-  const despObra = db.compras.reduce((s, c) => s + (Number(c.valor) || 0), 0);
-  const despPomar = db.plantas.reduce((s, p) => s + (p.historico || []).reduce((a, h) => a + (Number(h.custo) || 0), 0), 0);
-  const despAgua = db.agua.reduce((s, a) => s + (Number(a.valor) || 0), 0);
-  const despEquipe = db.pagamentosTrab.reduce((s, p) => s + (Number(p.valor) || 0), 0);
-  const despCasa = db.casa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
-  const despVeic = db.abastecimentos.reduce((s, a) => s + (Number(a.total) || 0), 0);
+  const idsCompras = new Set((db.compras || []).map(c => String(c.id)));
+  const receitas = (db.financas || []).filter(f => f.tipo === 'Receita').reduce((s, f) => s + (Number(f.valor) || 0), 0);
+  const despDiretas = (db.financas || []).filter(f => f.tipo === 'Despesa').reduce((s, f) => s + (Number(f.valor) || 0), 0);
+  const despObra = (db.compras || []).reduce((s, c) => s + (Number(c.valor) || 0), 0);
+  const despPomar = (db.plantas || []).reduce((s, p) => s + (p.historico || []).reduce((a, h) => a + (Number(h.custo) || 0), 0), 0);
+  const despAgua = (db.agua || []).reduce((s, a) => s + (Number(a.valor) || 0), 0);
+  // Soma apenas pagamentos de equipe que NÃO estão lançados em db.compras (evita dupla contagem)
+  const despEquipe = (db.pagamentosTrab || [])
+    .filter(p => !(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))))
+    .reduce((s, p) => s + (Number(p.valor) || 0), 0);
+  const despCasa = (db.casa || []).reduce((s, c) => s + (Number(c.valor) || 0), 0);
+  const despVeic = (db.abastecimentos || []).reduce((s, a) => s + (Number(a.total) || 0), 0);
   const totalSaidas = despDiretas + despObra + despPomar + despAgua + despEquipe + despCasa + despVeic;
   return {
     receitas, totalSaidas, saldo: receitas - totalSaidas,
-    porArea: { 'Obras': despObra, 'Pomar': despPomar, 'Água': despAgua, 'Equipe': despEquipe, 'Imóveis': despCasa, 'Frota': despVeic, 'Direto': despDiretas }
+    porArea: { 'Obras': despObra, 'Pomar': despPomar, 'Água': despAgua, 'Equipe (Extra Obra)': despEquipe, 'Imóveis': despCasa, 'Frota': despVeic, 'Direto': despDiretas }
   };
 }
 
