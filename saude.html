@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
-  <link rel="stylesheet" href="style.css?v=43">
+  <link rel="stylesheet" href="style.css?v=44">
   <style>
     :root {
       --primary: #221812; --primary-soft: #36271e;
@@ -169,6 +169,9 @@
 
     .btn-wpp { background: #1f7a44; color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
     .chart-stage { background: #fff; border: 1px solid var(--border, #dfd5c8); border-radius: 14px; padding: 14px; }
+    .svg-scroll-wrap { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; scrollbar-width: thin; }
+    .svg-scroll-wrap::-webkit-scrollbar { height: 7px; }
+    .svg-scroll-wrap::-webkit-scrollbar-thumb { background: var(--border, #dfd5c8); border-radius: 999px; }
     .vac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
     .vac-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 11px 13px; border: 1px solid var(--border, #dfd5c8); border-left: 4px solid var(--muted, #7a6b60); border-radius: 12px; background: #fff; }
     .vac-card.checked { background: #eef9f2; border-color: #b7dfc5; border-left-color: var(--forest, #2d5a3c); }
@@ -527,7 +530,7 @@
       <datalist id="dl-biomarcadores">
         <option value="Glicose Jejum"><option value="Insulina Basal"><option value="Hemoglobina Glicada (HbA1c)"><option value="Índice HOMA-IR">
         <option value="Testosterona Total"><option value="Testosterona Livre Calculada"><option value="SHBG"><option value="Estradiol (17-Beta)"><option value="Prolactina"><option value="IGF-1 (Somatomedina C)">
-        <option value="TSH Ultrassensível"><option value="T4 Livre"><option value="Ferritina Sérica"><option value="Hemácias (Eritrócitos)"><option value="Hemoglobina"><option value="Hematócrito"><option value="Ácido Úrico">
+        <option value="TSH Ultrassensível"><option value="T4 Livre"><option value="Ferritina Sérica"><option value="Hemácias (Eritrócitos)"><option value="Hemoglobina"><option value="Hematócrito"><option value="Leucócitos Totais"><option value="Plaquetas"><option value="Ácido Úrico">
         <option value="Colesterol Total"><option value="Colesterol LDL"><option value="Colesterol HDL"><option value="Colesterol Não-HDL"><option value="Triglicerídeos">
         <option value="TGO (AST)"><option value="TGP (ALT)"><option value="CPK (Creatinofosfoquinase)"><option value="Creatinina Sérica"><option value="Ureia Sérica">
         <option value="Vitamina D (25-OH)"><option value="Vitamina B12"><option value="Proteína C Reativa (PCR)">
@@ -846,14 +849,15 @@
 
 <nav class="bottom-nav auth-only"></nav>
 
-<script src="app.js?v=43"></script>
-<script src="llm-import.js?v=43"></script>
+<script src="app.js?v=44"></script>
+<script src="llm-import.js?v=44"></script>
 <script>
   const SINTOMAS_CATALOGO = ['Febre', 'Cefaleia (Dor de cabeça)', 'Tosse', 'Coriza / Congestão', 'Dor de Garganta', 'Fadiga / Cansaço', 'Falta de Ar', 'Dor Abdominal', 'Náusea / Vômito', 'Diarreia', 'Tontura', 'Dor Muscular / Articular', 'Insônia', 'Ansiedade', 'Alergia / Manchas'];
   let sintomasSelecionadosConsulta = new Set();
   let activePdfBlobUrl = null;
   let filtroApenasSemPdf = false;
   let agruparExamesPorTipo = true;
+  let graficoModoCompacto = false;
 
   function esc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function escJs(v) { return esc(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
@@ -868,6 +872,11 @@
     if (m) return `${m[3]}/${m[2]}/${m[1].slice(2)}`;
     const f = typeof formatDate === 'function' ? String(formatDate(iso)) : String(iso);
     return f.replace(/\/(\d{4})$/, (_, y) => '/' + y.slice(2));
+  }
+
+  function toggleModoLarguraGrafico() {
+    graficoModoCompacto = !graficoModoCompacto;
+    renderPainelGraficosSaude();
   }
 
   document.addEventListener('keydown', (ev) => {
