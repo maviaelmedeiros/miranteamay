@@ -1,16 +1,57 @@
 const DB_KEY = "mirante_amay_master_db_v1";
 
-function jsonResponse(obj, status = 200) {
+function jsonResponse(obj, status = 200, extra = {}) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    }
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra }
   });
 }
+
+/* ===== Sessão: cookie HttpOnly assinado no servidor ===== */
+const COOKIE = "amay_srv";
+const DIAS = 180;
+
+async function segredo(env) {
+  let s = await env.MIRANTE_KV.get("session_secret");
+  if (!s) {
+    s = crypto.randomUUID() + crypto.randomUUID();
+    await env.MIRANTE_KV.put("session_secret", s);
+  }
+  return s;
+}
+
+async function assinar(env, texto) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(await segredo(env)),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(texto));
+  return [...new Uint8Array(sig)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+async function cookieSessao(env, user) {
+  const base = `${encodeURIComponent(user.login)}|${Date.now() + DIAS * 86400000}`;
+  // a senha entra na assinatura: trocar a senha derruba as sessões antigas
+  const sig = await assinar(env, `${base}|${user.senha}`);
+  return `${COOKIE}=${base}|${sig}; Path=/; Max-Age=${DIAS * 86400}; HttpOnly; Secure; SameSite=Strict`;
+}
+
+async function lerRegistro(env) {
+  const raw = await env.MIRANTE_KV.get(DB_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+const ativo = u => u && u.ativo !== false && u.senha;
+
+async function usuarioDaSessao(request, env, registro) {
+  const m = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|; )${COOKIE}=([^;]+)`));
+  if (!m || !registro) return null;
+  const [login, exp, sig] = m[1].split("|");
+  if (!sig || Number(exp) < Date.now()) return null;
+  const user = (registro.db.usuarios || []).find(u => ativo(u) && encodeURIComponent(u.login) === login);
+  if (!user) return null;
+  return sig === await assinar(env, `${login}|${exp}|${user.senha}`) ? user : null;
+}
+
+const podeGravar = u => u.role === "admin" || !!(u.poderes && (u.poderes.criar || u.poderes.editar || u.poderes.excluir));
 
 function dataUrlToBuffer(dataUrl) {
   const match = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
@@ -65,14 +106,36 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type"
-        }
-      });
+    // Arquivos internos do projeto não são páginas do site
+    if (/^\/(worker\.js|wrangler\.jsonc?|functions\/|LEIA-ME|\.)|\.json$/i.test(path) && path !== "/manifest.json") {
+      return new Response("Not Found", { status: 404 });
+    }
+
+    let registro = null;
+    let user = null;
+    if (path.startsWith("/api/")) {
+      if (!env.MIRANTE_KV) return jsonResponse({ error: "MIRANTE_KV não configurado" }, 500);
+      registro = await lerRegistro(env);
+
+      if (path === "/api/login" && request.method === "POST") {
+        const { login = "", senha = "" } = await request.json().catch(() => ({}));
+        if (!registro) return jsonResponse({ ok: true, empty: true });
+        const achado = (registro.db.usuarios || []).find(u =>
+          ativo(u) && u.login.toLowerCase() === String(login).trim().toLowerCase() && u.senha === senha);
+        if (!achado) return jsonResponse({ error: "Usuário ou senha inválidos" }, 401);
+        return jsonResponse({ ok: true, updatedAt: registro.updatedAt, db: registro.db }, 200,
+          { "Set-Cookie": await cookieSessao(env, achado) });
+      }
+      if (path === "/api/logout") {
+        return jsonResponse({ ok: true }, 200,
+          { "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` });
+      }
+
+      user = await usuarioDaSessao(request, env, registro);
+      // Banco vazio: permite apenas a primeira carga
+      const primeiraCarga = !registro && path === "/api/sync";
+      if (!user && !primeiraCarga) return jsonResponse({ error: "Não autorizado" }, 401);
+      if (request.method === "POST" && user && !podeGravar(user)) return jsonResponse({ error: "Sem permissão" }, 403);
     }
 
     // 1. Upload direto de arquivo (Imagem ou PDF) para o R2
@@ -115,8 +178,7 @@ export default {
       const headers = new Headers();
       obj.writeHttpMetadata(headers);
       headers.set("etag", obj.httpEtag);
-      headers.set("Cache-Control", "public, max-age=31536000, immutable");
-      headers.set("Access-Control-Allow-Origin", "*");
+      headers.set("Cache-Control", "private, max-age=31536000, immutable");
       return new Response(obj.body, { headers });
     }
 
@@ -125,20 +187,22 @@ export default {
       if (!env.MIRANTE_KV) return jsonResponse({ error: "MIRANTE_KV não configurado" }, 500);
 
       if (request.method === "GET") {
-        const raw = await env.MIRANTE_KV.get(DB_KEY);
-        if (!raw) return jsonResponse({ empty: true, updatedAt: 0 });
-        return new Response(raw, {
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Access-Control-Allow-Origin": "*"
-          }
-        });
+        return jsonResponse(registro || { empty: true, updatedAt: 0 });
       }
 
       if (request.method === "POST") {
         try {
           const payload = await request.json();
           if (!payload || !payload.db) return jsonResponse({ error: "Payload inválido" }, 400);
+
+          // Só administrador altera usuários; os demais mudam apenas a própria senha
+          if (user && user.role !== "admin") {
+            const enviado = (payload.db.usuarios || []).find(u => u.login === user.login);
+            payload.db.usuarios = registro.db.usuarios.map(u =>
+              u.login === user.login && enviado && enviado.senha
+                ? { ...u, senha: enviado.senha, primeiroAcesso: enviado.primeiroAcesso }
+                : u);
+          }
 
           const cleanDb = await offloadDataUrlsToR2(payload.db, env);
           const updatedAt = Number(payload.updatedAt) || Date.now();
@@ -149,7 +213,9 @@ export default {
           };
 
           await env.MIRANTE_KV.put(DB_KEY, JSON.stringify(record));
-          return jsonResponse({ ok: true, updatedAt, db: cleanDb });
+          const eu = user && (cleanDb.usuarios || []).find(u => ativo(u) && u.login === user.login);
+          return jsonResponse({ ok: true, updatedAt, db: cleanDb }, 200,
+            eu ? { "Set-Cookie": await cookieSessao(env, eu) } : {});
         } catch (err) {
           return jsonResponse({ error: err.message }, 500);
         }
