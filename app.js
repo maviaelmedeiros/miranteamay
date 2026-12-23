@@ -1329,3 +1329,148 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
   if (isLoggedIn()) pullFromCloud(true);
 });
+/* 1. Saúde: os apelidos e categorias não casavam (a normalização removia os espaços) */
+function chaveSaude(v) {
+  return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+normChaveSaude = chaveSaude;
+canonCategoriaSaude = cat => {
+  const achou = Object.entries(CAT_MAP_SAUDE).find(([k]) => chaveSaude(k) === chaveSaude(cat));
+  return achou ? achou[1] : String(cat || "").trim();
+};
+
+/* 2. Login: sem senha não entra; sessão identificada pelo login, não pelo id
+      (o "setup" e o seu admin têm o mesmo id 1) */
+usuarioEstaAtivo = u => !!(u && u.ativo !== false && u.senha);
+const _getAuthCookie = getAuthCookie;
+getAuthCookie = () => {
+  const a = _getAuthCookie();
+  return a ? { login: a.login } : null;
+};
+
+/* 3. Primeiro acesso: só entra depois de trocar a senha padrão */
+autenticarUsuario = function () {
+  const login = document.getElementById("login-user-input").value.trim().toLowerCase();
+  const senha = document.getElementById("login-pass-input").value;
+  const db = loadDB();
+  const user = db.usuarios.find(u => usuarioEstaAtivo(u) && u.login.toLowerCase() === login && u.senha === senha);
+  if (!user) {
+    const err = document.getElementById("login-erro-msg");
+    err.innerText = "Usuário ou senha inválidos ou inativos.";
+    err.classList.remove("hidden");
+    return;
+  }
+  if (user.primeiroAcesso) {
+    const nova = (prompt("Primeiro acesso: defina uma nova senha (mín. 6 caracteres):") || "").trim();
+    if (nova.length < 6 || nova === senha) return alert("Defina uma senha nova, com 6 ou mais caracteres, para entrar.");
+    currentUser = user;
+    user.senha = nova;
+    user.primeiroAcesso = false;
+    saveDB(db);
+  }
+  currentUser = user;
+  const manter = document.getElementById("login-keep-logged");
+  setAuthCookie({ id: user.id, login: user.login }, (!manter || manter.checked) ? 180 : 1);
+  document.getElementById("modal-login").classList.add("hidden");
+  const paginas = user.allowedPages || [];
+  if (!isAdmin() && paginas.length && !paginas.includes("index.html")) return void (window.location.href = paginas[0]);
+  if (pendingRedirectUrl && pendingRedirectUrl !== "index.html") return void (window.location.href = pendingRedirectUrl);
+  checkAuthSession(false, false);
+  if (typeof renderHomePage === "function") renderHomePage();
+  pullFromCloud(true);
+};
+
+/* 4. Auditoria: comparava o banco com ele mesmo e não registrava as mudanças */
+const _saveDB = saveDB;
+saveDB = function (db) {
+  let anterior = null;
+  try { anterior = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch {}
+  if (anterior) memoryDBCache = anterior;
+  const ok = _saveDB(db);
+  if (!ok) memoryDBCache = anterior || db;
+  return ok;
+};
+
+/* 5. Sincronização: banco vazio nunca sobe; edição feita durante o envio não se perde */
+function bancoVazio(db) {
+  return ["compras", "financas", "etapas", "saudeExames"].every(k => !(db[k] || []).length) &&
+    (db.usuarios || []).every(u => u.login === "setup" || u.login === "viewer");
+}
+const _pullFromCloud = pullFromCloud;
+pullFromCloud = function (silent = true) {
+  if (bancoVazio(loadDB())) setSyncMeta({ updatedAt: 0 });
+  return _pullFromCloud(silent);
+};
+function reagendarEnvio() {
+  clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(() => pushToCloudNow(), 1500);
+}
+pushToCloudNow = async function () {
+  if (!canWrite()) return false;
+  if (syncInFlight) { reagendarEnvio(); return false; }
+  const db = loadDB();
+  if (bancoVazio(db)) return false;
+  syncInFlight = true;
+  setSyncStatusUI("syncing", "Enviando...");
+  try {
+    const ts = Number(getSyncMeta().updatedAt) || Date.now();
+    const res = await fetch("/api/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ updatedAt: ts, updatedBy: currentUser.login, db })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.ok === false) throw new Error("Envio recusado");
+    if ((Number(getSyncMeta().updatedAt) || ts) > ts) {
+      reagendarEnvio();
+    } else {
+      if (data.db) persistMasterDB(normalizeDBStructure(data.db));
+      setSyncMeta({ updatedAt: data.updatedAt || ts });
+      setSyncStatusUI("synced", "Sincronizado");
+    }
+    return true;
+  } catch {
+    setSyncStatusUI("error", "Erro Sync");
+    return false;
+  } finally {
+    syncInFlight = false;
+  }
+};
+
+/* 6. Restauração: valida o arquivo, avisa se a nuvem falhou e pede novo login */
+importBackup = function (ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = async e => {
+    try {
+      const bruto = JSON.parse(e.target.result);
+      if (!(bruto.usuarios || []).some(u => u.role === "admin" && u.senha && u.ativo !== false)) {
+        return alert("Arquivo sem administrador ativo com senha. Nada foi alterado.");
+      }
+      persistMasterDB(normalizeDBStructure(bruto));
+      setSyncMeta({ updatedAt: Date.now() });
+      const enviado = await pushToCloudNow();
+      alert(enviado ? "Backup restaurado e enviado para a nuvem. Entre novamente."
+                    : "Backup restaurado só neste aparelho. O envio para a nuvem falhou.");
+      clearAuthCookie();
+      window.location.href = "index.html";
+    } catch { alert("Arquivo JSON inválido."); }
+  };
+  r.readAsText(file);
+};
+
+/* 7. Contato 360: fornecedor não pode somar pagamentos sem trabalhadorId */
+getContatoFinanceiro360 = function (db, contatoId) {
+  const contato = (db.contatosCadastro || []).find(c => String(c.id) === String(contatoId));
+  if (!contato) return { contato: null, compras: 0, pagamentos: 0, total: 0 };
+  const nome = normalizarChaveCadastro(contato.nome);
+  const soma = lista => lista.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+  const compras = soma((db.compras || []).filter(c => c.forn && normalizarChaveCadastro(c.forn) === nome));
+  const pagamentos = soma((db.pagamentosTrab || []).filter(p =>
+    (contato.trabalhadorId && String(p.trabalhadorId) === String(contato.trabalhadorId)) ||
+    (p.nome && normalizarChaveCadastro(p.nome) === nome)));
+  return { contato, compras, pagamentos, total: compras + pagamentos };
+};
