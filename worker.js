@@ -117,10 +117,57 @@ function chaveValida(ch) {
 
 const base64Bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 
+// Número vindo como 12.5 ou "1.234,56"
+const numeroBR = v => typeof v === "number" ? v : Number(String(v ?? "").replace(/[^\d,.-]/g, "").replace(/\.(?=.*,)/g, "").replace(",", ".")) || 0;
+
+// Busca o cupom (NFC-e) na Infosimples. O CPF e o nome do consumidor são descartados.
+async function buscarNFCe(env, chave) {
+  const arquivo = `nfce_${chave}.json`;
+  const guardado = env.R2_BUCKET ? await env.R2_BUCKET.get(arquivo) : null;
+  if (guardado) return jsonResponse({ ok: true, nota: JSON.parse(await new Response(guardado.body).text()) });
+  if (!env.INFOSIMPLES_TOKEN) return jsonResponse({ error: "Falta cadastrar o segredo INFOSIMPLES_TOKEN no Cloudflare.", parar: true }, 500);
+
+  const r = await fetch("https://api.infosimples.com/api/v2/consultas/sefaz/nfce", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token: env.INFOSIMPLES_TOKEN, nfce: chave })
+  });
+  const resposta = await r.json().catch(() => null);
+  if (!resposta) return jsonResponse({ error: `A Infosimples respondeu ${r.status} sem dados.` }, 502);
+  const d = [].concat(resposta.data || [])[0];
+  if (resposta.code !== 200 || !d) {
+    const detalhe = [resposta.code_message, ...[].concat(resposta.errors || [])].filter(Boolean).join(" ");
+    // 601 a 603: problema de token ou de conta, não adianta continuar
+    return jsonResponse({ error: `Infosimples ${resposta.code || r.status}: ${detalhe}`, parar: [601, 602, 603].includes(resposta.code) }, 502);
+  }
+
+  const info = d.informacoes_nota || {}, emit = d.emitente || {};
+  const campo = (o, nome) => numeroBR(o["normalizado_" + nome] ?? o[nome]);
+  const emissao = String(info.data_emissao || "");
+  const br = emissao.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  const nota = {
+    empresa: emit.nome_razao_social || emit.nome || "",
+    cnpj: String(emit.cnpj || "").replace(/\D/g, ""),
+    endereco: typeof emit.endereco === "string" ? emit.endereco : "",
+    data: br ? `${br[3]}-${br[2]}-${br[1]}` : emissao.slice(0, 10),
+    protocolo: String(info.protocolo_autorizacao || "").split(" ")[0] || "consulta SEFAZ",
+    situacao: d.cancelada === true || d.cancelada === "true" ? "Cancelada" : "",
+    total: campo(d, "valor_a_pagar") || campo(d, "valor_total"),
+    produtos: campo(d, "valor_total"),
+    desconto: campo(d, "valor_desconto"),
+    itens: [].concat(d.produtos || []).map(p => [p.nome || p.descricao || "", campo(p, "quantidade") || 1, p.unidade || "UN", campo(p, "valor_unitario"), campo(p, "valor_total_produto"), ""]),
+    fonte: "sefaz"
+  };
+  if (!nota.empresa || !nota.itens.length) return jsonResponse({ error: "A consulta voltou sem os itens do cupom." }, 502);
+  if (env.R2_BUCKET) await env.R2_BUCKET.put(arquivo, JSON.stringify(nota), { httpMetadata: { contentType: "application/json" } });
+  return jsonResponse({ ok: true, nota });
+}
+
 // Busca a NF-e pela chave no Meu Danfe e guarda XML e DANFE no R2
 async function buscarNFe(env, chave) {
   if (!chaveValida(chave)) return jsonResponse({ error: "Chave inválida. Confira os 44 dígitos." }, 400);
-  if (chave.slice(20, 22) !== "55") return jsonResponse({ error: "A busca automática vale só para NF-e (modelo 55)." }, 400);
+  if (chave.slice(20, 22) === "65") return buscarNFCe(env, chave);
+  if (chave.slice(20, 22) !== "55") return jsonResponse({ error: "A chave não é de NF-e nem de NFC-e." }, 400);
   if (!env.R2_BUCKET) return jsonResponse({ error: "R2_BUCKET não configurado" }, 500);
 
   const nomeXml = `nfe_${chave}.xml`, nomePdf = `nfe_${chave}.pdf`;
