@@ -1,3 +1,12 @@
+Adicionei os campos de **Internações** e **Doações de Sangue** na Ficha Clínica do paciente (`#modal-ficha-paciente`) e na sincronização incremental do JSON (`MIRANTE_AMAY_ADD_SAUDE`), mantendo o código completo de `saude.html` para substituição direta.
+
+O que entrou:
+
+* Campos `internacoesResumo` e `doacoesSangue` em `#modal-ficha-paciente` e em `salvarFichaPaciente()`.
+* Exibição das pílulas de internações e doações de sangue no banner do paciente (`renderBannerAndKPIs`).
+* Suporte em `baixarModeloJsonSaude()` e `processarPayloadSaudeIncremental()` dentro de `fichaPaciente`.
+
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -3231,3 +3240,5 @@
 </script>
 </body>
 </html>
+
+```
