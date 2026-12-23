@@ -807,7 +807,7 @@
     };
   }
 
-  if (typeof window.getContatoFinanceiro360 !== 'function') {
+  { // versão desta página substitui a versão resumida do app.js
     window.getContatoFinanceiro360 = function (db, idOuNome) {
       const kBusca = normalizarChaveCadastro(idOuNome);
       const forn = (db.fornecedores || []).find(f => String(f.id) === String(idOuNome) || normalizarChaveCadastro(f.nome) === kBusca);
