@@ -28,9 +28,10 @@ async function assinar(env, texto) {
 }
 
 async function cookieSessao(env, user) {
-  const base = `${encodeURIComponent(user.login)}|${Date.now() + DIAS * 86400000}`;
-  // a senha entra na assinatura: trocar a senha derruba as sessões antigas
-  const sig = await assinar(env, `${base}|${user.senha}`);
+  // a marca da senha permite derrubar sessões antigas quando ela muda
+  const marca = await assinar(env, `senha|${user.senha}`);
+  const base = `${encodeURIComponent(user.login)}|${Date.now() + DIAS * 86400000}|${marca}`;
+  const sig = await assinar(env, base);
   return `${COOKIE}=${base}|${sig}; Path=/; Max-Age=${DIAS * 86400}; HttpOnly; Secure; SameSite=Strict`;
 }
 
@@ -44,11 +45,15 @@ const ativo = u => u && u.ativo !== false && u.senha;
 async function usuarioDaSessao(request, env, registro) {
   const m = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|; )${COOKIE}=([^;]+)`));
   if (!m || !registro) return null;
-  const [login, exp, sig] = m[1].split("|");
+  const [login, exp, marca, sig] = m[1].split("|");
   if (!sig || Number(exp) < Date.now()) return null;
+  if (sig !== await assinar(env, `${login}|${exp}|${marca}`)) return null;
   const user = (registro.db.usuarios || []).find(u => ativo(u) && encodeURIComponent(u.login) === login);
   if (!user) return null;
-  return sig === await assinar(env, `${login}|${exp}|${user.senha}`) ? user : null;
+  if (marca === await assinar(env, `senha|${user.senha}`)) return user;
+  // O KV pode devolver a senha antiga por cerca de 1 minuto: tolera sessões recém-criadas
+  const idade = Date.now() - (Number(exp) - DIAS * 86400000);
+  return idade < 180000 ? user : null;
 }
 
 const podeGravar = u => u.role === "admin" || !!(u.poderes && (u.poderes.criar || u.poderes.editar || u.poderes.excluir));
