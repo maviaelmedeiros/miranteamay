@@ -92,7 +92,6 @@
     tr.clickable-row { cursor: pointer; transition: background 0.12s ease; }
     tr.clickable-row:hover td { background: #fdf6f0 !important; }
 
-    /* Busca aprimorada de exames */
     .search-box-wrap {
       position: relative; display: flex; align-items: center;
       flex: 1; min-width: 240px; max-width: 440px;
@@ -863,7 +862,7 @@
 
 <!-- 10. MODAL FICHA CLÍNICA DO PACIENTE -->
 <div id="modal-ficha-paciente" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-ficha-paciente')">
-  <div class="modal-card" style="max-width:540px;">
+  <div class="modal-card" style="max-width:580px;">
     <div class="card-header">
       <h2>👤 Ficha Clínica do Integrante</h2>
       <button type="button" class="action-btn del-link" onclick="fecharModal('modal-ficha-paciente')">Fechar ✕</button>
@@ -878,6 +877,10 @@
     <div class="form-grid">
       <div><label>⚠️ Alergias / Intolerâncias</label><input type="text" id="fp-alergias" placeholder="Medicamentos ou alimentos"></div>
       <div><label>Plano de Saúde / Cartão</label><input type="text" id="fp-plano"></div>
+    </div>
+    <div class="form-grid">
+      <div><label>🏥 Internações (Resumo / Histórico)</label><input type="text" id="fp-internacoes" placeholder="Ex.: 3x UTI FA • última 12/2025"></div>
+      <div><label>🩸 Doações de Sangue</label><input type="text" id="fp-doacoes" placeholder="Ex.: Hemocentro DF 2012/2013"></div>
     </div>
     <div style="margin-bottom:12px;"><label>Condições Crônicas / Observações Fixas</label><textarea id="fp-cronicas" rows="3"></textarea></div>
     <button type="button" class="btn-primary" style="width:100%;" onclick="salvarFichaPaciente()">Salvar Ficha Clínica</button>
@@ -1013,7 +1016,6 @@
     return db;
   }
 
-  /* ===== UPLOAD & VISUALIZAÇÃO RÁPIDA DE PDFS (R2 + FALLBACK BLOB OFFLINE) ===== */
   async function uploadArquivoPdfSaude(file) {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -1165,7 +1167,6 @@
     }
   }
 
-  /* ===== PACIENTE, SELECTS & KPIs ===== */
   function getPacienteFiltro() { return document.getElementById('filtro-membro-saude')?.value || 'ALL'; }
   function getPacientePadraoForm(db) { const f = getPacienteFiltro(); return (f && f !== 'ALL') ? f : (db.familia[0]?.id || 'geral'); }
   function matchPaciente(membroId, filtro = getPacienteFiltro()) { return !filtro || filtro === 'ALL' || String(membroId) === String(filtro); }
@@ -1220,7 +1221,7 @@
       onSave: (db, nome, papel) => {
         ensureSaudeDB(db);
         const id = 'fam_' + Date.now();
-        db.familia.push({ id, nome, papel: papel || 'Familiar', nasc: '', sangue: '', alergias: '', cronicas: '', plano: '' });
+        db.familia.push({ id, nome, papel: papel || 'Familiar', nasc: '', sangue: '', alergias: '', internacoesResumo: '', doacoesSangue: '', cronicas: '', plano: '' });
         return id;
       },
       onAfterRender: () => renderAllSaude()
@@ -1239,6 +1240,8 @@
     document.getElementById('fp-sangue').value = m.sangue || '';
     document.getElementById('fp-alergias').value = m.alergias || '';
     document.getElementById('fp-plano').value = m.plano || '';
+    document.getElementById('fp-internacoes').value = m.internacoesResumo || '';
+    document.getElementById('fp-doacoes').value = m.doacoesSangue || '';
     document.getElementById('fp-cronicas').value = m.cronicas || '';
     abrirModal('modal-ficha-paciente');
   }
@@ -1253,6 +1256,8 @@
     m.sangue = document.getElementById('fp-sangue').value.trim();
     m.alergias = document.getElementById('fp-alergias').value.trim();
     m.plano = document.getElementById('fp-plano').value.trim();
+    m.internacoesResumo = document.getElementById('fp-internacoes').value.trim();
+    m.doacoesSangue = document.getElementById('fp-doacoes').value.trim();
     m.cronicas = document.getElementById('fp-cronicas').value.trim();
     if (saveDB(db)) { fecharModal('modal-ficha-paciente'); renderAllSaude(); }
   }
@@ -1310,6 +1315,8 @@
           idade ? `<span class="p-pill">🎂 ${esc(idade)} (${esc(formatDate(m.nasc))})</span>` : '<span class="p-pill">🎂 Adicionar nascimento</span>',
           m.sangue ? `<span class="p-pill blood">🩸 Sangue ${esc(m.sangue)}</span>` : '<span class="p-pill">🩸 Tipo sanguíneo</span>',
           m.plano ? `<span class="p-pill">🪪 ${esc(m.plano)}</span>` : '',
+          m.internacoesResumo ? `<span class="p-pill">🏥 ${esc(m.internacoesResumo)}</span>` : '',
+          m.doacoesSangue ? `<span class="p-pill">🩸 Doações: ${esc(m.doacoesSangue)}</span>` : '',
           m.cronicas ? `<span class="p-pill">📋 ${esc(m.cronicas)}</span>` : '',
           m.alergias ? `<span class="p-pill alert">⚠️ ${esc(m.alergias)}</span>` : '<span class="p-pill">✅ Sem alergias registradas</span>'
         ].filter(Boolean).join('');
@@ -1335,7 +1342,6 @@
     `;
   }
 
-  /* ===== COTAÇÕES INLINE COMPARTILHADAS ===== */
   function criarHtmlLinhaCotacaoInline(cot = {}) {
     return `
       <div class="cot-inline-row" data-cot-id="${esc(cot.id || '')}">
@@ -1368,7 +1374,6 @@
     return comCalc[0];
   }
 
-  /* ===== 1. CONSULTAS + RECEITA + COTAÇÕES + PDFS ===== */
   function renderChipsSintomasConsulta() {
     const el = document.getElementById('cons-sintomas-chips');
     if (!el) return;
@@ -1794,7 +1799,6 @@
     }).join('')}</div>`;
   }
 
-  /* ===== 2. EXAMES & BIOMARCADORES (BUSCA INTELIGENTE + FILTROS RÁPIDOS) ===== */
   function addLinhaBiomarcador(nome = '', valor = '', un = '', refMin = '', refMax = '') {
     const row = document.createElement('div');
     row.className = 'bio-row-input';
@@ -2099,9 +2103,7 @@
       .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
 
     const metaEl = document.getElementById('exames-result-meta');
-    if (metaEl) {
-      metaEl.innerText = `${lista.length} de ${basePac.length} exame(s)`;
-    }
+    if (metaEl) metaEl.innerText = `${lista.length} de ${basePac.length} exame(s)`;
 
     const el = document.getElementById('lista-exames');
     if (!lista.length) {
@@ -2146,7 +2148,6 @@
     if (sel && [...sel.options].some(o => o.value === key)) { sel.value = key; renderPainelGraficosSaude(); }
   }
 
-  /* ===== 3. GRÁFICOS ELÁSTICOS & BIOMETRIA (DATAS DD/MM/AA SEM COLISÃO) ===== */
   function abrirModalBiometria(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -2376,7 +2377,6 @@
     }
   }
 
-  /* ===== 4. MEDICAÇÕES & COTAÇÕES ===== */
   function abrirModalMedicacao(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -2665,7 +2665,6 @@
     navigator.clipboard?.writeText(msg).then(() => alert('Lista copiada para enviar no WhatsApp da farmácia!'));
   }
 
-  /* ===== 5. INTERNAÇÕES ===== */
   function abrirModalInternacao(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -2761,7 +2760,6 @@
     }).join('');
   }
 
-  /* ===== 6. ESPECIALISTAS & AGENDA ===== */
   function abrirModalAgenda(id = '') {
     if (id && textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -2952,7 +2950,6 @@
     }).join('');
   }
 
-  /* ===== 7. VACINAS ===== */
   function abrirModalVacina(membroId, vacNome) {
     if (!membroId || textoSelecionadoAtivo()) return;
     const db = ensureSaudeDB(loadDB());
@@ -3029,14 +3026,13 @@
     </div>`;
   }
 
-  /* ===== IMPORTAÇÃO INCREMENTAL JSON / IA (SEM APAGAR HISTÓRICO) ===== */
   function baixarModeloJsonSaude() {
     const db = ensureSaudeDB(loadDB());
     const hoje = new Date().toISOString().slice(0, 10);
     const pac = db.familia[0]?.id || 'fam_titular';
     const modelo = {
       tipo: 'MIRANTE_AMAY_ADD_SAUDE',
-      versao: '2.1',
+      versao: '2.2',
       _somente_exemplo: true,
       instrucoes_ia: [
         'Remova "_somente_exemplo" ao gerar dados reais.',
@@ -3049,6 +3045,8 @@
         sangue: '',
         alergias: '',
         plano: '',
+        internacoesResumo: '',
+        doacoesSangue: '',
         cronicas: ''
       },
       especialistas: [
@@ -3104,6 +3102,8 @@
         if (fp.sangue) fam.sangue = fp.sangue;
         if (fp.alergias) fam.alergias = fp.alergias;
         if (fp.plano) fam.plano = fp.plano;
+        if (fp.internacoesResumo) fam.internacoesResumo = fp.internacoesResumo;
+        if (fp.doacoesSangue) fam.doacoesSangue = fp.doacoesSangue;
         if (fp.cronicas) fam.cronicas = fp.cronicas;
       }
     }
@@ -3140,22 +3140,11 @@
       const idx = db.saudeExames.findIndex(x => (ex.id && x.id === ex.id) || (x.data === ex.data && normTxt(x.titulo) === normTxt(ex.titulo) && String(x.membroId) === String(ex.membroId || defMembro)));
       if (idx > -1) {
         const ant = db.saudeExames[idx];
-        const merged = {
-          ...ant,
-          ...ex,
-          pdfUrl: ex.pdfUrl || ant.pdfUrl || '',
-          foto: ex.foto || ant.foto || ''
-        };
+        const merged = { ...ant, ...ex, pdfUrl: ex.pdfUrl || ant.pdfUrl || '', foto: ex.foto || ant.foto || '' };
         merged.subgrupo = merged.subgrupo || classificarSubgrupoExame(merged);
         db.saudeExames[idx] = merged;
       } else {
-        const novo = {
-          id: ex.id || ('ex_' + Date.now() + '_' + i),
-          membroId: ex.membroId || defMembro,
-          pdfUrl: ex.pdfUrl || '',
-          foto: ex.foto || '',
-          ...ex
-        };
+        const novo = { id: ex.id || ('ex_' + Date.now() + '_' + i), membroId: ex.membroId || defMembro, pdfUrl: ex.pdfUrl || '', foto: ex.foto || '', ...ex };
         novo.subgrupo = novo.subgrupo || classificarSubgrupoExame(novo);
         db.saudeExames.unshift(novo);
         eAdd++;
@@ -3167,8 +3156,7 @@
       if (idx > -1) {
         const ant = db.saudeMedicacoes[idx];
         db.saudeMedicacoes[idx] = {
-          ...ant,
-          ...m,
+          ...ant, ...m,
           dataCompra: m.dataCompra || ant.dataCompra || '',
           aplicacaoUnica: m.aplicacaoUnica !== undefined ? Boolean(m.aplicacaoUnica) : Boolean(ant.aplicacaoUnica),
           dataAplicacaoUnica: m.dataAplicacaoUnica || ant.dataAplicacaoUnica || ''
