@@ -431,3 +431,7 @@ body.viewer-mode .btn-select-add, body.guest-mode .btn-select-add { display: non
   text-decoration: none; white-space: nowrap;
 }
 .b-nav-item.active { color: var(--corten); }
+
+
+/* Menu repetido: o cabeçalho e a barra inferior já fazem a navegação */
+.quick-pills { display: none; }
