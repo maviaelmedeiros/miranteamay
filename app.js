@@ -735,9 +735,28 @@ function abrirModalLogin(targetHref = null) {
   setTimeout(() => document.getElementById("login-user-input").focus(), 80);
 }
 
-function autenticarUsuario() {
+async function autenticarUsuario() {
   const login = document.getElementById("login-user-input").value.trim().toLowerCase();
   const senha = document.getElementById("login-pass-input").value;
+  // O servidor confere a senha e libera o acesso à nuvem. Sem internet, vale a conferência local.
+  try {
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ login, senha })
+    });
+    if (res.status === 401) {
+      const err = document.getElementById("login-erro-msg");
+      err.innerText = "Usuário ou senha inválidos ou inativos.";
+      err.classList.remove("hidden");
+      return;
+    }
+    const data = await res.json();
+    if (data.db && (bancoVazio(loadDB()) || Number(data.updatedAt) > (Number(getSyncMeta().updatedAt) || 0))) {
+      persistMasterDB(normalizeDBStructure(data.db));
+      setSyncMeta({ updatedAt: data.updatedAt });
+    }
+  } catch {}
   const db = loadDB();
   const user = db.usuarios.find(u => usuarioEstaAtivo(u) && u.login.toLowerCase() === login && u.senha === senha);
   if (!user) {
@@ -769,6 +788,12 @@ function autenticarUsuario() {
 function fazerLogout() {
   currentUser = null;
   pendingRedirectUrl = null;
+  clearAuthCookie();
+  fetch("/api/logout", { method: "POST" }).catch(() => {}).finally(() => { window.location.href = "index.html"; });
+}
+
+function sessaoExpirada() {
+  alert("Sua sessão no servidor expirou. Entre novamente.");
   clearAuthCookie();
   window.location.href = "index.html";
 }
@@ -1198,6 +1223,7 @@ async function pullFromCloud(silent = true) {
   if (!silent) setSyncStatusUI("syncing", "Sincronizando...");
   try {
     const res = await fetch("/api/sync", { method: "GET", cache: "no-store" });
+    if (res.status === 401) { sessaoExpirada(); return false; }
     const data = await res.json();
     const localTs = Number(getSyncMeta().updatedAt) || 0;
     const cloudTs = Number(data.updatedAt) || 0;
@@ -1240,6 +1266,7 @@ async function pushToCloudNow() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ updatedAt: ts, updatedBy: currentUser.login, db })
     });
+    if (res.status === 401) { sessaoExpirada(); return false; }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data.ok === false) throw new Error("Envio recusado");
