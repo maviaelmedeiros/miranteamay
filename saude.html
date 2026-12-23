@@ -3223,14 +3223,50 @@
     }
   }
 
-  async function colarJsonSaudeClipboard() {
+  function extrairJsonDeTexto(raw) {
+    let txt = String(raw || '').trim();
+    if (!txt) throw new Error('Conteúdo vazio.');
+
+    const fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) txt = fence[1].trim();
+
+    const ini = txt.indexOf('{');
+    const fim = txt.lastIndexOf('}');
+    if (ini !== -1 && fim !== -1 && fim > ini) {
+      txt = txt.slice(ini, fim + 1);
+    }
+
+    txt = txt.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+
     try {
-      const raw = await navigator.clipboard.readText();
-      const m = String(raw || '').match(/```(?:json)?\s*([\s\S]*?)```/i);
-      processarPayloadSaudeIncremental(JSON.parse(m ? m[1] : raw));
+      return JSON.parse(txt);
     } catch {
-      const manual = prompt('Cole aqui o JSON MIRANTE_AMAY_ADD_SAUDE:');
-      if (manual) { try { processarPayloadSaudeIncremental(JSON.parse(manual)); } catch { alert('❌ JSON inválido.'); } }
+      const semVirgulaExtra = txt.replace(/,\s*([}\]])/g, '$1');
+      return JSON.parse(semVirgulaExtra);
+    }
+  }
+
+  async function colarJsonSaudeClipboard() {
+    let raw = '';
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        raw = await navigator.clipboard.readText();
+      }
+    } catch {
+      raw = '';
+    }
+
+    if (!raw || !raw.trim()) {
+      raw = prompt('Cole aqui o JSON MIRANTE_AMAY_ADD_SAUDE:') || '';
+    }
+    if (!raw.trim()) return;
+
+    try {
+      const parsed = extrairJsonDeTexto(raw);
+      processarPayloadSaudeIncremental(parsed);
+    } catch (err) {
+      console.error('Erro ao colar JSON Saúde:', err, raw.slice(0, 500));
+      alert(`❌ JSON inválido: ${err.message || 'verifique a formatação'}.\nDica: use "📂 Incluir Arquivo (.json)" para JSONs grandes.`);
     }
   }
 
@@ -3238,7 +3274,15 @@
     const f = ev.target.files?.[0];
     if (!f) return;
     const r = new FileReader();
-    r.onload = e => { try { processarPayloadSaudeIncremental(JSON.parse(e.target.result)); } catch { alert('❌ Erro ao ler JSON.'); } ev.target.value = ''; };
+    r.onload = e => {
+      try {
+        processarPayloadSaudeIncremental(extrairJsonDeTexto(e.target.result));
+      } catch (err) {
+        console.error('Erro ao importar JSON Saúde:', err);
+        alert(`❌ Erro ao ler JSON: ${err.message || 'arquivo inválido'}.`);
+      }
+      ev.target.value = '';
+    };
     r.readAsText(f);
   }
 
