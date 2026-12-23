@@ -216,6 +216,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; align-items:flex-end;">
         <div style="flex:1; min-width:240px;"><label>Chave de acesso (44 dígitos)</label><input type="text" id="nf-chave-busca" inputmode="numeric" placeholder="Digite ou leia o código de barras" onkeydown="if(event.key==='Enter') buscarPelaChave()"></div>
         <button type="button" class="btn-primary" id="nf-btn-busca" onclick="buscarPelaChave()">🔎 Buscar nota</button>
+        <button type="button" class="btn-outline-corten" onclick="completarCupons()">🧾 Completar cupons pendentes</button>
       </div>
       <p id="nf-busca-status" style="font-size:.8rem; color:var(--muted); margin:0 0 14px;"></p>
       <input type="hidden" id="nf-id">
@@ -252,6 +253,23 @@
         <button type="button" class="btn-outline-corten admin-only perm-delete" onclick="loteNotas('excluir')">✕ Excluir</button>
       </div>
       <div class="table-wrap" id="nf-lista"></div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <div class="card-header">
+        <h2>📦 Produtos comprados</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="pr-cat" style="max-width:180px;" onchange="prLimite=50; renderProdutos()"></select>
+          <input type="text" id="pr-busca" placeholder="Buscar produto ou loja..." style="max-width:260px;" oninput="prLimite=50; renderProdutos()">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center;">
+        <span id="pr-qtd-sel" style="font-size:.8rem; color:var(--muted);">0 selecionado(s)</span>
+        <button type="button" class="btn-outline-corten admin-only" onclick="loteProdutos('unir')">🔗 Relacionar</button>
+        <button type="button" class="btn-outline-corten admin-only" onclick="loteProdutos('separar')">✂ Separar</button>
+        <button type="button" class="btn-outline-corten admin-only" onclick="loteProdutos('categoria')">🏷 Categoria</button>
+        <button type="button" class="btn-outline-corten" onclick="loteProdutos('relatorio')">📊 Relatório</button>
+      </div>
+      <div class="table-wrap" id="pr-lista"></div>
     </div>
   </div>
 </div>
@@ -558,7 +576,7 @@
       cidade: t('xMun', end), uf: t('UF', end), natureza: t('natOp', inf),
       total: nfNum(t('vNF', total)), produtos: nfNum(t('vProd', total)), desconto: nfNum(t('vDesc', total)),
       pagamento: t('tPag', inf), protocolo: t('nProt'), situacao: t('xMotivo'),
-      itens: [...inf.getElementsByTagName('det')].map(d => [t('xProd', d), nfNum(Number(t('qCom', d))), t('uCom', d), Number(t('vUnCom', d)), Number(t('vProd', d))]),
+      itens: [...inf.getElementsByTagName('det')].map(d => [t('xProd', d), nfNum(Number(t('qCom', d))), t('uCom', d), Number(t('vUnCom', d)), Number(t('vProd', d)), /^\d{8,14}$/.test(t('cEAN', d)) ? t('cEAN', d) : '']),
       arquivo: '', pendente: false
     };
   }
@@ -596,17 +614,19 @@
     };
     const atual = achar(loadDB());
     if (atual?.protocolo) { campo.value = ''; aviso('Essa nota já estava no portal.'); return verNota(atual); }
-    if (chave.slice(20, 22) !== '55') {
-      gravar();
-      campo.value = '';
-      return aviso('Cupom (NFC-e) salvo como pendente. A busca automática vale só para NF-e; para completar, importe o XML ou a foto.');
-    }
     botao.disabled = true;
     aviso('Consultando a SEFAZ...');
     try {
       const r = await fetch('/api/nfe/' + chave, { method: 'POST' });
       const d = await r.json();
-      if (!d.ok) return aviso(d.error || 'Não foi possível consultar.');
+      if (!d.ok) { gravar(); return aviso((d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.'); }
+      if (d.nota) {
+        const cupom = gravar({ ...d.nota, chave, pendente: false });
+        if (!cupom) return aviso('O cupom foi encontrado, mas não foi possível salvar.');
+        campo.value = '';
+        aviso('Cupom salvo no portal.');
+        return verNota(cupom);
+      }
       const lida = notaDoXML(d.xml);
       if (!lida || lida.chave !== chave) return aviso('O XML recebido não corresponde a essa chave.');
       const nota = gravar({ ...lida, xml: d.urlXml, danfe: d.urlPdf, arquivo: d.urlPdf });
@@ -616,6 +636,37 @@
       verNota(nota);
     } catch { aviso('Sem conexão com o servidor.'); }
     finally { botao.disabled = false; }
+  }
+
+  let completando = false;
+  async function completarCupons() {
+    if (completando) return;
+    const chaveDe = n => n.chave || nfChave(n.id.split('|')[0]);
+    const fila = (loadDB().notasFiscais || []).filter(n => n.pendente && chaveDe(n).slice(20, 22) === '65').slice(0, 50);
+    if (!fila.length) return alert('Não há cupons pendentes com chave.');
+    if (!confirm(`Buscar ${fila.length} cupom(ns)? Cada consulta é cobrada do seu saldo na Infosimples.`)) return;
+    const aviso = t => document.getElementById('nf-busca-status').innerText = t;
+    completando = true;
+    let ok = 0, falhas = 0, seguidas = 0, motivo = '';
+    for (const [k, p] of fila.entries()) {
+      aviso(`Buscando cupom ${k + 1} de ${fila.length}...`);
+      let d;
+      try { d = await (await fetch('/api/nfe/' + chaveDe(p), { method: 'POST' })).json(); }
+      catch { d = { error: 'Sem conexão com o servidor.' }; }
+      const db = loadDB();
+      const nota = (db.notasFiscais || []).find(n => n.id === p.id);
+      if (d.ok && d.nota && nota) {
+        Object.assign(nota, d.nota, { chave: chaveDe(p), pendente: false });
+        if (!saveDB(db)) { motivo = 'Não foi possível salvar.'; break; }
+        ok++; seguidas = 0;
+      } else {
+        falhas++; seguidas++; motivo = d.error || 'Falha na consulta.';
+        if (d.parar || seguidas >= 3) break;
+      }
+    }
+    completando = false;
+    renderNotas();
+    aviso(`${ok} cupom(ns) completado(s), ${falhas} sem sucesso.${motivo ? ' Último aviso: ' + motivo : ''}`);
   }
 
   async function importarDocumentos(ev) {
@@ -682,12 +733,12 @@
         ${n.fantasia ? `<div>${nfEsc(n.empresa)}</div>` : ''}
         <div>${d.cnpj || n.cnpj ? 'CNPJ ' + nfEsc(nfCnpj(n.cnpj || d.cnpj)) : ''} ${n.ie ? '• IE ' + nfEsc(n.ie) : ''}</div>
         <div>${nfEsc([n.endereco, n.cidade, n.uf].filter(Boolean).join(' • '))}</div>
-        <div style="margin-top:6px"><strong>${oficial ? (d.modelo === '65' ? 'NFC-e: dados do XML' : 'NF-e: dados do XML') : 'Resumo do registro no portal'}</strong></div>
+        <div style="margin-top:6px"><strong>${oficial ? (d.modelo === '65' ? (n.fonte ? 'NFC-e: consulta à SEFAZ' : 'NFC-e: dados do XML') : 'NF-e: dados do XML') : 'Resumo do registro no portal'}</strong></div>
       </div>
       <div class="nf-quadro">
         ${linha('Emissão', formatDate(n.data))}${linha('Número', d.numero)}${linha('Série', d.serie)}${linha('Natureza', n.natureza)}
         ${ch ? `<div><strong>Chave de acesso:</strong> <span class="nf-chave">${ch.replace(/(\d{4})/g, '$1 ')}</span></div>` : ''}
-        ${linha('Protocolo', n.protocolo)}${linha('Situação no XML', n.situacao)}
+        ${linha('Protocolo', n.protocolo)}${linha('Situação', n.situacao)}
       </div>
       ${n.itens.length ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Descrição</th><th>Qtde.</th><th>Un.</th><th>Vl. unit.</th><th>Total</th></tr></thead><tbody>
         ${n.itens.map((i, k) => `<tr><td>${k + 1}</td><td>${nfEsc(i[0])}</td><td>${nfEsc(Number(i[1]).toLocaleString('pt-BR'))}</td><td>${nfEsc(i[2])}</td><td>${fmtBRL(i[3])}</td><td>${fmtBRL(i[4])}</td></tr>`).join('')}
@@ -842,7 +893,110 @@
     if (saveDB(db)) { renderNotas(); alert('Anotação salva.'); }
   }
 
+  const prSel = new Set();
+  let prLimite = 50, prGrupos = [], prVisiveis = [];
+  const prNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+
+  // Junta os itens de todas as notas: mesmo código de barras ou mesma descrição, mais o que foi relacionado à mão
+  function montarProdutos(db) {
+    const notas = db.notasFiscais || [], ajustes = db.produtosNotas || {}, ean = {}, grupos = new Map();
+    notas.forEach(n => (n.itens || []).forEach(i => { if (i[5]) ean[prNorm(i[0])] = i[5]; }));
+    notas.forEach(n => (n.itens || []).forEach(i => {
+      const nome = prNorm(i[0]);
+      if (!nome) return;
+      const base = ean[nome] ? 'ean:' + ean[nome] : 'nm:' + nome;
+      const aj = ajustes[base] || {};
+      const id = aj.grupo || base;
+      if (!grupos.has(id)) grupos.set(id, { id, nome: aj.nome || i[0], categoria: '', bases: new Set(), compras: [] });
+      const g = grupos.get(id);
+      g.bases.add(base);
+      g.categoria = g.categoria || aj.categoria || '';
+      const qtd = Number(i[1]) || 1, total = Number(i[4]) || 0;
+      g.compras.push({ nota: n.id, data: n.data || '', loja: n.fantasia || n.empresa || '', desc: i[0], qtd, un: i[2] || '', unit: Number(i[3]) || total / qtd, total });
+    }));
+    return [...grupos.values()].map(g => {
+      g.compras.sort((a, b) => b.data.localeCompare(a.data));
+      const precos = g.compras.map(x => x.unit).filter(v => v > 0);
+      g.total = g.compras.reduce((t, x) => t + x.total, 0);
+      g.qtd = g.compras.reduce((t, x) => t + x.qtd, 0);
+      g.ultimo = g.compras.find(x => x.unit > 0)?.unit || 0;
+      g.menor = precos.length ? Math.min(...precos) : 0;
+      g.maior = precos.length ? Math.max(...precos) : 0;
+      return g;
+    }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
+  }
+
+  function renderProdutos() {
+    prGrupos = montarProdutos(loadDB());
+    [...prSel].forEach(id => { if (!prGrupos.some(g => g.id === id)) prSel.delete(id); });
+    const selCat = document.getElementById('pr-cat'), atual = selCat.value;
+    const cats = [...new Set(prGrupos.map(g => g.categoria).filter(Boolean))].sort();
+    selCat.innerHTML = '<option value="">Todas as categorias</option><option value="-">Sem categoria</option>' + cats.map(x => `<option>${nfEsc(x)}</option>`).join('');
+    selCat.value = atual === '-' || cats.includes(atual) ? atual : '';
+    const busca = prNorm(document.getElementById('pr-busca').value);
+    prVisiveis = prGrupos.filter(g => (!selCat.value || (selCat.value === '-' ? !g.categoria : g.categoria === selCat.value)) &&
+      (!busca || prNorm([g.nome, ...g.compras.map(x => x.desc + ' ' + x.loja)].join(' ')).includes(busca)));
+    document.getElementById('pr-qtd-sel').innerText = `${prSel.size} selecionado(s)`;
+    document.getElementById('pr-lista').innerHTML = prVisiveis.length ? `<table>
+      <thead><tr><th></th><th>Produto</th><th>Compras</th><th>Qtde.</th><th>Último preço</th><th>Menor / maior</th><th>Total gasto</th><th></th></tr></thead><tbody>
+      ${prVisiveis.slice(0, prLimite).map(g => `<tr>
+        <td><input type="checkbox" style="width:auto" data-prod="${nfEsc(g.id)}" aria-label="Selecionar produto" ${prSel.has(g.id) ? 'checked' : ''}></td>
+        <td><strong>${nfEsc(g.nome)}</strong>${g.categoria ? ` <span class="pill-in">${nfEsc(g.categoria)}</span>` : ''}<div style="font-size:.75rem;color:var(--muted)">${formatDate(g.compras[0].data)} • ${nfEsc(g.compras[0].loja)}</div></td>
+        <td>${g.compras.length}</td><td>${nfEsc(g.qtd.toLocaleString('pt-BR'))}</td><td>${fmtBRL(g.ultimo)}</td>
+        <td>${fmtBRL(g.menor)} / ${fmtBRL(g.maior)}</td><td>${fmtBRL(g.total)}</td>
+        <td><button type="button" class="action-btn" data-hist="${nfEsc(g.id)}">Histórico</button></td></tr>`).join('')}
+      </tbody></table>${prVisiveis.length > prLimite ? `<button type="button" class="btn-outline-corten" data-mais="1">Mostrar mais (${prVisiveis.length - prLimite})</button>` : ''}`
+      : '<div class="empty-state">Nenhum produto. Os itens aparecem aqui quando uma nota com itens é salva.</div>';
+  }
+
+  function historicoProduto(id) {
+    const g = prGrupos.find(x => x.id === id);
+    if (!g) return;
+    document.getElementById('nf-folha').innerHTML = `<div class="nf-folha">
+      <div class="nf-quadro"><strong>${nfEsc(g.nome)}</strong><div>${g.compras.length} compra(s) • total ${fmtBRL(g.total)}</div></div>
+      <div class="table-wrap"><table><thead><tr><th>Data</th><th>Loja e descrição na nota</th><th>Qtde.</th><th>Un.</th><th>Vl. unit.</th><th>Total</th></tr></thead><tbody>
+      ${g.compras.map(x => `<tr><td>${formatDate(x.data)}</td><td>${nfEsc(x.loja)}<div style="font-size:.75rem">${nfEsc(x.desc)}</div></td><td>${nfEsc(x.qtd.toLocaleString('pt-BR'))}</td><td>${nfEsc(x.un)}</td><td>${fmtBRL(x.unit)}</td><td>${fmtBRL(x.total)}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+    document.getElementById('modal-nf').classList.remove('hidden');
+  }
+
+  function loteProdutos(acao) {
+    const escolhidos = prGrupos.filter(g => prSel.has(g.id));
+    if (acao === 'relatorio') {
+      const celula = v => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
+      const num = v => String(Math.round(v * 100) / 100).replace('.', ',');
+      const linhas = [['Produto', 'Categoria', 'Data', 'Loja', 'Descrição na nota', 'Qtde', 'Un', 'Vl. unit', 'Total'].map(celula).join(';')];
+      (escolhidos.length ? escolhidos : prVisiveis).forEach(g => g.compras.forEach(x => linhas.push(
+        [g.nome, g.categoria, formatDate(x.data), x.loja, x.desc, num(x.qtd), x.un, num(x.unit), num(x.total)].map(celula).join(';'))));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv' }));
+      a.download = 'relatorio_produtos.csv';
+      a.click();
+      return;
+    }
+    if (!escolhidos.length) return alert('Selecione ao menos um produto.');
+    const db = loadDB();
+    db.produtosNotas = db.produtosNotas || {};
+    const ajustar = (g, dados) => g.bases.forEach(b => db.produtosNotas[b] = { ...db.produtosNotas[b], ...dados });
+    if (acao === 'categoria') {
+      const cat = prompt('Categoria (ex.: Climatização, Hidráulica, Limpeza). Em branco remove.');
+      if (cat === null) return;
+      escolhidos.forEach(g => ajustar(g, { categoria: cat.trim() }));
+    } else if (acao === 'unir') {
+      if (escolhidos.length < 2) return alert('Selecione dois ou mais produtos para relacionar.');
+      const nome = prompt('Nome do produto relacionado:', escolhidos[0].nome);
+      if (!nome || !nome.trim()) return;
+      const grupo = 'g:' + Date.now();
+      const categoria = escolhidos.find(g => g.categoria)?.categoria || '';
+      escolhidos.forEach(g => ajustar(g, { grupo, nome: nome.trim(), categoria }));
+    } else {
+      escolhidos.forEach(g => ajustar(g, { grupo: '', nome: '' }));
+    }
+    if (saveDB(db)) { prSel.clear(); renderProdutos(); }
+  }
+
   function renderNotas() {
+    renderProdutos();
     const todas = loadDB().notasFiscais || [];
     const selAno = document.getElementById('nf-ano');
     const anoAtual = selAno.value;
@@ -886,6 +1040,16 @@
       </tbody></table>${lista.length > nfLimite ? `<button type="button" class="btn-outline-corten" style="margin-top:10px" onclick="nfLimite+=100; renderNotas()">Mostrar mais (${lista.length - nfLimite})</button>` : ''}`;
   }
   document.getElementById('nf-lista').addEventListener('click', acaoNota);
+  document.getElementById('pr-lista').addEventListener('click', ev => {
+    if (ev.target.dataset.hist) historicoProduto(ev.target.dataset.hist);
+    if (ev.target.dataset.mais) { prLimite += 50; renderProdutos(); }
+  });
+  document.getElementById('pr-lista').addEventListener('change', ev => {
+    const id = ev.target.dataset.prod;
+    if (!id) return;
+    ev.target.checked ? prSel.add(id) : prSel.delete(id);
+    document.getElementById('pr-qtd-sel').innerText = `${prSel.size} selecionado(s)`;
+  });
   document.getElementById('nf-lista').addEventListener('change', ev => { if (ev.target.dataset.sel) marcarNota(ev.target); });
 
   function renderAllFinanceiro() {
