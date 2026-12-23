@@ -106,6 +106,67 @@ async function offloadDataUrlsToR2(node, env) {
   return node;
 }
 
+// Dígito verificador da chave de acesso (evita pagar por consulta digitada errada)
+function chaveValida(ch) {
+  if (!/^\d{44}$/.test(ch)) return false;
+  let soma = 0;
+  for (let i = 42, peso = 2; i >= 0; i--, peso = peso === 9 ? 2 : peso + 1) soma += Number(ch[i]) * peso;
+  const resto = soma % 11;
+  return Number(ch[43]) === (resto < 2 ? 0 : 11 - resto);
+}
+
+const base64Bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+
+// Busca a NF-e pela chave no Meu Danfe e guarda XML e DANFE no R2
+async function buscarNFe(env, chave) {
+  if (!chaveValida(chave)) return jsonResponse({ error: "Chave inválida. Confira os 44 dígitos." }, 400);
+  if (chave.slice(20, 22) !== "55") return jsonResponse({ error: "A busca automática vale só para NF-e (modelo 55)." }, 400);
+  if (!env.R2_BUCKET) return jsonResponse({ error: "R2_BUCKET não configurado" }, 500);
+
+  const nomeXml = `nfe_${chave}.xml`, nomePdf = `nfe_${chave}.pdf`;
+  const guardado = await env.R2_BUCKET.get(nomeXml);
+  let xml = guardado ? await new Response(guardado.body).text() : "";
+
+  if (!env.MEUDANFE_KEY && !xml) return jsonResponse({ error: "Falta cadastrar o segredo MEUDANFE_KEY no Cloudflare." }, 500);
+  const api = (caminho, method = "GET") =>
+    fetch(`https://api.meudanfe.com.br/v2/fd/${caminho}`, { method, headers: { "Api-Key": env.MEUDANFE_KEY } });
+  const conteudo = async r => {
+    const t = (await r.text()).trim();
+    if (t.startsWith("<")) return t;
+    try { return JSON.parse(t).data || ""; } catch { return ""; }
+  };
+
+  if (!xml) {
+    let status = "";
+    for (let i = 0; i < 8; i++) {
+      const r = await api(`add/${chave}`, "PUT");
+      if (!r.ok) return jsonResponse({ error: `O serviço de consulta respondeu ${r.status}. Confira a chave da API e o saldo.` }, 502);
+      status = (await r.json().catch(() => ({}))).status;
+      if (status !== "WAITING" && status !== "SEARCHING") break;
+      await new Promise(ok => setTimeout(ok, 1500));
+    }
+    if (status === "NOT_FOUND") return jsonResponse({ error: "Nota não encontrada na SEFAZ." }, 404);
+    if (status !== "OK") return jsonResponse({ error: "A consulta não terminou. Tente de novo em um minuto." }, 504);
+    xml = await conteudo(await api(`get/xml/${chave}`));
+    if (xml && !xml.startsWith("<")) xml = new TextDecoder().decode(base64Bytes(xml));
+    if (!xml.startsWith("<")) return jsonResponse({ error: "O serviço não devolveu o XML." }, 502);
+    await env.R2_BUCKET.put(nomeXml, xml, { httpMetadata: { contentType: "application/xml" } });
+  }
+
+  let pdf = !!(await env.R2_BUCKET.get(nomePdf));
+  if (!pdf && env.MEUDANFE_KEY) {
+    try {
+      const dados = await conteudo(await api(`get/da/${chave}`));
+      const bytes = base64Bytes(dados);
+      if (bytes.length) {
+        await env.R2_BUCKET.put(nomePdf, bytes, { httpMetadata: { contentType: "application/pdf" } });
+        pdf = true;
+      }
+    } catch { /* sem DANFE: o portal monta a nota a partir do XML */ }
+  }
+  return jsonResponse({ ok: true, xml, urlXml: `/api/file/${nomeXml}`, urlPdf: pdf ? `/api/file/${nomePdf}` : "" });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -141,6 +202,12 @@ export default {
       const primeiraCarga = !registro && path === "/api/sync";
       if (!user && !primeiraCarga) return jsonResponse({ error: "Não autorizado" }, 401);
       if (request.method === "POST" && user && !podeGravar(user)) return jsonResponse({ error: "Sem permissão" }, 403);
+    }
+
+    // Consulta de NF-e pela chave de acesso (POST: exige permissão de gravação)
+    if (path.startsWith("/api/nfe/") && request.method === "POST") {
+      try { return await buscarNFe(env, path.slice("/api/nfe/".length)); }
+      catch { return jsonResponse({ error: "Falha ao consultar o serviço de notas." }, 502); }
     }
 
     // 1. Upload direto de arquivo (Imagem ou PDF) para o R2
