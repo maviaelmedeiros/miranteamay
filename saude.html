@@ -92,6 +92,44 @@
     tr.clickable-row { cursor: pointer; transition: background 0.12s ease; }
     tr.clickable-row:hover td { background: #fdf6f0 !important; }
 
+    /* Busca aprimorada de exames */
+    .search-box-wrap {
+      position: relative; display: flex; align-items: center;
+      flex: 1; min-width: 240px; max-width: 440px;
+    }
+    .search-box-wrap input {
+      width: 100%; padding-right: 34px; padding-left: 34px;
+      font-weight: 600; border: 1.5px solid var(--border, #dfd5c8);
+    }
+    .search-box-wrap input:focus { border-color: var(--water, #1d6f93); }
+    .search-box-icon {
+      position: absolute; left: 10px; pointer-events: none; font-size: 0.88rem; opacity: 0.65;
+    }
+    .search-clear-btn {
+      position: absolute; right: 6px; background: var(--bg-soft, #ebe3d9);
+      border: none; border-radius: 999px; width: 22px; height: 22px;
+      font-size: 0.72rem; font-weight: 800; color: var(--primary, #221812);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .search-clear-btn:hover { background: var(--corten, #b85d3b); color: #fff; }
+    .exame-quick-pills {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--bg-soft, #ebe3d9);
+    }
+    .q-pill {
+      background: #fff; color: var(--primary, #221812);
+      border: 1px solid var(--border, #dfd5c8); border-radius: 999px;
+      padding: 5px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      transition: all 0.12s;
+    }
+    .q-pill:hover { background: var(--bg, #f5f0ea); }
+    .q-pill.active { background: var(--water, #1d6f93); border-color: var(--water, #1d6f93); color: #fff; }
+    .q-pill.alert-pill.active { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
+    .search-result-meta {
+      font-size: 0.77rem; font-weight: 700; color: var(--muted, #7a6b60);
+      margin-left: auto;
+    }
+
     .sd-timeline { position: relative; padding-left: 24px; }
     .sd-timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border, #dfd5c8); }
     .sd-card {
@@ -189,6 +227,7 @@
       .sub-tabs::-webkit-scrollbar { display: none; }
       .sub-tab-btn { flex: 0 0 auto; white-space: nowrap; }
       .json-menu-panel { left: 0; right: auto; }
+      .search-box-wrap { max-width: 100%; }
     }
   </style>
 </head>
@@ -269,10 +308,14 @@
       <div class="card-header">
         <div>
           <h2>Resultados de Exames &amp; Biomarcadores</h2>
-          <small style="color:var(--muted);">Clique em qualquer exame para editar laudo, PDF e parâmetros em popup</small>
+          <small style="color:var(--muted);">Busca inteligente por várias palavras (ex.: <em>ferritina 2026</em>, <em>eco fleury</em>, <em>angiotc</em>) • Clique no exame para editar</small>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <input type="text" id="busca-exames" placeholder="Filtrar exame, marcador ou lab..." style="max-width:220px;" oninput="renderExamesSaude()">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; width:100%;">
+          <div class="search-box-wrap">
+            <span class="search-box-icon">🔎</span>
+            <input type="text" id="busca-exames" placeholder="Buscar exame, marcador, médico, lab, ano (ex.: eco 2025)..." oninput="renderExamesSaude()">
+            <button type="button" id="btn-limpar-busca-exames" class="search-clear-btn hidden" title="Limpar busca" onclick="limparBuscaExames()">✕</button>
+          </div>
           <select id="filtro-subgrupo-exames" aria-label="Filtrar por tipo de exame" style="max-width:240px; font-weight:700;" onchange="renderExamesSaude()">
             <option value="ALL">🗂️ Todos os Tipos de Exame</option>
           </select>
@@ -281,6 +324,18 @@
           <button type="button" class="btn-new-toggle perm-create" style="background:var(--water); border-color:var(--water);" onclick="abrirModalExame()">+ Novo Exame</button>
         </div>
       </div>
+
+      <div class="exame-quick-pills" id="exame-quick-pills">
+        <button type="button" class="q-pill active" data-qf="ALL" onclick="setQuickFiltroExame('ALL', this)">Todos</button>
+        <button type="button" class="q-pill alert-pill" data-qf="ALTERADOS" onclick="setQuickFiltroExame('ALTERADOS', this)">🚨 Fora da Referência</button>
+        <button type="button" class="q-pill" data-qf="SANGUE" onclick="setQuickFiltroExame('SANGUE', this)">🧪 Sangue / Urina</button>
+        <button type="button" class="q-pill" data-qf="IMAGEM" onclick="setQuickFiltroExame('IMAGEM', this)">🩻 Imagem</button>
+        <button type="button" class="q-pill" data-qf="CARDIO" onclick="setQuickFiltroExame('CARDIO', this)">❤️ Cardiológico</button>
+        <button type="button" class="q-pill" data-qf="SONO" onclick="setQuickFiltroExame('SONO', this)">😴 Sono / CPAP</button>
+        <button type="button" class="q-pill" data-qf="ESPIA" onclick="setQuickFiltroExame('ESPIA', this)">🔬 Endoscopia / Vídeo</button>
+        <span id="exames-result-meta" class="search-result-meta"></span>
+      </div>
+
       <div id="lista-exames"></div>
     </div>
   </div>
@@ -313,7 +368,7 @@
       <div class="card-header">
         <div>
           <h2>💊 Histórico de Medicações Receitadas &amp; Em Uso</h2>
-          <small style="color:var(--muted);">Clique em qualquer linha para editar a medicação e suas cotações de preço em popup</small>
+          <small style="color:var(--muted);">Clique em qualquer linha para editar compra, início, aplicação única e cotações em popup</small>
         </div>
         <button type="button" class="btn-new-toggle perm-create" style="background:var(--forest); border-color:var(--forest);" onclick="abrirModalMedicacao()">+ Nova Medicação</button>
       </div>
@@ -459,7 +514,7 @@
 
     <div class="step-block theme-forest">
       <div class="step-block-head">
-        <span class="step-badge"><span class="step-num" style="background:var(--forest)">3</span> Medicamentos Receitados &amp; Cotações de Preço (Site vs. Loja)</span>
+        <span class="step-badge"><span class="step-num" style="background:var(--forest)">3</span> Medicamentos Receitados, Compra, Aplicações &amp; Cotações</span>
         <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest); padding:5px 11px; font-size:0.77rem;" onclick="addBlocoMedNaConsulta()">+ Adicionar Medicamento</button>
       </div>
       <div id="cons-meds-container"></div>
@@ -580,7 +635,7 @@
   </div>
 </div>
 
-<!-- 4. MODAL MEDICAÇÃO + COTAÇÕES VINCULADAS -->
+<!-- 4. MODAL MEDICAÇÃO + COMPRA + APLICAÇÃO ÚNICA + COTAÇÕES VINCULADAS -->
 <div id="modal-medicacao" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-medicacao')">
   <div class="modal-card modal-wide">
     <div class="card-header">
@@ -604,8 +659,18 @@
         </div>
       </div>
       <div class="form-grid">
-        <div><label>Data Início</label><input type="date" id="med-inicio"></div>
+        <div><label>🛒 Data da Compra</label><input type="date" id="med-compra"></div>
+        <div><label>💉 Início das Aplicações / Uso</label><input type="date" id="med-inicio"></div>
+        <div>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin-bottom:4px;">
+            <input type="checkbox" id="med-unica" style="width:auto; margin:0;" onchange="toggleMedAplicacaoUnica()">
+            <span>Aplicação única (dose/ampola)</span>
+          </label>
+          <input type="date" id="med-data-unica" class="hidden" title="Data da aplicação única">
+        </div>
         <div><label>Duração / Escalonamento</label><input type="text" id="med-duracao" placeholder="Ex.: 30 dias / Contínuo"></div>
+      </div>
+      <div class="form-grid" style="margin-bottom:0;">
         <div><label>Indicação / CID</label><input type="text" id="med-motivo" placeholder="Ex.: Controle lipídico"></div>
         <div><label>Médico Prescritor</label><input type="text" id="med-medico" placeholder="Ex.: Nome do médico"></div>
       </div>
@@ -856,6 +921,7 @@
   let sintomasSelecionadosConsulta = new Set();
   let activePdfBlobUrl = null;
   let filtroApenasSemPdf = false;
+  let filtroRapidoExame = 'ALL';
   let agruparExamesPorTipo = true;
   let graficoModoCompacto = false;
 
@@ -865,6 +931,29 @@
   function textoSelecionadoAtivo() { return !!(window.getSelection && String(window.getSelection()).trim().length > 0); }
   function abrirModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
   function fecharModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+  function normalizarDatasMedicacao(raw = {}, fallbackData = '') {
+    const aplicacaoUnica = Boolean(raw.aplicacaoUnica);
+    const inicio = raw.inicio || fallbackData || '';
+    const dataAplicacaoUnica = aplicacaoUnica ? (raw.dataAplicacaoUnica || inicio) : '';
+    return {
+      dataCompra: raw.dataCompra || '',
+      inicio,
+      aplicacaoUnica,
+      dataAplicacaoUnica
+    };
+  }
+
+  function toggleMedAplicacaoUnica() {
+    const chk = document.getElementById('med-unica');
+    const inpUnica = document.getElementById('med-data-unica');
+    const inpInicio = document.getElementById('med-inicio');
+    if (!chk || !inpUnica) return;
+    inpUnica.classList.toggle('hidden', !chk.checked);
+    if (chk.checked && !inpUnica.value && inpInicio?.value) {
+      inpUnica.value = inpInicio.value;
+    }
+  }
 
   function fmtDataGrafico(iso) {
     if (!iso) return '';
@@ -877,6 +966,19 @@
   function toggleModoLarguraGrafico() {
     graficoModoCompacto = !graficoModoCompacto;
     renderPainelGraficosSaude();
+  }
+
+  function limparBuscaExames() {
+    const inp = document.getElementById('busca-exames');
+    if (inp) { inp.value = ''; inp.focus(); }
+    renderExamesSaude();
+  }
+
+  function setQuickFiltroExame(tipo, btn) {
+    filtroRapidoExame = tipo || 'ALL';
+    document.querySelectorAll('#exame-quick-pills .q-pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderExamesSaude();
   }
 
   document.addEventListener('keydown', (ev) => {
@@ -1292,6 +1394,7 @@
     const uid = 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     const cotContId = `cot_cont_${uid}`;
     const st = med.status || 'Em Tratamento';
+    const dNorm = normalizarDatasMedicacao(med, document.getElementById('cons-data')?.value || '');
     const html = `
       <div class="cons-med-box" data-med-id="${esc(med.id || '')}">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1313,7 +1416,18 @@
               <option value="Suspenso" ${st === 'Suspenso' ? 'selected' : ''}>⛔ Suspenso</option>
             </select>
           </div>
-          <div><label>Duração &amp; Data Início</label><div style="display:flex; gap:5px;"><input type="text" class="cm-dur" value="${esc(med.duracao || '')}" placeholder="Duração"><input type="date" class="cm-ini" value="${esc(med.inicio || document.getElementById('cons-data')?.value || '')}"></div></div>
+          <div><label>Duração / Escalonamento</label><input type="text" class="cm-dur" value="${esc(med.duracao || '')}" placeholder="Ex.: 30 dias / Dose única"></div>
+        </div>
+        <div class="form-grid" style="margin-bottom:6px;">
+          <div><label>🛒 Data da Compra</label><input type="date" class="cm-compra" value="${esc(dNorm.dataCompra)}"></div>
+          <div><label>💉 Início das Aplicações / Uso</label><input type="date" class="cm-ini" value="${esc(dNorm.inicio)}"></div>
+          <div>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin-bottom:4px;">
+              <input type="checkbox" class="cm-unica" style="width:auto; margin:0;" ${dNorm.aplicacaoUnica ? 'checked' : ''} onchange="const dt=this.closest('.cons-med-box').querySelector('.cm-data-unica'); dt.classList.toggle('hidden', !this.checked); if(this.checked && !dt.value) dt.value=this.closest('.cons-med-box').querySelector('.cm-ini').value;">
+              <span>Aplicação única</span>
+            </label>
+            <input type="date" class="cm-data-unica ${dNorm.aplicacaoUnica ? '' : 'hidden'}" value="${esc(dNorm.dataAplicacaoUnica)}" title="Data da aplicação única">
+          </div>
         </div>
         <div id="wrap_${cotContId}" class="cons-cot-subbox ${cotacoes.length ? '' : 'hidden'}">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -1455,10 +1569,17 @@
       const posologia = box.querySelector('.cm-pos').value.trim();
       const status = box.querySelector('.cm-status').value;
       const duracao = box.querySelector('.cm-dur').value.trim();
-      const inicio = box.querySelector('.cm-ini').value || data;
+      const dataCompra = box.querySelector('.cm-compra')?.value || '';
+      const inicio = box.querySelector('.cm-ini')?.value || data;
+      const aplicacaoUnica = Boolean(box.querySelector('.cm-unica')?.checked);
+      const dataAplicacaoUnica = aplicacaoUnica ? (box.querySelector('.cm-data-unica')?.value || inicio) : '';
       const medId = box.dataset.medId || ('med_' + Date.now() + '_' + idx);
 
-      const medPayload = { id: medId, consultaId, membroId, nome: nomeMed, posologia, status, inicio, duracao, motivo: diag || esp, medico: medico || esp };
+      const medPayload = {
+        id: medId, consultaId, membroId, nome: nomeMed, posologia, status,
+        dataCompra, inicio, aplicacaoUnica, dataAplicacaoUnica,
+        duracao, motivo: diag || esp, medico: medico || esp
+      };
       const mIdx = db.saudeMedicacoes.findIndex(x => String(x.id) === String(medId));
       if (mIdx > -1) db.saudeMedicacoes[mIdx] = { ...db.saudeMedicacoes[mIdx], ...medPayload };
       else db.saudeMedicacoes.unshift(medPayload);
@@ -1554,7 +1675,8 @@
   function renderConsultasTimeline() {
     const db = ensureSaudeDB(loadDB());
     const f = getPacienteFiltro();
-    const q = (document.getElementById('busca-consultas')?.value || '').trim().toLowerCase();
+    const qNorm = normTxt(document.getElementById('busca-consultas')?.value || '');
+    const tokens = qNorm ? qNorm.split(/\s+/).filter(Boolean) : [];
 
     const itens = [
       ...db.saudeConsultas.filter(c => matchPaciente(c.membroId, f)).map(c => ({ ...c, _legado: false })),
@@ -1562,8 +1684,11 @@
         id: r.id, membroId: r.membroId, data: r.data, esp: r.titulo, medico: r.local, local: r.tipo,
         sintomas: [], sintomasExtra: r.bio || '', diag: '', transcricao: r.desc || '', conduta: '', prescricoes: [], pdfs: [], foto: r.foto, _legado: true
       }))
-    ].filter(c => !q || `${c.medico || ''} ${c.esp || ''} ${c.local || ''} ${c.nfse || ''} ${(c.sintomas || []).join(' ')} ${c.sintomasExtra || ''} ${c.diag || ''} ${c.transcricao || ''} ${(c.prescricoes || []).join(' ')} ${(c.pdfs || []).map(p => p.titulo).join(' ')}`.toLowerCase().includes(q))
-     .sort((a, b) => `${b.data || ''} ${b.hora || ''}`.localeCompare(`${a.data || ''} ${a.hora || ''}`));
+    ].filter(c => {
+      if (!tokens.length) return true;
+      const hay = normTxt(`${c.data || ''} ${formatDate(c.data)} ${c.medico || ''} ${c.esp || ''} ${c.local || ''} ${c.nfse || ''} ${(c.sintomas || []).join(' ')} ${c.sintomasExtra || ''} ${c.diag || ''} ${c.transcricao || ''} ${c.conduta || ''} ${(c.prescricoes || []).join(' ')} ${(c.pdfs || []).map(p => p.titulo).join(' ')}`);
+      return tokens.every(tk => hay.includes(tk));
+    }).sort((a, b) => `${b.data || ''} ${b.hora || ''}`.localeCompare(`${a.data || ''} ${a.hora || ''}`));
 
     const el = document.getElementById('timeline-consultas');
     if (!itens.length) { el.innerHTML = '<div class="empty-state">Nenhuma consulta registrada. Clique em "+ Nova Consulta" ou use "📦 JSON / IA (Saúde)".</div>'; return; }
@@ -1586,11 +1711,16 @@
           medsVinc.map(m => {
             const best = buscarMelhorCotacaoPorNomeMed(db, m.nome);
             const badgeSt = m.status === 'Suspenso' ? `<span class="flag-badge flag-high">Suspenso</span>` : '';
+            const badgeUnica = m.aplicacaoUnica ? `<span class="badge-plum">Dose única${m.dataAplicacaoUnica ? `: ${esc(formatDate(m.dataAplicacaoUnica))}` : ''}</span>` : '';
+            const datasTxt = [
+              m.dataCompra ? `🛒 ${formatDate(m.dataCompra)}` : '',
+              !m.aplicacaoUnica && m.inicio ? `💉 Início: ${formatDate(m.inicio)}` : ''
+            ].filter(Boolean).join(' • ');
             const cotBadge = best
               ? `<span class="badge-gold">🏆 ${fmtBRL(best._calc.melhor)} • ${esc(best.farmacia)} (${esc(best._calc.canal)})</span>`
               : `<span style="font-size:0.73rem; color:var(--gold); font-weight:700;">💲 Clique p/ cotar</span>`;
             return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(255,255,255,0.78); padding:5px 9px; border-radius:8px;">
-              <span>${badgeSt} <strong>${esc(m.nome)}</strong> ${m.posologia ? `— ${esc(m.posologia)}` : ''}</span>
+              <span>${badgeSt} ${badgeUnica} <strong>${esc(m.nome)}</strong> ${m.posologia ? `— ${esc(m.posologia)}` : ''}${datasTxt ? `<small style="display:block; color:var(--muted); margin-top:2px;">${esc(datasTxt)}</small>` : ''}</span>
               ${m.status === 'Suspenso' ? '' : cotBadge}
             </div>`;
           }).join('') + `</div></div>`;
@@ -1664,7 +1794,7 @@
     }).join('')}</div>`;
   }
 
-  /* ===== 2. EXAMES & BIOMARCADORES (COM FILTRO SEM PDF E GRUPOS POR TIPO) ===== */
+  /* ===== 2. EXAMES & BIOMARCADORES (BUSCA INTELIGENTE + FILTROS RÁPIDOS) ===== */
   function addLinhaBiomarcador(nome = '', valor = '', un = '', refMin = '', refMax = '') {
     const row = document.createElement('div');
     row.className = 'bio-row-input';
@@ -1700,6 +1830,10 @@
     if (hasMin && val < Number(b.refMin)) return { status: 'low', label: '⬇ Abaixo', cls: 'flag-low' };
     if (hasMax && val > Number(b.refMax)) return { status: 'high', label: '⬆ Acima', cls: 'flag-high' };
     return { status: 'ok', label: '✔ Normal', cls: 'flag-ok' };
+  }
+
+  function exameTemAlteracao(ex) {
+    return (ex.biomarcadores || []).some(b => avaliarBiomarcador(b).status !== 'ok');
   }
 
   function classificarSubgrupoExame(ex) {
@@ -1896,10 +2030,28 @@
     `;
   }
 
+  function matchQuickFiltroExame(ex) {
+    if (filtroRapidoExame === 'ALL') return true;
+    const cat = normTxt(ex.categoria);
+    const sub = normTxt(ex._subgrupo);
+    if (filtroRapidoExame === 'ALTERADOS') return exameTemAlteracao(ex);
+    if (filtroRapidoExame === 'SANGUE') return cat.includes('sangue') || cat.includes('urina') || sub.includes('laborator');
+    if (filtroRapidoExame === 'IMAGEM') return cat.includes('imagem') || sub.includes('ultrasson') || sub.includes('tomografia') || sub.includes('ressonancia') || sub.includes('raio-x') || sub.includes('densitometria');
+    if (filtroRapidoExame === 'CARDIO') return cat.includes('cardio') || sub.includes('eco') || sub.includes('holter') || sub.includes('mapa') || sub.includes('ergometrico') || sub.includes('ecg') || sub.includes('coronaria');
+    if (filtroRapidoExame === 'SONO') return cat.includes('sono') || sub.includes('polissonografia');
+    if (filtroRapidoExame === 'ESPIA') return cat.includes('endoscopia') || sub.includes('endoscopia') || sub.includes('colonoscopia') || sub.includes('video');
+    return true;
+  }
+
   function renderExamesSaude() {
     const db = ensureSaudeDB(loadDB());
     const f = getPacienteFiltro();
-    const q = (document.getElementById('busca-exames')?.value || '').trim().toLowerCase();
+    const rawQ = document.getElementById('busca-exames')?.value || '';
+    const qNorm = normTxt(rawQ);
+    const tokens = qNorm ? qNorm.split(/\s+/).filter(Boolean) : [];
+
+    const btnLimpar = document.getElementById('btn-limpar-busca-exames');
+    if (btnLimpar) btnLimpar.classList.toggle('hidden', !rawQ.trim());
 
     const basePac = db.saudeExames
       .filter(ex => matchPaciente(ex.membroId, f))
@@ -1936,12 +2088,24 @@
     const lista = basePac
       .filter(ex => !filtroApenasSemPdf || !examePossuiLaudoAnexo(ex))
       .filter(ex => subFiltro === 'ALL' || ex._subgrupo === subFiltro)
-      .filter(ex => !q || `${ex.titulo} ${ex._subgrupo} ${ex.medico || ''} ${ex.lab || ''} ${ex.laudo || ''} ${(ex.biomarcadores || []).map(b => b.nome).join(' ')}`.toLowerCase().includes(q))
+      .filter(ex => matchQuickFiltroExame(ex))
+      .filter(ex => {
+        if (!tokens.length) return true;
+        const bioTxt = (ex.biomarcadores || []).map(b => `${b.nome} ${b.valor} ${b.un || ''} ${avaliarBiomarcador(b).status === 'ok' ? 'normal' : 'alterado fora'}`).join(' ');
+        const anexoTxt = examePossuiLaudoAnexo(ex) ? 'com pdf anexo' : 'sem pdf pendente';
+        const hay = normTxt(`${ex.titulo} ${ex.categoria || ''} ${ex._subgrupo} ${ex.data || ''} ${formatDate(ex.data)} ${ex.medico || ''} ${ex.lab || ''} ${ex.laudo || ''} ${bioTxt} ${anexoTxt}`);
+        return tokens.every(tk => hay.includes(tk));
+      })
       .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+    const metaEl = document.getElementById('exames-result-meta');
+    if (metaEl) {
+      metaEl.innerText = `${lista.length} de ${basePac.length} exame(s)`;
+    }
 
     const el = document.getElementById('lista-exames');
     if (!lista.length) {
-      el.innerHTML = `<div class="empty-state">${filtroApenasSemPdf ? '🎉 Nenhum exame pendente de PDF neste filtro!' : 'Nenhum resultado de exame encontrado.'}</div>`;
+      el.innerHTML = `<div class="empty-state">${filtroApenasSemPdf ? '🎉 Nenhum exame pendente de PDF neste filtro!' : 'Nenhum resultado de exame encontrado para os filtros aplicados.'}</div>`;
       return;
     }
 
@@ -2223,7 +2387,11 @@
     if (!id) {
       document.getElementById('med-modal-title').innerText = '💊 Nova Medicação & Cotação de Preço';
       document.getElementById('med-membro').value = getPacientePadraoForm(db);
+      document.getElementById('med-compra').value = '';
       document.getElementById('med-inicio').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('med-unica').checked = false;
+      document.getElementById('med-data-unica').value = '';
+      toggleMedAplicacaoUnica();
       document.getElementById('med-status').value = 'Em Tratamento';
       ['med-nome', 'med-posologia', 'med-duracao', 'med-motivo', 'med-medico'].forEach(k => document.getElementById(k).value = '');
       addLinhaCotacaoContainer('med-cotacoes-container');
@@ -2232,12 +2400,17 @@
     }
     const m = db.saudeMedicacoes.find(x => String(x.id) === String(id));
     if (!m) return;
+    const dNorm = normalizarDatasMedicacao(m);
     document.getElementById('med-modal-title').innerText = '✏️ Editar Medicação & Cotações';
     document.getElementById('med-membro').value = m.membroId;
     document.getElementById('med-nome').value = m.nome || '';
     document.getElementById('med-posologia').value = m.posologia || '';
     document.getElementById('med-status').value = m.status || 'Em Tratamento';
-    document.getElementById('med-inicio').value = m.inicio || '';
+    document.getElementById('med-compra').value = dNorm.dataCompra;
+    document.getElementById('med-inicio').value = dNorm.inicio;
+    document.getElementById('med-unica').checked = dNorm.aplicacaoUnica;
+    document.getElementById('med-data-unica').value = dNorm.dataAplicacaoUnica;
+    toggleMedAplicacaoUnica();
     document.getElementById('med-duracao').value = m.duracao || '';
     document.getElementById('med-motivo').value = m.motivo || '';
     document.getElementById('med-medico').value = m.medico || '';
@@ -2259,12 +2432,16 @@
     const db = ensureSaudeDB(loadDB());
     const editId = document.getElementById('med-edit-id').value;
     const medId = editId || ('med_' + Date.now());
+    const dataCompra = document.getElementById('med-compra').value || '';
     const inicio = document.getElementById('med-inicio').value || new Date().toISOString().slice(0, 10);
+    const aplicacaoUnica = document.getElementById('med-unica').checked;
+    const dataAplicacaoUnica = aplicacaoUnica ? (document.getElementById('med-data-unica').value || inicio) : '';
 
     const payload = {
       id: medId, membroId: document.getElementById('med-membro').value, nome,
       posologia: document.getElementById('med-posologia').value.trim(),
-      status: document.getElementById('med-status').value, inicio,
+      status: document.getElementById('med-status').value,
+      dataCompra, inicio, aplicacaoUnica, dataAplicacaoUnica,
       duracao: document.getElementById('med-duracao').value.trim(),
       motivo: document.getElementById('med-motivo').value.trim(),
       medico: document.getElementById('med-medico').value.trim()
@@ -2285,7 +2462,7 @@
         id: cotId, medId, nome, farmacia,
         apres: cRow.querySelector('.ci-apres').value.trim() || '1 cx',
         qtdUn: parseFloat(cRow.querySelector('.ci-qtd').value) || 1,
-        tipo: 'Referência', valorSite, freteSite, valorPresencial, data: inicio,
+        tipo: 'Referência', valorSite, freteSite, valorPresencial, data: dataCompra || inicio,
         obs: cRow.querySelector('.ci-obs').value.trim()
       };
       const ctIdx = db.saudeCotacoesMed.findIndex(x => String(x.id) === String(cotId));
@@ -2310,14 +2487,21 @@
     const el = document.getElementById('tabela-medicacoes');
     if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhuma medicação cadastrada.</div>'; return; }
 
-    el.innerHTML = `<table><thead><tr><th>Status</th><th>Medicamento</th><th>Paciente</th><th>Posologia / Duração</th><th>Melhor Cotação</th><th>Indicação / Médico</th><th></th></tr></thead><tbody>
+    el.innerHTML = `<table><thead><tr><th>Status</th><th>Medicamento</th><th>Paciente</th><th>Compra / Aplicação</th><th>Posologia / Duração</th><th>Melhor Cotação</th><th>Indicação / Médico</th><th></th></tr></thead><tbody>
       ${list.map(m => {
         const best = buscarMelhorCotacaoPorNomeMed(db, m.nome);
+        const datasInfo = [
+          m.dataCompra ? `🛒 Compra: <strong>${esc(formatDate(m.dataCompra))}</strong>` : '',
+          m.aplicacaoUnica
+            ? `<span class="badge-plum">Dose única${m.dataAplicacaoUnica ? `: ${esc(formatDate(m.dataAplicacaoUnica))}` : ''}</span>`
+            : (m.inicio ? `💉 Início: ${esc(formatDate(m.inicio))}` : '')
+        ].filter(Boolean).join('<br>');
         return `<tr class="clickable-row" onclick="abrirModalMedicacao('${escJs(m.id)}')">
           <td><span class="flag-badge ${m.status === 'Suspenso' ? 'flag-high' : 'flag-ok'}">${esc(m.status)}</span></td>
           <td><strong style="color:var(--forest)">${esc(m.nome)}</strong></td>
           <td>${esc(nomePaciente(db, m.membroId))}</td>
-          <td>${esc(m.posologia || '—')}${m.duracao ? `<div style="font-size:0.73rem;color:var(--muted)">${esc(m.duracao)} • Início: ${esc(formatDate(m.inicio))}</div>` : ''}</td>
+          <td style="font-size:0.78rem;">${datasInfo || '—'}</td>
+          <td>${esc(m.posologia || '—')}${m.duracao ? `<div style="font-size:0.73rem;color:var(--muted)">${esc(m.duracao)}</div>` : ''}</td>
           <td>${best ? `<span class="badge-gold">🏆 ${fmtBRL(best._calc.melhor)} (${esc(best.farmacia)})</span>` : '<span class="click-hint">💲 Clique p/ cotar</span>'}</td>
           <td>${esc(m.motivo || '—')}${m.medico ? `<div style="font-size:0.73rem;color:var(--water)">👨‍⚕️ ${esc(m.medico)}</div>` : ''}</td>
           <td class="perm-create"><button type="button" class="action-btn del-link" onclick="event.stopPropagation(); removerMed('${escJs(m.id)}')">✕</button></td>
@@ -2416,8 +2600,8 @@
 
   function renderCotacoesMed() {
     const db = ensureSaudeDB(loadDB());
-    const q = (document.getElementById('busca-cot-med')?.value || '').trim().toLowerCase();
-    const filtradas = db.saudeCotacoesMed.filter(c => !q || `${c.nome} ${c.farmacia} ${c.tipo} ${c.obs || ''}`.toLowerCase().includes(q));
+    const q = normTxt(document.getElementById('busca-cot-med')?.value || '');
+    const filtradas = db.saudeCotacoesMed.filter(c => !q || normTxt(`${c.nome} ${c.farmacia} ${c.tipo} ${c.obs || ''}`).includes(q));
     const el = document.getElementById('lista-cotacoes-med');
     const resumoEl = document.getElementById('resumo-economia-med');
     if (!filtradas.length) { el.innerHTML = '<div class="empty-state">Nenhuma cotação registrada.</div>'; if (resumoEl) resumoEl.innerText = ''; return; }
@@ -2852,7 +3036,7 @@
     const pac = db.familia[0]?.id || 'fam_titular';
     const modelo = {
       tipo: 'MIRANTE_AMAY_ADD_SAUDE',
-      versao: '2.0',
+      versao: '2.1',
       _somente_exemplo: true,
       instrucoes_ia: [
         'Remova "_somente_exemplo" ao gerar dados reais.',
@@ -2880,7 +3064,12 @@
         }
       ],
       medicacoes: [
-        { membroId: pac, nome: 'Medicamento Exemplo 10 mg', posologia: '1 cp ao dia', status: 'Em Tratamento', inicio: hoje, duracao: '30 dias', motivo: '', medico: 'Dr. Exemplo Especialista' }
+        {
+          membroId: pac, nome: 'Medicamento Exemplo 10 mg', posologia: '1 cp ao dia',
+          status: 'Em Tratamento', dataCompra: hoje, inicio: hoje,
+          aplicacaoUnica: false, dataAplicacaoUnica: '',
+          duracao: '30 dias', motivo: '', medico: 'Dr. Exemplo Especialista'
+        }
       ],
       cotacoesMed: [
         { nome: 'Medicamento Exemplo 10 mg', apres: 'Cx 30 cp', qtdUn: 30, tipo: 'Referência', farmacia: 'Farmácia Exemplo', valorSite: 45.90, freteSite: 0, valorPresencial: 52.00, data: hoje, obs: '' }
@@ -2975,8 +3164,20 @@
 
     (payload.medicacoes || []).forEach((m, i) => {
       const idx = db.saudeMedicacoes.findIndex(x => (m.id && x.id === m.id) || (String(x.membroId) === String(m.membroId || defMembro) && normTxt(x.nome).split('(')[0].trim() === normTxt(m.nome).split('(')[0].trim()));
-      if (idx > -1) db.saudeMedicacoes[idx] = { ...db.saudeMedicacoes[idx], ...m };
-      else { db.saudeMedicacoes.unshift({ id: m.id || ('med_' + Date.now() + '_' + i), membroId: m.membroId || defMembro, ...m }); mAdd++; }
+      if (idx > -1) {
+        const ant = db.saudeMedicacoes[idx];
+        db.saudeMedicacoes[idx] = {
+          ...ant,
+          ...m,
+          dataCompra: m.dataCompra || ant.dataCompra || '',
+          aplicacaoUnica: m.aplicacaoUnica !== undefined ? Boolean(m.aplicacaoUnica) : Boolean(ant.aplicacaoUnica),
+          dataAplicacaoUnica: m.dataAplicacaoUnica || ant.dataAplicacaoUnica || ''
+        };
+      } else {
+        const dNorm = normalizarDatasMedicacao(m);
+        db.saudeMedicacoes.unshift({ id: m.id || ('med_' + Date.now() + '_' + i), membroId: m.membroId || defMembro, ...m, ...dNorm });
+        mAdd++;
+      }
     });
 
     (payload.cotacoesMed || []).forEach((ct, i) => {
