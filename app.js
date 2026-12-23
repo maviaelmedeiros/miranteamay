@@ -30,46 +30,88 @@ const SEED_BACKUP_DB = {
       poderes: { criar: false, editar: false, excluir: false, financeiro: false }
     }
   ],
-  etapas: [], galeriaEtapas: [], cronologiaPosts: [], gpsPoints: [], fornecedores: [],
+  etapas: [],
+  galeriaEtapas: [],
+  cronologiaPosts: [],
+  gpsPoints: [],
+  fornecedores: [],
   fornGrupos: ["Construção Civil", "Energia Solar & Elétrica", "Frota & Oficina", "Outros Serviços", "Pomar & Agrofloresta", "Recursos Hídricos / Pipa"],
-  produtos: [], carros: [],
+  produtos: [],
+  prodCategorias: ["Construção Básica", "Hidráulica", "Elétrica", "Tintas & Acabamentos", "Madeira & Cobertura", "Ferramentas & EPI"],
+  servUnidades: ["Hora", "Diária", "Metro Linear", "Metro Quadrado (m²)", "Empreita / Fechado", "Mensal"],
+  servicosCatalogo: [],
+  carros: [],
   veicTipos: ["100% Elétrico (kWh)", "Diesel (Litros)", "Gasolina / Etanol (Litros)", "Híbrido (Litros + kWh)"],
   veicCategorias: [
-    "⚡ Recarga Elétrica / Wallbox", "⛽ Abastecimento Diesel / Combustível", "🔧 Revisão & Manutenção Mecânica",
-    "🛡️ Seguro Veicular", "📄 IPVA / Licenciamento / Taxas", "🛞 Pneus, Alinhamento & Suspensão",
-    "🏕️ Acessórios Overland / Equipamentos", "🧼 Lavagem, Estética & Estacionamento", "🚨 Multas / Pedágios / Outros"
+    "Recarga Elétrica / Wallbox", "Abastecimento Diesel / Combustível", "Revisão & Manutenção Mecânica",
+    "Seguro Veicular", "IPVA / Licenciamento / Taxas", "Pneus, Alinhamento & Suspensão",
+    "Acessórios Overland / Equipamentos", "Lavagem, Estética & Estacionamento", "Multas / Pedágios / Outros"
   ],
-  familia: [], famPapeis: ["Titular", "Cônjuge", "Filho(a)", "Familiar"],
-  aguaOrigens: [], imoveisLista: [], pomarSetores: [],
+  frotaManutencoes: [],
+  familia: [],
+  famPapeis: ["Titular", "Cônjuge", "Filho(a)", "Familiar"],
+  sanguesLista: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+  aguaOrigens: [],
+  imoveisLista: [],
+  pomarSetores: [],
+  pomarStatusLista: ["Recém-plantada / Adaptação", "Desenvolvimento Vegetativo", "Floração", "Frutificação / Colheita", "Em Tratamento / Poda"],
+  pomarManejoTipos: ["Adubação Orgânica / Química", "Poda de Formação / Limpeza", "Irrigação / Gotejamento", "Controle Fitossanitário", "Coroamento & Cobertura Morta", "Colheita / Avaliação"],
+  pomarCompras: [],
+  trabVinculos: ["Fixo Mensal", "Diária / Empreita", "Empreita / Serviço", "Consultoria Técnica"],
+  casaTipos: ["Manutenção Preventiva", "Reparo Corretivo", "Energia / Conta Fixa", "Internet / Starlink", "Imposto / Taxa Patrimonial", "Equipamento / Ferramenta"],
+  saudeTipos: ["Consulta Médica", "Exame Laboratorial", "Exame de Imagem", "Prescrição / Receita", "Biometria / Medidas", "Internação / Procedimento"],
+  vacinasLista: [
+    "BCG", "Hepatite B", "Penta / DTP", "VIP / VOP (Poliomielite)", "Rotavírus",
+    "Pneumocócica 10/13", "Meningocócica C / ACWY", "Febre Amarela", "Tríplice Viral (SCR)",
+    "Varicela", "Hepatite A", "HPV", "Influenza (Gripe)", "COVID-19", "dTpa (Tétano/Difteria)"
+  ],
   finCategorias: [
     "Investimentos / Aquisição Rural", "Documentação & Cartório", "Rateio Sócios / Reembolsos",
     "Venda de Lotes / Receitas", "Doações & Comunidade", "Moradia & Contas Fixas",
     "Alimentação & Supermercado", "Educação & Filhos", "Saúde & Bem-estar", "Lazer & Expedições"
   ],
-  trabalhadores: [], rdo: [], compras: [], plantas: [], agua: [], pagamentosTrab: [], casa: [], abastecimentos: [],
-  saudeRegistros: [], saudeExames: [], saudeConsultas: [], saudeMedicacoes: [], saudeCotacoesMed: [],
-  saudeInternacoes: [], saudeEspecialistas: [], saudeAgenda: [], saudeBiometria: [],
-  vacinas: {}, vacinasDetalhes: {}, financas: [], ideias: [], orcamentosItens: [], orcamentosPropostas: [], auditLog: [],
-  pomarStatusLista: ["🌱 Recém-plantada / Adaptação", "🌿 Desenvolvimento Vegetativo", "🌸 Floração", "🥭 Frutificação / Colheita", "🩺 Em Tratamento / Poda"],
-  pomarManejoTipos: ["Adubação Orgânica / Química", "Poda de Formação / Limpeza", "Irrigação / Gotejamento", "Controle Fitossanitário", "Coroamento & Cobertura Morta", "Colheita / Avaliação"],
-  trabVinculos: ["Fixo Mensal", "Diária / Empreita", "Empreita / Serviço", "Consultoria Técnica"],
-  casaTipos: ["Manutenção Preventiva", "Reparo Corretivo", "Energia / Conta Fixa", "Internet / Starlink", "Imposto / Taxa Patrimonial", "Equipamento / Ferramenta"],
-  saudeTipos: ["Consulta Médica", "Exame Laboratorial", "Exame de Imagem", "Prescrição / Receita", "Biometria / Medidas", "Internação / Procedimento"],
-  vacinasLista: [
-    "BCG", "Hepatite B", "Penta / DTP", "VIP / VOP (Poliomielite)", "Rotavírus", "Pneumocócica 10/13",
-    "Meningocócica C / ACWY", "Febre Amarela", "Tríplice Viral (SCR)", "Varicela", "Hepatite A",
-    "HPV", "Influenza (Gripe)", "COVID-19", "dTpa (Tétano/Difteria)"
-  ],
-  rateioSocios: [], rateioRegras: [], pendenciasObra: [], listaComprasObra: [], sobrasObra: [],
-  prodCategorias: ["Construção Básica", "Hidráulica", "Elétrica", "Tintas & Acabamentos", "Madeira & Cobertura", "Ferramentas & EPI"],
-  servUnidades: ["Hora", "Diária", "Metro Linear", "Metro Quadrado (m²)", "Empreita / Fechado", "Mensal"],
-  servicosCatalogo: [], sanguesLista: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+  trabalhadores: [],
+  rdo: [],
+  compras: [],
+  plantas: [],
+  agua: [],
+  pagamentosTrab: [],
+  casa: [],
+  abastecimentos: [],
+  saudeRegistros: [],
+  saudeExames: [],
+  saudeConsultas: [],
+  saudeMedicacoes: [],
+  saudeCotacoesMed: [],
+  saudeInternacoes: [],
+  saudeEspecialistas: [],
+  saudeAgenda: [],
+  saudeBiometria: [],
+  vacinas: {},
+  vacinasDetalhes: {},
+  financas: [],
+  ideias: [],
+  projetoArquitetonico: {},
+  orcamentosItens: [],
+  orcamentosPropostas: [],
+  rateioSocios: [],
+  rateioRegras: [],
+  pendenciasObra: [],
+  listaComprasObra: [],
+  sobrasObra: [],
+  contatosCadastro: [],
+  equipeRdoCatalogo: [],
+  equipRdoCatalogo: [],
+  auditLog: []
 };
 
 const STORAGE_KEY = "portal_master_db";
 const SESSION_KEY = "portal_session";
 const COOKIE_SESSION_NAME = "portal_auth";
-const LEGACY_KEYS = ["mirante_amay_master_db", "mirante_amay_db_v5", "mirante_amay_db_v4", "mirante_amay_db_v3", "mirante_amay_db_v2", "mirante_amay_db_v1"];
+const LEGACY_KEYS = [
+  "mirante_amay_master_db", "mirante_amay_db_v5", "mirante_amay_db_v4",
+  "mirante_amay_db_v3", "mirante_amay_db_v2", "mirante_amay_db_v1"
+];
 const IDB_NAME = "PortalHighResDB";
 const IDB_STORE = "master_store";
 const SYNC_META_KEY = "portal_sync_meta";
@@ -95,11 +137,15 @@ const PORTAL_MODULES = [
   { file: "financeiro.html", icon: "💰", label: "Financeiro", target: "financas" },
   { file: "cadastros.html", icon: "⚙️", label: "Cadastros", target: "cadastros" }
 ];
-
 const PAGE_ROUTES = Object.fromEntries(PORTAL_MODULES.map(m => [m.target, m.file]));
 const DEFAULT_CAROUSEL = [];
 const DEFAULT_PORTAL_GROUPS = PORTAL_MODULES.filter(m => m.target !== "home").map(m => ({
-  id: `grp_${m.target}`, icon: m.icon, titulo: m.label, desc: "", target: m.target, img: ""
+  id: `grp_${m.target}`,
+  icon: m.icon,
+  titulo: m.label,
+  desc: "",
+  target: m.target,
+  img: ""
 }));
 const DEFAULT_RATEIO_REGRAS = [];
 
@@ -122,10 +168,11 @@ const CAT_MAP_SAUDE = {
 };
 
 const TABELAS_RASTREADAS = [
-  "compras", "rdo", "etapas", "galeriaEtapas", "cronologiaPosts", "fornecedores", "contatosCadastro",
-  "plantas", "agua", "trabalhadores", "pagamentosTrab", "casa", "carros", "abastecimentos",
-  "saudeRegistros", "ideias", "produtos", "orcamentosItens", "orcamentosPropostas", "usuarios",
-  "pendenciasObra", "listaComprasObra", "sobrasObra"
+  "compras", "rdo", "etapas", "galeriaEtapas", "cronologiaPosts", "fornecedores",
+  "contatosCadastro", "plantas", "agua", "trabalhadores", "pagamentosTrab", "casa",
+  "carros", "abastecimentos", "frotaManutencoes", "pomarCompras", "saudeRegistros",
+  "saudeExames", "saudeConsultas", "ideias", "produtos", "orcamentosItens",
+  "orcamentosPropostas", "usuarios", "pendenciasObra", "listaComprasObra", "sobrasObra"
 ];
 
 function openHighResIDB() {
@@ -198,7 +245,9 @@ function getAuthCookie() {
   try { const ls = localStorage.getItem(SESSION_KEY); if (ls) return JSON.parse(ls); } catch {}
   try {
     for (const c of (document.cookie ? document.cookie.split("; ") : [])) {
-      if (c.startsWith(COOKIE_SESSION_NAME + "=")) return JSON.parse(decodeURIComponent(c.slice(COOKIE_SESSION_NAME.length + 1)));
+      if (c.startsWith(COOKIE_SESSION_NAME + "=")) {
+        return JSON.parse(decodeURIComponent(c.slice(COOKIE_SESSION_NAME.length + 1)));
+      }
     }
   } catch {}
   try { const ss = sessionStorage.getItem(SESSION_KEY); if (ss) return JSON.parse(ss); } catch {}
@@ -213,29 +262,49 @@ function clearAuthCookie() {
   } catch {}
 }
 
-function normalizarChaveCadastro(v) {
-  return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function normalizarChaveCadastro(valor) {
+  return String(valor || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "")
+    .trim();
 }
-function hashCadastro(v) {
+
+function hashCadastro(valor) {
   let h = 2166136261;
-  for (const ch of normalizarChaveCadastro(v)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  for (const ch of normalizarChaveCadastro(valor)) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
   return (h >>> 0).toString(36);
 }
-function novoIdCadastro(prefixo) { return `${prefixo}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
+
+function novoIdCadastro(prefixo) {
+  return `${prefixo}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
 
 function vincularEntidadeCadastro(db, papel, registro) {
   db.contatosCadastro = db.contatosCadastro || [];
   const campoId = papel === "trabalhador" ? "trabalhadorId" : "fornecedorId";
   const chave = normalizarChaveCadastro(registro.nome);
   let entidade = db.contatosCadastro.find(c => String(c[campoId] || "") === String(registro.id));
-  if (!entidade && registro.contatoId) entidade = db.contatosCadastro.find(c => String(c.id) === String(registro.contatoId));
+  if (!entidade && registro.contatoId) {
+    entidade = db.contatosCadastro.find(c => String(c.id) === String(registro.contatoId));
+  }
   if (!entidade && chave) {
-    const cand = db.contatosCadastro.filter(c => normalizarChaveCadastro(c.nome) === chave && !c[campoId]);
-    if (cand.length === 1) { entidade = cand[0]; entidade.revisarVinculo = true; }
+    const candidatas = db.contatosCadastro.filter(c => normalizarChaveCadastro(c.nome) === chave && !c[campoId]);
+    if (candidatas.length === 1) { entidade = candidatas[0]; entidade.revisarVinculo = true; }
   }
   if (!entidade) {
     const mesmoNome = db.contatosCadastro.some(c => normalizarChaveCadastro(c.nome) === chave);
-    entidade = { id: `contato_${papel}_${hashCadastro(chave)}_${registro.id}`, nome: registro.nome, papeis: [], revisarVinculo: !!mesmoNome, origem: "cadastro" };
+    entidade = {
+      id: `contato_${papel}_${hashCadastro(chave)}_${String(registro.id)}`,
+      nome: registro.nome,
+      papeis: [],
+      revisarVinculo: !!mesmoNome,
+      origem: "cadastro"
+    };
     db.contatosCadastro.push(entidade);
   }
   entidade.nome = registro.nome || entidade.nome;
@@ -245,9 +314,149 @@ function vincularEntidadeCadastro(db, papel, registro) {
   return entidade;
 }
 
+function garantirTrabalhadorCadastro(db, dados = {}) {
+  db.trabalhadores = db.trabalhadores || [];
+  const nome = String(dados.nome || "").trim();
+  const chave = normalizarChaveCadastro(nome);
+  if (!chave) return null;
+  const encontrados = db.trabalhadores.filter(t => normalizarChaveCadastro(t.nome) === chave);
+  if (encontrados.length > 1) return null;
+  if (encontrados.length === 1) return encontrados[0];
+  const trabalhador = {
+    id: dados.id || novoIdCadastro("trab"),
+    nome,
+    vinculo: dados.vinculo || "Diária / Empreita",
+    funcao: dados.funcao || "",
+    base: Number(dados.base) || 0,
+    pix: dados.pix || "",
+    statusCadastro: dados.statusCadastro || "ATIVO",
+    ativo: true,
+    criadoEm: new Date().toISOString()
+  };
+  db.trabalhadores.unshift(trabalhador);
+  vincularEntidadeCadastro(db, "trabalhador", trabalhador);
+  db.equipeRdoCatalogo = Array.from(new Set([...(db.equipeRdoCatalogo || []), nome]));
+  return trabalhador;
+}
+
+function renomearTrabalhadorCadastro(db, id, novoNome) {
+  const trabalhador = (db.trabalhadores || []).find(t => String(t.id) === String(id));
+  const nome = String(novoNome || "").trim();
+  if (!trabalhador || !nome) return false;
+  const chave = normalizarChaveCadastro(nome);
+  if ((db.trabalhadores || []).some(t => String(t.id) !== String(id) && normalizarChaveCadastro(t.nome) === chave)) {
+    alert("Já existe um trabalhador com esse nome.");
+    return false;
+  }
+  trabalhador.nome = nome;
+  (db.pagamentosTrab || []).forEach(p => {
+    if (String(p.trabalhadorId || "") === String(id)) { p.trabalhador = nome; p.nome = nome; }
+  });
+  (db.contatosCadastro || []).forEach(c => {
+    if (String(c.trabalhadorId || "") === String(id)) c.nome = nome;
+  });
+  db.equipeRdoCatalogo = Array.from(new Set((db.trabalhadores || []).map(t => t.nome).filter(Boolean)));
+  return true;
+}
+
+function arquivarTrabalhadorCadastro(db, id) {
+  const trabalhador = (db.trabalhadores || []).find(t => String(t.id) === String(id));
+  if (!trabalhador) return false;
+  trabalhador.ativo = false;
+  trabalhador.statusCadastro = "INATIVO";
+  return true;
+}
+
+function garantirFornecedorCadastro(db, dados = {}) {
+  db.fornecedores = db.fornecedores || [];
+  const nome = String(dados.nome || "").trim();
+  const chave = normalizarChaveCadastro(nome);
+  if (!chave) return null;
+  let found = db.fornecedores.find(f => normalizarChaveCadastro(f.nome) === chave);
+  if (!found) {
+    found = {
+      id: dados.id || novoIdCadastro("forn"),
+      nome,
+      grupo: dados.grupo || "Construção Civil",
+      esp: dados.esp || "",
+      tel: dados.tel || "",
+      endereco: dados.endereco || "",
+      mapsUrl: dados.mapsUrl || "",
+      conversas: [],
+      statusCadastro: "ATIVO",
+      ativo: true
+    };
+    db.fornecedores.unshift(found);
+  }
+  vincularEntidadeCadastro(db, "fornecedor", found);
+  return found;
+}
+
+function renomearFornecedorCadastro(db, id, novoNome) {
+  const fornecedor = (db.fornecedores || []).find(f => String(f.id) === String(id));
+  const nome = String(novoNome || "").trim();
+  if (!fornecedor || !nome) return false;
+  const antigo = fornecedor.nome;
+  fornecedor.nome = nome;
+  (db.compras || []).forEach(c => { if (c.forn === antigo) c.forn = nome; });
+  (db.contatosCadastro || []).forEach(c => { if (String(c.fornecedorId || "") === String(id)) c.nome = nome; });
+  return true;
+}
+
+function arquivarFornecedorCadastro(db, id) {
+  const fornecedor = (db.fornecedores || []).find(f => String(f.id) === String(id));
+  if (!fornecedor) return false;
+  fornecedor.ativo = false;
+  fornecedor.statusCadastro = "INATIVO";
+  return true;
+}
+
+function upsertContato360(db, dados = {}) {
+  db.contatosCadastro = db.contatosCadastro || [];
+  const chave = normalizarChaveCadastro(dados.nome);
+  let contato = db.contatosCadastro.find(c =>
+    (dados.id && String(c.id) === String(dados.id)) ||
+    (chave && normalizarChaveCadastro(c.nome) === chave)
+  );
+  if (!contato) {
+    contato = { id: dados.id || novoIdCadastro("contato"), nome: dados.nome || "", papeis: [] };
+    db.contatosCadastro.push(contato);
+  }
+  Object.assign(contato, dados, { id: contato.id });
+  return contato;
+}
+
+function getContatoFinanceiro360(db, contatoId) {
+  const contato = (db.contatosCadastro || []).find(c => String(c.id) === String(contatoId));
+  if (!contato) return { contato: null, compras: 0, pagamentos: 0, total: 0 };
+  const compras = (db.compras || [])
+    .filter(c => c.forn && normalizarChaveCadastro(c.forn) === normalizarChaveCadastro(contato.nome))
+    .reduce((s, c) => s + (Number(c.valor) || 0), 0);
+  const pagamentos = (db.pagamentosTrab || [])
+    .filter(p => String(p.trabalhadorId || "") === String(contato.trabalhadorId || "") ||
+      (p.nome && normalizarChaveCadastro(p.nome) === normalizarChaveCadastro(contato.nome)))
+    .reduce((s, p) => s + (Number(p.valor) || 0), 0);
+  return { contato, compras, pagamentos, total: compras + pagamentos };
+}
+
 function normalizarCadastrosObra(db) {
-  db.trabalhadores = (db.trabalhadores || []).map(t => ({ ...t, ativo: t.ativo !== false && t.statusCadastro !== "INATIVO", statusCadastro: t.statusCadastro || "ATIVO" }));
-  db.fornecedores = (db.fornecedores || []).map(f => ({ ...f, ativo: f.ativo !== false && f.statusCadastro !== "INATIVO", statusCadastro: f.statusCadastro || "ATIVO", conversas: f.conversas || [] }));
+  db.trabalhadores = (db.trabalhadores || []).map(t => ({
+    ...t,
+    ativo: t.ativo !== false && t.statusCadastro !== "INATIVO",
+    statusCadastro: t.statusCadastro || "ATIVO"
+  }));
+  db.fornecedores = (db.fornecedores || []).map(f => ({
+    ...f,
+    ativo: f.ativo !== false && f.statusCadastro !== "INATIVO",
+    statusCadastro: f.statusCadastro || "ATIVO",
+    conversas: f.conversas || []
+  }));
+  db.pagamentosTrab = (db.pagamentosTrab || []).map(p => ({
+    ...p,
+    nome: p.nome || p.trabalhador || "",
+    trabalhador: p.trabalhador || p.nome || "",
+    status: p.status || (p.pago === false ? "A Pagar" : "Pago")
+  }));
   db.contatosCadastro = db.contatosCadastro || [];
   db.equipeRdoCatalogo = db.equipeRdoCatalogo || [];
   db.trabalhadores.forEach(t => vincularEntidadeCadastro(db, "trabalhador", t));
@@ -260,7 +469,7 @@ function canonBiomarcadorNome(nome) { return ALIAS_BIO_SAUDE[normChaveSaude(nome
 function canonCategoriaSaude(cat) { return CAT_MAP_SAUDE[normChaveSaude(cat)] || String(cat || "").trim(); }
 
 function normalizarSaudeDB(db) {
-  if (!Array.isArray(db.saudeExames)) return;
+  if (!db || !Array.isArray(db.saudeExames)) return;
   db.saudeExames = db.saudeExames.map(ex => {
     const out = { ...ex };
     if (out.categoria) out.categoria = canonCategoriaSaude(out.categoria);
@@ -271,7 +480,9 @@ function normalizarSaudeDB(db) {
         const chave = normChaveSaude(nome);
         const item = { ...b, nome };
         const ant = mapa.get(chave);
-        if (!ant || ((ant.refMin == null && ant.refMax == null) && (item.refMin != null || item.refMax != null))) mapa.set(chave, item);
+        if (!ant || ((ant.refMin == null && ant.refMax == null) && (item.refMin != null || item.refMax != null))) {
+          mapa.set(chave, item);
+        }
       }
       out.biomarcadores = [...mapa.values()];
     }
@@ -279,34 +490,33 @@ function normalizarSaudeDB(db) {
   });
 }
 
-function usuarioEstaAtivo(u) { return !!(u && u.ativo !== false && (!u.senha || String(u.senha).length > 0)); }
+function usuarioEstaAtivo(u) {
+  return !!(u && u.ativo !== false && (!u.senha || String(u.senha).length > 0));
+}
 
 function normalizeDBStructure(db) {
   const base = db && typeof db === "object" ? db : {};
   const out = { ...SEED_BACKUP_DB, ...base };
-  out.usuarios = Array.isArray(base.usuarios) ? base.usuarios : SEED_BACKUP_DB.usuarios;
-  out.galleryCarousel = Array.isArray(base.galleryCarousel) ? base.galleryCarousel : [];
+  const arrays = [
+    "usuarios", "galleryCarousel", "rateioSocios", "rateioRegras", "etapas", "galeriaEtapas",
+    "cronologiaPosts", "gpsPoints", "fornecedores", "fornGrupos", "produtos", "prodCategorias",
+    "servUnidades", "servicosCatalogo", "carros", "veicTipos", "veicCategorias", "frotaManutencoes",
+    "familia", "famPapeis", "sanguesLista", "aguaOrigens", "imoveisLista", "pomarSetores",
+    "pomarStatusLista", "pomarManejoTipos", "pomarCompras", "trabVinculos", "casaTipos",
+    "saudeTipos", "vacinasLista", "finCategorias", "trabalhadores", "rdo", "compras",
+    "plantas", "agua", "pagamentosTrab", "casa", "abastecimentos", "saudeRegistros",
+    "saudeExames", "saudeConsultas", "saudeMedicacoes", "saudeCotacoesMed", "saudeInternacoes",
+    "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "financas", "ideias",
+    "orcamentosItens", "orcamentosPropostas", "pendenciasObra", "listaComprasObra",
+    "sobrasObra", "contatosCadastro", "equipeRdoCatalogo", "equipRdoCatalogo", "auditLog"
+  ];
+  arrays.forEach(k => {
+    if (!Array.isArray(out[k])) out[k] = Array.isArray(SEED_BACKUP_DB[k]) ? [...SEED_BACKUP_DB[k]] : [];
+  });
   out.portalGroups = Array.isArray(base.portalGroups) && base.portalGroups.length ? base.portalGroups : DEFAULT_PORTAL_GROUPS;
-  out.rateioSocios = Array.isArray(base.rateioSocios) ? base.rateioSocios : [];
-  out.rateioRegras = Array.isArray(base.rateioRegras) ? base.rateioRegras : [];
-  out.etapas = Array.isArray(base.etapas) ? base.etapas : [];
-  out.familia = Array.isArray(base.familia) ? base.familia : [];
-  out.fornecedores = Array.isArray(base.fornecedores) ? base.fornecedores : [];
-  out.trabalhadores = Array.isArray(base.trabalhadores) ? base.trabalhadores : [];
-  out.compras = Array.isArray(base.compras) ? base.compras : [];
-  out.rdo = Array.isArray(base.rdo) ? base.rdo : [];
-  out.saudeExames = Array.isArray(base.saudeExames) ? base.saudeExames : [];
-  out.saudeConsultas = Array.isArray(base.saudeConsultas) ? base.saudeConsultas : [];
-  out.saudeMedicacoes = Array.isArray(base.saudeMedicacoes) ? base.saudeMedicacoes : [];
-  out.saudeCotacoesMed = Array.isArray(base.saudeCotacoesMed) ? base.saudeCotacoesMed : [];
-  out.saudeInternacoes = Array.isArray(base.saudeInternacoes) ? base.saudeInternacoes : [];
-  out.saudeEspecialistas = Array.isArray(base.saudeEspecialistas) ? base.saudeEspecialistas : [];
-  out.saudeAgenda = Array.isArray(base.saudeAgenda) ? base.saudeAgenda : [];
-  out.saudeBiometria = Array.isArray(base.saudeBiometria) ? base.saudeBiometria : [];
   out.vacinas = base.vacinas && typeof base.vacinas === "object" ? base.vacinas : {};
   out.vacinasDetalhes = base.vacinasDetalhes && typeof base.vacinasDetalhes === "object" ? base.vacinasDetalhes : {};
-  out.financas = Array.isArray(base.financas) ? base.financas : [];
-  out.auditLog = Array.isArray(base.auditLog) ? base.auditLog : [];
+  out.projetoArquitetonico = base.projetoArquitetonico && typeof base.projetoArquitetonico === "object" ? base.projetoArquitetonico : {};
   normalizarSaudeDB(out);
   normalizarCadastrosObra(out);
   return out;
@@ -316,7 +526,10 @@ function loadDB() {
   if (memoryDBCache) return memoryDBCache;
   let raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
-    for (const k of LEGACY_KEYS) { const legacy = localStorage.getItem(k); if (legacy) { raw = legacy; break; } }
+    for (const k of LEGACY_KEYS) {
+      const legacy = localStorage.getItem(k);
+      if (legacy) { raw = legacy; break; }
+    }
   }
   const db = normalizeDBStructure(raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED_BACKUP_DB)));
   memoryDBCache = db;
@@ -328,22 +541,31 @@ function getCarimboUsuarioAtual() {
   const auth = getAuthCookie();
   return auth?.login ? `${auth.login}` : "Sistema";
 }
+
 function getCarimboDataHora() {
   const d = new Date();
   return { texto: `${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR")}`, iso: d.toISOString() };
 }
+
 function identificarRegistroAuditoria(item) {
   if (!item || typeof item !== "object") return "Registro";
   return item.titulo || item.nome || item.item || item.descricao || item.etapa || item.frente || item.empresa || item.placa || `ID ${item.id || ""}`;
 }
+
 function compararCamposAuditoria(antigo, novo) {
   const mudancas = [];
-  const ignorar = new Set(["criadoPor", "criadoEm", "criadoEmIso", "atualizadoPor", "atualizadoEm", "fotos", "notaFotos", "notaFoto", "imagem", "src", "img", "foto", "fotoCapa", "historico", "conversas", "pdfs", "galeria"]);
+  const ignorar = new Set([
+    "criadoPor", "criadoEm", "criadoEmIso", "atualizadoPor", "atualizadoEm",
+    "fotos", "notaFotos", "notaFoto", "imagem", "src", "img", "foto", "fotoCapa",
+    "historico", "conversas", "pdfs", "galeria"
+  ]);
   new Set([...Object.keys(antigo || {}), ...Object.keys(novo || {})]).forEach(k => {
     if (ignorar.has(k)) return;
     const vAnt = antigo[k], vNov = novo[k];
     if (typeof vAnt === "object" || typeof vNov === "object") return;
-    if (String(vAnt ?? "") !== String(vNov ?? "")) mudancas.push(`${k}: "${vAnt ?? "vazio"}" → "${vNov ?? "vazio"}"`);
+    if (String(vAnt ?? "") !== String(vNov ?? "")) {
+      mudancas.push(`${k}: "${vAnt ?? "vazio"}" -> "${vNov ?? "vazio"}"`);
+    }
   });
   if (mudancas.length) return mudancas.join(" | ");
   return JSON.stringify(antigo) !== JSON.stringify(novo) ? "Anexo, PDF, foto, checklist ou sub-item modificado" : "";
@@ -351,27 +573,40 @@ function compararCamposAuditoria(antigo, novo) {
 
 function registrarAuditoriaGlobal(dbNovo) {
   if (!dbNovo || typeof dbNovo !== "object") return dbNovo;
-  const usuario = getCarimboUsuarioAtual(), agora = getCarimboDataHora(), dbAnt = memoryDBCache || {};
+  const usuario = getCarimboUsuarioAtual();
+  const agora = getCarimboDataHora();
+  const dbAnt = memoryDBCache || {};
   if (!Array.isArray(dbNovo.auditLog)) dbNovo.auditLog = [];
   TABELAS_RASTREADAS.forEach(tabela => {
-    const listaNova = dbNovo[tabela]; if (!Array.isArray(listaNova)) return;
-    const listaAnt = Array.isArray(dbAnt[tabela]) ? dbAnt[tabela] : [], mapaAnt = new Map();
+    const listaNova = dbNovo[tabela];
+    if (!Array.isArray(listaNova)) return;
+    const listaAnt = Array.isArray(dbAnt[tabela]) ? dbAnt[tabela] : [];
+    const mapaAnt = new Map();
     listaAnt.forEach((it, i) => mapaAnt.set(it?.id !== undefined ? String(it.id) : `idx_${i}`, it));
     const chavesAtuais = new Set();
     listaNova.forEach((item, i) => {
       if (!item || typeof item !== "object") return;
       if (!item.criadoPor) item.criadoPor = usuario;
       if (!item.criadoEm) item.criadoEm = agora.texto;
-      const k = item.id !== undefined ? String(item.id) : `idx_${i}`; chavesAtuais.add(k);
+      const k = item.id !== undefined ? String(item.id) : `idx_${i}`;
+      chavesAtuais.add(k);
       const itemAnt = mapaAnt.get(k);
-      if (!itemAnt) dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "CRIOU", modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: `Novo registro incluído (${usuario})` });
-      else { const diff = compararCamposAuditoria(itemAnt, item); if (diff) dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "ALTEROU", modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: diff }); }
+      if (!itemAnt) {
+        dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "CRIOU", modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: `Novo registro incluído (${usuario})` });
+      } else {
+        const diff = compararCamposAuditoria(itemAnt, item);
+        if (diff) dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "ALTEROU", modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: diff });
+      }
     });
     listaAnt.forEach((itemAnt, i) => {
       if (!itemAnt || typeof itemAnt !== "object") return;
       const k = itemAnt.id !== undefined ? String(itemAnt.id) : `idx_${i}`;
       if (!chavesAtuais.has(k)) {
-        const resumo = Object.entries(itemAnt).filter(([chave, val]) => typeof val !== "object" && !["src", "img", "imagem", "foto", "notaFoto"].includes(chave)).slice(0, 5).map(([chave, val]) => `${chave}: ${val}`).join(" • ");
+        const resumo = Object.entries(itemAnt)
+          .filter(([chave, val]) => typeof val !== "object" && !["src", "img", "imagem", "foto", "notaFoto"].includes(chave))
+          .slice(0, 5)
+          .map(([chave, val]) => `${chave}: ${val}`)
+          .join(" | ");
         dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "EXCLUIU", modulo: tabela, item: identificarRegistroAuditoria(itemAnt), detalhe: `Registro removido (${resumo})` });
       }
     });
@@ -382,11 +617,23 @@ function registrarAuditoriaGlobal(dbNovo) {
 
 function isLoggedIn() { return !!currentUser; }
 function isAdmin() { return !!(currentUser && currentUser.role === "admin"); }
-function canWrite() { if (!currentUser) return false; if (currentUser.role === "admin") return true; const p = currentUser.poderes || {}; return !!(p.criar || p.editar); }
-function canDelete() { if (!currentUser) return false; if (currentUser.role === "admin") return true; return !!(currentUser.poderes && currentUser.poderes.excluir); }
+function canWrite() {
+  if (!currentUser) return false;
+  if (currentUser.role === "admin") return true;
+  const p = currentUser.poderes || {};
+  return !!(p.criar || p.editar);
+}
+function canDelete() {
+  if (!currentUser) return false;
+  if (currentUser.role === "admin") return true;
+  return !!(currentUser.poderes && currentUser.poderes.excluir);
+}
 
 function saveDB(db) {
-  if (!canWrite()) { alert("Seu perfil é apenas de visualização. Solicite permissão de edição ao administrador."); return false; }
+  if (!canWrite()) {
+    alert("Seu perfil é apenas de visualização. Solicite permissão de edição ao administrador.");
+    return false;
+  }
   normalizarSaudeDB(db);
   normalizarCadastrosObra(db);
   registrarAuditoriaGlobal(db);
@@ -401,42 +648,68 @@ function renderUnifiedChrome() {
   const subtitulo = db.siteSubtitle || "Gestão Patrimonial & Familiar";
   const icone = db.siteIcon || "icon-192.png";
   const currentFile = getCurrentPageFile();
-  const allowed = currentUser ? (isAdmin() ? PORTAL_MODULES.map(m => m.file) : (Array.isArray(currentUser.allowedPages) ? currentUser.allowedPages : [])) : [];
+  const allowed = currentUser
+    ? (isAdmin() ? PORTAL_MODULES.map(m => m.file) : (Array.isArray(currentUser.allowedPages) ? currentUser.allowedPages : []))
+    : [];
   const modsVisiveis = PORTAL_MODULES.filter(m => allowed.includes(m.file) && m.file !== "cadastros.html");
   const headerEl = document.querySelector("header");
   if (headerEl) {
-    headerEl.innerHTML = `<a class="brand-bar" href="${allowed.includes("index.html") ? "index.html" : (allowed[0] || "index.html")}"><div class="brand-mark"><img src="${icone}" alt="${titulo}"></div><div class="brand-text"><h1>${titulo}</h1><span>${subtitulo}</span></div></a><nav class="header-nav auth-only">${modsVisiveis.map(m => `<a class="header-link ${currentFile === m.file ? "active" : ""}" href="${m.file}">${m.label}</a>`).join("")}</nav><div class="header-actions"><span id="session-badge" class="user-pill hidden"></span><div id="extra-header-slot" style="display:inline-flex; gap:6px;"></div><div class="admin-dropdown auth-only admin-only"><button type="button" class="btn-top" onclick="toggleUnifiedAdminMenu(event)">⚙️ Gestão ▾</button><div id="unified-admin-menu" class="admin-dropdown-menu hidden"><a href="cadastros.html">⚙️ Cadastros &amp; Produtos</a><a href="cadastros.html#tab-usuarios">🔐 Usuários &amp; Poderes</a><a href="cadastros.html#tab-auditoria">🕵️ Tabela de Auditoria</a><a href="cadastros.html#tab-identidade">🖼️ Fotos do Carrossel</a><button type="button" onclick="exportBackup()">⬇ Exportar Backup</button><button type="button" onclick="triggerGlobalRestore()">⬆ Restaurar Backup</button></div></div><button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">🔐 Entrar</button><button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button></div>`;
+    headerEl.innerHTML = `<a class="brand-bar" href="${allowed.includes("index.html") ? "index.html" : (allowed[0] || "index.html")}"><div class="brand-mark"><img src="${icone}" alt="${titulo}"></div><div class="brand-text"><h1>${titulo}</h1><span>${subtitulo}</span></div></a><nav class="header-nav auth-only">${modsVisiveis.map(m => `<a class="header-link ${currentFile === m.file ? "active" : ""}" href="${m.file}">${m.label}</a>`).join("")}</nav><div class="header-actions"><span id="session-badge" class="user-pill hidden"></span><div id="extra-header-slot" style="display:inline-flex; gap:6px;"></div><div class="admin-dropdown auth-only admin-only"><button type="button" class="btn-top" onclick="toggleUnifiedAdminMenu(event)">Gestão</button><div id="unified-admin-menu" class="admin-dropdown-menu hidden"><a href="cadastros.html">Cadastros &amp; Produtos</a><a href="cadastros.html#tab-usuarios">Usuários &amp; Poderes</a><a href="cadastros.html#tab-auditoria">Tabela de Auditoria</a><a href="cadastros.html#tab-identidade">Fotos do Carrossel</a><button type="button" onclick="exportBackup()">Exportar Backup</button><button type="button" onclick="triggerGlobalRestore()">Restaurar Backup</button></div></div><button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">Entrar</button><button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button></div>`;
   }
   const bottomEl = document.querySelector("nav.bottom-nav");
-  if (bottomEl) bottomEl.innerHTML = modsVisiveis.map(m => `<a class="b-nav-item ${currentFile === m.file ? "active" : ""}" href="${m.file}">${m.icon}<span>${m.label}</span></a>`).join("");
+  if (bottomEl) {
+    bottomEl.innerHTML = modsVisiveis.map(m => `<a class="b-nav-item ${currentFile === m.file ? "active" : ""}" href="${m.file}">${m.icon}<span>${m.label}</span></a>`).join("");
+  }
 }
 
-function toggleUnifiedAdminMenu(e) { e.stopPropagation(); document.getElementById("unified-admin-menu")?.classList.toggle("hidden"); }
+function toggleUnifiedAdminMenu(e) {
+  e.stopPropagation();
+  document.getElementById("unified-admin-menu")?.classList.toggle("hidden");
+}
 document.addEventListener("click", () => document.getElementById("unified-admin-menu")?.classList.add("hidden"));
 
 function checkAuthSession(requireAuth = false, requireAdmin = false) {
-  const parsed = getAuthCookie(); currentUser = null;
+  const parsed = getAuthCookie();
+  currentUser = null;
   if (parsed) {
     try {
-      const found = loadDB().usuarios.find(u => usuarioEstaAtivo(u) && ((parsed.id && u.id === parsed.id) || (parsed.login && u.login.toLowerCase() === String(parsed.login).toLowerCase())));
+      const found = loadDB().usuarios.find(u =>
+        usuarioEstaAtivo(u) &&
+        ((parsed.id && u.id === parsed.id) || (parsed.login && u.login.toLowerCase() === String(parsed.login).toLowerCase()))
+      );
       if (found) { currentUser = found; setAuthCookie({ id: found.id, login: found.login }, 180); }
     } catch {}
   }
-  renderUnifiedChrome(); applyBrandIdentity();
+  renderUnifiedChrome();
+  applyBrandIdentity();
   const currentFile = getCurrentPageFile();
   if (requireAuth && !currentUser) { window.location.href = "index.html"; return false; }
-  if (currentUser && !isAdmin() && Array.isArray(currentUser.allowedPages) && currentUser.allowedPages.length && !currentUser.allowedPages.includes(currentFile)) { window.location.replace(currentUser.allowedPages[0]); return false; }
+  if (currentUser && !isAdmin() && Array.isArray(currentUser.allowedPages) && currentUser.allowedPages.length && !currentUser.allowedPages.includes(currentFile)) {
+    window.location.replace(currentUser.allowedPages[0]);
+    return false;
+  }
   if (requireAdmin && !isAdmin()) { alert("Acesso restrito a administradores."); window.location.href = "index.html"; return false; }
-  const body = document.body; body.classList.remove("guest-mode", "viewer-mode", "admin-mode", "no-create", "no-edit", "no-delete");
-  const badge = document.getElementById("session-badge"), btnLogin = document.getElementById("btn-header-login"), btnLogout = document.getElementById("btn-header-logout");
-  if (!currentUser) { body.classList.add("guest-mode"); badge?.classList.add("hidden"); btnLogin?.classList.remove("hidden"); btnLogout?.classList.add("hidden"); }
-  else {
+  const body = document.body;
+  body.classList.remove("guest-mode", "viewer-mode", "admin-mode", "no-create", "no-edit", "no-delete");
+  const badge = document.getElementById("session-badge");
+  const btnLogin = document.getElementById("btn-header-login");
+  const btnLogout = document.getElementById("btn-header-logout");
+  if (!currentUser) {
+    body.classList.add("guest-mode");
+    badge?.classList.add("hidden");
+    btnLogin?.classList.remove("hidden");
+    btnLogout?.classList.add("hidden");
+  } else {
     body.classList.add(canWrite() ? "admin-mode" : "viewer-mode");
     const pwr = currentUser.poderes || {};
-    if (!pwr.criar) body.classList.add("no-create"); if (!pwr.editar) body.classList.add("no-edit"); if (!pwr.excluir) body.classList.add("no-delete");
-    if (badge) { badge.innerText = `${isAdmin() ? "🛡️" : "👤"} ${currentUser.nome}`; badge.classList.remove("hidden"); }
-    btnLogin?.classList.add("hidden"); btnLogout?.classList.remove("hidden");
-    injectGlobalSearchButton(); ensureSyncBadgeInHeader();
+    if (!pwr.criar) body.classList.add("no-create");
+    if (!pwr.editar) body.classList.add("no-edit");
+    if (!pwr.excluir) body.classList.add("no-delete");
+    if (badge) { badge.innerText = currentUser.nome; badge.classList.remove("hidden"); }
+    btnLogin?.classList.add("hidden");
+    btnLogout?.classList.remove("hidden");
+    injectGlobalSearchButton();
+    ensureSyncBadgeInHeader();
   }
   return true;
 }
@@ -446,8 +719,10 @@ function abrirModalLogin(targetHref = null) {
   document.getElementById("login-erro-msg")?.classList.add("hidden");
   const modal = document.getElementById("modal-login");
   if (!modal) { window.location.href = "index.html"; return; }
-  document.getElementById("login-user-input").value = ""; document.getElementById("login-pass-input").value = "";
-  modal.classList.remove("hidden"); setTimeout(() => document.getElementById("login-user-input").focus(), 80);
+  document.getElementById("login-user-input").value = "";
+  document.getElementById("login-pass-input").value = "";
+  modal.classList.remove("hidden");
+  setTimeout(() => document.getElementById("login-user-input").focus(), 80);
 }
 
 function autenticarUsuario() {
@@ -455,51 +730,142 @@ function autenticarUsuario() {
   const senha = document.getElementById("login-pass-input").value;
   const db = loadDB();
   const user = db.usuarios.find(u => usuarioEstaAtivo(u) && u.login.toLowerCase() === login && u.senha === senha);
-  if (!user) { const err = document.getElementById("login-erro-msg"); err.innerText = "Usuário ou senha inválidos ou inativos."; err.classList.remove("hidden"); return; }
-
+  if (!user) {
+    const err = document.getElementById("login-erro-msg");
+    err.innerText = "Usuário ou senha inválidos ou inativos.";
+    err.classList.remove("hidden");
+    return;
+  }
   currentUser = user;
   if (user.primeiroAcesso) {
-    const novaSenha = (prompt("Primeiro acesso: defina uma nova senha para o administrador (mín. 6 caracteres):") || "").trim();
+    const novaSenha = (prompt("Primeiro acesso: defina uma nova senha (mín. 6 caracteres):") || "").trim();
     if (novaSenha.length >= 6) {
       user.senha = novaSenha;
       user.primeiroAcesso = false;
       saveDB(db);
     }
   }
-
   const keepLoggedEl = document.getElementById("login-keep-logged");
   setAuthCookie({ id: user.id, login: user.login }, (!keepLoggedEl || keepLoggedEl.checked) ? 180 : 1);
   document.getElementById("modal-login").classList.add("hidden");
-  if (!isAdmin() && Array.isArray(user.allowedPages) && !user.allowedPages.includes("index.html") && user.allowedPages.length) { window.location.href = user.allowedPages[0]; return; }
-  if (pendingRedirectUrl && pendingRedirectUrl !== "index.html") { const dest = pendingRedirectUrl; pendingRedirectUrl = null; window.location.href = dest; return; }
-  checkAuthSession(false, false); if (typeof renderHomePage === "function") renderHomePage(); pullFromCloud(true);
+  if (!isAdmin() && Array.isArray(user.allowedPages) && !user.allowedPages.includes("index.html") && user.allowedPages.length) {
+    window.location.href = user.allowedPages[0];
+    return;
+  }
+  if (pendingRedirectUrl && pendingRedirectUrl !== "index.html") {
+    const dest = pendingRedirectUrl;
+    pendingRedirectUrl = null;
+    window.location.href = dest;
+    return;
+  }
+  checkAuthSession(false, false);
+  if (typeof renderHomePage === "function") renderHomePage();
+  pullFromCloud(true);
 }
 
-function fazerLogout() { currentUser = null; pendingRedirectUrl = null; clearAuthCookie(); window.location.href = "index.html"; }
-function toggleFormBox(id, forceOpen = null) { const el = document.getElementById(id); if (!el) return; if (forceOpen === true) el.classList.remove("hidden"); else if (forceOpen === false) el.classList.add("hidden"); else el.classList.toggle("hidden"); if (!el.classList.contains("hidden")) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
-function applyBrandIdentity() { const db = loadDB(); document.querySelectorAll(".brand-mark img").forEach(img => { img.src = db.siteIcon || "icon-192.png"; }); document.querySelectorAll(".brand-text h1").forEach(el => { el.innerText = db.siteTitle || "PORTAL"; }); document.querySelectorAll(".brand-text span").forEach(el => { el.innerText = db.siteSubtitle || "Gestão Patrimonial & Familiar"; }); document.querySelectorAll(".hero-logo-pill img, .login-logo-img").forEach(img => { img.src = db.siteLogo || "logo.png"; }); }
-function fmtBRL(v) { return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
-function formatDate(iso) { if (!iso) return ""; const p = String(iso).slice(0, 10).split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
-function renderBars(elId, mapObj, fmtFn, color, emptyMsg) { const el = document.getElementById(elId); if (!el) return; const entries = Object.entries(mapObj).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]); if (!entries.length) { el.innerHTML = `<p style="color:var(--muted); font-size:0.83rem; margin:0;">${emptyMsg}</p>`; return; } const max = entries[0][1] || 1; el.innerHTML = entries.map(([k, v]) => `<div class="bar-row"><div class="bar-label"><span>${k}</span><span>${fmtFn(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(v / max * 100).toFixed(1)}%; background:${color};"></div></div></div>`).join(""); }
+function fazerLogout() {
+  currentUser = null;
+  pendingRedirectUrl = null;
+  clearAuthCookie();
+  window.location.href = "index.html";
+}
+function toggleFormBox(id, forceOpen = null) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (forceOpen === true) el.classList.remove("hidden");
+  else if (forceOpen === false) el.classList.add("hidden");
+  else el.classList.toggle("hidden");
+  if (!el.classList.contains("hidden")) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function applyBrandIdentity() {
+  const db = loadDB();
+  document.querySelectorAll(".brand-mark img").forEach(img => { img.src = db.siteIcon || "icon-192.png"; });
+  document.querySelectorAll(".brand-text h1").forEach(el => { el.innerText = db.siteTitle || "PORTAL"; });
+  document.querySelectorAll(".brand-text span").forEach(el => { el.innerText = db.siteSubtitle || "Gestão Patrimonial & Familiar"; });
+  document.querySelectorAll(".hero-logo-pill img, .login-logo-img").forEach(img => { img.src = db.siteLogo || "logo.png"; });
+}
+
+function fmtBRL(v) {
+  return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function formatDate(iso) {
+  if (!iso) return "";
+  const p = String(iso).slice(0, 10).split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+}
+
+function renderBars(elId, mapObj, fmtFn, color, emptyMsg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const entries = Object.entries(mapObj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) {
+    el.innerHTML = `<p style="color:var(--muted); font-size:0.83rem; margin:0;">${emptyMsg}</p>`;
+    return;
+  }
+  const max = entries[0][1] || 1;
+  el.innerHTML = entries.map(([k, v]) => `<div class="bar-row"><div class="bar-label"><span>${k}</span><span>${fmtFn(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(v / max * 100).toFixed(1)}%; background:${color};"></div></div></div>`).join("");
+}
 
 function getPriceStats(historico = [], fallbackPrice = 0) {
   const valid = (historico || []).filter(h => (Number(h.unit) || Number(h.total) || 0) > 0);
   if (!valid.length) return { ultimo: fallbackPrice, menor: fallbackPrice, menorLocal: "", media: fallbackPrice, variacaoPct: 0, count: 0 };
   const sorted = [...valid].sort((a, b) => (b.data || "").localeCompare(a.data || ""));
   const getVal = h => (Number(h.unit) > 0 ? Number(h.unit) : Number(h.total));
-  const ultimo = getVal(sorted[0]); let menor = ultimo, menorLocal = sorted[0].fornecedor || "", soma = 0;
-  sorted.forEach(h => { const v = getVal(h); soma += v; if (v < menor) { menor = v; menorLocal = h.fornecedor || ""; } });
+  const ultimo = getVal(sorted[0]);
+  let menor = ultimo, menorLocal = sorted[0].fornecedor || "", soma = 0;
+  sorted.forEach(h => {
+    const v = getVal(h);
+    soma += v;
+    if (v < menor) { menor = v; menorLocal = h.fornecedor || ""; }
+  });
   const anterior = sorted.length > 1 ? getVal(sorted[1]) : ultimo;
-  return { ultimo, menor, menorLocal, media: soma / sorted.length, variacaoPct: anterior > 0 ? ((ultimo - anterior) / anterior) * 100 : 0, count: sorted.length };
+  return {
+    ultimo,
+    menor,
+    menorLocal,
+    media: soma / sorted.length,
+    variacaoPct: anterior > 0 ? ((ultimo - anterior) / anterior) * 100 : 0,
+    count: sorted.length
+  };
 }
 
 function getRateioSummary(db) {
-  const socios = db.rateioSocios || [], resumo = {};
+  const socios = db.rateioSocios || [];
+  const resumo = {};
   socios.forEach(s => { resumo[s] = { nome: s, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] }; });
-  const regrasMap = {}; (db.rateioRegras || []).forEach(r => { regrasMap[r.id] = r; });
-  const etapaRegraMap = {}; (db.etapas || []).forEach(e => { etapaRegraMap[e.nome] = e.rateioId || ""; });
-  (db.compras || []).forEach(c => { const val = Number(c.valor) || 0; if (val <= 0) return; const regra = regrasMap[c.rateioId || etapaRegraMap[c.etapa] || ""]; if (!regra?.cotas) return; Object.entries(regra.cotas).forEach(([socio, pct]) => { const p = Number(pct) || 0; if (p <= 0) return; if (!resumo[socio]) resumo[socio] = { nome: socio, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] }; const cotaVal = val * (p / 100); resumo[socio].devido += cotaVal; resumo[socio].detalhes.push({ data: c.data, frente: c.etapa, desc: `${c.item} (${p}% de ${fmtBRL(val)})`, valor: cotaVal }); }); });
-  (db.financas || []).filter(f => f.tipo === "Despesa" && f.rateioId).forEach(f => { const val = Number(f.valor) || 0; const regra = regrasMap[f.rateioId]; if (!regra?.cotas || val <= 0) return; Object.entries(regra.cotas).forEach(([socio, pct]) => { const p = Number(pct) || 0; if (p <= 0) return; if (!resumo[socio]) resumo[socio] = { nome: socio, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] }; const cotaVal = val * (p / 100); resumo[socio].devido += cotaVal; resumo[socio].detalhes.push({ data: f.data, frente: f.categoria, desc: `${f.descricao} (${p}% de ${fmtBRL(val)})`, valor: cotaVal }); }); });
+  const regrasMap = {};
+  (db.rateioRegras || []).forEach(r => { regrasMap[r.id] = r; });
+  const etapaRegraMap = {};
+  (db.etapas || []).forEach(e => { etapaRegraMap[e.nome] = e.rateioId || ""; });
+  (db.compras || []).forEach(c => {
+    const val = Number(c.valor) || 0;
+    if (val <= 0) return;
+    const regra = regrasMap[c.rateioId || etapaRegraMap[c.etapa] || ""];
+    if (!regra?.cotas) return;
+    Object.entries(regra.cotas).forEach(([socio, pct]) => {
+      const p = Number(pct) || 0;
+      if (p <= 0) return;
+      if (!resumo[socio]) resumo[socio] = { nome: socio, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] };
+      const cotaVal = val * (p / 100);
+      resumo[socio].devido += cotaVal;
+      resumo[socio].detalhes.push({ data: c.data, frente: c.etapa, desc: `${c.item} (${p}% de ${fmtBRL(val)})`, valor: cotaVal });
+    });
+  });
+  (db.financas || []).filter(f => f.tipo === "Despesa" && f.rateioId).forEach(f => {
+    const val = Number(f.valor) || 0;
+    const regra = regrasMap[f.rateioId];
+    if (!regra?.cotas || val <= 0) return;
+    Object.entries(regra.cotas).forEach(([socio, pct]) => {
+      const p = Number(pct) || 0;
+      if (p <= 0) return;
+      if (!resumo[socio]) resumo[socio] = { nome: socio, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] };
+      const cotaVal = val * (p / 100);
+      resumo[socio].devido += cotaVal;
+      resumo[socio].detalhes.push({ data: f.data, frente: f.categoria, desc: `${f.descricao} (${p}% de ${fmtBRL(val)})`, valor: cotaVal });
+    });
+  });
   Object.values(resumo).forEach(item => { item.saldo = item.pagoReembolsado - item.devido; });
   return resumo;
 }
@@ -507,112 +873,227 @@ function getRateioSummary(db) {
 function getConsolidatedFinancials(db) {
   const idsCompras = new Set((db.compras || []).map(c => String(c.id)));
   const receitas = (db.financas || []).filter(f => f.tipo === "Receita").reduce((s, f) => s + (Number(f.valor) || 0), 0);
-  const despDiretas = (db.financas || []).filter(f => f.tipo === "Despesa").reduce((s, f) => s + (Number(f.valor) || 0), 0);
+  const despDiretas = (db.financas || []).filter(f => f.tipo === "Despesa" && !f.origemEspelho).reduce((s, f) => s + (Number(f.valor) || 0), 0);
   const despObra = (db.compras || []).reduce((s, c) => s + (Number(c.valor) || 0), 0);
-  const despPomar = (db.plantas || []).reduce((s, p) => s + (p.historico || []).reduce((a, h) => a + (Number(h.custo) || 0), 0), 0);
+  const despPomar = (db.plantas || []).reduce((s, p) => s + (p.historico || []).reduce((a, h) => a + (Number(h.custo) || 0), 0), 0)
+    + (db.pomarCompras || []).reduce((s, p) => s + (Number(p.valor) || 0), 0);
   const despAgua = (db.agua || []).reduce((s, a) => s + (Number(a.valor) || 0), 0);
-  const despEquipe = (db.pagamentosTrab || []).filter(p => !(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId)))).reduce((s, p) => s + (Number(p.valor) || 0), 0);
+  const despEquipe = (db.pagamentosTrab || [])
+    .filter(p => !(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))))
+    .reduce((s, p) => s + (Number(p.valor) || 0), 0);
   const despCasa = (db.casa || []).reduce((s, c) => s + (Number(c.valor) || 0), 0);
-  const despVeic = (db.abastecimentos || []).reduce((s, a) => s + (Number(a.total) || 0), 0);
+  const despVeic = (db.abastecimentos || []).reduce((s, a) => s + (Number(a.total) || 0), 0)
+    + (db.frotaManutencoes || []).reduce((s, m) => s + (Number(m.valor) || 0), 0);
   const totalSaidas = despDiretas + despObra + despPomar + despAgua + despEquipe + despCasa + despVeic;
-  return { receitas, totalSaidas, saldo: receitas - totalSaidas, porArea: { Obras: despObra, Pomar: despPomar, Água: despAgua, "Equipe (Extra Obra)": despEquipe, Imóveis: despCasa, Frota: despVeic, Direto: despDiretas } };
+  return {
+    receitas,
+    totalSaidas,
+    saldo: receitas - totalSaidas,
+    porArea: {
+      "Obras": despObra,
+      "Pomar": despPomar,
+      "Água": despAgua,
+      "Equipe": despEquipe,
+      "Imóveis": despCasa,
+      "Frota": despVeic,
+      "Direto": despDiretas
+    }
+  };
 }
 
 function ensureQuickAddModal() {
   if (document.getElementById("modal-quick-add")) return;
-  const modal = document.createElement("div"); modal.id = "modal-quick-add"; modal.className = "modal-backdrop hidden";
+  const modal = document.createElement("div");
+  modal.id = "modal-quick-add";
+  modal.className = "modal-backdrop hidden";
   modal.onclick = e => { if (e.target === modal) fecharQuickAdd(); };
-  modal.innerHTML = `<div class="modal-card" style="max-width:520px;"><div class="card-header"><h2 id="quick-add-title">Opções da Lista</h2><button class="action-btn del-link" onclick="fecharQuickAdd()">Fechar ✕</button></div><div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;"><div style="margin-bottom:8px;"><label id="quick-add-label">Nova opção</label><input type="text" id="quick-add-input" placeholder="Digite o nome..." onkeydown="if(event.key==='Enter')confirmarQuickAdd()"></div><div id="quick-add-extra" class="hidden" style="margin-bottom:8px;"><label id="quick-add-extra-label">Informação complementar</label><input type="text" id="quick-add-extra-input" placeholder="" onkeydown="if(event.key==='Enter')confirmarQuickAdd()"></div><button class="btn-primary" onclick="confirmarQuickAdd()">+ Adicionar e Selecionar</button></div><div id="quick-add-existing-list" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div></div>`;
+  modal.innerHTML = `<div class="modal-card" style="max-width:520px;"><div class="card-header"><h2 id="quick-add-title">Opções da Lista</h2><button class="action-btn del-link" onclick="fecharQuickAdd()">Fechar X</button></div><div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;"><div style="margin-bottom:8px;"><label id="quick-add-label">Nova opção</label><input type="text" id="quick-add-input" placeholder="Digite o nome..." onkeydown="if(event.key==='Enter') confirmarQuickAdd()"></div><div id="quick-add-extra" class="hidden" style="margin-bottom:8px;"><label id="quick-add-extra-label">Informação complementar</label><input type="text" id="quick-add-extra-input" placeholder="" onkeydown="if(event.key==='Enter') confirmarQuickAdd()"></div><button class="btn-primary" onclick="confirmarQuickAdd()">+ Adicionar e Selecionar</button></div><div id="quick-add-existing-list" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div></div>`;
   document.body.appendChild(modal);
 }
-function fecharQuickAdd() { document.getElementById("modal-quick-add")?.classList.add("hidden"); quickAddContext = null; }
-function renderQuickAddExistingList() {
-  const listEl = document.getElementById("quick-add-existing-list"); if (!listEl || !quickAddContext) return;
-  const db = loadDB(), items = typeof quickAddContext.getItems === "function" ? (quickAddContext.getItems(db) || []) : (quickAddContext.listKey ? (db[quickAddContext.listKey] || []).map((val, idx) => ({ id: idx, label: val, value: val })) : []);
-  listEl.innerHTML = items.length ? items.map((it, idx) => `<div style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:6px 8px;"><input type="text" id="qa-edit-inp-${idx}" value="${String(it.label).replace(/"/g, "&quot;")}" style="padding:6px 8px; font-size:0.84rem; border-radius:8px;"><button type="button" class="action-btn" style="color:var(--forest);" onclick="salvarEdicaoQuickAdd(${idx})">Salvar</button><button type="button" class="action-btn del-link" onclick="excluirItemQuickAdd(${idx})">✕</button></div>`).join("") : '<div style="font-size:0.8rem; color:var(--muted); padding:8px;">Nenhuma opção cadastrada.</div>';
+
+function fecharQuickAdd() {
+  document.getElementById("modal-quick-add")?.classList.add("hidden");
+  quickAddContext = null;
 }
+
+function renderQuickAddExistingList() {
+  const listEl = document.getElementById("quick-add-existing-list");
+  if (!listEl || !quickAddContext) return;
+  const db = loadDB();
+  const items = typeof quickAddContext.getItems === "function"
+    ? (quickAddContext.getItems(db) || [])
+    : (quickAddContext.listKey ? (db[quickAddContext.listKey] || []).map((val, idx) => ({ id: idx, label: val, value: val })) : []);
+  listEl.innerHTML = items.length
+    ? items.map((it, idx) => `<div style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:6px 8px;"><input type="text" id="qa-edit-inp-${idx}" value="${String(it.label).replace(/"/g, "&quot;")}" style="padding:6px 8px; font-size:0.84rem; border-radius:8px;"><button type="button" class="action-btn" style="color:var(--forest);" onclick="salvarEdicaoQuickAdd(${idx})">Salvar</button><button type="button" class="action-btn del-link" onclick="excluirItemQuickAdd(${idx})">X</button></div>`).join("")
+    : `<div style="font-size:0.8rem; color:var(--muted); padding:8px;">Nenhuma opção cadastrada.</div>`;
+}
+
 function abrirQuickAdd(opts) {
   if (!canWrite()) return alert("Sem permissão para editar listas.");
-  ensureQuickAddModal(); quickAddContext = opts;
+  ensureQuickAddModal();
+  quickAddContext = opts;
   document.getElementById("quick-add-title").innerText = opts.title || "Opções da Lista";
   document.getElementById("quick-add-label").innerText = opts.label || "Nova opção";
-  const inp = document.getElementById("quick-add-input"); inp.value = ""; inp.placeholder = opts.placeholder || "Digite aqui...";
-  const extraBox = document.getElementById("quick-add-extra"), extraInp = document.getElementById("quick-add-extra-input");
-  if (opts.extraLabel) { document.getElementById("quick-add-extra-label").innerText = opts.extraLabel; extraInp.value = ""; extraInp.placeholder = opts.extraPlaceholder || ""; extraBox.classList.remove("hidden"); } else extraBox.classList.add("hidden");
-  renderQuickAddExistingList(); document.getElementById("modal-quick-add").classList.remove("hidden"); setTimeout(() => inp.focus(), 60);
+  const inp = document.getElementById("quick-add-input");
+  inp.value = "";
+  inp.placeholder = opts.placeholder || "Digite aqui...";
+  const extraBox = document.getElementById("quick-add-extra");
+  const extraInp = document.getElementById("quick-add-extra-input");
+  if (opts.extraLabel) {
+    document.getElementById("quick-add-extra-label").innerText = opts.extraLabel;
+    extraInp.value = "";
+    extraInp.placeholder = opts.extraPlaceholder || "";
+    extraBox.classList.remove("hidden");
+  } else extraBox.classList.add("hidden");
+  renderQuickAddExistingList();
+  document.getElementById("modal-quick-add").classList.remove("hidden");
+  setTimeout(() => inp.focus(), 60);
 }
+
 function confirmarQuickAdd() {
   if (!quickAddContext) return;
-  const val = document.getElementById("quick-add-input").value.trim(), extraVal = document.getElementById("quick-add-extra-input").value.trim();
+  const val = document.getElementById("quick-add-input").value.trim();
+  const extraVal = document.getElementById("quick-add-extra-input").value.trim();
   if (!val) return alert("Digite um valor.");
-  const db = loadDB(); let selectedValue = val;
-  if (typeof quickAddContext.onSave === "function") { const res = quickAddContext.onSave(db, val, extraVal); if (res === false) return; if (typeof res === "string") selectedValue = res; }
-  else if (quickAddContext.listKey) { db[quickAddContext.listKey] = db[quickAddContext.listKey] || []; if (!db[quickAddContext.listKey].includes(val)) db[quickAddContext.listKey].push(val); }
+  const db = loadDB();
+  let selectedValue = val;
+  if (typeof quickAddContext.onSave === "function") {
+    const res = quickAddContext.onSave(db, val, extraVal);
+    if (res === false) return;
+    if (typeof res === "string") selectedValue = res;
+  } else if (quickAddContext.listKey) {
+    db[quickAddContext.listKey] = db[quickAddContext.listKey] || [];
+    if (!db[quickAddContext.listKey].includes(val)) db[quickAddContext.listKey].push(val);
+  }
   if (!saveDB(db)) return;
   if (typeof quickAddContext.onAfterRender === "function") quickAddContext.onAfterRender(db);
-  if (quickAddContext.selectId) { const sel = document.getElementById(quickAddContext.selectId); if (sel) sel.value = selectedValue; }
+  if (quickAddContext.selectId) {
+    const sel = document.getElementById(quickAddContext.selectId);
+    if (sel) sel.value = selectedValue;
+  }
   fecharQuickAdd();
 }
+
 function salvarEdicaoQuickAdd(idx) {
   if (!quickAddContext) return;
-  const novoNome = document.getElementById(`qa-edit-inp-${idx}`)?.value.trim(); if (!novoNome) return;
+  const novoNome = document.getElementById(`qa-edit-inp-${idx}`)?.value.trim();
+  if (!novoNome) return;
   const db = loadDB();
-  if (typeof quickAddContext.onEdit === "function") { const items = quickAddContext.getItems(db); if (quickAddContext.onEdit(db, items[idx], novoNome) === false) return; }
-  else if (quickAddContext.listKey) db[quickAddContext.listKey][idx] = novoNome;
-  if (!saveDB(db)) return;
-  if (typeof quickAddContext.onAfterRender === "function") quickAddContext.onAfterRender(db);
-  renderQuickAddExistingList();
-}
-function excluirItemQuickAdd(idx) {
-  if (!quickAddContext || !canDelete()) return alert("Sem permissão para excluir.");
-  if (!confirm("Excluir esta opção?")) return;
-  const db = loadDB();
-  if (typeof quickAddContext.onDelete === "function") { const items = quickAddContext.getItems(db); if (quickAddContext.onDelete(db, items[idx]) === false) return; }
-  else if (quickAddContext.listKey) db[quickAddContext.listKey].splice(idx, 1);
+  if (typeof quickAddContext.onEdit === "function") {
+    const items = quickAddContext.getItems(db);
+    if (quickAddContext.onEdit(db, items[idx], novoNome) === false) return;
+  } else if (quickAddContext.listKey) db[quickAddContext.listKey][idx] = novoNome;
   if (!saveDB(db)) return;
   if (typeof quickAddContext.onAfterRender === "function") quickAddContext.onAfterRender(db);
   renderQuickAddExistingList();
 }
 
+function excluirItemQuickAdd(idx) {
+  if (!quickAddContext || !canDelete()) return alert("Sem permissão para excluir.");
+  if (!confirm("Excluir esta opção?")) return;
+  const db = loadDB();
+  if (typeof quickAddContext.onDelete === "function") {
+    const items = quickAddContext.getItems(db);
+    if (quickAddContext.onDelete(db, items[idx]) === false) return;
+  } else if (quickAddContext.listKey) db[quickAddContext.listKey].splice(idx, 1);
+  if (!saveDB(db)) return;
+  if (typeof quickAddContext.onAfterRender === "function") quickAddContext.onAfterRender(db);
+  renderQuickAddExistingList();
+}
 async function exportBackup() {
   if (!isAdmin()) return;
   const idbData = await loadFromIndexedDB();
   const db = idbData ? normalizeDBStructure(idbData) : loadDB();
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
   a.download = `${new Date().toISOString().slice(0, 10).replace(/-/g, "_")}_PORTAL_BACKUP.json`;
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
+
 function triggerGlobalRestore() {
   let inp = document.getElementById("global-import-json");
-  if (!inp) { inp = document.createElement("input"); inp.type = "file"; inp.id = "global-import-json"; inp.accept = ".json,application/json"; inp.className = "hidden"; inp.onchange = importBackup; document.body.appendChild(inp); }
-  inp.value = ""; inp.click();
+  if (!inp) {
+    inp = document.createElement("input");
+    inp.type = "file";
+    inp.id = "global-import-json";
+    inp.accept = ".json, application/json";
+    inp.className = "hidden";
+    inp.onchange = importBackup;
+    document.body.appendChild(inp);
+  }
+  inp.value = "";
+  inp.click();
 }
+
 function importBackup(ev) {
-  const file = ev.target.files[0]; if (!file) return;
+  const file = ev.target.files[0];
+  if (!file) return;
   const r = new FileReader();
   r.onload = async e => {
-    try { const parsed = normalizeDBStructure(JSON.parse(e.target.result)); persistMasterDB(parsed); setSyncMeta({ updatedAt: Date.now() }); await pushToCloudNow(); alert("Backup restaurado e sincronizado com sucesso!"); window.location.reload(); }
-    catch { alert("Arquivo JSON inválido."); }
+    try {
+      const parsed = normalizeDBStructure(JSON.parse(e.target.result));
+      persistMasterDB(parsed);
+      setSyncMeta({ updatedAt: Date.now() });
+      await pushToCloudNow();
+      alert("Backup restaurado e sincronizado com sucesso.");
+      window.location.reload();
+    } catch { alert("Arquivo JSON inválido."); }
   };
   r.readAsText(file);
 }
 
 async function uploadDataUrlToR2(dataUrl) {
-  try { const res = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataUrl }) }); const data = await res.json(); if (data?.ok && data.url) return data.url; } catch {}
+  try {
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataUrl })
+    });
+    const data = await res.json();
+    if (data && data.ok && data.url) return data.url;
+  } catch {}
   return dataUrl;
 }
+
 function compressImageFile(file, maxW = 1920, quality = 0.90) {
   return new Promise(resolve => {
     const reader = new FileReader();
-    reader.onload = ev => { const img = new Image(); img.onload = async () => { const canvas = document.createElement("canvas"); let w = img.width, h = img.height; if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; } canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h); resolve(await uploadDataUrlToR2(canvas.toDataURL("image/jpeg", quality))); }; img.src = ev.target.result; };
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(await uploadDataUrlToR2(canvas.toDataURL("image/jpeg", quality)));
+      };
+      img.src = ev.target.result;
+    };
     reader.readAsDataURL(file);
   });
 }
+
 function readImagePreserveAlpha(file, maxW = 1000) {
   return new Promise(resolve => {
     const reader = new FileReader();
-    reader.onload = ev => { const img = new Image(); img.onload = async () => { const canvas = document.createElement("canvas"); let w = img.width, h = img.height; if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; } canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h); resolve(await uploadDataUrlToR2(canvas.toDataURL("image/png"))); }; img.src = ev.target.result; };
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(await uploadDataUrlToR2(canvas.toDataURL("image/png")));
+      };
+      img.src = ev.target.result;
+    };
     reader.readAsDataURL(file);
   });
 }
@@ -622,77 +1103,229 @@ function assignFilesToInput(input, newFiles) {
   const dt = new DataTransfer();
   if (input.multiple && input.files?.length) Array.from(input.files).forEach(f => dt.items.add(f));
   (input.multiple ? newFiles : [newFiles[0]]).forEach(f => dt.items.add(f));
-  input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles: true }));
+  input.files = dt.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
 }
+
 function initImagePasteSupport() {
   document.querySelectorAll('input[type="file"][accept*="image"]').forEach(inp => {
-    if (inp.dataset.pasteEnhanced === "1") return; inp.dataset.pasteEnhanced = "1";
-    const box = document.createElement("div"); box.className = "paste-photo-box"; box.tabIndex = 0;
-    inp.parentNode.insertBefore(box, inp); box.appendChild(inp);
-    const hint = document.createElement("div"); hint.className = "paste-photo-hint"; hint.innerHTML = '<span>📋 Pressione <span class="paste-kbd">Ctrl + V</span> para colar imagem</span>';
-    box.appendChild(hint); box.addEventListener("click", () => { activePasteFileInput = inp; });
+    if (inp.dataset.pasteEnhanced === "1") return;
+    inp.dataset.pasteEnhanced = "1";
+    const box = document.createElement("div");
+    box.className = "paste-photo-box";
+    box.tabIndex = 0;
+    inp.parentNode.insertBefore(box, inp);
+    box.appendChild(inp);
+    const hint = document.createElement("div");
+    hint.className = "paste-photo-hint";
+    hint.innerHTML = '<span>Pressione <span class="paste-kbd">Ctrl + V</span> para colar imagem</span>';
+    box.appendChild(hint);
+    box.addEventListener("click", () => { activePasteFileInput = inp; });
   });
 }
+
 document.addEventListener("paste", e => {
-  const cd = e.clipboardData; if (!cd?.items) return; const imgFiles = [];
-  for (let i = 0; i < cd.items.length; i++) { const it = cd.items[i]; if (it.kind === "file" && it.type.startsWith("image/")) { const f = it.getAsFile(); if (f) imgFiles.push(new File([f], `ctrlv_${Date.now()}_${i}.png`, { type: f.type })); } }
+  const cd = e.clipboardData;
+  if (!cd?.items) return;
+  const imgFiles = [];
+  for (let i = 0; i < cd.items.length; i++) {
+    const it = cd.items[i];
+    if (it.kind === "file" && it.type.startsWith("image/")) {
+      const f = it.getAsFile();
+      if (f) imgFiles.push(new File([f], `ctrlv_${Date.now()}_${i}.png`, { type: f.type }));
+    }
+  }
   if (!imgFiles.length) return;
-  let target = activePasteFileInput; if (!target || target.offsetParent === null) target = Array.from(document.querySelectorAll('input[type="file"][accept*="image"]')).find(el => el.offsetParent !== null) || null;
-  if (!target) return; e.preventDefault(); assignFilesToInput(target, imgFiles);
+  let target = activePasteFileInput;
+  if (!target || target.offsetParent === null) {
+    target = Array.from(document.querySelectorAll('input[type="file"][accept*="image"]')).find(el => el.offsetParent !== null) || null;
+  }
+  if (!target) return;
+  e.preventDefault();
+  assignFilesToInput(target, imgFiles);
 });
 document.addEventListener("DOMContentLoaded", initImagePasteSupport);
 
-function getSyncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{"updatedAt":0}'); } catch { return { updatedAt: 0 }; } }
-function setSyncMeta(meta) { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta)); } catch {} }
-function ensureSyncBadgeInHeader() { const actions = document.querySelector(".header-actions"); if (!actions || document.getElementById("cloud-sync-badge")) return; const pill = document.createElement("button"); pill.id = "cloud-sync-badge"; pill.type = "button"; pill.className = "sync-pill auth-only local-only"; pill.innerText = "☁️ Sync"; pill.onclick = () => pullFromCloud(false); actions.insertBefore(pill, actions.firstChild); }
-function setSyncStatusUI(state, text) { const pill = document.getElementById("cloud-sync-badge"); if (!pill) return; pill.classList.remove("synced", "syncing", "local-only", "error"); pill.classList.add(state); pill.innerText = text; }
+function getSyncMeta() {
+  try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{"updatedAt":0}'); }
+  catch { return { updatedAt: 0 }; }
+}
+
+function setSyncMeta(meta) {
+  try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta)); } catch {}
+}
+
+function ensureSyncBadgeInHeader() {
+  const actions = document.querySelector(".header-actions");
+  if (!actions || document.getElementById("cloud-sync-badge")) return;
+  const pill = document.createElement("button");
+  pill.id = "cloud-sync-badge";
+  pill.type = "button";
+  pill.className = "sync-pill auth-only local-only";
+  pill.innerText = "Sync";
+  pill.onclick = () => pullFromCloud(false);
+  actions.insertBefore(pill, actions.firstChild);
+}
+
+function setSyncStatusUI(state, text) {
+  const pill = document.getElementById("cloud-sync-badge");
+  if (!pill) return;
+  pill.classList.remove("synced", "syncing", "local-only", "error");
+  pill.classList.add(state);
+  pill.innerText = text;
+}
 
 function refreshActivePageViews() {
-  ["renderHomePage", "renderAllObras", "renderAllCadastros", "renderAllAgua", "renderAllEquipe", "renderAllImoveis", "renderAllPomar", "renderAllFrota", "renderAllSaude", "renderAllFinanceiro", "renderAllIdeias"].forEach(fn => { if (typeof window[fn] === "function") window[fn](); });
+  [
+    "renderHomePage", "renderAllObras", "renderAllCadastros", "renderAllAgua",
+    "renderAllEquipe", "renderAllImoveis", "renderAllPomar", "renderAllFrota",
+    "renderAllSaude", "renderAllFinanceiro", "renderAllIdeias"
+  ].forEach(fn => { if (typeof window[fn] === "function") window[fn](); });
 }
 
 async function pullFromCloud(silent = true) {
-  if (!isLoggedIn()) return false; ensureSyncBadgeInHeader(); if (!silent) setSyncStatusUI("syncing", "🔄 Sincronizando...");
+  if (!isLoggedIn()) return false;
+  ensureSyncBadgeInHeader();
+  if (!silent) setSyncStatusUI("syncing", "Sincronizando...");
   try {
-    const res = await fetch("/api/sync", { method: "GET", cache: "no-store" }), data = await res.json();
-    const localTs = Number(getSyncMeta().updatedAt) || 0, cloudTs = Number(data.updatedAt) || 0;
+    const res = await fetch("/api/sync", { method: "GET", cache: "no-store" });
+    const data = await res.json();
+    const localTs = Number(getSyncMeta().updatedAt) || 0;
+    const cloudTs = Number(data.updatedAt) || 0;
     if (data.empty || !data.db) { if (canWrite()) await pushToCloudNow(); return true; }
-    if (cloudTs > localTs) { persistMasterDB(normalizeDBStructure(data.db)); setSyncMeta({ updatedAt: cloudTs }); refreshActivePageViews(); setSyncStatusUI("synced", "☁️ Sincronizado"); }
-    else if (localTs > cloudTs && canWrite()) await pushToCloudNow();
-    else setSyncStatusUI("synced", "☁️ Sincronizado");
+    if (cloudTs > localTs) {
+      persistMasterDB(normalizeDBStructure(data.db));
+      setSyncMeta({ updatedAt: cloudTs });
+      refreshActivePageViews();
+      setSyncStatusUI("synced", "Sincronizado");
+    } else if (localTs > cloudTs && canWrite()) {
+      await pushToCloudNow();
+    } else {
+      setSyncStatusUI("synced", "Sincronizado");
+    }
     return true;
-  } catch { setSyncStatusUI("error", "⚠️ Offline"); return false; }
+  } catch { setSyncStatusUI("error", "Offline"); return false; }
 }
 
 async function pushToCloudNow() {
-  if (!canWrite() || syncInFlight) return false; syncInFlight = true; setSyncStatusUI("syncing", "☁️ Enviando...");
+  if (!canWrite() || syncInFlight) return false;
+  syncInFlight = true;
+  setSyncStatusUI("syncing", "Enviando...");
   try {
-    const db = loadDB(), ts = Number(getSyncMeta().updatedAt) || Date.now();
-    const res = await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ updatedAt: ts, updatedBy: currentUser ? currentUser.login : "setup", db }) });
+    const db = loadDB();
+    const ts = Number(getSyncMeta().updatedAt) || Date.now();
+    const res = await fetch("/api/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ updatedAt: ts, updatedBy: currentUser ? currentUser.login : "admin", db })
+    });
     const data = await res.json();
     if (data?.db) persistMasterDB(normalizeDBStructure(data.db));
-    setSyncMeta({ updatedAt: data.updatedAt || ts }); setSyncStatusUI("synced", "☁️ Sincronizado"); syncInFlight = false; return true;
-  } catch { setSyncStatusUI("error", "⚠️ Erro Sync"); syncInFlight = false; return false; }
+    setSyncMeta({ updatedAt: data.updatedAt || ts });
+    setSyncStatusUI("synced", "Sincronizado");
+    syncInFlight = false;
+    return true;
+  } catch { setSyncStatusUI("error", "Erro Sync"); syncInFlight = false; return false; }
 }
 
-function scheduleCloudPush() { if (!canWrite()) return; setSyncMeta({ updatedAt: Date.now() }); setSyncStatusUI("syncing", "⏳ Salvando..."); if (syncPushTimer) clearTimeout(syncPushTimer); syncPushTimer = setTimeout(() => { pushToCloudNow(); }, 700); }
-function getStorageUsageStats() { try { const mb = new Blob([JSON.stringify(loadDB())]).size / (1024 * 1024); return { mb, pctLocal: Math.min(100, Math.round((mb / 25) * 100)) }; } catch { return { mb: 0, pctLocal: 0 }; } }
-function getSmartAlerts(db) { const today = new Date().toISOString().slice(0, 10), pend = (db.pendenciasObra || []).filter(p => p.status !== "Resolvida"), atras = pend.filter(p => p.prazo && p.prazo < today); if (atras.length) return [{ level: "danger", icon: "🚨", text: `${atras.length} pendência(s) com prazo vencido`, href: "obras.html", action: "Ver" }]; if (pend.length) return [{ level: "warn", icon: "⚠️", text: `${pend.length} pendência(s) em aberto`, href: "obras.html", action: "Abrir" }]; return [{ level: "ok", icon: "✅", text: "Nenhuma pendência crítica em aberto.", href: "obras.html", action: "Obras" }]; }
+function scheduleCloudPush() {
+  if (!canWrite()) return;
+  setSyncMeta({ updatedAt: Date.now() });
+  setSyncStatusUI("syncing", "Salvando...");
+  if (syncPushTimer) clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(() => { pushToCloudNow(); }, 700);
+}
 
-function injectGlobalSearchButton() { const actions = document.querySelector(".header-actions"); if (!actions || document.getElementById("btn-global-search")) return; const btn = document.createElement("button"); btn.id = "btn-global-search"; btn.type = "button"; btn.className = "cmd-search-btn auth-only"; btn.innerHTML = '🔍 Buscar <span class="cmd-kbd">Ctrl+K</span>'; btn.onclick = () => abrirBuscaGlobal(); actions.insertBefore(btn, actions.firstChild); }
+function getStorageUsageStats() {
+  try {
+    const mb = new Blob([JSON.stringify(loadDB())]).size / (1024 * 1024);
+    return { mb, pctLocal: Math.min(100, Math.round((mb / 25) * 100)) };
+  } catch { return { mb: 0, pctLocal: 0 }; }
+}
+
+function getSmartAlerts(db) {
+  const today = new Date().toISOString().slice(0, 10);
+  const pend = (db.pendenciasObra || []).filter(p => p.status !== "Resolvida");
+  const atras = pend.filter(p => p.prazo && p.prazo < today);
+  if (atras.length) return [{ level: "danger", icon: "⚠️", text: `${atras.length} pendência(s) com prazo vencido`, href: "obras.html", action: "Ver" }];
+  if (pend.length) return [{ level: "warn", icon: "📌", text: `${pend.length} pendência(s) em aberto`, href: "obras.html", action: "Abrir" }];
+  return [{ level: "ok", icon: "✅", text: "Nenhuma pendência crítica em aberto.", href: "obras.html", action: "Obras" }];
+}
+
+function injectGlobalSearchButton() {
+  const actions = document.querySelector(".header-actions");
+  if (!actions || document.getElementById("btn-global-search")) return;
+  const btn = document.createElement("button");
+  btn.id = "btn-global-search";
+  btn.type = "button";
+  btn.className = "cmd-search-btn auth-only";
+  btn.innerHTML = 'Buscar <span class="cmd-kbd">Ctrl+K</span>';
+  btn.onclick = () => abrirBuscaGlobal();
+  actions.insertBefore(btn, actions.firstChild);
+}
+
 function abrirBuscaGlobal() {
-  if (!isLoggedIn()) return; let modal = document.getElementById("modal-global-search");
-  if (!modal) { modal = document.createElement("div"); modal.id = "modal-global-search"; modal.className = "modal-backdrop hidden"; modal.onclick = e => { if (e.target === modal) modal.classList.add("hidden"); }; modal.innerHTML = `<div class="modal-card" style="max-width:660px;"><div class="card-header"><h2>🔍 Busca Global</h2><button class="action-btn del-link" onclick="document.getElementById('modal-global-search').classList.add('hidden')">Esc ✕</button></div><input type="text" id="global-search-input" placeholder="Pesquisar em compras, RDO, produtos, ideias, equipe..." oninput="runGlobalSearch(this.value)" style="margin-bottom:12px;"><div id="global-search-results" style="max-height:55vh; overflow-y:auto;"></div></div>`; document.body.appendChild(modal); }
-  modal.classList.remove("hidden"); const inp = document.getElementById("global-search-input"); inp.value = ""; document.getElementById("global-search-results").innerHTML = ""; setTimeout(() => inp.focus(), 60);
+  if (!isLoggedIn()) return;
+  let modal = document.getElementById("modal-global-search");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "modal-global-search";
+    modal.className = "modal-backdrop hidden";
+    modal.onclick = e => { if (e.target === modal) modal.classList.add("hidden"); };
+    modal.innerHTML = `<div class="modal-card" style="max-width:660px;"><div class="card-header"><h2>Busca Global</h2><button class="action-btn del-link" onclick="document.getElementById('modal-global-search').classList.add('hidden')">Esc X</button></div><input type="text" id="global-search-input" placeholder="Pesquisar em compras, RDO, produtos, ideias, equipe..." oninput="runGlobalSearch(this.value)" style="margin-bottom:12px;"><div id="global-search-results" style="max-height:55vh; overflow-y:auto;"></div></div>`;
+    document.body.appendChild(modal);
+  }
+  modal.classList.remove("hidden");
+  const inp = document.getElementById("global-search-input");
+  inp.value = "";
+  document.getElementById("global-search-results").innerHTML = "";
+  setTimeout(() => inp.focus(), 60);
 }
+
 function runGlobalSearch(query) {
-  const el = document.getElementById("global-search-results"), q = (query || "").trim().toLowerCase(); if (!el || !q) return; const db = loadDB(), hits = [];
-  (db.compras || []).forEach(c => { if (`${c.item} ${c.forn} ${c.etapa}`.toLowerCase().includes(q)) hits.push({ area: "🧱 Compra", title: `${c.item} (${fmtBRL(c.valor)})`, sub: `${formatDate(c.data)} • ${c.etapa}`, href: "obras.html" }); });
-  (db.rdo || []).forEach(r => { if (`${r.frente} ${r.atividades} ${r.equipe}`.toLowerCase().includes(q)) hits.push({ area: "📋 RDO", title: `${r.frente} • ${formatDate(r.data)}`, sub: r.atividades.slice(0, 80), href: "obras.html" }); });
-  (db.ideias || []).forEach(i => { if (`${i.titulo} ${i.categoria} ${i.desc}`.toLowerCase().includes(q)) hits.push({ area: "💡 Ideia", title: i.titulo, sub: i.categoria, href: "ideias.html" }); });
-  (db.produtos || []).forEach(p => { if (`${p.nome} ${p.marca}`.toLowerCase().includes(q)) hits.push({ area: "📦 Produto", title: `${p.nome} (${fmtBRL(p.preco)})`, sub: p.categoria, href: "cadastros.html" }); });
-  el.innerHTML = hits.length ? hits.slice(0, 30).map(h => `<a class="cmd-result-item" href="${h.href}"><div><strong>${h.title}</strong><div style="font-size:0.75rem;color:var(--muted)">${h.sub}</div></div><span class="cmd-tag">${h.area}</span></a>`).join("") : '<div class="empty-state">Nenhum resultado.</div>';
+  const el = document.getElementById("global-search-results");
+  const q = (query || "").trim().toLowerCase();
+  if (!el || !q) return;
+  const db = loadDB(), hits = [];
+  (db.compras || []).forEach(c => {
+    if (`${c.item || ""} ${c.forn || ""} ${c.etapa || ""}`.toLowerCase().includes(q)) {
+      hits.push({ area: "Compra", title: `${c.item} (${fmtBRL(c.valor)})`, sub: `${formatDate(c.data)} ${c.etapa || ""}`, href: "obras.html" });
+    }
+  });
+  (db.rdo || []).forEach(r => {
+    if (`${r.frente || ""} ${r.atividades || ""} ${r.equipe || ""}`.toLowerCase().includes(q)) {
+      hits.push({ area: "RDO", title: `${r.frente} ${formatDate(r.data)}`, sub: String(r.atividades || "").slice(0, 80), href: "obras.html" });
+    }
+  });
+  (db.ideias || []).forEach(i => {
+    if (`${i.titulo || ""} ${i.categoria || ""} ${i.desc || ""}`.toLowerCase().includes(q)) {
+      hits.push({ area: "Ideia", title: i.titulo, sub: i.categoria, href: "ideias.html" });
+    }
+  });
+  (db.produtos || []).forEach(p => {
+    if (`${p.nome || ""} ${p.marca || ""}`.toLowerCase().includes(q)) {
+      hits.push({ area: "Produto", title: `${p.nome} (${fmtBRL(p.preco)})`, sub: p.categoria, href: "cadastros.html" });
+    }
+  });
+  el.innerHTML = hits.length
+    ? hits.slice(0, 30).map(h => `<a class="cmd-result-item" href="${h.href}"><div><strong>${h.title}</strong><div style="font-size:0.75rem;color:var(--muted)">${h.sub}</div></div><span class="cmd-tag">${h.area}</span></a>`).join("")
+    : `<div class="empty-state">Nenhum resultado.</div>`;
 }
-document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && isLoggedIn()) { e.preventDefault(); abrirBuscaGlobal(); } });
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && isLoggedIn()) {
+    e.preventDefault();
+    abrirBuscaGlobal();
+  }
+});
+
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-window.addEventListener("DOMContentLoaded", async () => { const idbData = await loadFromIndexedDB(); if (idbData) { memoryDBCache = normalizeDBStructure(idbData); refreshActivePageViews(); } if (isLoggedIn()) pullFromCloud(true); });
+
+window.addEventListener("DOMContentLoaded", async () => {
+  const idbData = await loadFromIndexedDB();
+  if (idbData) {
+    memoryDBCache = normalizeDBStructure(idbData);
+    refreshActivePageViews();
+  }
+  if (isLoggedIn()) pullFromCloud(true);
+});
