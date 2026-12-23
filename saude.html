@@ -3130,6 +3130,9 @@
         doacoesSangue: '',
         cronicas: ''
       },
+      doacoes: [
+        { membroId: pac, data: hoje, tipo: 'Sangue total', local: 'Hemocentro', volume: '', hb: '', sexo: '', obs: '' }
+      ],
       especialistas: [
         { nome: 'Dr. Exemplo Especialista', area: 'Clínica Médica', crm: 'CRM 0000', tel: '', clinica: 'Clínica Exemplo', valor: '', obs: '' }
       ],
@@ -3188,6 +3191,19 @@
         if (fp.cronicas) fam.cronicas = fp.cronicas;
       }
     }
+
+    let doaAdd = 0;
+    (payload.doacoes || []).forEach((d, i) => {
+      const membroId = d.membroId || defMembro;
+      const fam = db.familia.find(f => String(f.id) === String(membroId));
+      if (!fam || !d.data) return;
+      if (d.sexo) fam.sexoDoacao = d.sexo;
+      db.saudeDoacoes = db.saudeDoacoes || [];
+      const item = { membroId, data: d.data, tipo: d.tipo || 'Sangue total', local: d.local || '', volume: d.volume || '', hb: d.hb || '', obs: d.obs || '' };
+      const antiga = db.saudeDoacoes.find(x => String(x.membroId) === String(membroId) && x.data === d.data && x.tipo === item.tipo);
+      if (antiga) Object.entries(item).forEach(([k, v]) => { if (v) antiga[k] = v; });
+      else { db.saudeDoacoes.push({ id: `doa_${Date.now()}_${i}`, ...item }); doaAdd++; }
+    });
 
     (payload.especialistas || []).forEach((e, i) => {
       if (!e.nome) return;
@@ -3269,7 +3285,7 @@
 
     if (saveDB(db)) {
       renderAllSaude();
-      alert(`✅ Prontuário sincronizado sem duplicidades!\n• ${cAdd} consulta(s) nova(s)\n• ${eAdd} exame(s)\n• ${mAdd} medicação(ões)\n• ${cotAdd} cotação(ões)\n• ${intAdd} internação(ões)\n• ${espAdd} especialista(s) • ${agAdd} agendamento(s)`);
+      alert(`✅ Prontuário sincronizado sem duplicidades!\n• ${cAdd} consulta(s) nova(s)\n• ${eAdd} exame(s)\n• ${mAdd} medicação(ões)\n• ${cotAdd} cotação(ões)\n• ${intAdd} internação(ões)\n• ${espAdd} especialista(s) • ${agAdd} agendamento(s)\n• ${doaAdd} doação(ões) de sangue`);
     }
   }
 
