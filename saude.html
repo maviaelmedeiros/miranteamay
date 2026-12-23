@@ -78,6 +78,8 @@
     .sub-tab-btn.active[data-tab="especialistas"] { background: var(--plum, #6b3fa0); border-color: var(--plum, #6b3fa0); color: #fff; }
     .sub-tab-btn.active[data-tab="vacinas"] { background: var(--indigo, #3f3cbb); border-color: var(--indigo, #3f3cbb); color: #fff; }
 
+    .sub-tab-btn.active[data-tab="doacoes"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
+
     .patient-banner {
       background: linear-gradient(135deg, #221812 0%, #3d2a1d 100%); color: #fff;
       border-radius: 16px; padding: 16px 18px; margin-bottom: 16px;
@@ -310,6 +312,7 @@
     <button type="button" data-tab="internacoes" class="sub-tab-btn" onclick="switchSaudeTab('internacoes', this)">🏥 Internações</button>
     <button type="button" data-tab="especialistas" class="sub-tab-btn" onclick="switchSaudeTab('especialistas', this)">👨‍⚕️ Especialistas &amp; Agenda</button>
     <button type="button" data-tab="vacinas" class="sub-tab-btn" onclick="switchSaudeTab('vacinas', this)">💉 Vacinas</button>
+    <button type="button" data-tab="doacoes" class="sub-tab-btn" onclick="switchSaudeTab('doacoes', this)">🩸 Doações de Sangue</button>
   </div>
 
   <!-- ABA 1: CONSULTAS -->
@@ -473,6 +476,28 @@
       <div id="grid-vacinas"></div>
     </div>
   </div>
+    <div id="tab-doacoes" class="saude-tab-panel hidden"><div class="card" style="border-top:4px solid var(--danger);">
+      <div class="card-header"><h2>🩸 Minhas doações de sangue</h2></div>
+      <div id="doa-resumo" style="margin-bottom:14px;"></div>
+      <div class="perm-create" style="margin-bottom:16px;">
+        <input type="hidden" id="doa-id">
+        <div class="form-grid">
+          <div><label>Doador</label><select id="doa-membro"></select></div>
+          <div><label>Sexo (define o intervalo)</label><select id="doa-sexo"><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
+          <div><label>Data da doação</label><input type="date" id="doa-data"></div>
+          <div><label>Tipo</label><select id="doa-tipo"><option>Sangue total</option><option>Plaquetas (aférese)</option><option>Plasma</option><option>Hemácias (aférese)</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Hemocentro / local</label><input type="text" id="doa-local"></div>
+          <div><label>Volume (mL)</label><input type="number" id="doa-volume" placeholder="450"></div>
+          <div><label>Hemoglobina (g/dL)</label><input type="number" step="0.1" id="doa-hb"></div>
+          <div><label>Observações</label><input type="text" id="doa-obs"></div>
+        </div>
+        <button type="button" class="btn-primary" id="doa-salvar">Salvar doação</button>
+        <button type="button" class="btn-outline-corten" id="doa-limpar">Limpar</button>
+      </div>
+      <div id="doa-lista" class="table-wrap"></div>
+    </div></div>
 </div>
 
 <!-- ==================== POPUPS / MODAIS ==================== -->
@@ -1044,15 +1069,24 @@
     return db;
   }
 
+  async function enviarFotoSaude(file) {
+    const url = await compressImageFile(file, 1600, 0.88);
+    if (url.startsWith('data:')) {
+      alert('O envio da imagem falhou. Nada foi salvo. Verifique a internet e tente novamente.');
+      throw new Error('Falha no envio da imagem');
+    }
+    return url;
+  }
+
   async function uploadArquivoPdfSaude(file) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = async (ev) => {
         const dataUrl = ev.target.result;
         try {
           if (typeof uploadDataUrlToR2 === 'function') {
             const r2Url = await uploadDataUrlToR2(dataUrl);
-            if (r2Url) return resolve(r2Url);
+            if (r2Url && !r2Url.startsWith('data:')) return resolve(r2Url);
           }
           const res = await fetch('/api/upload', {
             method: 'POST',
@@ -1062,7 +1096,8 @@
           const data = await res.json();
           if (data && data.ok && data.url) return resolve(data.url);
         } catch {}
-        resolve(dataUrl);
+        alert('O envio do arquivo falhou. Nada foi salvo. Verifique a internet e tente novamente.');
+        reject(new Error('Falha no envio do arquivo'));
       };
       reader.readAsDataURL(file);
     });
@@ -1591,7 +1626,7 @@
     const file = document.getElementById('cons-foto').files[0];
 
     if (!data || (!esp && !medico && !transcricao && !diag)) return alert('Preencha a data e ao menos especialista, diagnóstico ou transcrição.');
-    const novaFoto = file ? await compressImageFile(file, 1600, 0.88) : '';
+    const novaFoto = file ? await enviarFotoSaude(file) : '';
 
     const db = ensureSaudeDB(loadDB());
     const editId = document.getElementById('cons-edit-id').value;
@@ -1617,7 +1652,10 @@
         duracao, motivo: diag || esp, medico: medico || esp
       };
       const mIdx = db.saudeMedicacoes.findIndex(x => String(x.id) === String(medId));
-      if (mIdx > -1) db.saudeMedicacoes[mIdx] = { ...db.saudeMedicacoes[mIdx], ...medPayload };
+      if (mIdx > -1) {
+        const { motivo, medico: prescritor } = db.saudeMedicacoes[mIdx];
+        db.saudeMedicacoes[mIdx] = { ...db.saudeMedicacoes[mIdx], ...medPayload, motivo: motivo || medPayload.motivo, medico: prescritor || medPayload.medico };
+      }
       else db.saudeMedicacoes.unshift(medPayload);
 
       prescricoesResumo.push(`${nomeMed}${posologia ? ` (${posologia})` : ''}`);
@@ -1637,8 +1675,10 @@
           data, url: '', obs: cRow.querySelector('.ci-obs').value.trim()
         };
         const ctIdx = db.saudeCotacoesMed.findIndex(x => String(x.id) === String(cotId));
-        if (ctIdx > -1) db.saudeCotacoesMed[ctIdx] = { ...db.saudeCotacoesMed[ctIdx], ...cotPayload };
-        else db.saudeCotacoesMed.unshift(cotPayload);
+        if (ctIdx > -1) {
+          const { data: dt, tipo, url } = db.saudeCotacoesMed[ctIdx];
+          db.saudeCotacoesMed[ctIdx] = { ...db.saudeCotacoesMed[ctIdx], ...cotPayload, data: dt || cotPayload.data, tipo: tipo || cotPayload.tipo, url: url || '' };
+        } else db.saudeCotacoesMed.unshift(cotPayload);
       });
     });
 
@@ -1701,6 +1741,7 @@
   }
 
   function removerConsultaSaude(id, legado = false) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     if (!confirm('Excluir este registro clínico da cronologia?')) return;
     const db = ensureSaudeDB(loadDB());
     if (legado) db.saudeRegistros = db.saudeRegistros.filter(x => String(x.id) !== String(id));
@@ -1911,7 +1952,7 @@
     const file = inputEl?.files?.[0];
     if (!file) return;
     const isImg = (file.type || '').startsWith('image/');
-    const url = isImg ? await compressImageFile(file, 1600, 0.88) : await uploadArquivoPdfSaude(file);
+    const url = isImg ? await enviarFotoSaude(file) : await uploadArquivoPdfSaude(file);
     const db = ensureSaudeDB(loadDB());
     const ex = db.saudeExames.find(x => String(x.id) === String(exId));
     if (!ex) return;
@@ -1965,7 +2006,7 @@
     if (!data || !titulo) return alert('Informe data e título do exame.');
     const fileFoto = document.getElementById('ex-foto').files[0];
     const filePdf = document.getElementById('ex-pdf-file').files[0];
-    const novaFoto = fileFoto ? await compressImageFile(fileFoto, 1600, 0.88) : '';
+    const novaFoto = fileFoto ? await enviarFotoSaude(fileFoto) : '';
     const novoPdfUrl = filePdf ? await uploadArquivoPdfSaude(filePdf) : '';
 
     const biomarcadores = [];
@@ -2004,6 +2045,7 @@
   }
 
   function removerExameSaude(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     if (!confirm('Excluir este resultado de exame?')) return;
     const db = ensureSaudeDB(loadDB());
     db.saudeExames = db.saudeExames.filter(x => String(x.id) !== String(id));
@@ -2234,6 +2276,7 @@
   }
 
   function removerBiometriaModal() {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     const editId = document.getElementById('bio-edit-id').value;
     if (!editId || !confirm('Excluir esta medição?')) return;
     const db = ensureSaudeDB(loadDB());
@@ -2497,14 +2540,17 @@
         obs: cRow.querySelector('.ci-obs').value.trim()
       };
       const ctIdx = db.saudeCotacoesMed.findIndex(x => String(x.id) === String(cotId));
-      if (ctIdx > -1) db.saudeCotacoesMed[ctIdx] = { ...db.saudeCotacoesMed[ctIdx], ...cotPayload };
-      else db.saudeCotacoesMed.unshift(cotPayload);
+      if (ctIdx > -1) {
+        const { data: dt, tipo } = db.saudeCotacoesMed[ctIdx];
+        db.saudeCotacoesMed[ctIdx] = { ...db.saudeCotacoesMed[ctIdx], ...cotPayload, data: dt || cotPayload.data, tipo: tipo || cotPayload.tipo };
+      } else db.saudeCotacoesMed.unshift(cotPayload);
     });
 
     if (saveDB(db)) { fecharModal('modal-medicacao'); renderAllSaude(); }
   }
 
   function removerMed(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     if (!confirm('Remover esta medicação do prontuário?')) return;
     const db = ensureSaudeDB(loadDB());
     db.saudeMedicacoes = db.saudeMedicacoes.filter(x => String(x.id) !== String(id));
@@ -2609,6 +2655,7 @@
   }
 
   function removerCotacaoMed(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     if (!confirm('Excluir esta cotação?')) return;
     const db = ensureSaudeDB(loadDB());
     db.saudeCotacoesMed = db.saudeCotacoesMed.filter(x => String(x.id) !== String(id));
@@ -2735,7 +2782,7 @@
     if (file) {
       novoAnexo = (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))
         ? await uploadArquivoPdfSaude(file)
-        : await compressImageFile(file, 1600, 0.88);
+        : await enviarFotoSaude(file);
     }
     const db = ensureSaudeDB(loadDB());
     const editId = document.getElementById('int-edit-id').value;
@@ -2757,6 +2804,7 @@
   }
 
   function removerInternacao(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     if (!confirm('Excluir este registro hospitalar?')) return;
     const db = ensureSaudeDB(loadDB());
     db.saudeInternacoes = db.saudeInternacoes.filter(x => String(x.id) !== String(id));
@@ -2876,6 +2924,7 @@
   }
 
   function removerAgendamento(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     if (!confirm('Remover agendamento?')) return;
     const db = ensureSaudeDB(loadDB());
     db.saudeAgenda = db.saudeAgenda.filter(x => String(x.id) !== String(id));
@@ -2927,6 +2976,7 @@
   }
 
   function removerEspecialista(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
     if (!confirm('Remover especialista do diretório?')) return;
     const db = ensureSaudeDB(loadDB());
     db.saudeEspecialistas = db.saudeEspecialistas.filter(x => String(x.id) !== String(id));
@@ -3286,6 +3336,92 @@
     r.readAsText(f);
   }
 
+  /* ===== Doações de sangue ===== */
+  const $ = id => document.getElementById(id);
+  const REGRA = { M: { meses: 2, max: 4 }, F: { meses: 3, max: 3 } }; // sangue total
+  TABELAS_RASTREADAS.push('saudeDoacoes');
+
+  const lista = db => db.saudeDoacoes || [];
+  const somar = (iso, meses) => {
+    const d = new Date(iso + 'T12:00:00');
+    d.setMonth(d.getMonth() + meses);
+    return d.toISOString().slice(0, 10);
+  };
+
+  function resumoDoador(db, m) {
+    const todas = lista(db).filter(x => String(x.membroId) === String(m.id)).sort((a, b) => b.data.localeCompare(a.data));
+    if (!todas.length) return '';
+    const inteiras = todas.filter(x => x.tipo === 'Sangue total');
+    const regra = REGRA[m.sexoDoacao];
+    let proxima = 'informe o sexo no formulário';
+    if (todas[0].tipo !== 'Sangue total') proxima = 'confirme com o hemocentro (última por aférese ou plasma)';
+    else if (regra) {
+      let data = somar(inteiras[0].data, regra.meses);
+      const limite = inteiras[regra.max - 1];
+      if (limite && somar(limite.data, 12) > data) data = somar(limite.data, 12);
+      proxima = `a partir de <strong>${formatDate(data)}</strong>`;
+    }
+    return `<p style="margin:4px 0;"><strong>${esc(m.nome)}</strong>: ${todas.length} doação(ões), última em ${formatDate(todas[0].data)}. Próxima de sangue total: ${proxima}.</p>`;
+  }
+
+  function renderDoacoes() {
+    const db = ensureSaudeDB(loadDB());
+    const filtro = getPacienteFiltro();
+    const sel = $('doa-membro'), antes = sel.value;
+    sel.innerHTML = db.familia.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
+    sel.value = db.familia.some(m => String(m.id) === antes) ? antes : getPacientePadraoForm(db);
+    $('doa-sexo').value = db.familia.find(m => String(m.id) === sel.value)?.sexoDoacao || '';
+
+    const membros = db.familia.filter(m => matchPaciente(m.id, filtro));
+    $('doa-resumo').innerHTML =
+      membros.map(m => resumoDoador(db, m) + (m.doacoesSangue ? `<small>Anotação da ficha (${esc(m.nome)}): ${esc(m.doacoesSangue)}</small>` : '')).join('') +
+      '<small style="display:block;color:var(--muted);">A data é uma estimativa pelo intervalo mínimo. Quem libera a doação é a triagem do hemocentro.</small>';
+
+    const itens = lista(db).filter(x => matchPaciente(x.membroId, filtro)).sort((a, b) => b.data.localeCompare(a.data));
+    $('doa-lista').innerHTML = itens.length ? `<table><thead><tr><th>Data</th><th>Doador</th><th>Tipo</th><th>Local</th><th>Volume</th><th>Hb</th><th>Observações</th><th></th></tr></thead><tbody>${itens.map(x => `
+      <tr class="clickable-row" data-id="${esc(x.id)}"><td>${formatDate(x.data)}</td><td>${esc(nomePaciente(db, x.membroId))}</td><td>${esc(x.tipo)}</td><td>${esc(x.local || '—')}</td><td>${x.volume ? esc(x.volume) + ' mL' : '—'}</td><td>${esc(x.hb || '—')}</td><td>${esc(x.obs || '')}</td><td><button type="button" class="action-btn del-link perm-create">✕</button></td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty-state">Nenhuma doação registrada. Preencha o formulário para incluir a primeira.</div>';
+  }
+
+  const CAMPOS_DOACAO = ['data', 'tipo', 'local', 'volume', 'hb', 'obs'];
+  function limparDoacao() {
+    ['doa-id', 'doa-data', 'doa-local', 'doa-volume', 'doa-hb', 'doa-obs'].forEach(id => $(id).value = '');
+    $('doa-tipo').value = 'Sangue total';
+  }
+
+  $('doa-limpar').onclick = limparDoacao;
+  $('doa-membro').onchange = () => { $('doa-sexo').value = loadDB().familia.find(m => String(m.id) === $('doa-membro').value)?.sexoDoacao || ''; };
+  $('doa-salvar').onclick = () => {
+    const db = ensureSaudeDB(loadDB());
+    const m = db.familia.find(x => String(x.id) === $('doa-membro').value);
+    if (!m || !$('doa-data').value) return alert('Informe o doador e a data.');
+    const item = { id: $('doa-id').value || 'doa_' + Date.now(), membroId: m.id };
+    CAMPOS_DOACAO.forEach(c => item[c] = $('doa-' + c).value.trim());
+    db.saudeDoacoes = lista(db).some(x => x.id === item.id)
+      ? lista(db).map(x => x.id === item.id ? { ...x, ...item } : x)
+      : [item, ...lista(db)];
+    if ($('doa-sexo').value) m.sexoDoacao = $('doa-sexo').value;
+    if (saveDB(db)) { limparDoacao(); renderAllSaude(); }
+  };
+  $('doa-lista').onclick = ev => {
+    const linha = ev.target.closest('tr[data-id]');
+    if (!linha) return;
+    const db = ensureSaudeDB(loadDB());
+    const item = lista(db).find(x => x.id === linha.dataset.id);
+    if (!item) return;
+    if (ev.target.closest('.del-link')) {
+      if (!canDelete()) return alert('Sem permissão para excluir.');
+      if (!confirm('Excluir esta doação?')) return;
+      db.saudeDoacoes = lista(db).filter(x => x.id !== item.id);
+      if (saveDB(db)) renderAllSaude();
+      return;
+    }
+    $('doa-id').value = item.id;
+    $('doa-membro').value = item.membroId;
+    $('doa-membro').onchange();
+    CAMPOS_DOACAO.forEach(c => $('doa-' + c).value = item[c] || '');
+  };
+
   window.renderAllSaude = function () {
     const db = ensureSaudeDB(loadDB());
     populateSaudeSelects(db);
@@ -3297,6 +3433,7 @@
     renderInternacoesSaude();
     renderAgendaEspecialistas();
     renderVacinas(db);
+    renderDoacoes();
     if (!document.getElementById('tab-graficos').classList.contains('hidden')) renderPainelGraficosSaude();
   };
 
