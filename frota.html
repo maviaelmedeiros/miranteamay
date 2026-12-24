@@ -10,93 +10,79 @@
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
   <style>
-    .module-hero {
-      position: relative;
-      border-radius: var(--radius);
-      overflow: hidden;
-      min-height: 185px;
-      display: flex;
-      align-items: flex-end;
-      padding: 24px;
-      margin-bottom: 22px;
-      color: #fff;
-      background-image: linear-gradient(180deg, rgba(22,15,11,0.34) 0%, rgba(22,15,11,0.88) 100%), url('assets/serra-vale.jpg');
-      background-size: cover;
-      background-position: center;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
+    .fr-top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .fr-top h2 { margin:0; color:var(--primary); font-size:1.35rem; }
+    .fr-filtros { display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:12px; }
+    .fr-datas { display:flex; gap:10px; margin-bottom:12px; }
+    .fr-datas input { flex:1; min-width:0; }
+    select, textarea, .fr-in { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); font-size:.9rem; box-sizing:border-box; }
+    .fr-tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:16px; padding-bottom:4px; }
+    .fr-tabs button { flex:0 0 auto; padding:9px 13px; border-radius:999px; font-size:.82rem; font-weight:700; cursor:pointer; }
+    .fr-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+    .fr-kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); text-align:left; cursor:pointer; font:inherit; color:inherit; min-width:0; }
+    .fr-kpi span { display:block; font-size:.72rem; text-transform:uppercase; color:var(--muted); font-weight:700; }
+    .fr-kpi strong { display:block; font-size:1.25rem; margin-top:4px; overflow-wrap:anywhere; }
+    .fr-kpi small { display:block; font-size:.74rem; color:var(--muted); margin-top:5px; }
+    .fr-grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+    .fr-grid2 > .card { margin:0; min-width:0; }
+    .fr-mes { font-size:.75rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin:18px 0 6px; display:flex; justify-content:space-between; }
+    .fr-item { display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px 12px; margin-bottom:7px; cursor:pointer; font:inherit; color:var(--text); }
+    .fr-item:hover { border-color:var(--corten); }
+    .fr-ico { width:36px; height:36px; border-radius:50%; flex:0 0 36px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .fr-mid { flex:1; min-width:0; }
+    .fr-mid b { display:block; font-size:.9rem; color:var(--primary); }
+    .fr-mid span { display:block; font-size:.76rem; color:var(--muted); overflow-wrap:anywhere; }
+    .fr-val { text-align:right; font-weight:800; font-size:.9rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .fr-val small { display:block; font-weight:500; font-size:.72rem; color:var(--muted); }
+    .fr-donut-wrap { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+    .fr-donut { width:130px; height:130px; border-radius:50%; position:relative; flex:none; }
+    .fr-donut::after { content:''; position:absolute; inset:25px; border-radius:50%; background:#fff; }
+    .fr-leg { flex:1; min-width:180px; }
+    .fr-row { display:block; width:100%; border:0; background:none; padding:6px 0; cursor:pointer; font:inherit; color:var(--text); text-align:left; }
+    .fr-row:hover .fr-row-t { color:var(--corten); }
+    .fr-row-t { display:flex; justify-content:space-between; gap:8px; font-size:.83rem; }
+    .fr-bar { height:7px; background:var(--bg-soft); border-radius:99px; overflow:hidden; margin-top:4px; }
+    .fr-bar i { display:block; height:100%; }
+    .fr-svg { width:100%; height:auto; display:block; }
+    .fr-svg [data-k] { cursor:pointer; }
+    .fr-svg [data-k]:hover { opacity:.7; }
+    .fr-svg text { font-size:11px; fill:#7a6b60; }
+    .fr-hint { font-size:.74rem; color:var(--muted); margin:8px 0 0; }
+    .fr-fab { position:fixed; right:18px; bottom:76px; width:56px; height:56px; border-radius:50%; border:0; background:var(--corten); color:#fff; font-size:1.9rem; line-height:1; box-shadow:var(--shadow-lg); cursor:pointer; z-index:450; }
+    @media (min-width:1141px) { .fr-fab { bottom:24px; } }
+    .fr-tipos { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .fr-tipos button { padding:14px; border:1px solid var(--border); background:#fff; border-radius:14px; font:inherit; font-weight:700; color:var(--primary); cursor:pointer; }
+    .fr-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .fr-form label { font-size:.75rem; font-weight:700; color:var(--muted); display:block; }
+    .fr-form .full { grid-column:1/-1; }
+    .fr-acoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .fr-acoes button { flex:1; min-width:120px; }
+    .fr-dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:.86rem; margin:0; }
+    .fr-dl dt { color:var(--muted); } .fr-dl dd { margin:0; overflow-wrap:anywhere; white-space:pre-line; }
+    .fr-veics { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+    .fr-veic { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); }
+    .fr-veic h3 { margin:0; font-size:.98rem; color:var(--primary); }
+    .fr-veic p { margin:3px 0 10px; font-size:.76rem; color:var(--muted); }
+    .fr-veic .n { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:.7rem; color:var(--muted); }
+    .fr-veic .n b { display:block; font-size:.85rem; color:var(--text); }
+    .fr-tag { display:inline-block; font-size:.66rem; font-weight:800; border-radius:99px; padding:2px 8px; background:var(--forest-soft); color:var(--forest); margin-left:6px; vertical-align:middle; }
+    .fr-tag.off { background:var(--bg-soft); color:var(--muted); }
+    .fr-tag.warn { background:var(--danger-soft); color:var(--danger); }
+    .fr-drop { border:2px dashed var(--corten); background:var(--corten-soft); border-radius:16px; padding:24px 16px; text-align:center; cursor:pointer; display:block; }
+    .fr-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+    .fr-table th,.fr-table td { padding:7px 6px; border-bottom:1px solid var(--bg-soft); text-align:left; }
+    .fr-empty { text-align:center; padding:24px 14px; color:var(--muted); font-size:.85rem; border:1px dashed var(--border); border-radius:14px; background:var(--bg); }
+    @media (max-width:800px) {
+      .fr-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .fr-grid2 { grid-template-columns:minmax(0,1fr); }
+      .fr-kpi strong { font-size:1.05rem; }
     }
-    .module-hero-content {
-      display: flex; justify-content: space-between; align-items: flex-end;
-      width: 100%; flex-wrap: wrap; gap: 14px;
-    }
-    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
-    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
-
-    .sub-tabs {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
-      background: var(--surface); padding: 8px; border-radius: 14px;
-      border: 1px solid var(--border); box-shadow: var(--shadow);
-    }
-    .sub-tab-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 9px 14px; border-radius: 10px; font-size: 0.83rem; font-weight: 700;
-      cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
-    .sub-tab-btn.active { background: var(--corten); color: #fff; box-shadow: 0 3px 10px rgba(164, 90, 56, 0.28); }
-
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      background: #fff; color: var(--text); font-size: 0.9rem;
-    }
-
-    /* Cards de Veículos */
-    .fleet-cards-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 22px;
-    }
-    .fleet-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
-    }
-    .fleet-card-top {
-      display: flex; align-items: center; gap: 14px; padding: 16px;
-      border-bottom: 1px solid var(--bg-soft); background: #fff;
-    }
-    .fleet-card-top img {
-      width: 72px; height: 54px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .fleet-icon-box {
-      width: 72px; height: 54px; border-radius: 12px; background: var(--bg-soft);
-      display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0;
-    }
-    .fleet-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 16px; background: var(--bg);
-    }
-    .fleet-stat-item span { display: block; font-size: 0.69rem; color: var(--muted); text-transform: uppercase; }
-    .fleet-stat-item strong { display: block; font-size: 0.94rem; color: var(--primary); margin-top: 2px; }
-
-    /* Dropzone Drivvo */
-    .drivvo-dropzone {
-      border: 2px dashed var(--corten); background: var(--corten-soft); border-radius: 16px;
-      padding: 24px 18px; text-align: center; cursor: pointer; transition: background 0.15s;
-    }
-    .drivvo-dropzone:hover { background: #f2dfd4; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px; }
-
-    .cat-pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem;
-      font-weight: 600; background: var(--bg-soft); color: var(--primary);
-    }
-    .edit-link { color: var(--water); }
-    .empty-state {
-      text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem;
-      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
+    @media (max-width:520px) { .fr-filtros { grid-template-columns:1fr; } }
+    #f-capital { width:auto; margin:0; }
+    @media (max-width:700px) {
+      header { position:static; flex-wrap:wrap; height:auto; gap:8px; }
+      header .header-actions { width:100%; flex-wrap:wrap; justify-content:flex-start; }
+      .container { padding-bottom:150px; }
     }
   </style>
 </head>
@@ -144,153 +130,41 @@
     <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
   </nav>
 
-  <section class="module-hero">
-    <div class="module-hero-content">
-      <div>
-        <span class="hero-tag" style="margin-bottom:6px;">Mobilidade, Eficiência &amp; Manutenção</span>
-        <h2>Gestão de Frota</h2>
-        <p>Controle de recargas elétricas, abastecimentos diesel, manutenções, seguros e importação direta do arquivo CSV do Drivvo.</p>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a class="btn-hero-glass admin-only" href="cadastros.html">🚙 Cadastrar Veículos</a>
-        <button class="btn-hero-main admin-only" onclick="switchFrotaTab('drivvo', document.getElementById('btn-tab-drivvo'))">📥 Importar CSV Drivvo</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Filtro Global de Veículo + KPIs -->
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-    <strong style="color:var(--primary); font-size:0.95rem;">Indicadores Consolidados da Frota</strong>
-    <div class="select-add-wrap" style="max-width:300px;"><select id="filtro-veiculo-global" onchange="renderAllFrota()"><option value="ALL">Todos os Veículos</option></select><button type="button" class="btn-select-add" title="Cadastrar veículo" onclick="quickAddVeiculoFrota('filtro-veiculo-global')">+</button></div>
+  <div class="fr-top">
+    <h2>🚙 Gestão de Frota</h2>
+    <label style="font-size:.78rem; color:var(--muted); display:flex; gap:6px; align-items:center;">
+      <input type="checkbox" id="f-capital" onchange="renderAllFrota()"> incluir compra, venda e financiamento
+    </label>
   </div>
-
-  <div class="kpi-grid" id="frota-kpis"></div>
-
-  <!-- Cards Individuais por Veículo -->
-  <div class="fleet-cards-grid" id="fleet-cards-grid"></div>
-
-  <!-- Sub-abas -->
-  <div class="sub-tabs">
-    <button class="sub-tab-btn active" onclick="switchFrotaTab('lancamentos', this)">⛽ Lançamentos &amp; Histórico</button>
-    <button class="sub-tab-btn admin-only" id="btn-tab-drivvo" onclick="switchFrotaTab('drivvo', this)">📥 Importar Drivvo (.csv)</button>
-    <button class="sub-tab-btn" onclick="switchFrotaTab('analise', this)">📊 Análise por Categoria &amp; Posto</button>
+  <div class="fr-filtros">
+    <select id="f-veic" onchange="mudarFiltro()" aria-label="Veículo"></select>
+    <select id="f-per" onchange="mudarFiltro()" aria-label="Período">
+      <option value="tudo">Todo o histórico</option>
+      <option value="mes">Este mês</option>
+      <option value="mesant">Mês passado</option>
+      <option value="3m">Últimos 3 meses</option>
+      <option value="12m">Últimos 12 meses</option>
+      <option value="ano">Este ano</option>
+      <option value="anoant">Ano passado</option>
+      <option value="custom">Escolher datas</option>
+    </select>
   </div>
-
-  <!-- ABA 1: LANÇAMENTO MANUAL & HISTÓRICO -->
-  <div id="tab-lancamentos" class="frota-tab-panel">
-    <div class="card admin-only" style="margin-bottom:20px;">
-      <div class="card-header">
-        <h2 id="frota-form-title">Novo Lançamento de Frota</h2>
-        <span style="font-size:0.78rem; color:var(--corten); font-weight:600;">Integra automaticamente com o Financeiro</span>
-      </div>
-      <div class="form-grid">
-        <div>
-          <label>Veículo</label>
-          <div class="select-add-wrap"><select id="lanc-veiculo"></select><button type="button" class="btn-select-add" title="Cadastrar veículo" onclick="quickAddVeiculoFrota('lanc-veiculo')">+</button></div>
-        </div>
-        <div>
-          <label>Data</label>
-          <input type="date" id="lanc-data">
-        </div>
-        <div>
-          <label>Categoria / Tipo</label>
-          <div class="select-add-wrap"><select id="lanc-cat"></select><button type="button" class="btn-select-add" title="Nova categoria" onclick="abrirQuickAdd({ title: '+ Nova Categoria de Frota', label: 'Nome da categoria', placeholder: 'Ex.: ⚡ Carregador Portátil / Pedágio', listKey: 'veicCategorias', selectId: 'lanc-cat', onAfterRender: renderAllFrota })">+</button></div>
-        </div>
-        <div>
-          <label>Odômetro (km)</label>
-          <input type="number" id="lanc-km" step="1" placeholder="Ex.: 12450">
-        </div>
-      </div>
-      <div class="form-grid">
-        <div>
-          <label>Volume (Litros ou kWh)</label>
-          <input type="number" id="lanc-vol" step="0.01" placeholder="Ex.: 38.5" oninput="calcUnitarioFrota()">
-        </div>
-        <div>
-          <label>Valor Total (R$)</label>
-          <input type="number" id="lanc-total" step="0.01" placeholder="0,00" oninput="calcUnitarioFrota()">
-        </div>
-        <div>
-          <label>Preço Unitário (R$/L ou R$/kWh)</label>
-          <input type="number" id="lanc-unit" step="0.001" placeholder="Calculado auto">
-        </div>
-        <div>
-          <label>Local / Eletroposto / Posto / Oficina</label>
-          <input type="text" id="lanc-local" placeholder="Ex.: Tupi / Raio Charge / Posto">
-        </div>
-      </div>
-      <div style="margin-bottom:10px;">
-        <label>Observações / Detalhes do Serviço</label>
-        <input type="text" id="lanc-obs" placeholder="Ex.: Carga rápida DC 60kW, revisão 10.000 km, troca de óleo...">
-      </div>
-      <input type="hidden" id="frota-edit-id"><button class="btn-primary" id="btn-salvar-frota" onclick="salvarLancamentoFrota()">Salvar Lançamento</button>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2>Histórico de Abastecimentos, Recargas &amp; Despesas</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="busca-frota" placeholder="Buscar posto, categoria ou obs..." style="max-width:240px;" oninput="renderTabelaFrota()">
-          <button class="action-btn del-link admin-only" onclick="limparHistoricoFrota()">Limpar Tudo</button>
-        </div>
-      </div>
-      <div class="table-wrap" id="tabela-frota"></div>
-    </div>
+  <div class="fr-datas hidden" id="f-datas">
+    <input class="fr-in" type="date" id="f-de" onchange="mudarFiltro()" aria-label="De">
+    <input class="fr-in" type="date" id="f-ate" onchange="mudarFiltro()" aria-label="Até">
   </div>
+  <div class="fr-tabs" id="fr-tabs"></div>
+  <div id="fr-conteudo"></div>
 
-  <!-- ABA 2: IMPORTADOR CSV DO DRIVVO -->
-  <div id="tab-drivvo" class="frota-tab-panel hidden">
-    <div class="card">
-      <div class="card-header">
-        <h2>Importação Inteligente de Arquivo CSV do Drivvo</h2>
-        <span style="font-size:0.78rem; color:var(--muted);">Suporta exportação padrão em Português e Inglês</span>
-      </div>
+  <button class="fr-fab admin-only auth-only" title="Novo lançamento" onclick="abrirNovo()">+</button>
 
-      <div class="form-grid" style="margin-bottom:16px;">
-        <div>
-          <label>Vincular registros importados ao veículo:</label>
-          <div class="select-add-wrap"><select id="drivvo-veiculo-destino"></select><button type="button" class="btn-select-add" title="Cadastrar veículo" onclick="quickAddVeiculoFrota('drivvo-veiculo-destino')">+</button></div>
-        </div>
-        <div>
-          <label>Modo de Importação</label>
-          <select id="drivvo-modo">
-            <option value="merge">Mesclar (evitar registros duplicados)</option>
-            <option value="append">Adicionar todos os registros</option>
-          </select>
-        </div>
+  <div class="modal-backdrop hidden" id="fr-modal" onclick="if(event.target===this) fecharModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <strong id="fr-modal-titulo" style="color:var(--primary); font-size:1.02rem;"></strong>
+        <button class="action-btn" onclick="fecharModal()">✕ Fechar</button>
       </div>
-
-      <div class="drivvo-dropzone" onclick="document.getElementById('drivvo-file-input').click()">
-        <div style="font-size:2rem; margin-bottom:6px;">📄</div>
-        <strong style="color:var(--primary); display:block; font-size:0.98rem;">Clique para selecionar o arquivo CSV exportado do Drivvo</strong>
-        <span style="color:var(--muted); font-size:0.82rem;">Ex.: 20261210_214925_DRIVVO.csv (Abastecimentos, Recargas, Despesas e Serviços)</span>
-        <input type="file" id="drivvo-file-input" accept=".csv,text/csv" class="hidden" onchange="processarArquivoDrivvo(event)">
-      </div>
-
-      <div id="drivvo-preview-box" class="hidden" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div>
-            <strong id="drivvo-resumo-titulo" style="color:var(--forest); font-size:0.96rem;"></strong>
-            <div id="drivvo-resumo-sub" style="font-size:0.8rem; color:var(--muted);"></div>
-          </div>
-          <button class="btn-primary" style="width:auto; margin-top:0;" onclick="confirmarImportacaoDrivvo()">✅ Confirmar e Gravar no Portal</button>
-        </div>
-        <div class="table-wrap" id="drivvo-preview-table"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ABA 3: ANÁLISE POR CATEGORIA & LOCAL -->
-  <div id="tab-analise" class="frota-tab-panel hidden">
-    <div class="row">
-      <div class="card">
-        <div class="card-header"><h2>Gastos por Categoria</h2></div>
-        <div id="chart-frota-cat"></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><h2>Top Eletropostos / Postos / Fornecedores</h2></div>
-        <div id="chart-frota-locais"></div>
-      </div>
+      <div id="fr-modal-corpo"></div>
     </div>
   </div>
 </div>
@@ -310,495 +184,685 @@
 
 <script src="app.js"></script>
 <script>
-  let parsedDrivvoRecords = [];
+  /* ===================== BASE ===================== */
+  const TIPOS = {
+    abast: { nome: 'Abastecimento', ico: '⛽', cor: '#e08a1e' },
+    serv:  { nome: 'Serviço',       ico: '🔧', cor: '#795548' },
+    desp:  { nome: 'Despesa',       ico: '💸', cor: '#c4451c' },
+    rec:   { nome: 'Receita',       ico: '💰', cor: '#2e7d32' },
+    perc:  { nome: 'Percurso',      ico: '🛣️', cor: '#607d8b' }
+  };
+  const ABAS = [['hist','📋 Histórico'],['geral','📊 Geral'],['abast','⛽ Abastecimento'],['serv','🔧 Serviço'],['desp','💸 Despesa'],['rec','💰 Receita'],['perc','🛣️ Percurso'],['lemb','⏰ Lembrete'],['veic','🚙 Veículos'],['imp','📥 Importar']];
+  let aba = 'hist', limite = 80, DADOS = null, importacao = null;
 
-  function quickAddVeiculoFrota(selectId) {
-    abrirQuickAdd({
-      title: '+ Novo Veículo da Frota',
-      label: 'Modelo do veículo',
-      placeholder: 'Ex.: Omoda E5 Elite / Toyota Bandeirante',
-      extraLabel: 'Motorização (EV, DIESEL, FLEX ou HIBRIDO)',
-      extraPlaceholder: 'Ex.: EV ou DIESEL',
-      selectId,
-      onSave: (db, nome, tipoRaw) => {
-        const tipo = (tipoRaw || 'EV').toUpperCase();
-        const id = 'veic_' + Date.now();
-        db.carros.push({ id, nome, tipo, placa: '', specs: tipo, foto: '' });
-        return id;
-      },
-      onAfterRender: () => renderAllFrota()
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const num = v => Number(v) || 0;
+  const nf = (v, d = 0) => num(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '—';
+  const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const mesBR = m => MESES[Number(m.slice(5, 7)) - 1] + '/' + m.slice(0, 4);
+  const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const ehCapital = sub => /aquisi|^compra|financiamento|consorcio|lucro veiculo|venda do veiculo|reembolso|^pagamentos/.test(semAcento(sub));
+  const ehEletrico = r => /el[eé]tric|recarga|wallbox/i.test((r.comb || '') + ' ' + (r.comb ? '' : r.categoria || ''));
+
+  function tipoDe(r) {
+    if (r.tipo) return r.tipo;
+    const c = semAcento(r.categoria);
+    if (num(r.vol) > 0 || /abastec|recarga/.test(c)) return 'abast';
+    return /manuten|revis|pneu|servic|acessor|lavagem/.test(c) ? 'serv' : 'desp';
+  }
+
+  /* junta tudo numa lista única */
+  function todosRegistros(db) {
+    const l = [];
+    (db.abastecimentos || []).forEach(r => {
+      const tipo = tipoDe(r);
+      l.push({ ...r, tipo, lista: 'abastecimentos', valor: num(r.total), capital: r.capital ?? false, sub: r.subtipo || r.comb || String(r.categoria || '').replace(/^\S+\s(?=[A-ZÀ-Ú])/, '') });
     });
+    (db.frotaReceitas || []).forEach(r => l.push({ ...r, tipo: 'rec', lista: 'frotaReceitas', valor: num(r.total), sub: r.subtipo || 'Receita' }));
+    (db.frotaPercursos || []).forEach(r => l.push({ ...r, tipo: 'perc', lista: 'frotaPercursos', valor: 0, sub: [r.origem, r.destino].filter(Boolean).join(' → ') || 'Percurso' }));
+    l.sort((a, b) => (b.data || '').localeCompare(a.data || '') || (num(a.km) && num(b.km) ? b.km - a.km : 0) || (b.hora || '').localeCompare(a.hora || ''));
+    calcularConsumo(l);
+    return l;
   }
 
-  function switchFrotaTab(tabName, btn) {
-    document.querySelectorAll('.frota-tab-panel').forEach(p => p.classList.add('hidden'));
-    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-    if (btn) btn.classList.add('active');
-  }
-
-  function calcUnitarioFrota() {
-    const vol = parseFloat(document.getElementById('lanc-vol').value) || 0;
-    const tot = parseFloat(document.getElementById('lanc-total').value) || 0;
-    if (vol > 0 && tot > 0) {
-      document.getElementById('lanc-unit').value = (tot / vol).toFixed(3);
-    }
-  }
-
-  function populateFrotaSelects(db) {
-    const hasCars = db.carros.length > 0;
-    const carOpts = hasCars
-      ? db.carros.map(c => `<option value="${c.id}">${c.nome}${c.placa ? ' (' + c.placa + ')' : ''}</option>`).join('')
-      : '<option value="geral">Veículo Geral (Cadastre em Cadastros)</option>';
-
-    const filterSel = document.getElementById('filtro-veiculo-global');
-    const prevFilter = filterSel.value;
-    filterSel.innerHTML = '<option value="ALL">Todos os Veículos</option>' + carOpts;
-    if ([...filterSel.options].some(o => o.value === prevFilter)) filterSel.value = prevFilter;
-
-    ['lanc-veiculo', 'drivvo-veiculo-destino'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = carOpts;
-    });
-
-    const catSel = document.getElementById('lanc-cat');
-    if (catSel) {
-      catSel.innerHTML = (db.veicCategorias || []).map(c => `<option value="${c}">${c}</option>`).join('');
-    }
-  }
-
-  function getFilteredRecords(db) {
-    const filtro = document.getElementById('filtro-veiculo-global')?.value || 'ALL';
-    return db.abastecimentos.filter(r => filtro === 'ALL' || r.veiculoId === filtro);
-  }
-
-  function calcEfficiencyStats(records) {
-    // Sort by odometer ascending for valid km intervals
-    const fuelRecs = records
-      .filter(r => (Number(r.km) || 0) > 0 && (Number(r.vol) || 0) > 0)
-      .sort((a, b) => a.km - b.km);
-
-    let totalKm = 0;
-    let totalVol = 0;
-    for (let i = 1; i < fuelRecs.length; i++) {
-      const diff = fuelRecs[i].km - fuelRecs[i - 1].km;
-      if (diff > 0 && diff < 2500) {
-        totalKm += diff;
-        totalVol += Number(fuelRecs[i].vol) || 0;
-      }
-    }
-    const kmSpan = fuelRecs.length >= 2 ? (fuelRecs[fuelRecs.length - 1].km - fuelRecs[0].km) : 0;
-    return {
-      avgEff: totalVol > 0 ? (totalKm / totalVol) : 0,
-      kmSpan
-    };
-  }
-
-  function renderFrotaKPIs(db, records) {
-    const totalGasto = records.reduce((s, r) => s + (Number(r.total) || 0), 0);
-    const totalVol = records.reduce((s, r) => s + (Number(r.vol) || 0), 0);
-    const eff = calcEfficiencyStats(records);
-    const custoPorKm = eff.kmSpan > 0 ? (totalGasto / eff.kmSpan) : 0;
-
-    document.getElementById('frota-kpis').innerHTML = `
-      <div class="kpi-box"><span>Investimento Total</span><strong style="color:var(--corten)">${fmtBRL(totalGasto)}</strong><small>${records.length} lançamento(s)</small></div>
-      <div class="kpi-box"><span>Volume Abastecido / Recarga</span><strong>${totalVol.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</strong><small>Litros ou kWh acumulados</small></div>
-      <div class="kpi-box"><span>Média de Eficiência</span><strong>${eff.avgEff > 0 ? eff.avgEff.toFixed(2) : '—'}</strong><small>km/L ou km/kWh</small></div>
-      <div class="kpi-box"><span>Custo por Quilômetro</span><strong>${custoPorKm > 0 ? fmtBRL(custoPorKm) : '—'}</strong><small>${eff.kmSpan > 0 ? eff.kmSpan.toLocaleString('pt-BR') + ' km rastreados' : 'Aguardando 2+ odômetros'}</small></div>
-    `;
-  }
-
-  function renderFleetCards(db) {
-    const el = document.getElementById('fleet-cards-grid');
-    if (!db.carros.length) {
-      el.innerHTML = '';
-      return;
-    }
-
-    el.innerHTML = db.carros.map(c => {
-      const recs = db.abastecimentos.filter(r => r.veiculoId === c.id);
-      const gasto = recs.reduce((s, r) => s + (Number(r.total) || 0), 0);
-      const vol = recs.reduce((s, r) => s + (Number(r.vol) || 0), 0);
-      const eff = calcEfficiencyStats(recs);
-      const isEV = (c.tipo || '').toUpperCase().includes('EV') || (c.tipo || '').toLowerCase().includes('elétric') || (c.tipo || '').toLowerCase().includes('eletric');
-      const unitLabel = isEV ? 'kWh' : 'L';
-      const effLabel = isEV ? 'km/kWh' : 'km/L';
-
-      return `
-        <div class="fleet-card">
-          <div class="fleet-card-top">
-            ${c.foto ? `<img src="${c.foto}" alt="${c.nome}">` : `<div class="fleet-icon-box">${isEV ? '⚡' : '🚙'}</div>`}
-            <div>
-              <strong style="color:var(--primary); font-size:0.98rem; display:block;">${c.nome}</strong>
-              <span style="font-size:0.76rem; color:var(--muted);">${c.specs || c.tipo} ${c.placa ? '• ' + c.placa : ''}</span>
-            </div>
-          </div>
-          <div class="fleet-stats">
-            <div class="fleet-stat-item"><span>Total Gasto</span><strong>${fmtBRL(gasto)}</strong></div>
-            <div class="fleet-stat-item"><span>Consumo (${unitLabel})</span><strong>${vol.toFixed(1)} ${unitLabel}</strong></div>
-            <div class="fleet-stat-item"><span>Eficiência</span><strong>${eff.avgEff > 0 ? eff.avgEff.toFixed(2) + ' ' + effLabel : '—'}</strong></div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function salvarLancamentoFrota() {
-    const veiculoId = document.getElementById('lanc-veiculo').value;
-    const data = document.getElementById('lanc-data').value;
-    const categoria = document.getElementById('lanc-cat').value;
-    const km = parseFloat(document.getElementById('lanc-km').value) || 0;
-    const vol = parseFloat(document.getElementById('lanc-vol').value) || 0;
-    const total = parseFloat(document.getElementById('lanc-total').value) || 0;
-    const unit = parseFloat(document.getElementById('lanc-unit').value) || (vol > 0 ? total / vol : 0);
-    const local = document.getElementById('lanc-local').value.trim();
-    const obs = document.getElementById('lanc-obs').value.trim();
-
-    if (!data || total <= 0) return alert('Informe a data e o valor total.');
-
-    const editId = document.getElementById('frota-edit-id').value;
-    const db = loadDB();
-    if (editId) {
-      const idx = db.abastecimentos.findIndex(x => String(x.id) === String(editId));
-      if (idx > -1) {
-        db.abastecimentos[idx] = { ...db.abastecimentos[idx], veiculoId, data, categoria, km, vol, unit, total, local, obs };
-      }
-      document.getElementById('frota-edit-id').value = '';
-      document.getElementById('frota-form-title').innerText = 'Novo Lançamento de Frota';
-      document.getElementById('btn-salvar-frota').innerText = 'Salvar Lançamento';
-    } else {
-      db.abastecimentos.unshift({
-        id: Date.now(),
-        veiculoId,
-        data,
-        categoria,
-        km,
-        vol,
-        unit,
-        total,
-        local,
-        obs
+  /* Consumo como no Drivvo: de um tanque cheio até o próximo, somando os parciais do meio */
+  function calcularConsumo(l) {
+    const grupos = {};
+    // Híbrido (combustível e tomada no mesmo carro): o km não pode ser dividido entre os dois
+    const fontes = {};
+    l.filter(r => r.tipo === 'abast' && num(r.vol) > 0).forEach(r => (fontes[r.veiculoId] ||= new Set()).add(ehEletrico(r)));
+    l.filter(r => r.tipo === 'abast' && num(r.vol) > 0 && num(r.km) > 0 && fontes[r.veiculoId].size === 1)
+      .forEach(r => (grupos[r.veiculoId + (ehEletrico(r) ? '|e' : '|c')] ||= []).push(r));
+    Object.values(grupos).forEach(g => {
+      g.sort((a, b) => a.km - b.km || (a.data || '').localeCompare(b.data || ''));
+      let base = null, vol = 0;
+      g.forEach(r => {
+        vol += num(r.vol);
+        if (r.cheio === false) return;
+        if (base !== null) {
+          const km = r.km - base, m = km / vol, e = ehEletrico(r);
+          if (km > 0 && km < 2500 && m >= (e ? 1.5 : 2) && m <= (e ? 16 : (vol < 5 ? 80 : 30))) { r.media = m; r.kmTrecho = km; r.volTrecho = vol; }
+        }
+        base = r.km; vol = 0;
       });
-    }
-
-    if (saveDB(db)) {
-      ['lanc-km', 'lanc-vol', 'lanc-total', 'lanc-unit', 'lanc-local', 'lanc-obs'].forEach(id => document.getElementById(id).value = '');
-      renderAllFrota();
-    }
-  }
-
-  function renderTabelaFrota() {
-    const db = loadDB();
-    const q = (document.getElementById('busca-frota')?.value || '').toLowerCase();
-    const carMap = {};
-    db.carros.forEach(c => { carMap[c.id] = c.nome; });
-
-    const list = getFilteredRecords(db)
-      .filter(r =>
-        !q ||
-        (r.categoria || '').toLowerCase().includes(q) ||
-        (r.local || '').toLowerCase().includes(q) ||
-        (r.obs || '').toLowerCase().includes(q)
-      )
-      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-
-    const el = document.getElementById('tabela-frota');
-    if (!list.length) {
-      el.innerHTML = '<div class="empty-state">Nenhum lançamento encontrado. Importe seu CSV do Drivvo ou adicione manualmente acima.</div>';
-      return;
-    }
-
-    el.innerHTML = `
-      <table>
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Veículo</th>
-            <th>Categoria</th>
-            <th>Odômetro</th>
-            <th>Volume</th>
-            <th>Total</th>
-            <th>Local / Detalhes</th>
-            <th class="admin-only"></th>
-          </tr>
-        </thead>
-        <tbody>
-          ${list.map(r => `
-            <tr>
-              <td>${formatDate(r.data)}</td>
-              <td><strong>${carMap[r.veiculoId] || 'Geral'}</strong></td>
-              <td><span class="cat-pill">${r.categoria}</span></td>
-              <td>${r.km ? r.km.toLocaleString('pt-BR') + ' km' : '—'}</td>
-              <td>${r.vol ? Number(r.vol).toFixed(2) : '—'}</td>
-              <td style="font-weight:700; color:var(--primary)">${fmtBRL(r.total)}</td>
-              <td>
-                ${r.local ? `<strong>${r.local}</strong>` : ''}
-                ${r.obs ? `<div style="font-size:0.75rem; color:var(--muted)">${r.obs}</div>` : ''}
-              </td>
-              <td class="admin-only"><button class="action-btn edit-link" onclick="editarLancFrota(${r.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerLancFrota(${r.id})">✕</button></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-
-  function editarLancFrota(id) {
-    const db = loadDB();
-    const r = db.abastecimentos.find(x => String(x.id) === String(id));
-    if (!r) return;
-    document.getElementById('frota-edit-id').value = r.id;
-    document.getElementById('lanc-veiculo').value = r.veiculoId;
-    document.getElementById('lanc-data').value = r.data;
-    document.getElementById('lanc-cat').value = r.categoria;
-    document.getElementById('lanc-km').value = r.km || '';
-    document.getElementById('lanc-vol').value = r.vol || '';
-    document.getElementById('lanc-total').value = r.total || 0;
-    document.getElementById('lanc-unit').value = r.unit || '';
-    document.getElementById('lanc-local').value = r.local || '';
-    document.getElementById('lanc-obs').value = r.obs || '';
-    document.getElementById('frota-form-title').innerText = 'Editando Lançamento (' + formatDate(r.data) + ')';
-    document.getElementById('btn-salvar-frota').innerText = 'Salvar Alterações';
-    document.getElementById('tab-lancamentos').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function removerLancFrota(id) {
-    if (!confirm('Remover este registro?')) return;
-    const db = loadDB();
-    db.abastecimentos = db.abastecimentos.filter(r => r.id !== id);
-    if (saveDB(db)) renderAllFrota();
-  }
-
-  function limparHistoricoFrota() {
-    if (!confirm('Deseja apagar todos os lançamentos da frota?')) return;
-    const db = loadDB();
-    db.abastecimentos = [];
-    if (saveDB(db)) renderAllFrota();
-  }
-
-  function renderAnaliseFrota(records) {
-    const mapCat = {};
-    const mapLocal = {};
-    records.forEach(r => {
-      mapCat[r.categoria] = (mapCat[r.categoria] || 0) + (Number(r.total) || 0);
-      if (r.local) mapLocal[r.local] = (mapLocal[r.local] || 0) + (Number(r.total) || 0);
     });
-    renderBars('chart-frota-cat', mapCat, fmtBRL, 'var(--corten)', 'Sem lançamentos por categoria.');
-    renderBars('chart-frota-locais', mapLocal, fmtBRL, 'var(--primary)', 'Sem locais registrados.');
   }
 
-  /* ===== PARSER UNIVERSAL CSV DRIVVO ===== */
-  function parseCSVLine(line, sep) {
-    const out = [];
-    let cur = '';
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-        else { inQuotes = !inQuotes; }
-      } else if (ch === sep && !inQuotes) {
-        out.push(cur.trim());
-        cur = '';
-      } else {
-        cur += ch;
+  function intervalo() {
+    const p = $('f-per').value, h = hoje(), a = Number(h.slice(0, 4)), m = Number(h.slice(5, 7));
+    const d = (y, mm, dd) => new Date(Date.UTC(y, mm - 1, dd)).toISOString().slice(0, 10);
+    if (p === 'mes') return [d(a, m, 1), h];
+    if (p === 'mesant') return [d(a, m - 1, 1), d(a, m, 0)];
+    if (p === '3m') return [d(a, m - 2, 1), h];
+    if (p === '12m') return [d(a, m - 11, 1), h];
+    if (p === 'ano') return [d(a, 1, 1), h];
+    if (p === 'anoant') return [d(a - 1, 1, 1), d(a - 1, 12, 31)];
+    if (p === 'custom') return [$('f-de').value || '0000', $('f-ate').value || '9999'];
+    return ['0000', '9999'];
+  }
+
+  const nomeVeic = id => (DADOS.db.carros.find(c => c.id === id) || {}).nome || 'Sem veículo';
+  const kmAtual = id => Math.max(0, ...DADOS.todos.filter(r => r.veiculoId === id && r.data <= hoje()).map(r => num(r.km)));
+
+  function distancia(lista) {
+    const v = {};
+    lista.filter(r => num(r.km) > 0).forEach(r => {
+      const x = (v[r.veiculoId] ||= [r.km, r.km]);
+      x[0] = Math.min(x[0], r.tipo === 'perc' ? num(r.km0) || r.km : r.km);
+      x[1] = Math.max(x[1], r.km);
+    });
+    return Object.values(v).reduce((s, [a, b]) => s + (b - a), 0);
+  }
+
+  function resumo(lista) {
+    const soma = f => lista.filter(f).reduce((s, r) => s + r.valor, 0);
+    const custo = soma(r => r.tipo === 'abast' || r.tipo === 'serv' || r.tipo === 'desp');
+    const receita = soma(r => r.tipo === 'rec');
+    const datas = lista.map(r => r.data).filter(Boolean).sort();
+    const dias = datas.length ? Math.round((new Date(datas[datas.length - 1]) - new Date(datas[0])) / 864e5) + 1 : 0;
+    return { custo, receita, saldo: receita - custo, dias, km: distancia(lista) };
+  }
+
+  /* ===================== RENDER ===================== */
+  function renderAllFrota() {
+    const db = loadDB();
+    DADOS = { db, todos: todosRegistros(db) };
+    const sel = $('f-veic'), atual = sel.value || 'ALL';
+    const opt = c => `<option value="${esc(c.id)}">${esc(c.nome)}${c.placa ? ' • ' + esc(c.placa) : ''}</option>`;
+    const ativos = db.carros.filter(c => c.ativo !== false), outros = db.carros.filter(c => c.ativo === false);
+    sel.innerHTML = '<option value="ALL">Todos os veículos</option>' +
+      (ativos.length ? `<optgroup label="Em uso">${ativos.map(opt).join('')}</optgroup>` : '') +
+      (outros.length ? `<optgroup label="Vendidos / inativos">${outros.map(opt).join('')}</optgroup>` : '');
+    sel.value = [...sel.options].some(o => o.value === atual) ? atual : 'ALL';
+    $('f-datas').classList.toggle('hidden', $('f-per').value !== 'custom');
+
+    const [de, ate] = intervalo(), v = sel.value, cap = $('f-capital').checked;
+    DADOS.lista = DADOS.todos.filter(r => (v === 'ALL' || r.veiculoId === v) && r.data >= de && r.data <= ate && (cap || !r.capital));
+    const vencidos = lembretes().filter(x => x.situacao !== 'ok').length;
+    $('fr-tabs').innerHTML = ABAS.filter(a => a[0] !== 'imp' || canWrite()).map(([k, n]) =>
+      `<button class="sub-tab-btn ${k === aba ? 'active' : ''}" onclick="abrirAba('${k}')">${n}${k === 'lemb' && vencidos ? ` (${vencidos})` : ''}</button>`).join('');
+
+    const fn = { hist: verHistorico, geral: verGeral, abast: verAbast, serv: () => verTipo('serv'), desp: () => verTipo('desp'), rec: () => verTipo('rec'), perc: verPercursos, lemb: verLembretes, veic: verVeiculos, imp: verImportar }[aba];
+    $('fr-conteudo').innerHTML = fn();
+  }
+  function abrirAba(k) { aba = k; limite = 80; renderAllFrota(); }
+  function mudarFiltro() { limite = 80; renderAllFrota(); }
+
+  const vazio = t => `<div class="fr-empty">${t || 'Nenhum registro neste filtro.'}${DADOS.todos.length < 50 && canWrite() ? '<br><button class="btn-primary" style="width:auto; margin-top:10px;" onclick="abrirAba(\'imp\')">📥 Importar histórico do Drivvo</button>' : ''}</div>`;
+  const card = (titulo, corpo) => `<div class="card"><div class="card-header"><h2>${titulo}</h2></div>${corpo}</div>`;
+  const kpi = (rot, val, sub, filtro, cor) => `<button class="fr-kpi" ${filtro ? `onclick="detalharFiltro('${filtro}')"` : 'style="cursor:default"'}><span>${rot}</span><strong style="color:${cor || 'var(--primary)'}">${val}</strong><small>${sub || '&nbsp;'}</small></button>`;
+
+  function linha(r, comVeic = true) {
+    const t = TIPOS[r.tipo], e = r.tipo === 'abast' && ehEletrico(r);
+    const info = [dataBR(r.data) + (r.hora ? ' ' + r.hora : ''), r.km ? nf(r.km) + ' km' : '', comVeic ? nomeVeic(r.veiculoId) : ''].filter(Boolean).join(' • ');
+    const det = [
+      r.tipo === 'abast' && num(r.vol) ? `${nf(r.vol, 2)} ${e ? 'kWh' : 'L'}${num(r.unit) ? ' × ' + fmtBRL(r.unit) : ''}` : '',
+      r.media ? `${nf(r.media, 1)} km/${e ? 'kWh' : 'L'}` : '',
+      r.local || ''
+    ].filter(Boolean).join(' • ');
+    const val = r.tipo === 'perc' ? nf(r.km - r.km0) + ' km' : fmtBRL(r.valor);
+    return `<button class="fr-item" onclick="detalhar('${r.lista}','${r.id}')">
+      <span class="fr-ico" style="background:${t.cor}22">${e ? '⚡' : t.ico}</span>
+      <span class="fr-mid"><b>${esc(r.sub)}</b><span>${esc(info)}</span>${det ? `<span>${esc(det)}</span>` : ''}</span>
+      <span class="fr-val" style="color:${r.tipo === 'rec' ? 'var(--forest)' : 'var(--primary)'}">${r.tipo === 'rec' ? '+ ' : ''}${val}${r.capital ? '<small>compra/venda</small>' : ''}</span></button>`;
+  }
+
+  function verHistorico() {
+    const l = DADOS.lista;
+    if (!l.length) return vazio();
+    let h = '<input class="fr-in" id="busca-frota" placeholder="🔎 Buscar posto, serviço, oficina, observação..." oninput="buscar()"><div id="fr-hist">' + blocoHistorico(l) + '</div>';
+    return h;
+  }
+  function blocoHistorico(l) {
+    if (!l.length) return '<div class="fr-empty" style="margin-top:12px">Nada encontrado.</div>';
+    const porMes = {};
+    l.forEach(r => (porMes[r.data.slice(0, 7)] ||= []).push(r));
+    let h = '', n = 0;
+    for (const [m, regs] of Object.entries(porMes)) {
+      if (n >= limite) break;
+      const { custo, receita } = resumo(regs);
+      h += `<div class="fr-mes"><span>${mesBR(m)}</span><span>${custo ? '− ' + fmtBRL(custo) : ''}${receita ? '  + ' + fmtBRL(receita) : ''}</span></div>`;
+      regs.slice(0, limite - n).forEach(r => h += linha(r));
+      n += regs.length;
+    }
+    if (l.length > limite) h += `<button class="btn-primary" onclick="limite+=150; buscar()">Mostrar mais (${nf(l.length - limite)} restantes)</button>`;
+    return h;
+  }
+  function buscar() {
+    const q = semAcento($('busca-frota').value);
+    $('fr-hist').innerHTML = blocoHistorico(q ? DADOS.lista.filter(r => semAcento([r.sub, r.local, r.obs, r.categoria, nomeVeic(r.veiculoId), dataBR(r.data)].join(' ')).includes(q)) : DADOS.lista);
+  }
+
+  /* ---------- gráficos (todos abrem detalhes) ---------- */
+  let GRUPOS = {};
+  function guardar(titulo, regs) { const k = 'g' + Object.keys(GRUPOS).length; GRUPOS[k] = { titulo, regs }; return k; }
+
+  function ranking(lista, chave, cor, max = 8) {
+    const m = {};
+    lista.forEach(r => { const k = chave(r); if (k) (m[k] ||= []).push(r); });
+    const e = Object.entries(m).map(([k, regs]) => [k, regs, regs.reduce((s, r) => s + r.valor, 0)]).sort((a, b) => b[2] - a[2]);
+    if (!e.length) return '<p class="fr-hint">Sem dados neste filtro.</p>';
+    const linhaR = ([k, regs, t]) => `<button class="fr-row" onclick="abrirGrupoReg('${guardar(k, regs)}')"><span class="fr-row-t"><span>${esc(k)} <small style="color:var(--muted)">(${regs.length})</small></span><b>${fmtBRL(t)}</b></span><span class="fr-bar" style="display:block"><i style="width:${(e[0][2] ? t / e[0][2] * 100 : 0).toFixed(1)}%; background:${cor}"></i></span></button>`;
+    return e.slice(0, max).map(linhaR).join('') + (e.length > max ? `<details><summary class="fr-hint">ver mais ${e.length - max}</summary>${e.slice(max).map(linhaR).join('')}</details>` : '');
+  }
+
+  /* barras por mês (ou por ano, se o período for longo). series = [[nome, cor, filtro]] */
+  function barras(lista, series) {
+    const meses = new Set(lista.map(r => r.data.slice(0, 7)));
+    const porAno = meses.size > 18, chave = r => r.data.slice(0, porAno ? 4 : 7);
+    const ks = [...new Set(lista.map(chave))].sort();
+    const d = ks.map(k => series.map(([nome, , f]) => { const regs = lista.filter(r => chave(r) === k && f(r)); return { regs, v: regs.reduce((s, r) => s + r.valor, 0), nome }; }));
+    const max = Math.max(0, ...d.flat().map(x => x.v));
+    if (!max) return '<p class="fr-hint">Sem valores neste filtro.</p>';
+    const W = 520, H = 210, L = 46, B = 22, gw = (W - L) / ks.length, bw = Math.min(28, (gw - 4) / series.length);
+    const curto = v => v >= 1000 ? nf(v / 1000, v >= 10000 ? 0 : 1) + ' mil' : nf(v);
+    let s = `<svg class="fr-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, .5, 1].forEach(p => { const y = H - B - p * (H - B - 12); s += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe3d9"/><text x="${L - 5}" y="${y + 4}" text-anchor="end">${curto(max * p)}</text>`; });
+    ks.forEach((k, i) => {
+      const x0 = L + i * gw + (gw - bw * series.length) / 2, rot = porAno ? k : mesBR(k).replace('/20', '/');
+      d[i].forEach((x, j) => {
+        if (!x.v) return;
+        const h = Math.max(2, x.v / max * (H - B - 12));
+        s += `<rect data-k x="${x0 + j * bw}" y="${H - B - h}" width="${bw - 2}" height="${h}" rx="2" fill="${series[j][1]}" onclick="abrirGrupoReg('${guardar(x.nome + ' • ' + rot, x.regs)}')"><title>${x.nome} ${rot}: ${fmtBRL(x.v)}</title></rect>`;
+      });
+      if (ks.length <= 9 || i % Math.ceil(ks.length / 9) === 0) s += `<text x="${L + i * gw + gw / 2}" y="${H - 6}" text-anchor="middle">${rot}</text>`;
+    });
+    return s + '</svg>' + (series.length > 1 ? `<p class="fr-hint">${series.map(([n, c]) => `<span style="color:${c}">■</span> ${n}`).join('  ')}</p>` : '') + '<p class="fr-hint">Toque numa barra para ver os lançamentos.</p>';
+  }
+
+  function linhaGrafico(regs, valorDe, fmt, cor) {
+    const p = regs.filter(r => valorDe(r) > 0).sort((a, b) => a.data.localeCompare(b.data) || num(a.km) - num(b.km));
+    if (p.length < 2) return '<p class="fr-hint">São necessários pelo menos 2 registros.</p>';
+    const W = 520, H = 190, L = 56, B = 22, vs = p.map(valorDe), min = Math.min(...vs), max = Math.max(...vs), faixa = (max - min) || 1;
+    const t0 = +new Date(p[0].data), t1 = +new Date(p[p.length - 1].data) || t0 + 1;
+    const x = r => L + (t1 === t0 ? .5 : (new Date(r.data) - t0) / (t1 - t0)) * (W - L - 8), y = r => 10 + (1 - (valorDe(r) - min) / faixa) * (H - B - 16);
+    let s = `<svg class="fr-svg" viewBox="0 0 ${W} ${H}">`;
+    [min, (min + max) / 2, max].forEach(v => { const yy = 10 + (1 - (v - min) / faixa) * (H - B - 16); s += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#ebe3d9"/><text x="${L - 5}" y="${yy + 4}" text-anchor="end">${fmt(v)}</text>`; });
+    s += `<polyline fill="none" stroke="${cor}" stroke-width="2" points="${p.map(r => x(r).toFixed(1) + ',' + y(r).toFixed(1)).join(' ')}"/>`;
+    p.forEach(r => s += `<circle data-k cx="${x(r)}" cy="${y(r)}" r="${p.length > 80 ? 3 : 4.5}" fill="${cor}" onclick="detalhar('${r.lista}','${r.id}')"><title>${dataBR(r.data)}: ${fmt(valorDe(r))}</title></circle>`);
+    s += `<text x="${L}" y="${H - 6}">${dataBR(p[0].data)}</text><text x="${W}" y="${H - 6}" text-anchor="end">${dataBR(p[p.length - 1].data)}</text></svg>`;
+    return s + '<p class="fr-hint">Toque num ponto para abrir o lançamento.</p>';
+  }
+
+  function detalharFiltro(f) {
+    const map = { custo: ['Custos', r => ['abast','serv','desp'].includes(r.tipo)], receita: ['Receitas', r => r.tipo === 'rec'], saldo: ['Custos e receitas', r => r.tipo !== 'perc'], km: ['Distância por veículo', null] };
+    const [titulo, fn] = map[f];
+    if (f === 'km') {
+      const ids = [...new Set(DADOS.lista.map(r => r.veiculoId))];
+      return abrirModal(titulo, ids.map(id => [nomeVeic(id), distancia(DADOS.lista.filter(r => r.veiculoId === id))]).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<div class="fr-row-t" style="padding:7px 0;border-bottom:1px solid var(--bg-soft)"><span>${esc(n)}</span><b>${nf(k)} km</b></div>`).join(''));
+    }
+    mostrarRegistros(titulo, DADOS.lista.filter(fn));
+  }
+  function abrirGrupoReg(k) { const g = GRUPOS[k]; if (g) mostrarRegistros(g.titulo, g.regs); }
+  function mostrarRegistros(titulo, regs) {
+    const total = regs.reduce((s, r) => s + (r.tipo === 'rec' ? r.valor : r.valor), 0);
+    abrirModal(titulo, `<p class="fr-hint" style="margin:0 0 10px">${regs.length} lançamento(s) • ${fmtBRL(total)}</p>` + (regs.slice(0, 200).map(r => linha(r)).join('') || vazio()) + (regs.length > 200 ? '<p class="fr-hint">Mostrando os 200 mais recentes. Filtre um período menor para ver o resto.</p>' : ''));
+  }
+
+  function verGeral() {
+    GRUPOS = {};
+    const l = DADOS.lista;
+    if (!l.length) return vazio();
+    const r = resumo(l);
+    const porDia = v => r.dias ? fmtBRL(v / r.dias) + '/dia' : '';
+    const porKm = v => r.km ? ' • ' + fmtBRL(v / r.km) + '/km' : '';
+    const kpis = `<div class="fr-kpis">
+      ${kpi('Saldo', fmtBRL(r.saldo), porDia(r.saldo), 'saldo', r.saldo < 0 ? 'var(--danger)' : 'var(--forest)')}
+      ${kpi('Custo', fmtBRL(r.custo), porDia(r.custo) + porKm(r.custo), 'custo', '#c4451c')}
+      ${kpi('Receita', fmtBRL(r.receita), porDia(r.receita), 'receita', 'var(--forest)')}
+      ${kpi('Distância', nf(r.km) + ' km', r.dias ? nf(r.km / r.dias, 1) + ' km/dia' : '', 'km')}</div>`;
+    const partes = ['abast','serv','desp'].map(t => { const regs = l.filter(x => x.tipo === t); return { t, regs, v: regs.reduce((s, x) => s + x.valor, 0) }; });
+    let ac = 0;
+    const grad = partes.map(p => { const ini = ac; ac += r.custo ? p.v / r.custo * 100 : 0; return `${TIPOS[p.t].cor} ${ini}% ${ac}%`; }).join(',');
+    const donut = `<div class="fr-donut-wrap"><div class="fr-donut" style="background:conic-gradient(${r.custo ? grad : '#ebe3d9 0 100%'})"></div><div class="fr-leg">${partes.map(p =>
+      `<button class="fr-row" onclick="abrirGrupoReg('${guardar(TIPOS[p.t].nome, p.regs)}')"><span class="fr-row-t"><span><span style="color:${TIPOS[p.t].cor}">■</span> ${TIPOS[p.t].nome}</span><span><b>${fmtBRL(p.v)}</b> <small>${r.custo ? nf(p.v / r.custo * 100, 1) : 0}%</small></span></span></button>`).join('')}</div></div>`;
+    const custos = x => ['abast','serv','desp'].includes(x.tipo);
+    const um = $('f-veic').value !== 'ALL';
+    return kpis + `<div class="fr-grid2">${card('Divisão de custos', donut)}${card('Custos e receitas', barras(l.filter(x => x.tipo !== 'perc'), [['Custo', '#c4451c', custos], ['Receita', '#2e7d32', x => x.tipo === 'rec']]))}</div>
+      <div class="fr-grid2">${um ? card('Odômetro', linhaGrafico(l, x => num(x.km), v => nf(v), '#607d8b')) : card('Custo por veículo', ranking(l.filter(custos), x => nomeVeic(x.veiculoId), '#b85d3b'))}${card('Onde mais gastou', ranking(l.filter(custos), x => x.local, '#221812'))}</div>`;
+  }
+
+  function verAbast() {
+    GRUPOS = {};
+    const l = DADOS.lista.filter(r => r.tipo === 'abast');
+    if (!l.length) return vazio();
+    const bloco = (regs, ele) => {
+      const u = ele ? 'kWh' : 'L', total = regs.reduce((s, r) => s + r.valor, 0), vol = regs.reduce((s, r) => s + num(r.vol), 0);
+      const km = regs.reduce((s, r) => s + num(r.kmTrecho), 0), vt = regs.reduce((s, r) => s + num(r.volTrecho), 0);
+      const pagos = regs.filter(r => r.valor > 0 && num(r.vol) > 0), vp = pagos.reduce((s, r) => s + num(r.vol), 0);
+      const gratis = vol - vp;
+      const um = $('f-veic').value !== 'ALL';
+      return `<h3 style="margin:4px 0 10px;color:var(--primary)">${ele ? '⚡ Recarga elétrica' : '⛽ Combustível'}</h3><div class="fr-kpis">
+        ${kpi('Gasto', fmtBRL(total), regs.length + (ele ? ' recargas' : ' abastecimentos'))}
+        ${kpi('Volume', nf(vol, 1) + ' ' + u, ele && gratis > 0 ? nf(gratis, 0) + ' kWh sem custo' : '')}
+        ${kpi('Consumo médio', vt ? nf(km / vt, 2) + ' km/' + u : '—', vt && ele ? nf(vt / km * 100, 1) + ' kWh/100 km' : (vt ? nf(km) + ' km medidos' : 'precisa de 2 tanques cheios'))}
+        ${kpi('Preço médio pago', vp ? fmtBRL(pagos.reduce((s, r) => s + r.valor, 0) / vp) + '/' + u : '—', km && total ? fmtBRL(total / distancia(regs)) + ' por km' : '')}</div>
+        <div class="fr-grid2">${um ? card('Consumo (km/' + u + ')', linhaGrafico(regs, r => num(r.media), v => nf(v, 1), '#2e7d32')) : card('Gasto por veículo', ranking(regs, r => nomeVeic(r.veiculoId), '#e08a1e'))}
+        ${card('Preço por ' + u, linhaGrafico(pagos, r => num(r.unit), v => nf(v, 2), '#e08a1e'))}</div>
+        <div class="fr-grid2">${card(ele ? 'Onde carregou' : 'Postos', ranking(regs, r => r.local, '#221812'))}${card('Gasto no tempo', barras(regs, [['Gasto', '#e08a1e', () => true]]))}</div>`;
+    };
+    const e = l.filter(ehEletrico), c = l.filter(r => !ehEletrico(r));
+    return (e.length ? bloco(e, true) : '') + (c.length ? bloco(c, false) : '') + `<details class="card"><summary><b>Ver todos os ${l.length} lançamentos</b></summary>${l.slice(0, 200).map(r => linha(r)).join('')}</details>`;
+  }
+
+  function verTipo(t) {
+    GRUPOS = {};
+    const l = DADOS.lista.filter(r => r.tipo === t);
+    if (!l.length) return vazio();
+    const total = l.reduce((s, r) => s + r.valor, 0), maior = l.reduce((a, b) => b.valor > a.valor ? b : a);
+    return `<div class="fr-kpis">${kpi('Total', fmtBRL(total), '', '', TIPOS[t].cor)}${kpi('Lançamentos', nf(l.length))}${kpi('Média', fmtBRL(total / l.length))}${kpi('Maior', fmtBRL(maior.valor), esc(maior.sub))}</div>
+      <div class="fr-grid2">${card('Por tipo', ranking(l, r => r.sub, TIPOS[t].cor))}${card('No tempo', barras(l, [[TIPOS[t].nome, TIPOS[t].cor, () => true]]))}</div>
+      <div class="fr-grid2">${card(t === 'rec' ? 'Por veículo' : 'Por local', ranking(l, r => t === 'rec' ? nomeVeic(r.veiculoId) : r.local, '#221812'))}${$('f-veic').value === 'ALL' && t !== 'rec' ? card('Por veículo', ranking(l, r => nomeVeic(r.veiculoId), '#b85d3b')) : card('Últimos', l.slice(0, 5).map(r => linha(r, false)).join(''))}</div>`;
+  }
+
+  function verPercursos() {
+    const l = DADOS.lista.filter(r => r.tipo === 'perc');
+    if (!l.length) return vazio('Nenhum percurso neste filtro. Use o botão + para registrar.');
+    const km = l.reduce((s, r) => s + (r.km - r.km0), 0);
+    return `<div class="fr-kpis">${kpi('Percursos', nf(l.length))}${kpi('Distância', nf(km) + ' km')}${kpi('Média', nf(km / l.length, 1) + ' km')}</div>` + l.map(r => linha(r)).join('');
+  }
+
+  /* ---------- lembretes ---------- */
+  function lembretes() {
+    const v = $('f-veic').value;
+    return (DADOS.db.frotaLembretes || []).filter(x => !x.feito && (v === 'ALL' || x.veiculoId === v)).map(x => {
+      const dias = x.dataAlvo ? Math.round((new Date(x.dataAlvo) - new Date(hoje())) / 864e5) : null;
+      const falta = num(x.kmAlvo) ? num(x.kmAlvo) - kmAtual(x.veiculoId) : null;
+      const vencido = (dias !== null && dias < 0) || (falta !== null && falta <= 0);
+      const perto = (dias !== null && dias <= 30) || (falta !== null && falta <= 500);
+      return { ...x, dias, falta, situacao: vencido ? 'vencido' : perto ? 'perto' : 'ok' };
+    }).sort((a, b) => ({ vencido: 0, perto: 1, ok: 2 }[a.situacao] - { vencido: 0, perto: 1, ok: 2 }[b.situacao]));
+  }
+  function verLembretes() {
+    const l = lembretes();
+    return `<button class="btn-primary admin-only" style="width:auto;margin-bottom:12px" onclick="formulario('lemb')">+ Novo lembrete</button>` +
+      (l.length ? l.map(x => `<div class="fr-item" style="cursor:default"><span class="fr-ico" style="background:var(--bg-soft)">⏰</span>
+        <span class="fr-mid"><b>${esc(x.titulo)} <span class="fr-tag ${x.situacao === 'vencido' ? 'warn' : x.situacao === 'perto' ? 'warn' : 'off'}">${x.situacao === 'vencido' ? 'VENCIDO' : x.situacao === 'perto' ? 'PERTO' : 'EM DIA'}</span></b>
+        <span>${esc(nomeVeic(x.veiculoId))}</span><span>${[x.dataAlvo ? dataBR(x.dataAlvo) + (x.dias < 0 ? ` (há ${-x.dias} dias)` : ` (em ${x.dias} dias)`) : '', x.kmAlvo ? nf(x.kmAlvo) + ' km' + (x.falta > 0 ? ` (faltam ${nf(x.falta)})` : ` (passou ${nf(-x.falta)})`) : ''].filter(Boolean).join(' • ')}</span></span>
+        <span class="admin-only" style="display:flex;gap:6px;flex-direction:column"><button class="action-btn edit-link" onclick="concluirLembrete('${x.id}')">✓ Feito</button><button class="action-btn" onclick="formulario('lemb','${x.id}')">✏️</button></span></div>`).join('')
+        : '<div class="fr-empty">Nenhum lembrete. Ex.: troca de óleo a cada 10.000 km, licenciamento, seguro, revisão.</div>');
+  }
+  function concluirLembrete(id) {
+    const db = loadDB(), x = (db.frotaLembretes || []).find(a => String(a.id) === String(id));
+    if (!x) return;
+    x.feito = true; x.feitoEm = hoje();
+    if (num(x.repetirMeses) || num(x.repetirKm)) {
+      const novo = { ...x, id: Date.now(), feito: false, feitoEm: '', criadoPor: '', criadoEm: '' };
+      if (num(x.repetirMeses)) { const d = new Date(hoje() + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + num(x.repetirMeses)); novo.dataAlvo = d.toISOString().slice(0, 10); }
+      if (num(x.repetirKm)) novo.kmAlvo = kmAtual(x.veiculoId) + num(x.repetirKm);
+      db.frotaLembretes.push(novo);
+    }
+    if (saveDB(db)) renderAllFrota();
+  }
+
+  /* ---------- veículos ---------- */
+  function verVeiculos() {
+    const cap = $('f-capital').checked;
+    const [de, ate] = intervalo();
+    const cartoes = DADOS.db.carros.map(c => {
+      const regs = DADOS.todos.filter(r => r.veiculoId === c.id && r.data >= de && r.data <= ate && (cap || !r.capital));
+      const r = resumo(regs);
+      return { c, r, regs, ult: (DADOS.todos.find(x => x.veiculoId === c.id) || {}).data || '' };
+    }).sort((a, b) => (a.c.ativo === false) - (b.c.ativo === false) || b.ult.localeCompare(a.ult));
+    return `<button class="btn-primary admin-only" style="width:auto;margin-bottom:12px" onclick="formulario('veic')">+ Novo veículo</button><div class="fr-veics">${cartoes.map(({ c, r, regs, ult }) => {
+      const km = regs.reduce((s, x) => s + num(x.kmTrecho), 0), vt = regs.reduce((s, x) => s + num(x.volTrecho), 0);
+      const ele = regs.some(x => x.tipo === 'abast' && ehEletrico(x));
+      return `<div class="fr-veic"><h3>${esc(c.nome)}<span class="fr-tag ${c.ativo === false ? 'off' : ''}">${c.ativo === false ? 'inativo' : 'em uso'}</span></h3>
+        <p>${esc([c.placa, c.ano, ult ? 'último registro ' + dataBR(ult) : 'sem registros'].filter(Boolean).join(' • '))}</p>
+        <div class="n"><div>Custo<b>${fmtBRL(r.custo)}</b></div><div>Custo/km<b>${r.km ? fmtBRL(r.custo / r.km) : '—'}</b></div><div>Consumo<b>${vt ? nf(km / vt, 1) + (ele ? ' km/kWh' : ' km/L') : '—'}</b></div></div>
+        <div class="fr-acoes"><button class="btn-new-toggle btn-top" onclick="verVeiculo('${esc(c.id)}')">Ver histórico</button><button class="btn-top btn-outline-corten admin-only" onclick="formulario('veic','${esc(c.id)}')">Editar</button></div></div>`;
+    }).join('')}</div>`;
+  }
+  function verVeiculo(id) { $('f-veic').value = id; abrirAba('hist'); window.scrollTo(0, 0); }
+
+  /* ===================== DETALHE E FORMULÁRIOS ===================== */
+  function abrirModal(titulo, html) { $('fr-modal-titulo').textContent = titulo; $('fr-modal-corpo').innerHTML = html; $('fr-modal').classList.remove('hidden'); }
+  function fecharModal() { $('fr-modal').classList.add('hidden'); }
+
+  function detalhar(lista, id) {
+    const r = DADOS.todos.find(x => x.lista === lista && String(x.id) === String(id));
+    if (!r) return;
+    const e = r.tipo === 'abast' && ehEletrico(r), u = e ? 'kWh' : 'L';
+    const campos = [
+      ['Veículo', nomeVeic(r.veiculoId)], ['Data', dataBR(r.data) + (r.hora ? ' ' + r.hora : '')], ['Odômetro', r.km ? nf(r.km) + ' km' : ''],
+      ['Valor', r.tipo === 'perc' ? '' : fmtBRL(r.valor)], ['Volume', num(r.vol) && r.tipo === 'abast' ? nf(r.vol, 2) + ' ' + u : ''], ['Preço', r.tipo === 'abast' && num(r.unit) ? fmtBRL(r.unit) + '/' + u : ''],
+      ['Consumo do trecho', r.media ? `${nf(r.media, 2)} km/${u} (${nf(r.kmTrecho)} km)` : ''], ['Tanque/bateria cheia', r.tipo === 'abast' && r.cheio !== undefined ? (r.cheio ? 'Sim' : 'Não') : ''],
+      ['Bateria', r.bat1 ? `${r.bat0}% → ${r.bat1}%` : ''], ['Duração', r.dur ? r.dur + ' min' : ''], ['Local', r.local], ['Trajeto', r.tipo === 'perc' ? r.sub : ''], ['Distância', r.tipo === 'perc' ? nf(r.km - r.km0) + ' km' : ''],
+      ['Motorista', r.motorista], ['Observação', r.obs]
+    ].filter(c => c[1]);
+    abrirModal(`${TIPOS[r.tipo].ico} ${r.sub}`, `<dl class="fr-dl">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      <div class="fr-acoes admin-only"><button class="btn-top btn-outline-corten" onclick="formulario('${r.tipo}','${r.id}')">✏️ Editar</button><button class="btn-top action-btn del-link" onclick="excluir('${lista}','${r.id}')">🗑️ Excluir</button></div>`);
+  }
+  function excluir(lista, id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Excluir este registro?')) return;
+    const db = loadDB();
+    db[lista] = db[lista].filter(r => String(r.id) !== String(id));
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+
+  function abrirNovo() {
+    abrirModal('O que você quer lançar?', `<div class="fr-tipos">${Object.entries(TIPOS).map(([k, t]) => `<button onclick="formulario('${k}')">${t.ico} ${t.nome}</button>`).join('')}<button onclick="formulario('lemb')">⏰ Lembrete</button></div>`);
+  }
+
+  const campo = (id, rot, tipo = 'text', val = '', extra = '') => `<label class="${extra.includes('full') ? 'full' : ''}">${rot}<input class="fr-in" id="c-${id}" type="${tipo}" value="${esc(val)}" ${tipo === 'number' ? 'step="any" inputmode="decimal"' : ''} ${extra.replace('full', '')}></label>`;
+  const selecao = (id, rot, ops, val) => `<label>${rot}<select id="c-${id}">${ops.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  const sugestoes = (id, lista) => `<datalist id="${id}">${[...new Set(lista.filter(Boolean))].sort().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+
+  function formulario(tipo, id) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const db = loadDB();
+    const fv = $('f-veic').value;
+    const listaDe = { abast: 'abastecimentos', serv: 'abastecimentos', desp: 'abastecimentos', rec: 'frotaReceitas', perc: 'frotaPercursos', lemb: 'frotaLembretes', veic: 'carros' }[tipo];
+    const r = id ? (db[listaDe] || []).find(x => String(x.id) === String(id)) || {} : {};
+    const veic = r.veiculoId || (fv !== 'ALL' ? fv : (DADOS.todos[0] || {}).veiculoId);
+    const carros = [...db.carros].sort((a, b) => (a.ativo === false) - (b.ativo === false)).map(c => [c.id, c.nome]);
+    let h = '';
+    if (tipo === 'veic') {
+      h = campo('nome', 'Nome', 'text', r.nome, 'full') + campo('placa', 'Placa', 'text', r.placa) + campo('ano', 'Ano', 'number', r.ano) +
+        selecao('vtipo', 'Motorização', db.veicTipos.map(t => [t, t]), r.tipo) + selecao('ativo', 'Situação', [['1', 'Em uso'], ['0', 'Vendido / inativo']], r.ativo === false ? '0' : '1') + campo('specs', 'Detalhes', 'text', r.specs, 'full');
+    } else {
+      if (!carros.length) return abrirModal('Cadastre um veículo', '<button class="btn-primary" onclick="formulario(\'veic\')">+ Novo veículo</button>');
+      h = selecao('veic', 'Veículo', carros, veic);
+      const comum = campo('data', 'Data', 'date', r.data || hoje()) + campo('km', 'Odômetro (km)', 'number', r.km || '', `placeholder="último: ${nf(kmAtual(veic))}"`);
+      const obs = campo('obs', 'Observação', 'text', r.obs, 'full');
+      const locais = sugestoes('l-local', DADOS.todos.map(x => x.local)) ;
+      if (tipo === 'abast') {
+        const ult = DADOS.todos.find(x => x.veiculoId === veic && x.tipo === 'abast') || {};
+        const comb = r.comb || (r.id ? (ehEletrico(r) ? 'Elétrico' : 'Gas. Comum') : ult.comb) || 'Gas. Comum';
+        h += selecao('comb', 'Combustível', ['Gas. Comum','Gas. Aditivada','Gas. Premium','Etanol','Diesel','Elétrico'].map(x => [x, x]), comb) + comum +
+          campo('vol', 'Volume (L ou kWh)', 'number', r.vol || '', 'oninput="calc(\'vol\')"') + campo('unit', 'Preço por L/kWh', 'number', r.unit || '', 'oninput="calc(\'unit\')"') +
+          campo('total', 'Valor total (R$)', 'number', r.id ? r.total : '', 'oninput="calc(\'total\')"') + selecao('cheio', 'Completou o tanque / 100%?', [['1', 'Sim'], ['0', 'Não']], r.cheio === false ? '0' : '1') +
+          campo('local', 'Posto / local', 'text', r.local, 'full list="l-local"') + campo('bat0', 'Bateria inicial %', 'number', r.bat0 || '') + campo('bat1', 'Bateria final %', 'number', r.bat1 || '') + obs + locais;
+      } else if (tipo === 'serv' || tipo === 'desp' || tipo === 'rec') {
+        h += comum + campo('sub', 'Tipo', 'text', r.subtipo || (r.id && tipo !== 'rec' ? r.categoria : ''), 'list="l-sub" placeholder="' + (tipo === 'serv' ? 'Troca de óleo' : tipo === 'desp' ? 'Seguro' : 'Venda') + '"') +
+          campo('total', 'Valor (R$)', 'number', r.id ? r.total : '') + campo('local', 'Local / oficina', 'text', r.local, 'full list="l-local"') + obs + locais +
+          sugestoes('l-sub', DADOS.todos.filter(x => x.tipo === tipo).map(x => x.sub));
+      } else if (tipo === 'perc') {
+        h += campo('data', 'Data', 'date', r.data || hoje()) + campo('km0', 'Odômetro inicial', 'number', r.km0 || kmAtual(veic) || '') + campo('km', 'Odômetro final', 'number', r.km || '') +
+          campo('origem', 'Origem', 'text', r.origem) + campo('destino', 'Destino', 'text', r.destino) + obs;
+      } else if (tipo === 'lemb') {
+        h += campo('titulo', 'O que lembrar', 'text', r.titulo, 'list="l-lemb"') + campo('dataAlvo', 'Na data', 'date', r.dataAlvo) + campo('kmAlvo', `Ou no km (atual ${nf(kmAtual(veic))})`, 'number', r.kmAlvo || '') +
+          campo('repetirMeses', 'Repetir a cada (meses)', 'number', r.repetirMeses || '') + campo('repetirKm', 'Repetir a cada (km)', 'number', r.repetirKm || '') +
+          sugestoes('l-lemb', ['Troca de óleo e filtros', 'Revisão', 'Licenciamento', 'IPVA', 'Seguro', 'Rodízio de pneus', 'Alinhamento e balanceamento']);
       }
     }
-    out.push(cur.trim());
+    abrirModal((id ? 'Editar ' : 'Novo ') + (TIPOS[tipo]?.nome || (tipo === 'lemb' ? 'lembrete' : 'veículo')).toLowerCase(),
+      `<div class="fr-form">${h}</div><div class="fr-acoes"><button class="btn-primary" onclick="salvar('${tipo}','${id || ''}')">Salvar</button>${id && (tipo === 'lemb') ? `<button class="btn-top action-btn del-link" onclick="excluir('frotaLembretes','${id}')">Excluir</button>` : ''}</div>`);
+  }
+  function calc(origem) {
+    const v = num($('c-vol').value), u = num($('c-unit').value), t = num($('c-total').value);
+    if (origem === 'total') { if (v > 0) $('c-unit').value = (t / v).toFixed(3); }
+    else if (v > 0 && u > 0) $('c-total').value = (v * u).toFixed(2);
+    else if (origem === 'vol' && v > 0 && t > 0) $('c-unit').value = (t / v).toFixed(3);
+  }
+
+  function salvar(tipo, id) {
+    const val = k => ($('c-' + k)?.value || '').trim(), n = k => parseFloat(val(k).replace(',', '.')) || 0;
+    const db = loadDB();
+    const lista = { abast: 'abastecimentos', serv: 'abastecimentos', desp: 'abastecimentos', rec: 'frotaReceitas', perc: 'frotaPercursos', lemb: 'frotaLembretes', veic: 'carros' }[tipo];
+    db[lista] ||= [];
+    const i = db[lista].findIndex(x => String(x.id) === String(id));
+    const ant = i > -1 ? db[lista][i] : {};
+    let r;
+    if (tipo === 'veic') {
+      if (!val('nome')) return alert('Informe o nome do veículo.');
+      r = { ...ant, id: ant.id || 'veic_' + Date.now(), nome: val('nome'), placa: val('placa').toUpperCase(), ano: val('ano'), tipo: val('vtipo'), ativo: val('ativo') === '1', specs: val('specs'), foto: ant.foto || '' };
+    } else {
+      r = { ...ant, id: ant.id || Date.now(), veiculoId: val('veic') };
+      if (tipo === 'lemb') {
+        if (!val('titulo') || (!val('dataAlvo') && !n('kmAlvo'))) return alert('Informe o que lembrar e uma data ou um km.');
+        Object.assign(r, { titulo: val('titulo'), dataAlvo: val('dataAlvo'), kmAlvo: n('kmAlvo'), repetirMeses: n('repetirMeses'), repetirKm: n('repetirKm'), feito: false });
+      } else {
+        if (!val('data')) return alert('Informe a data.');
+        Object.assign(r, { data: val('data'), km: n('km'), obs: val('obs') });
+        if (tipo === 'perc') {
+          Object.assign(r, { km0: n('km0'), origem: val('origem'), destino: val('destino') });
+          if (r.km <= r.km0) return alert('O odômetro final deve ser maior que o inicial.');
+        } else {
+          Object.assign(r, { total: n('total'), local: val('local') });
+          if (tipo === 'abast') {
+            if (!n('vol') && !r.total) return alert('Informe o volume ou o valor.');
+            const ele = val('comb') === 'Elétrico';
+            Object.assign(r, { tipo, comb: val('comb'), subtipo: val('comb'), vol: n('vol'), unit: n('unit') || (n('vol') ? r.total / n('vol') : 0), cheio: val('cheio') === '1', bat0: n('bat0'), bat1: n('bat1'),
+              categoria: ele ? '⚡ Recarga Elétrica / Wallbox' : '⛽ Abastecimento Diesel / Combustível' });
+          } else {
+            if (!val('sub') || r.total <= 0) return alert('Informe o tipo e o valor.');
+            Object.assign(r, { subtipo: val('sub'), capital: ehCapital(val('sub')) });
+            if (tipo !== 'rec') Object.assign(r, { tipo, vol: 0, unit: 0, categoria: categoriaDe(tipo, val('sub')) });
+          }
+        }
+      }
+      if (i > -1 && ant.data !== r.data) delete r.foraFin;
+    }
+    if (i > -1) db[lista][i] = r; else db[lista].push(r);
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+
+  function categoriaDe(tipo, sub) {
+    const s = semAcento(sub);
+    if (/seguro/.test(s)) return '🛡️ Seguro Veicular';
+    if (/ipva|licenc|imposto|despachante|emplac/.test(s)) return '📄 IPVA / Licenciamento / Taxas';
+    if (/pneu|alinhamento|suspens|amortec|rodas?$/.test(s)) return '🛞 Pneus, Alinhamento & Suspensão';
+    if (/lava|estetica|limpeza|pelicula|ppf|vitrific|estacion/.test(s)) return '🧼 Lavagem, Estética & Estacionamento';
+    if (/equipamento|banco|acessor/.test(s)) return '🏕️ Acessórios Overland / Equipamentos';
+    return tipo === 'serv' ? '🔧 Revisão & Manutenção Mecânica' : '🚨 Multas / Pedágios / Outros';
+  }
+
+  /* ===================== IMPORTADOR DRIVVO (vários CSVs de uma vez) ===================== */
+  function lerCSV(texto) {
+    const linhas = []; let linha = [], cel = '', aspas = false;
+    for (let i = 0; i < texto.length; i++) {
+      const ch = texto[i];
+      if (aspas) {
+        if (ch === '"') { if (texto[i + 1] === '"') { cel += '"'; i++; } else aspas = false; }
+        else cel += ch;
+      } else if (ch === '"') aspas = true;
+      else if (ch === ',') { linha.push(cel); cel = ''; }
+      else if (ch === '\n') { linha.push(cel); linhas.push(linha); linha = []; cel = ''; }
+      else if (ch !== '\r') cel += ch;
+    }
+    if (cel || linha.length) { linha.push(cel); linhas.push(linha); }
+    return linhas;
+  }
+
+  function lerDrivvo(texto) {
+    const out = { veiculos: [], Abastecimento: [], Despesa: [], Servico: [], Receita: [], Percurso: [] };
+    let secao = '', cab = null;
+    for (const l of lerCSV(texto)) {
+      if (!l.some(c => c.trim())) continue;
+      if (l[0].trim().startsWith('#')) { secao = semAcento(l[0].replace(/#/g, '')); cab = null; continue; }
+      if (!cab) { cab = l.map(semAcento); continue; }
+      const o = {};
+      cab.forEach((k, i) => { if (!(k in o)) o[k] = (l[i] || '').trim(); });
+      const alvo = { veiculo: 'veiculos', abastecimento: 'Abastecimento', despesa: 'Despesa', servico: 'Servico', receita: 'Receita', percurso: 'Percurso' }[secao];
+      if (alvo) out[alvo].push(o);
+    }
     return out;
   }
 
-  function parseNumberBR(str) {
-    if (!str) return 0;
-    let s = String(str).replace(/[R$\s]/g, '').trim();
-    if (!s) return 0;
-    if (s.includes(',') && s.includes('.')) {
-      if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
-      else s = s.replace(/,/g, '');
-    } else if (s.includes(',')) {
-      s = s.replace(',', '.');
+  const nBR = s => { s = String(s || '').replace(/[R$\s]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return parseFloat(s) || 0; };
+  const dataHora = s => { const m = String(s || '').match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}:\d{2}))?/); return m ? [`${m[3]}-${m[2]}-${m[1]}`, m[4] || ''] : ['', '']; };
+
+  function nomeBonito(v) {
+    const marca = v.marca.replace(/\s*\(.*\)/, '');
+    let n = v.modelo.toLowerCase().startsWith(marca.toLowerCase()) ? v.modelo : `${marca} ${v.modelo}`;
+    if (/localiza/i.test(v['nome do veiculo'])) n += ' (Localiza)';
+    else if (Number(v.ano) > 1900 && Number(v.ano) < 2026) n += ' ' + v.ano;
+    return n.trim();
+  }
+  const chaveVeic = v => (v.placa || '').replace(/[^A-Z0-9]/gi, '').toUpperCase() || semAcento(v['nome do veiculo']);
+
+  async function processarArquivos(files) {
+    const arquivos = [...files].filter(f => /\.csv$/i.test(f.name));
+    if (!arquivos.length) return alert('Selecione os arquivos .csv exportados pelo Drivvo.');
+    const veiculos = {}, registros = [], ignorados = [];
+    const vistos = new Set();
+    for (const f of arquivos) {
+      const buf = await f.arrayBuffer();
+      let texto;
+      try { texto = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch { texto = new TextDecoder('windows-1252').decode(buf); }
+      const d = lerDrivvo(texto.replace(/^\uFEFF/, ''));
+      const v = d.veiculos[0];
+      if (!v) { ignorados.push(f.name); continue; }
+      const kv = chaveVeic(v);
+      veiculos[kv] ||= { csv: v, chave: kv, arquivos: 0 };
+      veiculos[kv].arquivos++;
+      const conta = {};
+      const juntar = (lista, x) => {
+        if (!x.data) return;
+        const base = [kv, x.tipo, x.data, x.hora, x.km, x.total, x.vol || 0, x.subtipo || ''].join('|');
+        conta[base] = (conta[base] || 0) + 1;              // linhas iguais dentro do mesmo arquivo são mantidas
+        x.chave = base + '|' + conta[base];
+        if (vistos.has(x.chave)) return;                   // o mesmo arquivo enviado duas vezes
+        vistos.add(x.chave);
+        registros.push({ kv, lista, x });
+      };
+      d.Abastecimento.forEach(o => {
+        const [data, hora] = dataHora(o.data), comb = o.combustivel || 'Gas. Comum', ele = /el[eé]tric/i.test(comb);
+        juntar('abastecimentos', { tipo: 'abast', data, hora, comb, subtipo: comb, km: nBR(o['odometro (km)']), vol: nBR(o.volume), unit: nBR(o['preco / gal']), total: nBR(o['valor total']),
+          cheio: semAcento(o['completou o tanque']) === 'sim', local: o['posto de combustivel'] || '', motorista: o.motorista || '', obs: o.observacao || '',
+          bat0: ele ? nBR(o['bateria inicial (%)']) : 0, bat1: ele ? nBR(o['bateria final (%)']) : 0, dur: ele ? nBR(o['duracao (min)']) : 0,
+          categoria: ele ? '⚡ Recarga Elétrica / Wallbox' : '⛽ Abastecimento Diesel / Combustível' });
+      });
+      [['Despesa', 'desp', 'tipo de despesa', 'local da despesa'], ['Servico', 'serv', 'tipo de servico', 'local do servico']].forEach(([sec, tipo, cTipo, cLocal]) => d[sec].forEach(o => {
+        const [data, hora] = dataHora(o.data), sub = o[cTipo] || TIPOS[tipo].nome;
+        juntar('abastecimentos', { tipo, data, hora, subtipo: sub, km: nBR(o['odometro (km)']), vol: 0, unit: 0, total: nBR(o['valor total']), local: o[cLocal] || '', motorista: o.motorista || '', obs: o.observacao || '',
+          capital: ehCapital(sub), categoria: categoriaDe(tipo, sub) });
+      }));
+      d.Receita.forEach(o => {
+        const [data, hora] = dataHora(o.data), sub = o['tipo de receita'] || 'Receita';
+        juntar('frotaReceitas', { tipo: 'rec', data, hora, subtipo: sub, km: nBR(o['odometro (km)']), total: nBR(o.valor), motorista: o.motorista || '', obs: o.observacao || '', capital: ehCapital(sub) });
+      });
+      d.Percurso.forEach(o => {
+        const [data, hora] = dataHora(o['data inicial']);
+        juntar('frotaPercursos', { tipo: 'perc', data, hora, km0: nBR(o['odometro inicial']), km: nBR(o['odometro final']), total: nBR(o.total), origem: o.origem || '', destino: o.destino || '', motorista: o.motorista || '', obs: o.observacao || '' });
+      });
     }
-    const n = parseFloat(s);
-    return isNaN(n) ? 0 : n;
+    planejar(veiculos, registros, arquivos.length, ignorados);
   }
 
-  function parseDrivvoDate(raw) {
-    if (!raw) return '';
-    const part = raw.trim().split(' ')[0];
-    if (/^\d{4}-\d{2}-\d{2}$/.test(part)) return part;
-    const m = part.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-    return part;
-  }
-
-  function processarArquivoDrivvo(ev) {
-    const file = ev.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = e.target.result;
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let currentSection = 'RECARGA / ABASTECIMENTO';
-      let headers = [];
-      let sep = ',';
-      const extracted = [];
-
-      for (const line of lines) {
-        if (line.startsWith('##')) {
-          const sec = line.replace(/^#+\s*/, '').toLowerCase();
-          if (sec.includes('refuel') || sec.includes('abastec') || sec.includes('charg') || sec.includes('recarga')) currentSection = 'ABASTECIMENTO';
-          else if (sec.includes('expense') || sec.includes('despesa')) currentSection = 'DESPESA';
-          else if (sec.includes('service') || sec.includes('servi') || sec.includes('manut')) currentSection = 'SERVICO';
-          else if (sec.includes('income') || sec.includes('receita')) currentSection = 'RECEITA';
-          else currentSection = 'OUTROS';
-          headers = [];
-          continue;
-        }
-
-        const candidateSep = (line.split(';').length > line.split(',').length) ? ';' : ',';
-        const cols = parseCSVLine(line, candidateSep);
-
-        // Detect header line
-        const lowerCols = cols.map(c => c.toLowerCase());
-        if (lowerCols.some(c => c === 'data' || c === 'date' || c.includes('odômetro') || c.includes('odometer'))) {
-          sep = candidateSep;
-          headers = lowerCols;
-          continue;
-        }
-
-        if (!headers.length || cols.length < 2) continue;
-
-        const getCol = (keys) => {
-          const idx = headers.findIndex(h => keys.some(k => h.includes(k)));
-          return idx >= 0 && idx < cols.length ? cols[idx] : '';
-        };
-
-        const rawDate = getCol(['data', 'date']);
-        const isoDate = parseDrivvoDate(rawDate);
-        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) continue;
-
-        const km = parseNumberBR(getCol(['odômetro', 'odometro', 'odometer', 'km']));
-        const vol = parseNumberBR(getCol(['volume', 'litros', 'liters', 'kwh', 'quantidade']));
-        const unit = parseNumberBR(getCol(['preço', 'preco', 'price', 'unit']));
-        const total = parseNumberBR(getCol(['valor total', 'total', 'valor', 'value', 'amount'])) || (vol * unit);
-        const fuelType = getCol(['combustível', 'combustivel', 'fuel', 'tipo']);
-        const expenseType = getCol(['tipo de despesa', 'tipo de serviço', 'categoria', 'category', 'type', 'título', 'title']);
-        const local = getCol(['posto', 'station', 'local', 'estabelecimento', 'place']);
-        const obs = getCol(['observa', 'note', 'obs', 'descri']);
-
-        if (total <= 0 && vol <= 0 && km <= 0) continue;
-
-        let categoria = '⚡ Recarga Elétrica / Wallbox';
-        const hint = `${currentSection} ${fuelType} ${expenseType}`.toLowerCase();
-        if (hint.includes('diesel') || hint.includes('gasolina') || hint.includes('etanol')) categoria = '⛽ Abastecimento Diesel / Combustível';
-        else if (hint.includes('elétric') || hint.includes('eletric') || hint.includes('kwh') || hint.includes('carga') || currentSection === 'ABASTECIMENTO') {
-          categoria = vol > 0 && (fuelType.toLowerCase().includes('diesel') || fuelType.toLowerCase().includes('gas'))
-            ? '⛽ Abastecimento Diesel / Combustível'
-            : '⚡ Recarga Elétrica / Wallbox';
-        } else if (hint.includes('seguro') || hint.includes('insurance')) categoria = '🛡️ Seguro Veicular';
-        else if (hint.includes('ipva') || hint.includes('licenc') || hint.includes('tax')) categoria = '📄 IPVA / Licenciamento / Taxas';
-        else if (hint.includes('pneu') || hint.includes('alinh') || hint.includes('tire')) categoria = '🛞 Pneus, Alinhamento & Suspensão';
-        else if (hint.includes('lavag') || hint.includes('estacion') || hint.includes('wash') || hint.includes('park')) categoria = '🧼 Lavagem, Estética & Estacionamento';
-        else if (currentSection === 'SERVICO' || hint.includes('revis') || hint.includes('manut') || hint.includes('óleo')) categoria = '🔧 Revisão & Manutenção Mecânica';
-        else if (expenseType) categoria = expenseType;
-
-        extracted.push({
-          data: isoDate,
-          categoria,
-          km,
-          vol,
-          unit: unit || (vol > 0 ? total / vol : 0),
-          total,
-          local,
-          obs: [fuelType, expenseType, obs].filter(Boolean).join(' • ')
-        });
-      }
-
-      parsedDrivvoRecords = extracted;
-      const box = document.getElementById('drivvo-preview-box');
-      if (!extracted.length) {
-        alert('Nenhum lançamento válido foi identificado neste CSV. Verifique se o arquivo foi exportado pelo Drivvo.');
-        box.classList.add('hidden');
-        return;
-      }
-
-      const soma = extracted.reduce((s, r) => s + r.total, 0);
-      document.getElementById('drivvo-resumo-titulo').innerText = `${extracted.length} registro(s) pronto(s) para importar`;
-      document.getElementById('drivvo-resumo-sub').innerText = `Total identificado no arquivo: ${fmtBRL(soma)}`;
-
-      document.getElementById('drivvo-preview-table').innerHTML = `
-        <table>
-          <thead>
-            <tr><th>Data</th><th>Categoria</th><th>Odômetro</th><th>Volume</th><th>Total</th><th>Local</th></tr>
-          </thead>
-          <tbody>
-            ${extracted.slice(0, 15).map(r => `
-              <tr>
-                <td>${formatDate(r.data)}</td>
-                <td>${r.categoria}</td>
-                <td>${r.km ? r.km + ' km' : '—'}</td>
-                <td>${r.vol ? r.vol.toFixed(2) : '—'}</td>
-                <td><strong>${fmtBRL(r.total)}</strong></td>
-                <td>${r.local || '—'}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-        ${extracted.length > 15 ? `<p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">Exibindo os primeiros 15 de ${extracted.length} registros.</p>` : ''}
-      `;
-      box.classList.remove('hidden');
-    };
-    reader.readAsText(file, 'UTF-8');
-  }
-
-  function confirmarImportacaoDrivvo() {
-    if (!parsedDrivvoRecords.length) return;
-    const veiculoId = document.getElementById('drivvo-veiculo-destino').value;
-    const modo = document.getElementById('drivvo-modo').value;
-    const db = loadDB();
-
-    let added = 0;
-    parsedDrivvoRecords.forEach((rec, idx) => {
-      const isDup = modo === 'merge' && db.abastecimentos.some(ex =>
-        ex.veiculoId === veiculoId &&
-        ex.data === rec.data &&
-        Math.abs((Number(ex.total) || 0) - rec.total) < 0.05 &&
-        (Number(ex.km) || 0) === (Number(rec.km) || 0)
-      );
-      if (!isDup) {
-        db.abastecimentos.push({
-          id: Date.now() + idx,
-          veiculoId,
-          ...rec
-        });
-        added++;
-      }
+  /* decide o veículo de destino e separa o que já existe no portal */
+  function planejar(veiculos, registros, nArquivos, ignorados) {
+    const db = loadDB(), usados = new Set();
+    Object.values(veiculos).forEach(v => {
+      const c = v.csv, placa = (c.placa || '').replace(/[^A-Z0-9]/gi, '').toUpperCase(), modelo = semAcento(c.modelo);
+      v.destino = db.carros.find(x => !usados.has(x.id) && (
+        (x.drivvoChave === v.chave) ||
+        (placa && (x.placa || '').replace(/[^A-Z0-9]/gi, '').toUpperCase() === placa) ||
+        (!x.placa && !x.drivvoChave && semAcento(c.ativo) === 'sim' && modelo.length > 3 && semAcento(x.nome).includes(modelo))));
+      if (v.destino) usados.add(v.destino.id);
     });
-
-    if (saveDB(db)) {
-      alert(`${added} registro(s) importado(s) com sucesso para a frota!`);
-      parsedDrivvoRecords = [];
-      document.getElementById('drivvo-preview-box').classList.add('hidden');
-      document.getElementById('drivvo-file-input').value = '';
-      renderAllFrota();
-      switchFrotaTab('lancamentos', document.querySelector('.sub-tab-btn'));
-    }
-  }
-
-  function renderAllFrota() {
-    const db = loadDB();
-    populateFrotaSelects(db);
-    const records = getFilteredRecords(db);
-    renderFrotaKPIs(db, records);
-    renderFleetCards(db);
-    renderTabelaFrota();
-    renderAnaliseFrota(records);
-  }
-
-  if (checkAuthSession(true, false)) {
-    document.getElementById('lanc-data').value = new Date().toISOString().slice(0, 10);
+    const jaChaves = new Set(['abastecimentos', 'frotaReceitas', 'frotaPercursos'].flatMap(k => (db[k] || []).map(r => r.chave).filter(Boolean)));
+    const casados = new Set();
+    registros.forEach(r => {
+      const v = veiculos[r.kv], x = r.x;
+      if (jaChaves.has(x.chave)) { r.existe = true; return; }
+      if (r.lista !== 'abastecimentos' || !v.destino || !x.total) return;
+      const igual = (db.abastecimentos || []).find(a => !a.chave && !casados.has(a.id) && a.veiculoId === v.destino.id &&
+        Math.abs(num(a.total) - x.total) < 1 && Math.abs(new Date(a.data) - new Date(x.data)) <= 10 * 864e5);
+      if (igual) { casados.add(igual.id); r.existe = true; r.casaCom = igual.id; }
+    });
+    importacao = { veiculos, registros, nArquivos, ignorados };
     renderAllFrota();
   }
+
+  function verImportar() {
+    const temDrivvo = DADOS.todos.filter(r => r.origem === 'drivvo').length;
+    let h = `<label class="fr-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Selecione os arquivos CSV do Drivvo</b>
+      <div class="fr-hint">Pode selecionar todos de uma vez (Ctrl+A). Arquivos repetidos são ignorados.</div>
+      <input type="file" accept=".csv,text/csv" multiple class="hidden" onchange="processarArquivos(this.files)"></label>`;
+    if (importacao) {
+      const { veiculos, registros, nArquivos, ignorados } = importacao;
+      const novos = registros.filter(r => !r.existe).length;
+      h += `<div class="card" style="margin-top:14px"><div class="card-header"><h2>${nArquivos} arquivo(s) • ${Object.keys(veiculos).length} veículo(s) • ${nf(novos)} lançamento(s) novo(s)</h2></div>
+        <div style="overflow-x:auto"><table class="fr-table"><thead><tr><th>Veículo</th><th>Período</th><th>Novos</th><th>Já existem</th></tr></thead><tbody>${Object.values(veiculos).map(v => {
+        const rs = registros.filter(r => r.kv === v.chave), ds = rs.map(r => r.x.data).sort();
+        return `<tr><td><b>${esc(v.destino ? v.destino.nome : nomeBonito(v.csv))}</b><br><small>${esc([v.csv.placa, v.destino ? 'junta com o cadastro atual' : 'novo cadastro', v.arquivos > 1 ? v.arquivos + ' arquivos iguais/juntos' : ''].filter(Boolean).join(' • '))}</small></td><td>${ds.length ? dataBR(ds[0]) + ' a ' + dataBR(ds[ds.length - 1]) : '—'}</td><td>${rs.filter(r => !r.existe).length}</td><td>${rs.filter(r => r.existe).length}</td></tr>`;
+      }).join('')}</tbody></table></div>
+        ${ignorados.length ? `<p class="fr-hint">Não reconhecidos: ${esc(ignorados.join(', '))}</p>` : ''}
+        <label style="display:block;margin-top:14px;font-size:.82rem"><b>Somar no Financeiro os gastos a partir de:</b>
+          <input class="fr-in" type="date" id="imp-fin" value="2026-01-01" style="max-width:200px;margin-top:4px"></label>
+        <p class="fr-hint">O que for anterior a essa data, e toda compra, venda e financiamento de veículo, fica só na Frota. Assim o Financeiro não é inflado por anos antigos.</p>
+        <button class="btn-primary" style="margin-top:8px" onclick="confirmarImportacao()">✅ Gravar no portal</button></div>`;
+    }
+    if (temDrivvo) h += `<p class="fr-hint" style="margin-top:16px">${nf(temDrivvo)} lançamentos vieram do Drivvo. <button class="action-btn del-link" onclick="desfazerImportacao()">Desfazer a importação</button></p>`;
+    return h;
+  }
+
+  function confirmarImportacao() {
+    if (!importacao) return;
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const db = loadDB(), finDesde = $('imp-fin').value || '0000';
+    db.frotaReceitas ||= []; db.frotaPercursos ||= [];
+    const ids = {};
+    Object.values(importacao.veiculos).forEach((v, i) => {
+      const c = v.csv, regs = importacao.registros.filter(r => r.kv === v.chave);
+      const comb = regs.filter(r => r.x.comb).map(r => r.x.comb), ele = comb.some(x => /el[eé]tric/i.test(x)), liq = comb.some(x => !/el[eé]tric/i.test(x));
+      const motor = ele && liq ? db.veicTipos[3] : ele ? db.veicTipos[0] : comb.includes('Diesel') || /triton|bandeirante|renegade/i.test(c.modelo) ? db.veicTipos[1] : db.veicTipos[2];
+      let dest = v.destino && db.carros.find(x => x.id === v.destino.id);
+      if (!dest) {
+        dest = { id: 'veic_dv_' + Date.now() + '_' + i, nome: nomeBonito(c), tipo: motor || '', specs: c['tipo de veiculo'] || '', foto: '', placa: '', ativo: semAcento(c.ativo) === 'sim', origem: 'drivvo' };
+        db.carros.push(dest);
+      }
+      Object.assign(dest, { drivvoChave: v.chave, placa: dest.placa || c.placa || '', ano: dest.ano || (Number(c.ano) > 1900 ? c.ano : '') });
+      ids[v.chave] = dest.id;
+    });
+    const base = Date.now();
+    let novos = 0;
+    importacao.registros.forEach((r, i) => {
+      if (r.casaCom) {
+        const a = db.abastecimentos.find(x => x.id === r.casaCom);
+        if (a) Object.assign(a, { chave: r.x.chave, km: a.km || r.x.km, subtipo: a.subtipo || r.x.subtipo });
+        return;
+      }
+      if (r.existe) return;
+      const x = { id: base + i, veiculoId: ids[r.kv], ...r.x, origem: 'drivvo' };
+      if (r.lista === 'abastecimentos') x.foraFin = !!x.capital || x.data < finDesde;
+      db[r.lista].push(x); novos++;
+    });
+    if (saveDB(db)) { importacao = null; aba = 'geral'; renderAllFrota(); alert(`${nf(novos)} lançamento(s) gravados.`); }
+  }
+
+  function desfazerImportacao() {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Remover tudo o que veio do Drivvo? Os lançamentos feitos no portal permanecem.')) return;
+    const db = loadDB();
+    ['abastecimentos', 'frotaReceitas', 'frotaPercursos'].forEach(k => {
+      db[k] = (db[k] || []).filter(r => r.origem !== 'drivvo');
+      db[k].forEach(r => delete r.chave);
+    });
+    const comRegistro = new Set([...db.abastecimentos, ...db.frotaReceitas, ...db.frotaPercursos].map(r => r.veiculoId));
+    db.carros = db.carros.filter(c => c.origem !== 'drivvo' || comRegistro.has(c.id));
+    db.carros.forEach(c => delete c.drivvoChave);
+    if (saveDB(db)) renderAllFrota();
+  }
+
+  if (checkAuthSession(true, false)) renderAllFrota();
 </script>
 </body>
 </html>
