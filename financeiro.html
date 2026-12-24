@@ -710,12 +710,12 @@
   async function prepararLeitor() {
     if (!window.Html5Qrcode) await nfCarregar('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
     const f = window.Html5QrcodeSupportedFormats;
-    return new Html5Qrcode('nf-leitor', { formatsToSupport: [f.QR_CODE, f.CODE_128], verbose: false });
+    return new Html5Qrcode('nf-leitor', { formatsToSupport: [f.QR_CODE, f.CODE_128], verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
   }
 
   function codigoLido(texto) {
     const chave = extrairChaves(texto)[0];
-    if (!chave) return camAviso('Li um código, mas não é de nota fiscal.');
+    if (!chave) return camAviso('Li um código sem a chave completa: ' + String(texto).slice(0, 60));
     guardarQR(texto);
     const campo = document.getElementById('nf-chave-busca');
     const chaves = extrairChaves(campo.value);
@@ -735,7 +735,7 @@
     try {
       camera = await prepararLeitor();
       await camera.start({ facingMode: 'environment' },
-        { fps: 10, qrbox: (l, a) => ({ width: Math.floor(l * 0.92), height: Math.floor(a * 0.6) }), videoConstraints: { facingMode: 'environment', width: { ideal: 1920 } } },
+        { fps: 10, videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } },
         codigoLido, () => {});
       camAviso('Aponte para o QR Code do cupom ou o código de barras da nota.');
     } catch {
@@ -755,14 +755,58 @@
     document.getElementById('modal-camera').classList.add('hidden');
   }
 
+  // Cupom térmico sai pontilhado: reduzir e suavizar a foto ajuda o leitor a enxergar o QR Code
+  async function* versoesDaFoto(arquivo) {
+    yield arquivo;
+    let imagem;
+    try { imagem = await createImageBitmap(arquivo); } catch { return; }
+    const tela = document.createElement('canvas'), ctx = tela.getContext('2d', { willReadFrequently: true });
+    for (const lado of [1600, 1100, 800, 600, 450]) {
+      const escala = Math.min(1, lado / Math.max(imagem.width, imagem.height));
+      for (const raio of [0, 1, 2, 3]) {
+        tela.width = Math.round(imagem.width * escala);
+        tela.height = Math.round(imagem.height * escala);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(imagem, 0, 0, tela.width, tela.height);
+        if (raio) suavizar(ctx, tela.width, tela.height, raio);
+        const blob = await new Promise(ok => tela.toBlob(ok, 'image/png'));
+        yield new File([blob], 'codigo.png', { type: 'image/png' });
+      }
+    }
+  }
+
+  function suavizar(ctx, l, a, raio) {
+    const img = ctx.getImageData(0, 0, l, a), d = img.data;
+    const cinza = new Float32Array(l * a), meio = new Float32Array(l * a);
+    for (let i = 0; i < cinza.length; i++) cinza[i] = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
+    for (let y = 0; y < a; y++) for (let x = 0; x < l; x++) {
+      let soma = 0;
+      for (let k = -raio; k <= raio; k++) soma += cinza[y * l + Math.min(l - 1, Math.max(0, x + k))];
+      meio[y * l + x] = soma / (2 * raio + 1);
+    }
+    for (let y = 0; y < a; y++) for (let x = 0; x < l; x++) {
+      let soma = 0;
+      for (let k = -raio; k <= raio; k++) soma += meio[Math.min(a - 1, Math.max(0, y + k)) * l + x];
+      d[(y * l + x) * 4] = d[(y * l + x) * 4 + 1] = d[(y * l + x) * 4 + 2] = soma / (2 * raio + 1);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
   async function lerFoto(ev) {
     const arquivo = ev.target.files[0];
     ev.target.value = '';
     if (!arquivo) return;
     await pararCamera();
     camAviso('Lendo a foto...');
-    try { codigoLido(await (await prepararLeitor()).scanFile(arquivo, false)); }
-    catch { camAviso('Não achei o código na foto. Tire mais de perto, sem sombra.'); }
+    try {
+      const leitor = await prepararLeitor();
+      for await (const versao of versoesDaFoto(arquivo)) {
+        let texto = '';
+        try { texto = await leitor.scanFile(versao, false); } catch { continue; }
+        return codigoLido(texto);
+      }
+      camAviso('Não achei o código na foto. Tire mais de perto, com o código ocupando quase a tela toda.');
+    } catch { camAviso('Não foi possível abrir o leitor. Verifique a internet.'); }
   }
 
   let completando = false;
