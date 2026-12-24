@@ -170,7 +170,7 @@ const CAT_MAP_SAUDE = {
 const TABELAS_RASTREADAS = [
   "compras", "rdo", "etapas", "galeriaEtapas", "cronologiaPosts", "fornecedores",
   "contatosCadastro", "plantas", "agua", "trabalhadores", "pagamentosTrab", "casa",
-  "carros", "abastecimentos", "frotaManutencoes", "pomarCompras", "saudeRegistros",
+  "carros", "abastecimentos", "frotaManutencoes", "frotaReceitas", "frotaPercursos", "frotaLembretes", "pomarCompras", "saudeRegistros",
   "saudeExames", "saudeConsultas", "ideias", "produtos", "orcamentosItens",
   "orcamentosPropostas", "usuarios", "pendenciasObra", "listaComprasObra", "sobrasObra"
 ];
@@ -513,7 +513,8 @@ function normalizeDBStructure(db) {
     "saudeExames", "saudeConsultas", "saudeMedicacoes", "saudeCotacoesMed", "saudeInternacoes",
     "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "financas", "ideias",
     "orcamentosItens", "orcamentosPropostas", "pendenciasObra", "listaComprasObra",
-    "sobrasObra", "contatosCadastro", "equipeRdoCatalogo", "equipRdoCatalogo", "auditLog"
+    "sobrasObra", "contatosCadastro", "equipeRdoCatalogo", "equipRdoCatalogo", "auditLog",
+    "frotaReceitas", "frotaPercursos", "frotaLembretes"
   ];
   arrays.forEach(k => {
     if (!Array.isArray(out[k])) out[k] = Array.isArray(SEED_BACKUP_DB[k]) ? [...SEED_BACKUP_DB[k]] : [];
@@ -589,6 +590,10 @@ function registrarAuditoriaGlobal(dbNovo) {
     const mapaAnt = new Map();
     listaAnt.forEach((it, i) => mapaAnt.set(it?.id !== undefined ? String(it.id) : `idx_${i}`, it));
     const chavesAtuais = new Set();
+    // Importações grandes viram uma única linha, para não apagar o histórico da auditoria
+    const qtdNovos = listaNova.filter((it, i) => it && !mapaAnt.has(it.id !== undefined ? String(it.id) : `idx_${i}`)).length;
+    const emLote = qtdNovos > 20;
+    if (emLote) dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "CRIOU", modulo: tabela, item: `${qtdNovos} registros`, detalhe: `Inclusão em lote (${usuario})` });
     listaNova.forEach((item, i) => {
       if (!item || typeof item !== "object") return;
       if (!item.criadoPor) item.criadoPor = usuario;
@@ -597,13 +602,15 @@ function registrarAuditoriaGlobal(dbNovo) {
       chavesAtuais.add(k);
       const itemAnt = mapaAnt.get(k);
       if (!itemAnt) {
-        dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "CRIOU", modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: `Novo registro incluído (${usuario})` });
+        if (!emLote) dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "CRIOU", modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: `Novo registro incluído (${usuario})` });
       } else {
         const diff = compararCamposAuditoria(itemAnt, item);
         if (diff) dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "ALTEROU", modulo: tabela, item: identificarRegistroAuditoria(item), detalhe: diff });
       }
     });
-    listaAnt.forEach((itemAnt, i) => {
+    const qtdRemovidos = listaAnt.filter((it, i) => it && !chavesAtuais.has(it.id !== undefined ? String(it.id) : `idx_${i}`)).length;
+    if (qtdRemovidos > 20) dbNovo.auditLog.unshift({ id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, dataHora: agora.texto, iso: agora.iso, usuario, acao: "EXCLUIU", modulo: tabela, item: `${qtdRemovidos} registros`, detalhe: `Remoção em lote (${usuario})` });
+    else listaAnt.forEach((itemAnt, i) => {
       if (!itemAnt || typeof itemAnt !== "object") return;
       const k = itemAnt.id !== undefined ? String(itemAnt.id) : `idx_${i}`;
       if (!chavesAtuais.has(k)) {
@@ -910,8 +917,10 @@ function getConsolidatedFinancials(db) {
     .filter(p => !(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))))
     .reduce((s, p) => s + (Number(p.valor) || 0), 0);
   const despCasa = (db.casa || []).reduce((s, c) => s + (Number(c.valor) || 0), 0);
-  const despVeic = (db.abastecimentos || []).reduce((s, a) => s + (Number(a.total) || 0), 0)
-    + (db.frotaManutencoes || []).reduce((s, m) => s + (Number(m.valor) || 0), 0);
+  // foraFin: compra/venda e histórico antigo importado. Manutenção com mesmo id de um lançamento é a mesma despesa.
+  const idsAbast = new Set((db.abastecimentos || []).map(a => String(a.id)));
+  const despVeic = (db.abastecimentos || []).filter(a => !a.foraFin).reduce((s, a) => s + (Number(a.total) || 0), 0)
+    + (db.frotaManutencoes || []).filter(m => !idsAbast.has(String(m.id))).reduce((s, m) => s + (Number(m.valor) || 0), 0);
   const totalSaidas = despDiretas + despObra + despPomar + despAgua + despEquipe + despCasa + despVeic;
   return {
     receitas,
