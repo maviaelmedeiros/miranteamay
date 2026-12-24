@@ -1427,7 +1427,7 @@
     const semPdfEx = exames.filter(ex => !examePossuiLaudoAnexo(ex)).length;
     let alterados = 0;
     exames.forEach(ex => (ex.biomarcadores || []).forEach(b => { if (avaliarBiomarcador(b).status !== 'ok') alterados++; }));
-    const medsAtivas = db.saudeMedicacoes.filter(x => matchPaciente(x.membroId, f) && (x.status === 'Em Tratamento' || x.status === 'Uso Contínuo')).length;
+    const medsAtivas = db.saudeMedicacoes.filter(x => matchPaciente(x.membroId, f) && grupoMed(x) === 'uso').length;
     const proxAg = db.saudeAgenda.filter(x => matchPaciente(x.membroId, f) && x.status !== 'Realizada' && x.status !== 'Cancelada').length;
 
     document.getElementById('saude-kpis').innerHTML = `
@@ -1827,7 +1827,7 @@
         htmlPresc = `<div class="blk-info blk-presc"><strong>💊 Medicamentos Prescritos &amp; Melhor Cotação:</strong><div style="display:flex; flex-direction:column; gap:5px; margin-top:5px;">` +
           medsVinc.map(m => {
             const best = buscarMelhorCotacaoPorNomeMed(db, m.nome);
-            const badgeSt = m.status === 'Suspenso' ? `<span class="flag-badge flag-high">Suspenso</span>` : (m.status === 'Ignorado' ? '<span class="flag-badge flag-low">🚫 Ignorado</span>' : '');
+            const badgeSt = grupoMed(m) === 'uso' ? '' : seloStatusMed(m);
             const badgeUnica = m.aplicacaoUnica ? `<span class="badge-plum">Dose única${m.dataAplicacaoUnica ? `: ${esc(formatDate(m.dataAplicacaoUnica))}` : ''}</span>` : '';
             const datasTxt = [
               m.dataCompra ? `🛒 ${formatDate(m.dataCompra)}` : '',
@@ -2606,14 +2606,46 @@
     if (saveDB(db)) renderAllSaude();
   }
 
+  let filtroStatusMed = 'uso';
+  const FILTROS_MED = [['uso', '🟢 Em uso agora'], ['futuro', '⏭️ A começar'], ['suspenso', '⛔ Suspensos'], ['concluido', '✅ Concluídos'], ['ignorado', '🚫 Ignorados'], ['todos', 'Todos']];
+
+  function grupoMed(m) {
+    if (m.status === 'Suspenso') return 'suspenso';
+    if (m.status === 'Concluído') return 'concluido';
+    if (m.status === 'Ignorado') return 'ignorado';
+    const h = new Date();
+    const hoje = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+    return m.inicio && m.inicio > hoje ? 'futuro' : 'uso';
+  }
+
+  function seloStatusMed(m) {
+    const [rotulo, cor, fundo] = {
+      uso: [m.status || 'Em Tratamento', '#1f6b3a', '#e6f2ea'],
+      futuro: ['A começar', '#1f5f8b', '#e3f0f9'],
+      suspenso: ['⛔ Suspenso', '#a93226', '#fae8e6'],
+      concluido: ['✅ Concluído', '#5b3f8c', '#efe9f8'],
+      ignorado: ['🚫 Ignorado', '#5f6368', '#e8e8e8']
+    }[grupoMed(m)];
+    return `<span class="flag-badge" style="color:${cor}; background:${fundo};">${esc(rotulo)}</span>`;
+  }
+
+  function filtrarMeds(g) { filtroStatusMed = g; renderMedicacoesSaude(); }
+
   function renderMedicacoesSaude() {
     const db = ensureSaudeDB(loadDB());
     const f = getPacienteFiltro();
-    const list = db.saudeMedicacoes.filter(m => matchPaciente(m.membroId, f));
+    const todos = db.saudeMedicacoes.filter(m => matchPaciente(m.membroId, f));
     const el = document.getElementById('tabela-medicacoes');
-    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhuma medicação cadastrada.</div>'; return; }
+    if (!todos.length) { el.innerHTML = '<div class="empty-state">Nenhuma medicação cadastrada.</div>'; return; }
+    const list = todos.filter(m => filtroStatusMed === 'todos' || grupoMed(m) === filtroStatusMed)
+      .sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''));
+    const botoes = '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">' + FILTROS_MED.map(([g, rot]) => {
+      const n = g === 'todos' ? todos.length : todos.filter(m => grupoMed(m) === g).length;
+      return `<button type="button" class="sub-tab-btn${g === filtroStatusMed ? ' active' : ''}" style="padding:7px 12px; font-size:0.78rem;" onclick="filtrarMeds('${g}')">${rot} (${n})</button>`;
+    }).join('') + '</div>';
+    if (!list.length) { el.innerHTML = botoes + '<div class="empty-state">Nenhuma medicação neste filtro.</div>'; return; }
 
-    el.innerHTML = `<table><thead><tr><th>Status</th><th>Medicamento</th><th>Paciente</th><th>Compra / Aplicação</th><th>Posologia / Duração</th><th>Melhor Cotação</th><th>Indicação / Médico</th><th></th></tr></thead><tbody>
+    el.innerHTML = botoes + `<table><thead><tr><th>Status</th><th>Medicamento</th><th>Paciente</th><th>Compra / Aplicação</th><th>Posologia / Duração</th><th>Melhor Cotação</th><th>Indicação / Médico</th><th></th></tr></thead><tbody>
       ${list.map(m => {
         const best = buscarMelhorCotacaoPorNomeMed(db, m.nome);
         const datasInfo = [
@@ -2623,7 +2655,7 @@
             : (m.inicio ? `💉 Início: ${esc(formatDate(m.inicio))}` : '')
         ].filter(Boolean).join('<br>');
         return `<tr class="clickable-row" onclick="abrirModalMedicacao('${escJs(m.id)}')">
-          <td><span class="flag-badge ${m.status === 'Suspenso' ? 'flag-high' : (m.status === 'Ignorado' ? 'flag-low' : 'flag-ok')}">${esc(m.status)}</span></td>
+          <td>${seloStatusMed(m)}</td>
           <td><strong style="color:var(--forest)">${esc(m.nome)}</strong>${htmlComprasDaMed(db, m)}</td>
           <td>${esc(nomePaciente(db, m.membroId))}</td>
           <td style="font-size:0.78rem;">${datasInfo || '—'}</td>
