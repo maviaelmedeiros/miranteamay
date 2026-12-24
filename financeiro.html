@@ -448,7 +448,7 @@
         });
       }
     }));
-    db.abastecimentos.forEach(v => unified.push({
+    db.abastecimentos.filter(v => !v.foraFin && Number(v.total) > 0).forEach(v => unified.push({
       id: v.id, canDelete: false, origem: 'FROTA', origemLabel: `Frota • ${v.categoria}`,
       data: v.data, tipo: 'Despesa', desc: v.local || 'Frota', obs: v.obs, valor: Number(v.total) || 0
     }));
