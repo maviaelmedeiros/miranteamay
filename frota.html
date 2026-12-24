@@ -59,8 +59,9 @@
     .fr-acoes button { flex:1; min-width:120px; }
     .fr-dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:.86rem; margin:0; }
     .fr-dl dt { color:var(--muted); } .fr-dl dd { margin:0; overflow-wrap:anywhere; white-space:pre-line; }
-    .fr-veics { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
-    .fr-veic { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); }
+    .fr-veics { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+    .fr-veic { background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
+    .fr-veic-corpo { padding:12px 14px 14px; }
     .fr-veic h3 { margin:0; font-size:.98rem; color:var(--primary); }
     .fr-veic p { margin:3px 0 10px; font-size:.76rem; color:var(--muted); }
     .fr-veic .n { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:.7rem; color:var(--muted); }
@@ -84,6 +85,33 @@
       header .header-actions { width:100%; flex-wrap:wrap; justify-content:flex-start; }
       .container { padding-bottom:150px; }
     }
+    .fr-capa { position:relative; aspect-ratio:16/10; background:linear-gradient(160deg,var(--bg-soft),var(--corten-soft)); display:flex; align-items:center; justify-content:center; }
+    .fr-capa > span { font-size:3.6rem; opacity:.6; }
+    .fr-capa > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:zoom-in; }
+    .fr-capa .fr-tag { position:absolute; top:10px; left:10px; margin:0; font-style:normal; }
+    .fr-cam { position:absolute; right:10px; bottom:10px; background:rgba(34,24,18,.78); color:#fff; border-radius:99px; padding:7px 12px; font-size:.76rem; font-weight:700; cursor:pointer; }
+    .fr-faixa { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+    .fr-faixa b { display:block; color:var(--primary); } .fr-faixa div span { font-size:.78rem; color:var(--muted); }
+    .fr-faixa-img { width:104px; height:68px; border-radius:12px; overflow:hidden; border:0; padding:0; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; font-size:1.7rem; flex:none; }
+    .fr-faixa-img img { width:100%; height:100%; object-fit:cover; }
+    .fr-mini { position:relative; width:46px; height:46px; flex:none; }
+    .fr-mini img { width:100%; height:100%; object-fit:cover; border-radius:10px; }
+    .fr-mini small { position:absolute; right:-4px; bottom:-4px; background:var(--primary); color:#fff; border-radius:99px; font-size:.65rem; padding:0 5px; }
+    .fr-fotos { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+    .fr-fotos > button, .fr-fotos > span { position:relative; width:86px; height:86px; border:0; padding:0; background:none; cursor:pointer; }
+    .fr-fotos img { width:100%; height:100%; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
+    .fr-fotos span button { position:absolute; top:3px; right:3px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(34,24,18,.8); color:#fff; cursor:pointer; }
+    .fr-fotos span button.capa { right:auto; left:3px; }
+    .fr-foto-btn { display:inline-block; cursor:pointer; }
+    .fr-checks { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+    .fr-checks label { display:flex; gap:6px; align-items:center; border:1px solid var(--border); border-radius:99px; padding:6px 10px; font-weight:600; color:var(--text); }
+    .fr-checks input { width:auto; margin:0; }
+    #fr-viewer { position:fixed; inset:0; z-index:900; background:rgba(12,8,5,.95); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px; }
+    #fr-viewer img { max-width:100%; max-height:82vh; object-fit:contain; border-radius:8px; }
+    #fr-viewer div { display:flex; gap:12px; align-items:center; color:#fff; }
+    #fr-viewer button { background:rgba(255,255,255,.15); color:#fff; border:0; border-radius:10px; padding:10px 18px; font-size:1rem; cursor:pointer; }
+    #fr-aviso { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--primary); color:#fff; padding:10px 18px; border-radius:99px; z-index:950; display:none; font-size:.85rem; }
+    .fr-mid b .fr-tag { display:inline-block; }
   </style>
 </head>
 <body class="guest-mode">
@@ -192,8 +220,8 @@
     rec:   { nome: 'Receita',       ico: '💰', cor: '#2e7d32' },
     perc:  { nome: 'Percurso',      ico: '🛣️', cor: '#607d8b' }
   };
-  const ABAS = [['hist','📋 Histórico'],['geral','📊 Geral'],['abast','⛽ Abastecimento'],['serv','🔧 Serviço'],['desp','💸 Despesa'],['rec','💰 Receita'],['perc','🛣️ Percurso'],['lemb','⏰ Lembrete'],['veic','🚙 Veículos'],['imp','📥 Importar']];
-  let aba = 'hist', limite = 80, DADOS = null, importacao = null;
+  const ABAS = [['veic','🚙 Veículos'],['hist','📋 Histórico'],['geral','📊 Geral'],['abast','⛽ Abastecimento'],['serv','🔧 Serviço'],['desp','💸 Despesa'],['rec','💰 Receita'],['perc','🛣️ Percurso'],['lemb','⏰ Lembrete'],['locais','📍 Locais'],['imp','📥 Importar']];
+  let aba = 'veic', limite = 80, DADOS = null, importacao = null;
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -305,8 +333,8 @@
     $('fr-tabs').innerHTML = ABAS.filter(a => a[0] !== 'imp' || canWrite()).map(([k, n]) =>
       `<button class="sub-tab-btn ${k === aba ? 'active' : ''}" onclick="abrirAba('${k}')">${n}${k === 'lemb' && vencidos ? ` (${vencidos})` : ''}</button>`).join('');
 
-    const fn = { hist: verHistorico, geral: verGeral, abast: verAbast, serv: () => verTipo('serv'), desp: () => verTipo('desp'), rec: () => verTipo('rec'), perc: verPercursos, lemb: verLembretes, veic: verVeiculos, imp: verImportar }[aba];
-    $('fr-conteudo').innerHTML = fn();
+    const fn = { hist: verHistorico, geral: verGeral, abast: verAbast, serv: () => verTipo('serv'), desp: () => verTipo('desp'), rec: () => verTipo('rec'), perc: verPercursos, lemb: verLembretes, veic: verVeiculos, locais: verLocais, imp: verImportar }[aba];
+    $('fr-conteudo').innerHTML = (aba !== 'veic' && sel.value !== 'ALL' ? faixaVeiculo(sel.value) : '') + fn();
   }
   function abrirAba(k) { aba = k; limite = 80; renderAllFrota(); }
   function mudarFiltro() { limite = 80; renderAllFrota(); }
@@ -326,7 +354,7 @@
     const val = r.tipo === 'perc' ? nf(r.km - r.km0) + ' km' : fmtBRL(r.valor);
     return `<button class="fr-item" onclick="detalhar('${r.lista}','${r.id}')">
       <span class="fr-ico" style="background:${t.cor}22">${e ? '⚡' : t.ico}</span>
-      <span class="fr-mid"><b>${esc(r.sub)}</b><span>${esc(info)}</span>${det ? `<span>${esc(det)}</span>` : ''}</span>
+      <span class="fr-mid"><b>${esc(r.sub)}</b><span>${esc(info)}</span>${det ? `<span>${esc(det)}</span>` : ''}</span>${r.fotos?.length ? `<span class="fr-mini"><img src="${esc(r.fotos[0])}" alt="" loading="lazy">${r.fotos.length > 1 ? `<small>${r.fotos.length}</small>` : ''}</span>` : ''}
       <span class="fr-val" style="color:${r.tipo === 'rec' ? 'var(--forest)' : 'var(--primary)'}">${r.tipo === 'rec' ? '+ ' : ''}${val}${r.capital ? '<small>compra/venda</small>' : ''}</span></button>`;
   }
 
@@ -519,22 +547,43 @@
   }
 
   /* ---------- veículos ---------- */
+  const ehMoto = c => /moto/i.test(c.specs || '') || /yamaha|honda (cg|biz|bros)|lander|neo|fluo/i.test(c.nome || '');
+  const fotosDe = o => o?.fotos?.length ? o.fotos : (o?.foto ? [o.foto] : []);
+
+  function faixaVeiculo(id) {
+    const c = DADOS.db.carros.find(x => x.id === id);
+    if (!c) return '';
+    const f = fotosDe(c);
+    return `<div class="fr-faixa">${f.length ? `<button class="fr-faixa-img" onclick="abrirFotosDe('carros','${esc(c.id)}')"><img src="${esc(f[0])}" alt=""></button>` : `<span class="fr-faixa-img">${ehMoto(c) ? '🏍️' : '🚙'}</span>`}
+      <div><b>${esc(c.nome)}</b><span>${esc([c.placa, kmAtual(c.id) ? nf(kmAtual(c.id)) + ' km' : ''].filter(Boolean).join(' • '))}</span></div></div>`;
+  }
+
   function verVeiculos() {
     const cap = $('f-capital').checked;
     const [de, ate] = intervalo();
     const cartoes = DADOS.db.carros.map(c => {
       const regs = DADOS.todos.filter(r => r.veiculoId === c.id && r.data >= de && r.data <= ate && (cap || !r.capital));
-      const r = resumo(regs);
-      return { c, r, regs, ult: (DADOS.todos.find(x => x.veiculoId === c.id) || {}).data || '' };
-    }).sort((a, b) => (a.c.ativo === false) - (b.c.ativo === false) || b.ult.localeCompare(a.ult));
-    return `<button class="btn-primary admin-only" style="width:auto;margin-bottom:12px" onclick="formulario('veic')">+ Novo veículo</button><div class="fr-veics">${cartoes.map(({ c, r, regs, ult }) => {
+      return { c, r: resumo(regs), regs, ult: (DADOS.todos.find(x => x.veiculoId === c.id) || {}).data || '' };
+    }).sort((a, b) => b.ult.localeCompare(a.ult));
+    const cartao = ({ c, r, regs, ult }) => {
       const km = regs.reduce((s, x) => s + num(x.kmTrecho), 0), vt = regs.reduce((s, x) => s + num(x.volTrecho), 0);
       const ele = regs.some(x => x.tipo === 'abast' && ehEletrico(x));
-      return `<div class="fr-veic"><h3>${esc(c.nome)}<span class="fr-tag ${c.ativo === false ? 'off' : ''}">${c.ativo === false ? 'inativo' : 'em uso'}</span></h3>
-        <p>${esc([c.placa, c.ano, ult ? 'último registro ' + dataBR(ult) : 'sem registros'].filter(Boolean).join(' • '))}</p>
-        <div class="n"><div>Custo<b>${fmtBRL(r.custo)}</b></div><div>Custo/km<b>${r.km ? fmtBRL(r.custo / r.km) : '—'}</b></div><div>Consumo<b>${vt ? nf(km / vt, 1) + (ele ? ' km/kWh' : ' km/L') : '—'}</b></div></div>
-        <div class="fr-acoes"><button class="btn-new-toggle btn-top" onclick="verVeiculo('${esc(c.id)}')">Ver histórico</button><button class="btn-top btn-outline-corten admin-only" onclick="formulario('veic','${esc(c.id)}')">Editar</button></div></div>`;
-    }).join('')}</div>`;
+      const f = fotosDe(c), id = esc(c.id);
+      return `<div class="fr-veic">
+        <div class="fr-capa">${f.length ? `<img src="${esc(f[0])}" alt="${esc(c.nome)}" loading="lazy" onclick="abrirFotosDe('carros','${id}')">` : `<span>${ehMoto(c) ? '🏍️' : '🚙'}</span>`}
+          <em class="fr-tag ${c.ativo === false ? 'off' : ''}">${c.ativo === false ? 'inativo' : 'em uso'}</em>
+          <label class="fr-cam admin-only" title="Enviar foto">📷 ${f.length ? f.length : 'Adicionar foto'}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('carros','${id}', this.files)"></label></div>
+        <div class="fr-veic-corpo"><h3>${esc(c.nome)}</h3>
+          <p>${esc([c.placa, c.ano, ult ? 'último registro ' + dataBR(ult) : 'sem registros'].filter(Boolean).join(' • '))}</p>
+          <div class="n"><div>Odômetro<b>${kmAtual(c.id) ? nf(kmAtual(c.id)) + ' km' : '—'}</b></div><div>Custo<b>${fmtBRL(r.custo)}</b></div><div>Consumo<b>${vt ? nf(km / vt, 1) + (ele ? ' km/kWh' : ' km/L') : '—'}</b></div></div>
+          <div class="fr-acoes"><button class="btn-new-toggle btn-top" onclick="verVeiculo('${id}')">Ver histórico</button><button class="btn-top btn-outline-corten admin-only" onclick="formulario('veic','${id}')">Editar</button></div></div></div>`;
+    };
+    const v = $('f-veic').value;
+    const lista = v === 'ALL' ? cartoes : cartoes.filter(x => x.c.id === v);
+    const ativos = lista.filter(x => x.c.ativo !== false), outros = lista.filter(x => x.c.ativo === false);
+    return `<button class="btn-primary admin-only" style="width:auto;margin-bottom:12px" onclick="formulario('veic')">+ Novo veículo</button>
+      ${ativos.length ? `<div class="fr-veics">${ativos.map(cartao).join('')}</div>` : ''}
+      ${outros.length ? `<div class="fr-mes"><span>Vendidos / inativos (${outros.length})</span></div><div class="fr-veics">${outros.map(cartao).join('')}</div>` : ''}`;
   }
   function verVeiculo(id) { $('f-veic').value = id; abrirAba('hist'); window.scrollTo(0, 0); }
 
@@ -554,6 +603,8 @@
       ['Motorista', r.motorista], ['Observação', r.obs]
     ].filter(c => c[1]);
     abrirModal(`${TIPOS[r.tipo].ico} ${r.sub}`, `<dl class="fr-dl">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      ${fotosDe(r).length ? `<div class="fr-fotos">${fotosDe(r).map((u, i) => `<button onclick="abrirFotosDe('${lista}','${r.id}',${i})"><img src="${esc(u)}" alt="Foto ${i + 1}"></button>`).join('')}</div>` : ''}
+      <label class="btn-top btn-outline-corten admin-only fr-foto-btn">📷 Adicionar foto<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('${lista}','${r.id}', this.files)"></label>
       <div class="fr-acoes admin-only"><button class="btn-top btn-outline-corten" onclick="formulario('${r.tipo}','${r.id}')">✏️ Editar</button><button class="btn-top action-btn del-link" onclick="excluir('${lista}','${r.id}')">🗑️ Excluir</button></div>`);
   }
   function excluir(lista, id) {
@@ -578,6 +629,7 @@
     const fv = $('f-veic').value;
     const listaDe = { abast: 'abastecimentos', serv: 'abastecimentos', desp: 'abastecimentos', rec: 'frotaReceitas', perc: 'frotaPercursos', lemb: 'frotaLembretes', veic: 'carros' }[tipo];
     const r = id ? (db[listaDe] || []).find(x => String(x.id) === String(id)) || {} : {};
+    formFotos = [...fotosDe(r)];
     const veic = r.veiculoId || (fv !== 'ALL' ? fv : (DADOS.todos[0] || {}).veiculoId);
     const carros = [...db.carros].sort((a, b) => (a.ativo === false) - (b.ativo === false)).map(c => [c.id, c.nome]);
     let h = '';
@@ -589,17 +641,16 @@
       h = selecao('veic', 'Veículo', carros, veic);
       const comum = campo('data', 'Data', 'date', r.data || hoje()) + campo('km', 'Odômetro (km)', 'number', r.km || '', `placeholder="último: ${nf(kmAtual(veic))}"`);
       const obs = campo('obs', 'Observação', 'text', r.obs, 'full');
-      const locais = sugestoes('l-local', DADOS.todos.map(x => x.local)) ;
       if (tipo === 'abast') {
         const ult = DADOS.todos.find(x => x.veiculoId === veic && x.tipo === 'abast') || {};
         const comb = r.comb || (r.id ? (ehEletrico(r) ? 'Elétrico' : 'Gas. Comum') : ult.comb) || 'Gas. Comum';
         h += selecao('comb', 'Combustível', ['Gas. Comum','Gas. Aditivada','Gas. Premium','Etanol','Diesel','Elétrico'].map(x => [x, x]), comb) + comum +
           campo('vol', 'Volume (L ou kWh)', 'number', r.vol || '', 'oninput="calc(\'vol\')"') + campo('unit', 'Preço por L/kWh', 'number', r.unit || '', 'oninput="calc(\'unit\')"') +
           campo('total', 'Valor total (R$)', 'number', r.id ? r.total : '', 'oninput="calc(\'total\')"') + selecao('cheio', 'Completou o tanque / 100%?', [['1', 'Sim'], ['0', 'Não']], r.cheio === false ? '0' : '1') +
-          campo('local', 'Posto / local', 'text', r.local, 'full list="l-local"') + campo('bat0', 'Bateria inicial %', 'number', r.bat0 || '') + campo('bat1', 'Bateria final %', 'number', r.bat1 || '') + obs + locais;
+          campoLocal(r.local, 'Posto / eletroposto / local') + campo('bat0', 'Bateria inicial %', 'number', r.bat0 || '') + campo('bat1', 'Bateria final %', 'number', r.bat1 || '') + obs;
       } else if (tipo === 'serv' || tipo === 'desp' || tipo === 'rec') {
         h += comum + campo('sub', 'Tipo', 'text', r.subtipo || (r.id && tipo !== 'rec' ? r.categoria : ''), 'list="l-sub" placeholder="' + (tipo === 'serv' ? 'Troca de óleo' : tipo === 'desp' ? 'Seguro' : 'Venda') + '"') +
-          campo('total', 'Valor (R$)', 'number', r.id ? r.total : '') + campo('local', 'Local / oficina', 'text', r.local, 'full list="l-local"') + obs + locais +
+          campo('total', 'Valor (R$)', 'number', r.id ? r.total : '') + campoLocal(r.local, 'Local / oficina / lava-jato') + obs +
           sugestoes('l-sub', DADOS.todos.filter(x => x.tipo === tipo).map(x => x.sub));
       } else if (tipo === 'perc') {
         h += campo('data', 'Data', 'date', r.data || hoje()) + campo('km0', 'Odômetro inicial', 'number', r.km0 || kmAtual(veic) || '') + campo('km', 'Odômetro final', 'number', r.km || '') +
@@ -610,8 +661,9 @@
           sugestoes('l-lemb', ['Troca de óleo e filtros', 'Revisão', 'Licenciamento', 'IPVA', 'Seguro', 'Rodízio de pneus', 'Alinhamento e balanceamento']);
       }
     }
+    if (tipo !== 'lemb') h += campoFotos(tipo === 'veic' ? 'Fotos do veículo (a primeira é a capa)' : 'Fotos (bomba, painel, comprovante, serviço)');
     abrirModal((id ? 'Editar ' : 'Novo ') + (TIPOS[tipo]?.nome || (tipo === 'lemb' ? 'lembrete' : 'veículo')).toLowerCase(),
-      `<div class="fr-form">${h}</div><div class="fr-acoes"><button class="btn-primary" onclick="salvar('${tipo}','${id || ''}')">Salvar</button>${id && (tipo === 'lemb') ? `<button class="btn-top action-btn del-link" onclick="excluir('frotaLembretes','${id}')">Excluir</button>` : ''}</div>`);
+      `<div class="fr-form">${h}</div><div class="fr-acoes"><button class="btn-primary" id="btn-salvar" onclick="salvar('${tipo}','${id || ''}')">Salvar</button>${id && (tipo === 'lemb') ? `<button class="btn-top action-btn del-link" onclick="excluir('frotaLembretes','${id}')">Excluir</button>` : ''}</div>`);
   }
   function calc(origem) {
     const v = num($('c-vol').value), u = num($('c-unit').value), t = num($('c-total').value);
@@ -630,7 +682,7 @@
     let r;
     if (tipo === 'veic') {
       if (!val('nome')) return alert('Informe o nome do veículo.');
-      r = { ...ant, id: ant.id || 'veic_' + Date.now(), nome: val('nome'), placa: val('placa').toUpperCase(), ano: val('ano'), tipo: val('vtipo'), ativo: val('ativo') === '1', specs: val('specs'), foto: ant.foto || '' };
+      r = { ...ant, id: ant.id || 'veic_' + Date.now(), nome: val('nome'), placa: val('placa').toUpperCase(), ano: val('ano'), tipo: val('vtipo'), ativo: val('ativo') === '1', specs: val('specs'), fotos: formFotos, foto: formFotos[0] || '' };
     } else {
       r = { ...ant, id: ant.id || Date.now(), veiculoId: val('veic') };
       if (tipo === 'lemb') {
@@ -656,9 +708,11 @@
           }
         }
       }
+      if (tipo !== 'lemb') r.fotos = formFotos;
       if (i > -1 && ant.data !== r.data) delete r.foraFin;
     }
     if (i > -1) db[lista][i] = r; else db[lista].push(r);
+    if (r.local) registrarLocal(db, r.local, tipoLocalDe(r));
     if (saveDB(db)) { fecharModal(); renderAllFrota(); }
   }
 
@@ -860,6 +914,238 @@
     db.carros = db.carros.filter(c => c.origem !== 'drivvo' || comRegistro.has(c.id));
     db.carros.forEach(c => delete c.drivvoChave);
     if (saveDB(db)) renderAllFrota();
+  }
+
+
+  /* ===================== FOTOS ===================== */
+  let formFotos = [], enviando = 0;
+
+  function reduzir(file) {
+    return new Promise((ok, erro) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const esc_ = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * esc_); c.height = Math.round(img.height * esc_);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); erro(new Error('formato')); };
+      img.src = url;
+    });
+  }
+  /* envia para o armazenamento do portal; a foto nunca fica dentro do banco de dados */
+  async function enviarFotos(files) {
+    const urls = [], falhas = [];
+    for (const f of [...files]) {
+      try {
+        const u = await uploadDataUrlToR2(await reduzir(f));
+        if (u.startsWith('data:')) falhas.push(f.name + ' (sem conexão ou sessão expirada)');
+        else urls.push(u);
+      } catch { falhas.push(f.name + ' (formato não suportado; use JPG ou PNG)'); }
+    }
+    if (falhas.length) alert('Não foi possível enviar:\n' + falhas.join('\n'));
+    return urls;
+  }
+  async function anexar(lista, id, files) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    if (!files.length) return;
+    aviso('Enviando foto…');
+    const urls = await enviarFotos(files);
+    aviso('');
+    if (!urls.length) return;
+    const db = loadDB(), r = db[lista].find(x => String(x.id) === String(id));
+    if (!r) return;
+    r.fotos = [...fotosDe(r), ...urls];
+    if (lista === 'carros') r.foto = r.fotos[0];
+    if (saveDB(db)) {
+      renderAllFrota();
+      if (lista !== 'carros' && !$('fr-modal').classList.contains('hidden')) detalhar(lista, id);
+    }
+  }
+  function aviso(t) {
+    let a = $('fr-aviso');
+    if (!a) { a = document.createElement('div'); a.id = 'fr-aviso'; document.body.appendChild(a); }
+    a.textContent = t; a.style.display = t ? 'block' : 'none';
+  }
+
+  const campoFotos = rot => `<div class="full"><label>${rot}<input type="file" accept="image/*" multiple onchange="fotosForm(this)"></label><div id="c-fotos" class="fr-fotos">${miniaturas()}</div></div>`;
+  const miniaturas = () => formFotos.map((u, i) => `<span><img src="${esc(u)}" alt=""><button type="button" title="Remover" onclick="tirarFoto(${i})">✕</button>${i ? `<button type="button" class="capa" title="Usar como capa" onclick="capaFoto(${i})">★</button>` : ''}</span>`).join('');
+  const pintarFotos = () => { const el = $('c-fotos'); if (el) el.innerHTML = miniaturas(); };
+  async function fotosForm(input) {
+    const files = [...input.files];
+    input.value = '';
+    if (!files.length) return;
+    const alvo = formFotos;                       // se o formulário for fechado no meio, não mistura
+    const btn = $('btn-salvar');
+    enviando++; if (btn) { btn.disabled = true; btn.textContent = 'Enviando foto…'; }
+    const urls = await enviarFotos(files);
+    enviando--;
+    alvo.push(...urls);
+    if (btn && !enviando) { btn.disabled = false; btn.textContent = 'Salvar'; }
+    if (alvo === formFotos) pintarFotos();
+  }
+  function tirarFoto(i) { formFotos.splice(i, 1); pintarFotos(); }
+  function capaFoto(i) { formFotos.unshift(...formFotos.splice(i, 1)); pintarFotos(); }
+
+  let galeria = [], gi = 0;
+  function abrirFotosDe(lista, id, i = 0) {
+    const r = (DADOS.db[lista] || []).find(x => String(x.id) === String(id));
+    galeria = fotosDe(r); gi = i;
+    if (!galeria.length) return;
+    mostrarFoto();
+  }
+  function mostrarFoto(passo = 0) {
+    gi = (gi + passo + galeria.length) % galeria.length;
+    let v = $('fr-viewer');
+    if (!v) { v = document.createElement('div'); v.id = 'fr-viewer'; v.onclick = e => { if (e.target === v) fecharFoto(); }; document.body.appendChild(v); }
+    v.innerHTML = `<img src="${esc(galeria[gi])}" alt=""><div>${galeria.length > 1 ? '<button onclick="mostrarFoto(-1)">‹</button>' : ''}<span>${gi + 1} / ${galeria.length}</span>${galeria.length > 1 ? '<button onclick="mostrarFoto(1)">›</button>' : ''}<button onclick="fecharFoto()">Fechar</button></div>`;
+    v.style.display = 'flex';
+  }
+  function fecharFoto() { const v = $('fr-viewer'); if (v) v.style.display = 'none'; }
+
+  /* ===================== LOCAIS ===================== */
+  const TIPOS_LOCAL = ['Posto de combustível', 'Eletroposto / recarga', 'Casa / ponto próprio', 'Oficina mecânica', 'Lava-jato / estética', 'Borracharia / pneus', 'Autopeças / loja', 'Loja online', 'Seguro / banco / despachante', 'Outro'];
+  const chaveLocal = n => semAcento(n).replace(/\b(ltda|me|epp)\b/g, '').replace(/[^a-z0-9]/g, '');
+
+  function tipoPeloNome(n) {
+    const s = semAcento(n);
+    if (/mercado livre|shopee|amazon|aliexpress/.test(s)) return 'Loja online';
+    if (/^casa |sitio/.test(s)) return 'Casa / ponto próprio';
+    if (/eletroposto|byd/.test(s)) return 'Eletroposto / recarga';
+    if (/lava|jato|detailin|estetica/.test(s)) return 'Lava-jato / estética';
+    if (/pneu|borrach/.test(s)) return 'Borracharia / pneus';
+    if (/seguro|consorcio|banco|despach|detran/.test(s)) return 'Seguro / banco / despachante';
+    if (/posto|shell|petrobras|ipiranga/.test(s)) return 'Posto de combustível';
+    return '';
+  }
+  function tipoLocalDe(r) {
+    const p = tipoPeloNome(r.local);
+    if (p) return p;
+    if (r.tipo === 'abast') return ehEletrico(r) ? 'Eletroposto / recarga' : 'Posto de combustível';
+    if (r.tipo === 'serv') return 'Oficina mecânica';
+    return 'Outro';
+  }
+  const acharLocal = (db, nome) => (db.frotaLocais || []).find(l => chaveLocal(l.nome) === chaveLocal(nome));
+  function registrarLocal(db, nome, tipo) {
+    db.frotaLocais ||= [];
+    if (chaveLocal(nome) && !acharLocal(db, nome)) db.frotaLocais.push({ id: 'loc_' + Date.now(), nome, tipos: [tipo], endereco: '', mapsUrl: '', telefone: '', obs: '', fotos: [] });
+  }
+
+  /* cadastrados + os que só aparecem no histórico */
+  function todosLocais() {
+    const m = new Map();
+    (DADOS.db.frotaLocais || []).forEach(l => m.set(chaveLocal(l.nome), { ...l, cad: true, regs: [] }));
+    DADOS.todos.filter(r => r.local && chaveLocal(r.local)).forEach(r => {
+      const k = chaveLocal(r.local);
+      if (!m.has(k)) m.set(k, { nome: r.local, tipos: [tipoLocalDe(r)], cad: false, regs: [] });
+      m.get(k).regs.push(r);
+    });
+    return [...m.values()].map(l => ({ ...l, total: l.regs.reduce((s, r) => s + r.valor, 0), ult: l.regs[0]?.data || '' }))
+      .sort((a, b) => b.cad - a.cad || b.regs.length - a.regs.length);
+  }
+
+  let LOCAIS = [];
+  function verLocais() {
+    LOCAIS = todosLocais();
+    return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn-primary admin-only" style="width:auto;margin:0" onclick="formLocal()">+ Novo local</button></div>
+      <div class="fr-datas"><input class="fr-in" id="loc-busca" placeholder="🔎 Buscar local" oninput="pintarLocais()">
+        <select id="loc-tipo" onchange="pintarLocais()"><option value="">Todos os tipos</option>${TIPOS_LOCAL.map(t => `<option>${t}</option>`).join('')}</select></div>
+      <div id="loc-lista">${blocoLocais(LOCAIS)}</div>`;
+  }
+  function blocoLocais(l) {
+    if (!l.length) return '<div class="fr-empty">Nenhum local encontrado.</div>';
+    return `<p class="fr-hint" style="margin:0 0 8px">${l.filter(x => x.cad).length} cadastrado(s) • ${l.filter(x => !x.cad).length} só no histórico. Toque para ver e completar o cadastro.</p>` +
+      l.slice(0, 80).map(x => `<button class="fr-item" onclick="detalharLocal(${LOCAIS.indexOf(x)})">
+        ${fotosDe(x).length ? `<span class="fr-mini"><img src="${esc(fotosDe(x)[0])}" alt=""></span>` : '<span class="fr-ico" style="background:var(--bg-soft)">📍</span>'}
+        <span class="fr-mid"><b>${esc(x.nome)}${x.cad ? '' : ' <span class="fr-tag off">histórico</span>'}</b><span>${esc((x.tipos || []).join(', '))}${x.endereco ? ' • ' + esc(x.endereco) : ''}</span><span>${x.regs.length} visita(s)${x.ult ? ' • última ' + dataBR(x.ult) : ''}</span></span>
+        <span class="fr-val">${fmtBRL(x.total)}</span></button>`).join('') + (l.length > 80 ? `<p class="fr-hint">Mostrando 80 de ${l.length}. Use a busca.</p>` : '');
+  }
+  function pintarLocais() {
+    const q = semAcento($('loc-busca').value), t = $('loc-tipo').value;
+    $('loc-lista').innerHTML = blocoLocais(LOCAIS.filter(x => (!q || semAcento(x.nome + ' ' + (x.endereco || '')).includes(q)) && (!t || (x.tipos || []).includes(t))));
+  }
+  function detalharLocal(i) {
+    const l = LOCAIS[i];
+    const precos = l.regs.filter(r => r.tipo === 'abast' && num(r.unit) > 0);
+    const campos = [['Tipo', (l.tipos || []).join(', ')], ['Endereço', l.endereco], ['Telefone', l.telefone], ['Observação', l.obs], ['Total gasto', fmtBRL(l.total)],
+      ['Último preço', precos.length ? `${fmtBRL(precos[0].unit)}/${ehEletrico(precos[0]) ? 'kWh' : 'L'} em ${dataBR(precos[0].data)}` : '']].filter(c => c[1]);
+    abrirModal('📍 ' + l.nome, `<dl class="fr-dl">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      ${fotosDe(l).length ? `<div class="fr-fotos">${fotosDe(l).map((u, j) => `<button onclick="abrirFotosDe('frotaLocais','${esc(l.id)}',${j})"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
+      <div class="fr-acoes">${/^https:\/\//i.test(l.mapsUrl || '') ? `<a class="btn-top btn-outline-corten" href="${esc(l.mapsUrl)}" target="_blank" rel="noopener">🗺️ Abrir no mapa</a>` : ''}
+        <button class="btn-top btn-new-toggle admin-only" onclick="formLocal(${i})">✏️ ${l.cad ? 'Editar' : 'Cadastrar'}</button></div>
+      <div class="fr-mes"><span>Lançamentos neste local</span></div>${l.regs.slice(0, 50).map(r => linha(r)).join('') || '<p class="fr-hint">Nenhum ainda.</p>'}`);
+  }
+  let localEmEdicao = null;
+  function formLocal(i) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const l = i === undefined ? { tipos: [] } : LOCAIS[i];
+    localEmEdicao = l;
+    formFotos = [...fotosDe(l)];
+    const outros = (i === undefined ? [] : todosLocais().filter(x => chaveLocal(x.nome) !== chaveLocal(l.nome)).map(x => x.nome).sort((a, b) => a.localeCompare(b)));
+    abrirModal(l.cad ? 'Editar local' : 'Cadastrar local', `<div class="fr-form">
+      ${campo('nome', 'Nome', 'text', l.nome, 'full')}
+      <div class="full"><label>O que se faz aqui</label><div class="fr-checks">${TIPOS_LOCAL.map(t => `<label><input type="checkbox" name="loc-t" value="${t}" ${(l.tipos || []).includes(t) ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
+      ${campo('endereco', 'Endereço / cidade', 'text', l.endereco, 'full')}${campo('telefone', 'Telefone', 'tel', l.telefone)}${campo('mapsUrl', 'Link do mapa', 'url', l.mapsUrl)}
+      <div class="full"><button type="button" class="btn-top btn-outline-corten" onclick="usarGPS()">📍 Estou aqui: usar minha localização</button></div>
+      ${campo('obs', 'Observação', 'text', l.obs, 'full')}${campoFotos('Fotos do local')}
+      ${outros.length ? `<label class="full">É o mesmo que outro nome? Juntar neste:<select id="c-juntar"><option value="">Não juntar</option>${outros.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label>` : ''}</div>
+      <div class="fr-acoes"><button class="btn-primary" id="btn-salvar" onclick="salvarLocal()">Salvar</button>${l.cad ? `<button class="btn-top action-btn del-link" onclick="excluirLocal('${esc(l.id)}')">Excluir cadastro</button>` : ''}</div>`);
+  }
+  function usarGPS() {
+    if (!navigator.geolocation) return alert('Este aparelho não informa a localização.');
+    navigator.geolocation.getCurrentPosition(p => { $('c-mapsUrl').value = `https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; },
+      () => alert('Não foi possível obter a localização. Autorize o acesso no navegador.'), { enableHighAccuracy: true, timeout: 15000 });
+  }
+  function trocarNomeLocal(db, de, para) {
+    const k = chaveLocal(de);
+    ['abastecimentos', 'frotaReceitas'].forEach(lista => (db[lista] || []).forEach(r => { if (r.local && chaveLocal(r.local) === k) r.local = para; }));
+  }
+  function salvarLocal() {
+    const val = k => ($('c-' + k)?.value || '').trim();
+    const nome = val('nome'), antigo = localEmEdicao?.nome, juntar = val('juntar');
+    if (!chaveLocal(nome)) return alert('Informe o nome do local.');
+    const db = loadDB();
+    db.frotaLocais ||= [];
+    const atual = antigo ? acharLocal(db, antigo) : null;
+    const destino = juntar || nome;
+    const jaExiste = acharLocal(db, destino);
+    if (!juntar && jaExiste && jaExiste !== atual) return alert('Já existe um local com esse nome. Para unir os dois, use "Juntar neste".');
+    if (juntar && !confirm(`Passar os lançamentos de "${antigo}" para "${juntar}"?`)) return;
+    if (antigo && antigo !== destino) trocarNomeLocal(db, antigo, destino);
+    const dados = { nome: destino, tipos: [...document.querySelectorAll('input[name="loc-t"]:checked')].map(x => x.value), endereco: val('endereco'), telefone: val('telefone'), mapsUrl: val('mapsUrl'), obs: val('obs'), fotos: formFotos };
+    if (juntar) {
+      db.frotaLocais = db.frotaLocais.filter(x => x !== atual);
+      registrarLocal(db, juntar, dados.tipos[0] || 'Outro');
+      const d = acharLocal(db, juntar);            // mantém o que o destino já tinha
+      ['endereco', 'telefone', 'mapsUrl', 'obs'].forEach(k => d[k] ||= dados[k]);
+      d.tipos = [...new Set([...(d.tipos || []), ...dados.tipos])];
+      d.fotos = [...new Set([...fotosDe(d), ...formFotos])];
+    } else if (atual) Object.assign(atual, dados);
+    else db.frotaLocais.push({ id: 'loc_' + Date.now(), ...dados });
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+  function excluirLocal(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Excluir o cadastro deste local? Os lançamentos continuam.')) return;
+    const db = loadDB();
+    db.frotaLocais = db.frotaLocais.filter(x => x.id !== id);
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+
+  /* campo de local nos lançamentos */
+  function campoLocal(valor, rot) {
+    const nomes = todosLocais().map(l => l.nome);
+    return `<label class="full">${rot}<input class="fr-in" id="c-local" list="l-todos" value="${esc(valor || '')}" placeholder="Escolha ou digite um novo" onchange="escolheuLocal()"><datalist id="l-todos">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>`;
+  }
+  function escolheuLocal() {                       // sugere o último preço pago naquele local
+    const u = $('c-unit'), comb = $('c-comb')?.value;
+    if (!u || u.value) return;
+    const k = chaveLocal($('c-local').value);
+    const ult = DADOS.todos.find(r => r.tipo === 'abast' && num(r.unit) > 0 && chaveLocal(r.local) === k && (r.comb || '') === comb);
+    if (ult) { u.value = ult.unit; calc('unit'); }
   }
 
   if (checkAuthSession(true, false)) renderAllFrota();
