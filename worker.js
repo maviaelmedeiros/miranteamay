@@ -295,6 +295,84 @@ async function buscarNFe(env, chave) {
   return jsonResponse({ ok: true, xml, urlXml: `/api/file/${nomeXml}`, urlPdf: pdf ? `/api/file/${nomePdf}` : "" });
 }
 
+// ---------- Privacidade: a saúde do titular só vai para o administrador ----------
+// Quem não é administrador vê a saúde dos OUTROS integrantes (se tiver acesso à página Saúde)
+// e o que ele mesmo criou. Sem acesso à página Saúde, não recebe nenhum dado de saúde.
+const LISTAS_SAUDE = ["saudeRegistros", "saudeExames", "saudeConsultas", "saudeMedicacoes", "saudeCotacoesMed",
+  "saudeInternacoes", "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "saudeDoacoes",
+  "saudeAtestados", "saudeOdontologia", "saudeArquivos"];
+const SO_PROPRIO = ["saudeArquivos", "saudeEspecialistas", "saudeCotacoesMed"];
+const CAMPOS_FICHA = ["sangue", "alergias", "plano", "cronicas", "doacoesSangue", "sexoDoacao", "internacoesResumo"];
+
+const titularDe = db => ((db.familia || []).find(f => f.papel === "Titular") || {}).id || "fam_mavi";
+const temSaude = u => !u.allowedPages || u.allowedPages.includes("saude.html");
+
+function regraVisivel(db, user) {
+  const titular = titularDe(db);
+  return (lista, x) => {
+    if (lista === "financas") return !/sa[uú]de/i.test(x.categoria || "") || x._dono === user.login;
+    if (lista === "auditLog") return !/^saude|^familia/.test(x.modulo || "") && !/Consulta /.test(x.item || "");
+    if (!temSaude(user)) return false;
+    if (x._dono === user.login) return true;
+    return !SO_PROPRIO.includes(lista) && !!x.membroId && x.membroId !== titular && x.membroId !== "geral";
+  };
+}
+
+function filtrarParaUsuario(db, user) {
+  if (!db || !user || user.role === "admin") return db;
+  const visivel = regraVisivel(db, user);
+  const out = { ...db };
+  [...LISTAS_SAUDE, "financas", "auditLog"].forEach(k => {
+    if (Array.isArray(db[k])) out[k] = db[k].filter(x => visivel(k, x));
+  });
+  const titular = titularDe(db);
+  out.familia = (db.familia || []).map(f => {
+    if (temSaude(user) && f.id !== titular) return f;
+    const limpo = { ...f };
+    CAMPOS_FICHA.forEach(c => delete limpo[c]);
+    return limpo;
+  });
+  if (!temSaude(user)) { out.vacinas = {}; out.vacinasDetalhes = {}; }
+  // nunca entrega a senha de outra pessoa
+  out.usuarios = (db.usuarios || []).map(u => {
+    if (u.login === user.login) return u;
+    const { senha, ...resto } = u;
+    return resto;
+  });
+  return out;
+}
+
+// Ao salvar, devolve ao banco tudo o que este usuário não recebeu
+function preservarOcultos(enviado, atual, user) {
+  const visivel = regraVisivel(atual, user);
+  const out = { ...enviado };
+  [...LISTAS_SAUDE, "financas", "auditLog"].forEach(k => {
+    const antigos = atual[k] || [];
+    const ocultos = antigos.filter(x => !visivel(k, x));
+    const idsOcultos = new Set(ocultos.map(x => String(x.id)));
+    const idsAntigos = new Set(antigos.map(x => String(x.id)));
+    const novos = (enviado[k] || [])
+      .filter(x => !idsOcultos.has(String(x.id)))
+      .map(x => (k !== "auditLog" && !idsAntigos.has(String(x.id))) ? { ...x, _dono: user.login } : x)
+      .filter(x => visivel(k, x));
+    out[k] = [...novos, ...ocultos];
+    if (k === "auditLog") out[k] = out[k].sort((a, b) => String(b.iso || "").localeCompare(String(a.iso || ""))).slice(0, 1000);
+  });
+  const titular = titularDe(atual);
+  out.familia = (enviado.familia || atual.familia || []).map(f => {
+    const antigo = (atual.familia || []).find(a => a.id === f.id);
+    if (!antigo) return f;
+    if (f.id === titular) return antigo;
+    if (temSaude(user)) return f;
+    const comFicha = { ...f };
+    CAMPOS_FICHA.forEach(c => { if (c in antigo) comFicha[c] = antigo[c]; });
+    return comFicha;
+  });
+  (atual.familia || []).forEach(a => { if (!out.familia.some(f => f.id === a.id) && a.id === titular) out.familia.unshift(a); });
+  if (!temSaude(user)) { out.vacinas = atual.vacinas; out.vacinasDetalhes = atual.vacinasDetalhes; }
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -317,7 +395,7 @@ export default {
         const achado = (registro.db.usuarios || []).find(u =>
           ativo(u) && u.login.toLowerCase() === String(login).trim().toLowerCase() && u.senha === senha);
         if (!achado) return jsonResponse({ error: "Usuário ou senha inválidos" }, 401);
-        return jsonResponse({ ok: true, updatedAt: registro.updatedAt, db: registro.db }, 200,
+        return jsonResponse({ ok: true, updatedAt: registro.updatedAt, db: filtrarParaUsuario(registro.db, achado) }, 200,
           { "Set-Cookie": await cookieSessao(env, achado) });
       }
       if (path === "/api/logout") {
@@ -387,7 +465,7 @@ export default {
       if (!env.MIRANTE_KV) return jsonResponse({ error: "MIRANTE_KV não configurado" }, 500);
 
       if (request.method === "GET") {
-        return jsonResponse(registro || { empty: true, updatedAt: 0 });
+        return jsonResponse(registro ? { ...registro, db: filtrarParaUsuario(registro.db, user) } : { empty: true, updatedAt: 0 });
       }
 
       if (request.method === "POST") {
@@ -397,6 +475,7 @@ export default {
 
           // Só administrador altera usuários; os demais mudam apenas a própria senha
           if (user && user.role !== "admin") {
+            payload.db = preservarOcultos(payload.db, registro.db, user);
             const enviado = (payload.db.usuarios || []).find(u => u.login === user.login);
             payload.db.usuarios = registro.db.usuarios.map(u =>
               u.login === user.login && enviado && enviado.senha
@@ -414,7 +493,7 @@ export default {
 
           await env.MIRANTE_KV.put(DB_KEY, JSON.stringify(record));
           const eu = user && (cleanDb.usuarios || []).find(u => ativo(u) && u.login === user.login);
-          return jsonResponse({ ok: true, updatedAt, db: cleanDb }, 200,
+          return jsonResponse({ ok: true, updatedAt, db: filtrarParaUsuario(cleanDb, eu || user) }, 200,
             eu ? { "Set-Cookie": await cookieSessao(env, eu) } : {});
         } catch (err) {
           return jsonResponse({ error: err.message }, 500);
