@@ -253,7 +253,7 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:flex-end;">
-        <div><label>Tipo</label><select id="nf-tipo" onchange="nfFiltrar()"><option value="">Todas</option><option value="55">NF-e</option><option value="65">NFC-e</option><option value="outros">Sem chave</option></select></div>
+        <div><label>Tipo</label><select id="nf-tipo" onchange="nfFiltrar()"><option value="">Todas</option><option value="55">NF-e</option><option value="65">NFC-e</option><option value="59">SAT</option><option value="outros">Sem chave</option></select></div>
         <div><label>De</label><input type="date" id="nf-de" onchange="nfFiltrar()"></div>
         <div><label>Até</label><input type="date" id="nf-ate" onchange="nfFiltrar()"></div>
         <div><label>Marcador</label><select id="nf-marcador" onchange="nfFiltrar()"></select></div>
@@ -627,7 +627,12 @@
 
   // Guarda o endereço do QR Code lido (só de site do governo), para reproduzir o QR original no cupom
   const qrLidos = new Map();
+  const satLidos = new Map();
   function guardarQR(texto) {
+    // QR do cupom SAT: chave|data e hora|valor|CPF|assinatura. Só a data e o valor são aproveitados.
+    for (const m of String(texto).matchAll(/(\d{44})\|(\d{4})(\d{2})(\d{2})\d{6}\|([\d.,]+)\|/g)) {
+      satLidos.set(m[1], { data: `${m[2]}-${m[3]}-${m[4]}`, total: Number(m[5].replace(',', '.')) || 0 });
+    }
     const enderecos = String(texto).match(/https?:\/\/[a-z0-9.-]+\.gov\.br(?::\d+)?\/\S+/gi) || [];
     if (!enderecos.length) return;
     const db = loadDB();
@@ -683,14 +688,80 @@
     };
   }
 
+  // Extrato do cupom SAT (PDF do portal CF-e). CPF do consumidor é ignorado.
+  function lerCupomSAT(texto) {
+    const t = String(texto).replace(/\r/g, '').replace(/\u00a0/g, ' ');
+    const num = v => Number(String(v || '').replace(/\./g, '').replace(',', '.')) || 0;
+    const pega = re => (t.match(re) || [])[1] || '';
+    const cent = v => Math.round(v * 100) / 100;
+    const linhas = t.split('\n').map(l => l.trim()).filter(Boolean);
+    const blocos = [];
+    let bloco = null;
+    linhas.forEach(l => {
+      if (/^\d{3}\s+\S+\s+\S/.test(l)) blocos.push(bloco = [l]);
+      else if (/^(Total bruto|DADOS PARA)/i.test(l)) bloco = null;
+      else if (bloco) bloco.push(l);
+    });
+    const itens = blocos.map(b => {
+      const tudo = b.join('\n');
+      const desconto = num((tudo.match(/desconto sobre item[ \t]+([\d.]*\d,\d{2})/i) || tudo.match(/([\d.]*\d,\d{2})\n\s*desconto sobre item/i) || [])[1]);
+      const corpo = b.join(' ').replace(/^\d{3}\s+/, '');
+      const m = corpo.match(/^(\S+)\s+(.*?)\s+(\d+(?:\.\d+)?)(?:\s+\d+(?:\.\d{3})*,\d{2})?\s+([A-Z]{1,3})\d*\s+X\s+(\d+(?:\.\d{3})*,\d{2,3})/);
+      if (!m) return null;
+      // Valor do item recalculado (quantidade x preço); a soma é conferida com o total do cupom
+      const desc = m[2].replace(/\s+\d+(?:\.\d{3})*,\d{2}(?=\s|$)/g, '').trim();
+      return [desc, Number(m[3]), m[4], num(m[5]), cent(Number(m[3]) * num(m[5])), '', m[1], desconto];
+    }).filter(Boolean);
+    const iCnpj = linhas.findIndex(l => /^CNPJ\s/i.test(l));
+    const cabeca = linhas.slice(0, Math.max(iCnpj, 0));
+    const produtos = cent(itens.reduce((a, i) => a + i[4], 0)), desconto = cent(itens.reduce((a, i) => a + i[7], 0));
+    const emissao = (t.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2}:\d{2})/) || [])[0] || '';
+    return {
+      chave: nfChave(pega(/((?:\d{4}[ \t]?){11})/)),
+      fantasia: cabeca[0] || '', empresa: cabeca[1] || cabeca[0] || '',
+      cnpj: pega(/CNPJ\s+([\d./-]+)/i).replace(/\D/g, ''), ie: pega(/\bIE\s+(\d+)/),
+      endereco: cabeca.slice(2).join(' '), cidade: pega(/^\s*([A-ZÀ-Ú][A-ZÀ-Ú ]+?)-\s*(?:CEP|COACU)/m), uf: '',
+      data: emissao ? emissao.slice(0, 10).split('/').reverse().join('-') : '', emissao,
+      extrato: pega(/Extrato No\.?\s*(\d+)/i), sat: pega(/SAT No\.?\s*(\d+)/i),
+      protocolo: 'SAT ' + pega(/SAT No\.?\s*(\d+)/i), itens, produtos, desconto,
+      total: num(pega(/^\s*TOTAL R\$[ \t]+([\d.,]+)/m)) || cent(produtos - desconto),
+      pagamentos: [...t.matchAll(/^\s*((?:Cart[ãa]o|Dinheiro|Vale|PIX|Outros|Cr[ée]dito)[^\n\d]*?)[ \t]+([\d.]*\d,\d{2})\s*$/gim)].map(m => [m[1], num(m[2])])
+    };
+  }
+
+  const ehCupomSAT = t => /Extrato\s*No/i.test(t) && /SAT\s*No/i.test(t);
+
+  // Texto do PDF, linha a linha, na ordem em que aparece na página
+  async function textoDoPDF(blob) {
+    const cdn = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    if (!window.pdfjsLib) await nfCarregar(cdn + 'pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = cdn + 'pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+    let texto = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const partes = (await (await pdf.getPage(p)).getTextContent()).items.filter(i => i.str.trim())
+        .map(i => ({ x: i.transform[4], y: i.transform[5], s: i.str }));
+      partes.sort((a, b) => b.y - a.y);
+      const linhas = [];
+      partes.forEach(i => {
+        const l = linhas[linhas.length - 1];
+        if (l && l.y - i.y < 3) l.partes.push(i); else linhas.push({ y: i.y, partes: [i] });
+      });
+      texto += linhas.map(l => l.partes.sort((a, b) => a.x - b.x).map(i => i.s).join(' ')).join('\n') + '\n';
+    }
+    return texto;
+  }
+
   function incluirColado() {
     const campo = document.getElementById('nf-colado');
     const aviso = t => document.getElementById('nf-busca-status').innerText = t;
-    const c = lerCupomColado(campo.value);
+    const sat = ehCupomSAT(campo.value);
+    const c = sat ? lerCupomSAT(campo.value) : lerCupomColado(campo.value);
     if (!c.chave || !c.empresa || !c.data || !c.itens.length) return aviso('Não reconheci o cupom. Copie a página inteira, com os itens, a data e a chave de acesso.');
     if (c.cnpj !== c.chave.slice(6, 20)) return aviso('O CNPJ do texto não é o da chave. Nada foi salvo.');
     const soma = c.itens.reduce((t, i) => t + i[4], 0);
-    if (Math.abs(soma - (c.produtos || c.total)) > 0.05 && !confirm(`Os ${c.itens.length} itens somam ${fmtBRL(soma)}, mas o cupom informa ${fmtBRL(c.produtos || c.total)}. Salvar assim mesmo?`)) return;
+    if (sat && Math.abs(c.produtos - c.desconto - c.total) > 0.05 && !confirm(`Os itens menos os descontos não fecham com o total de ${fmtBRL(c.total)}. Salvar assim mesmo?`)) return;
+    if (!sat && Math.abs(soma - (c.produtos || c.total)) > 0.05 && !confirm(`Os ${c.itens.length} itens somam ${fmtBRL(soma)}, mas o cupom informa ${fmtBRL(c.produtos || c.total)}. Salvar assim mesmo?`)) return;
     const db = loadDB();
     db.notasFiscais = db.notasFiscais || [];
     let nota = db.notasFiscais.find(n => (n.chave || nfChave(n.id.split('|')[0])) === c.chave);
@@ -716,6 +787,15 @@
     };
     const salva = (nota, msg) => nota ? { ok: true, nota, msg } : { msg: 'A nota foi encontrada, mas não foi possível salvar.', parar: true };
     const atual = acharPorChave(loadDB(), chave);
+    // Cupom SAT não tem busca na internet: aproveita o que veio no QR Code
+    if (chave.slice(20, 22) === '59') {
+      const qr = satLidos.get(chave);
+      if (atual && !atual.pendente) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
+      const loja = (loadDB().notasFiscais || []).find(n => chaveDaNota(n).slice(6, 20) === chave.slice(6, 20) && n.empresa && !n.empresa.startsWith('CNPJ '));
+      const nota = gravar({ ...(loja ? { empresa: loja.empresa, cidade: loja.cidade } : {}), ...(qr || {}) });
+      if (!nota) return { msg: 'Não foi possível salvar.', parar: true };
+      return { ok: true, nota, msg: qr ? 'Cupom SAT salvo com a data e o valor do QR Code. Edite para incluir os itens.' : 'Cupom SAT salvo como pendente. Edite para completar.' };
+    }
     // Cupom gravado com dados de outra loja é consultado de novo
     const trocada = atual?.fonte === 'sefaz' && atual.cnpj !== chave.slice(6, 20);
     if (atual?.protocolo && !trocada) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
@@ -736,7 +816,7 @@
     const chaves = extrairChaves(campo.value);
     if (!chaves.length) return aviso('Confira: cada chave tem 44 dígitos. Número como 2,42E+43 perdeu os dígitos no Excel.');
     if (botao.disabled) return;
-    const novas = chaves.filter(ch => !acharPorChave(loadDB(), ch)?.protocolo).length;
+    const novas = chaves.filter(ch => ch.slice(20, 22) !== '59' && !acharPorChave(loadDB(), ch)?.protocolo).length;
     if (chaves.length > 1 && novas && !confirm(`Buscar ${novas} nota(s)? Cada consulta nova é cobrada do seu saldo.`)) return;
     botao.disabled = true;
     const sobras = [];
@@ -917,7 +997,16 @@
         const ehXml = /\.xml$/i.test(a.nome);
         const lida = ehXml ? notaDoXML(await a.blob.text()) : null;
         if (ehXml && !lida) { falhas.push(a.nome); continue; }
-        const chave = lida?.chave || nfChave((a.nome.match(/\d{44}/) || [])[0]);
+        let sat = null;
+        if (/\.pdf$/i.test(a.nome)) {
+          try {
+            const texto = await textoDoPDF(a.blob);
+            const c = ehCupomSAT(texto) ? lerCupomSAT(texto) : null;
+            if (c && c.chave && c.cnpj === c.chave.slice(6, 20) && c.itens.length && Math.abs(c.produtos - c.desconto - c.total) <= 0.05) sat = c;
+            else if (c) falhas.push(a.nome + ' (itens não conferem, anexado sem leitura)');
+          } catch { /* PDF sem texto: segue como anexo */ }
+        }
+        const chave = lida?.chave || sat?.chave || nfChave((a.nome.match(/\d{44}/) || [])[0]);
         const url = ehXml ? '' : await nfEnviar(a.nome, a.blob);
         const db = loadDB();
         db.notasFiscais = db.notasFiscais || [];
@@ -936,6 +1025,7 @@
           db.notasFiscais.push(nota);
         }
         if (lida) Object.assign(nota, lida, { id: nota.id, arquivo: nota.arquivo || '' });
+        if (sat) Object.assign(nota, sat, { id: nota.id, pendente: false, fonte: 'sefaz' });
         if (ehXml) nota.xml = await nfEnviar(a.nome, a.blob);
         else { nota.arquivo = url; nota.nomeArquivo = a.nome; }
         if (!saveDB(db)) falhas.push(a.nome);
@@ -959,12 +1049,12 @@
         <strong>${nfEsc(n.empresa)}</strong>
         <div>${nfEsc([n.endereco, n.cidade, n.cidade ? n.uf : ''].filter(Boolean).join(', '))}</div>
       </div>
-      <hr><div class="cp-centro"><strong>DANFE NFC-e - Documento Auxiliar da Nota Fiscal de Consumidor Eletrônica</strong></div>
+      <hr><div class="cp-centro"><strong>${d.modelo === '59' ? 'CUPOM FISCAL ELETRÔNICO - SAT<br>Extrato nº ' + nfEsc(n.extrato) : 'DANFE NFC-e - Documento Auxiliar da Nota Fiscal de Consumidor Eletrônica'}</strong></div>
       ${n.situacao === 'Cancelada' ? '<div class="cp-centro cp-forte">NOTA CANCELADA</div>' : ''}
       <hr><div class="cp-linha"><span>CÓDIGO DESCRIÇÃO</span><span></span></div>
       <div class="cp-linha"><span>QTDE UN x VL. UNIT.</span><span>VL. TOTAL</span></div><hr>
       ${n.itens.map((i, k) => `<div>${nfEsc(i[6] || String(k + 1).padStart(3, '0'))} ${nfEsc(i[0])}</div>
-        ${linha(`${num(i[1], 0)} ${nfEsc(i[2] || 'UN')} x ${num(i[3])}`, num(i[4]))}`).join('')}
+        ${linha(`${num(i[1], 0)} ${nfEsc(i[2] || 'UN')} x ${num(i[3])}`, num(i[4]))}${i[7] ? linha('desconto sobre item', '-' + num(i[7])) : ''}`).join('')}
       <hr>
       ${linha('QTD. TOTAL DE ITENS', n.itens.length)}
       ${linha('VALOR TOTAL R$', num(bruto))}
@@ -974,11 +1064,11 @@
       ${n.troco ? linha('TROCO R$', num(n.troco)) : ''}
       <hr><div class="cp-centro">
         <strong>Consulte pela Chave de Acesso em</strong>
-        ${d.uf === 'RN' ? '<div>nfce.sefaz.rn.gov.br/portalDFE/NFCe/ConsultaNFCe.aspx</div>' : '<div>portal da SEFAZ do estado emitente</div>'}
+        ${d.modelo === '59' && d.uf === 'CE' ? '<div>cfe.sefaz.ce.gov.br</div>' : d.uf === 'RN' ? '<div>nfce.sefaz.rn.gov.br/portalDFE/NFCe/ConsultaNFCe.aspx</div>' : '<div>portal da SEFAZ do estado emitente</div>'}
         <div class="nf-chave">${ch.replace(/(\d{4})/g, '$1 ')}</div>
         <div class="cp-qr"></div>
         <div>${n.qr ? 'QR Code do cupom' : 'QR Code com a chave de acesso'}</div>
-        <hr><div><strong>NFC-e nº ${d.numero} Série ${d.serie}</strong></div>
+        <hr><div><strong>${d.modelo === '59' ? 'SAT nº ' + nfEsc(n.sat) : `NFC-e nº ${d.numero} Série ${d.serie}`}</strong></div>
         <div>Emissão: ${formatDate(n.data)} ${nfEsc(hora)}</div>
         ${/^\d+$/.test(n.protocolo) ? `<div>Protocolo de autorização: ${nfEsc(n.protocolo)}</div>` : ''}
         <hr><div>Cópia gerada pelo portal para controle. Não substitui o documento original.</div>
@@ -1035,7 +1125,7 @@
         ${seguro(arq) ? (/\.pdf$/i.test(arq) ? `<iframe src="${nfEsc(arq)}" style="width:100%;height:520px;border:1px solid #999;margin-top:8px"></iframe>` : `<img src="${nfEsc(arq)}" alt="Documento original" style="max-width:100%;margin-top:8px">`) : ''}
       </div></div>`;
     // NFC-e com dados oficiais aparece como cupom; o restante da tela (anotações e anexos) continua
-    if (oficial && d.modelo === '65') {
+    if (oficial && (d.modelo === '65' || d.modelo === '59')) {
       const folha = document.querySelector('#nf-folha .nf-folha');
       const extras = folha.querySelector('.nf-nao-imprime');
       folha.innerHTML = cupomHTML(n, ch, d);
@@ -1215,8 +1305,8 @@
       const g = grupos.get(id);
       g.bases.add(base);
       g.categoria = g.categoria || aj.categoria || '';
-      const qtd = Number(i[1]) || 1, total = Number(i[4]) || 0;
-      g.compras.push({ nota: n.id, data: n.data || '', loja: n.fantasia || n.empresa || '', desc: i[0], qtd, un: i[2] || '', unit: Number(i[3]) || total / qtd, total });
+      const qtd = Number(i[1]) || 1, total = (Number(i[4]) || 0) - (Number(i[7]) || 0);
+      g.compras.push({ nota: n.id, data: n.data || '', loja: n.fantasia || n.empresa || '', desc: i[0], qtd, un: i[2] || '', unit: (i[7] ? 0 : Number(i[3])) || total / qtd, total });
     }));
     return [...grupos.values()].map(g => {
       g.compras.sort((a, b) => b.data.localeCompare(a.data));
