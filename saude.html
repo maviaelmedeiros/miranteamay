@@ -3848,6 +3848,13 @@
   function organizarPorNome(db) {
     const porNome = new Map();
     destinosArquivo(db).forEach(d => d.esperados.filter(Boolean).forEach(n => porNome.set(n, [...(porNome.get(n) || []), d])));
+    // o mesmo documento salvo com outro nome na pasta
+    [['2025_09_23_Receita_DraAnaEscobar_Atentah80mg.pdf', '2025_09_23_Receita_Mavi_DraAnaEscobar_Atentah80.pdf'],
+     ['2026_01_21_Receita_DraGabriela_LevoxinPredisin.pdf', '2026_01_21_Receita_Mavi_DraGabriela_LevoxinPredsim.pdf'],
+     ['2024_06_14_Receita_DraRenataFerraz_AlektosNasonex.pdf', '2024_06_14_Receita_DraRenataFerraz_AlektosPredsim.pdf']].forEach(([arquivo, titulo]) => {
+      const alvo = (porNome.get(chaveArq(titulo)) || []).filter(d => !d.obj[d.campo]);
+      if (alvo.length) porNome.set(chaveArq(arquivo), [...(porNome.get(chaveArq(arquivo)) || []), ...alvo]);
+    });
     db.saudeArquivos.forEach(a => {
       if (a.manual) return;
       (porNome.get(chaveArq(a.nome)) || []).forEach(d => {
@@ -3915,7 +3922,7 @@
     atual.saudeArquivos.forEach(a => { if (digitais[a.id]) { a.hash = digitais[a.id]; (grupos[a.hash] = grupos[a.hash] || []).push(a); } });
     const sobras = Object.values(grupos).flatMap(g => g.sort((x, y) => (y.vinculos || []).length - (x.vinculos || []).length).slice(1));
     const aviso = semLer ? ` • ${semLer} não consegui ler` : '';
-    if (!sobras.length) { saveDB(atual); return statusEnvio('✅ Nenhum arquivo repetido' + aviso, true); }
+    if (!sobras.length) { organizarPorNome(atual); if (saveDB(atual)) renderAllSaude(); return statusEnvio('✅ Nenhum arquivo repetido • vínculos atualizados' + aviso, true); }
     if (!confirm(`${sobras.length} arquivo(s) repetido(s):\n\n${sobras.slice(0, 10).map(a => a.nome).join('\n')}\n\nRemover as cópias? Uma de cada fica.`)) return statusEnvio('Nada foi removido.', true);
     sobras.forEach(a => desligarArquivo(atual, a));
     const fora = new Set(sobras.map(a => a.id));
