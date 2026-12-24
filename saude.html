@@ -81,6 +81,10 @@
     .sub-tab-btn.active[data-tab="odontologia"] { background: var(--teal, #0f766e); border-color: var(--teal, #0f766e); color: #fff; }
     .sub-tab-btn.active[data-tab="atestados"] { background: var(--corten, #b85d3b); border-color: var(--corten, #b85d3b); color: #fff; }
     .sub-tab-btn.active[data-tab="arquivos"] { background: var(--indigo, #3f3cbb); border-color: var(--indigo, #3f3cbb); color: #fff; }
+    .sub-tab-btn.active[data-tab="corpo"] { background: var(--forest, #2d5a3c); border-color: var(--forest, #2d5a3c); color: #fff; }
+    .sub-tab-btn.active[data-tab="emergencia"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
+    .cm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+    .cm-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; margin-bottom:10px; }
     .sub-tab-btn.active[data-tab="doacoes"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
 
     .patient-banner {
@@ -309,6 +313,8 @@
   <div class="kpi-grid" id="saude-kpis"></div>
 
   <div class="sub-tabs" role="tablist" aria-label="Abas do Prontuário de Saúde">
+    <button type="button" data-tab="emergencia" class="sub-tab-btn" onclick="switchSaudeTab('emergencia', this)">🚑 Emergência</button>
+    <button type="button" data-tab="corpo" class="sub-tab-btn" onclick="switchSaudeTab('corpo', this)">💪 Corpo &amp; Mente</button>
     <button type="button" data-tab="consultas" class="sub-tab-btn active" onclick="switchSaudeTab('consultas', this)">📋 Consultas, Receitas &amp; PDFs</button>
     <button type="button" data-tab="exames" class="sub-tab-btn" onclick="switchSaudeTab('exames', this)">🧪 Exames &amp; Biomarcadores</button>
     <button type="button" data-tab="graficos" class="sub-tab-btn" onclick="switchSaudeTab('graficos', this)">📈 Gráficos &amp; Sinais</button>
@@ -507,6 +513,12 @@
       </div>
       <div id="doa-lista" class="table-wrap"></div>
     </div></div>
+  <div id="tab-corpo" class="saude-tab-panel hidden"><div class="card">
+    <div id="cm-nav" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div><div id="cm-corpo"></div></div></div>
+
+  <div id="tab-emergencia" class="saude-tab-panel hidden"><div class="card" style="border-top:4px solid var(--danger);">
+    <button type="button" class="btn-primary" onclick="imprimirEmergencia()">🖨️ Imprimir / salvar PDF</button><div id="emg-ficha" style="margin-top:12px;"></div></div></div>
+
   <div id="tab-odontologia" class="saude-tab-panel hidden"><div class="card">
     <div class="card-header"><h2>🦷 Dentistas, orçamentos e tratamentos</h2></div>
     <div id="odontologia-resumo" style="margin-bottom:12px;"></div>
@@ -1159,6 +1171,7 @@
     db.saudeEspecialistas = db.saudeEspecialistas || [];
     db.saudeAgenda = db.saudeAgenda || [];
     db.saudeOdontologia = db.saudeOdontologia || [];
+    ['saudeAvaliacoes', 'saudeTreinos', 'saudeTreinoLog', 'saudeDietas', 'saudePsico', 'saudeCrise'].forEach(k => db[k] = db[k] || []);
     db.saudeAtestados = db.saudeAtestados || [];
     db.saudeArquivos = db.saudeArquivos || [];
     db.financas = db.financas || [];
@@ -3319,6 +3332,205 @@
     a.click();
   }
 
+  // ---------- Corpo & Mente + Emergência ----------
+  const CM_LISTAS = { avaliacoes: 'saudeAvaliacoes', treinos: 'saudeTreinos', treinoLog: 'saudeTreinoLog', dietas: 'saudeDietas', psico: 'saudePsico', crise: 'saudeCrise' };
+  let cmSecao = 'painel';
+  const cmPac = db => { const f = getPacienteFiltro(); return (f && f !== 'ALL') ? f : ((db.familia.find(m => m.papel === 'Titular') || db.familia[0] || {}).id || 'fam_mavi'); };
+  const cmDoPac = (db, lista, campo = 'data') => (db[lista] || []).filter(x => x.membroId === cmPac(db)).sort((a, b) => (b[campo] || '').localeCompare(a[campo] || ''));
+  const cmHoje = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const cmData = d => d ? formatDate(d) : 'sem data';
+  const cmNum = v => v === '' || v == null ? null : Number(String(v).replace(',', '.'));
+  const cmBtn = (txt, acao, cls = 'btn-outline-corten') => `<button type="button" class="${cls}" style="width:auto; margin:0; padding:5px 10px; font-size:0.78rem;" onclick="${acao}">${txt}</button>`;
+  const cmDel = (k, id) => `<button type="button" class="action-btn del-link perm-create" onclick="event.preventDefault(); event.stopPropagation(); cmExcluir('${k}','${escJs(id)}')">✕</button>`;
+
+  const CM_FORM = {
+    avaliacoes: [['data', 'Data', 'date'], ['profissional', 'Avaliador'], ['tipo', 'Método (dobras, bioimpedância, DXA...)'], ['peso', 'Peso (kg)', 'number'], ['gordura', 'Gordura (%)', 'number'], ['massaMagra', 'Massa magra (kg)', 'number'], ['cintura', 'Cintura (cm)', 'number'], ['abdome', 'Abdome (cm)', 'number'], ['pa', 'Pressão arterial'], ['obs', 'Observações']],
+    treinos: [['nome', 'Nome da ficha'], ['profissional', 'Personal'], ['inicio', 'Início', 'date'], ['validade', 'Validade', 'date'], ['objetivo', 'Objetivo'], ['exercicios', 'Exercícios (comece cada treino com "# A"; um exercício por linha: Nome | 3x10)', 'area']],
+    dietas: [['data', 'Data', 'date'], ['titulo', 'Título'], ['origem', 'Quem fez'], ['status', 'Situação (Atual, Antiga, Referência)'], ['texto', 'Plano (uma refeição por linha)', 'area']],
+    psico: [['data', 'Data', 'date'], ['profissional', 'Profissional'], ['tipo', 'Tipo (Psicoterapia, Psiquiatria...)'], ['temas', 'Temas'], ['resumo', 'Resumo / reflexão', 'area'], ['combinadosTxt', 'Combinados (um por linha)', 'area']]
+  };
+
+  function cmFormHtml(k) {
+    return `<details id="cm-det-${k}" style="margin-bottom:12px;"><summary style="cursor:pointer; font-weight:700;">➕ Novo / editar</summary>
+      <input type="hidden" id="cm-${k}-id"><div class="cm-grid" style="margin-top:10px;">${CM_FORM[k].map(([f, r, t]) => `<div${t === 'area' ? ' style="grid-column:1/-1;"' : ''}><label>${esc(r)}</label>${t === 'area' ? `<textarea id="cm-${k}-${f}" rows="6"></textarea>` : `<input type="${t || 'text'}" id="cm-${k}-${f}"${t === 'number' ? ' step="any"' : ''}>`}</div>`).join('')}</div>
+      <div style="margin-top:8px; display:flex; gap:8px;">${cmBtn('Salvar', `cmSalvar('${k}')`, 'btn-primary')}${cmBtn('Limpar', 'renderCorpo()')}</div></details>`;
+  }
+
+  const cmBlocosTxt = blocos => (blocos || []).map(b => `# ${b.nome}\n` + b.itens.map(i => i.ex + (i.reps ? ' | ' + i.reps : '')).join('\n')).join('\n\n');
+  function cmLerBlocos(txt) {
+    const blocos = [];
+    String(txt || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+      if (l.startsWith('#')) return blocos.push({ nome: l.replace(/^#\s*/, ''), itens: [] });
+      if (!blocos.length) blocos.push({ nome: 'A', itens: [] });
+      const [ex, reps] = l.split('|').map(s => s.trim());
+      blocos[blocos.length - 1].itens.push({ ex, reps: reps || '' });
+    });
+    return blocos;
+  }
+
+  function cmSalvar(k) {
+    const reg = Object.fromEntries(CM_FORM[k].map(([f, , t]) => { const v = document.getElementById(`cm-${k}-${f}`).value.trim(); return [f, t === 'number' ? cmNum(v) : v]; }));
+    if (!reg[CM_FORM[k][0][0]]) return alert('Preencha o primeiro campo.');
+    const db = ensureSaudeDB(loadDB());
+    const lista = db[CM_LISTAS[k]];
+    const id = document.getElementById(`cm-${k}-id`).value;
+    const idx = lista.findIndex(x => String(x.id) === id);
+    const antigo = idx > -1 ? lista[idx] : {};
+    if (k === 'treinos') { reg.blocos = cmLerBlocos(reg.exercicios); delete reg.exercicios; }
+    if (k === 'psico') { reg.combinados = reg.combinadosTxt.split('\n').map(t => t.trim()).filter(Boolean).map(t => ({ t, feito: !!(antigo.combinados || []).find(c => c.t === t && c.feito) })); delete reg.combinadosTxt; }
+    if (idx > -1) lista[idx] = { ...antigo, ...reg };
+    else lista.push({ id: k.slice(0, 3) + '_' + Date.now(), membroId: cmPac(db), ...reg });
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function cmEditar(k, id) {
+    const x = ensureSaudeDB(loadDB())[CM_LISTAS[k]].find(r => String(r.id) === String(id));
+    if (!x) return;
+    const v = { ...x, exercicios: cmBlocosTxt(x.blocos), combinadosTxt: (x.combinados || []).map(c => c.t).join('\n') };
+    document.getElementById(`cm-${k}-id`).value = x.id;
+    CM_FORM[k].forEach(([f]) => document.getElementById(`cm-${k}-${f}`).value = v[f] ?? '');
+    const d = document.getElementById('cm-det-' + k); d.open = true; d.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function cmExcluir(k, id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Excluir este registro?')) return;
+    const db = ensureSaudeDB(loadDB());
+    db[CM_LISTAS[k]] = db[CM_LISTAS[k]].filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function cmTreinei(treinoId, bloco) {
+    const db = ensureSaudeDB(loadDB());
+    const data = cmHoje();
+    if (db.saudeTreinoLog.some(l => l.membroId === cmPac(db) && l.data === data && l.bloco === bloco)) return alert('Esse treino já está marcado hoje.');
+    db.saudeTreinoLog.push({ id: 'log_' + Date.now(), membroId: cmPac(db), data, treinoId, bloco });
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function cmCombinado(id, i, feito) {
+    const db = ensureSaudeDB(loadDB());
+    const s = db.saudePsico.find(x => String(x.id) === String(id));
+    if (!s?.combinados?.[i]) return;
+    s.combinados[i].feito = feito;
+    if (saveDB(db)) renderCorpo();
+  }
+
+  // peso e % de gordura: avaliações + sinais vitais já registrados
+  function cmSerie(db, campo) {
+    const mapa = {};
+    if (campo === 'peso') cmDoPac(db, 'saudeBiometria').forEach(b => { if (b.peso && b.data) mapa[b.data] = Number(b.peso); });
+    cmDoPac(db, 'saudeAvaliacoes').forEach(a => { if (a[campo] && a.data) mapa[a.data] = Number(a[campo]); });
+    return Object.entries(mapa).sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  function cmGrafico(titulo, unid, pts) {
+    if (!pts.length) return '';
+    const ult = pts[pts.length - 1], ant = pts[pts.length - 2];
+    const dif = ant ? ult[1] - ant[1] : null;
+    const vals = pts.map(p => p[1]), min = Math.min(...vals), max = Math.max(...vals);
+    const t = pts.map(p => new Date(p[0] + 'T12:00:00').getTime()), t0 = t[0], t1 = t[t.length - 1];
+    const xy = pts.map((p, i) => [8 + (t1 === t0 ? 150 : (t[i] - t0) / (t1 - t0) * 304), 72 - (max === min ? 32 : (p[1] - min) / (max - min) * 62)]);
+    const br = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    return `<div class="sd-card"><small>${titulo}</small><div style="font-size:1.5rem; font-weight:700;">${br(ult[1])} ${unid}
+      ${dif === null ? '' : `<small style="color:var(--muted);">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='} ${br(Math.abs(dif))}</small>`}</div>
+      <svg viewBox="0 0 320 80" style="width:100%; height:80px;"><polyline fill="none" stroke="var(--teal,#0f766e)" stroke-width="2" points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--teal,#0f766e)"><title>${cmData(pts[i][0])}: ${br(pts[i][1])} ${unid}</title></circle>`).join('')}</svg>
+      <small style="color:var(--muted);">${cmData(pts[0][0])} a ${cmData(ult[0])} • mín. ${br(min)} • máx. ${br(max)}</small></div>`;
+  }
+
+  function cmPainel(db) {
+    const ficha = cmDoPac(db, 'saudeTreinos', 'inicio')[0];
+    const logs = cmDoPac(db, 'saudeTreinoLog');
+    const seg = new Date(cmHoje() + 'T12:00:00'); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
+    const semana = new Set(logs.filter(l => l.data >= seg.toISOString().slice(0, 10)).map(l => l.data)).size;
+    let treino = '<div class="empty-state">Nenhuma ficha de treino.</div>';
+    if (ficha) {
+      const nomes = (ficha.blocos || []).map(b => b.nome);
+      const ultimo = logs.find(l => l.treinoId === ficha.id);
+      const prox = nomes[ultimo ? (nomes.indexOf(ultimo.bloco) + 1) % nomes.length : 0];
+      treino = `<div style="font-size:1.5rem; font-weight:700;">${semana} dia(s) nesta semana</div>
+        <div style="margin:6px 0;">Próximo: <strong>Treino ${esc(prox || '')}</strong>${ultimo ? ` <small>(último: ${esc(ultimo.bloco)} em ${cmData(ultimo.data)})</small>` : ''}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">${nomes.map(n => cmBtn('✅ Fiz o ' + esc(n), `cmTreinei('${escJs(ficha.id)}','${escJs(n)}')`, n === prox ? 'btn-primary' : 'btn-outline-corten')).join('')}</div>
+        ${ficha.validade && ficha.validade < cmHoje() ? `<div class="blk-info blk-diag" style="margin-top:8px;">Ficha vencida em ${cmData(ficha.validade)}. Peça uma nova ao personal.</div>` : ''}
+        ${ficha.alerta ? `<div class="blk-info blk-diag" style="margin-top:8px;">⚠️ ${esc(ficha.alerta)}</div>` : ''}`;
+    }
+    const sessoes = cmDoPac(db, 'saudePsico');
+    const abertos = sessoes.flatMap(s => (s.combinados || []).map((c, i) => ({ s, c, i }))).filter(x => !x.c.feito);
+    return `<div class="cm-cards">
+      <div class="sd-card"><strong>🏋️ Treino</strong>${treino}</div>
+      <div class="sd-card"><strong>🧠 Mente</strong>
+        <div><small>${sessoes[0] ? `Última sessão registrada: ${cmData(sessoes[0].data)} • ${esc(sessoes[0].profissional || '')}` : 'Nenhuma sessão registrada.'}</small></div>
+        ${abertos.length ? '<div style="margin-top:6px;">Combinados em aberto:</div>' : ''}
+        ${abertos.map(x => `<label style="display:flex; gap:8px; font-weight:400;"><input type="checkbox" style="width:auto;" onchange="cmCombinado('${escJs(x.s.id)}',${x.i},this.checked)"> ${esc(x.c.t)}</label>`).join('')}</div>
+    </div><div class="cm-cards">${cmGrafico('⚖️ Peso', 'kg', cmSerie(db, 'peso'))}${cmGrafico('📉 Gordura corporal', '%', cmSerie(db, 'gordura'))}</div>
+    <small style="color:var(--muted);">Os métodos de medir gordura (dobras, DXA, bioimpedância) não são iguais: compare sempre o mesmo método.</small>`;
+  }
+
+  function cmAvaliacoes(db) {
+    const rot = { peso: 'Peso (kg)', imc: 'IMC', gordura: 'Gordura (%)', massaMagra: 'Massa magra (kg)', massaGorda: 'Massa gorda (kg)', cintura: 'Cintura (cm)', abdome: 'Abdome (cm)', quadril: 'Quadril (cm)', pa: 'Pressão', fc: 'FC repouso', vo2: 'VO² máx', flexoes: 'Flexões (1 min)', abdominais: 'Abdominais (1 min)', flexibilidade: 'Flexibilidade (cm)' };
+    return cmFormHtml('avaliacoes') + (cmDoPac(db, 'saudeAvaliacoes').map(a => `<div class="sd-card clickable-record" onclick="cmEditar('avaliacoes','${escJs(a.id)}')">
+      <div style="display:flex; justify-content:space-between;"><strong>${cmData(a.data)} • ${esc(a.tipo || 'Avaliação')}</strong>${cmDel('avaliacoes', a.id)}</div><small>${esc(a.profissional || '')}</small>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; font-size:0.85rem;">${Object.entries(rot).filter(([f]) => a[f]).map(([f, r]) => `<span>${r}: <strong>${esc(a[f])}</strong></span>`).join('')}</div>
+      ${a.obs ? `<div class="blk-info blk-diag" style="margin-top:8px;">${esc(a.obs)}</div>` : ''}</div>`).join('') || '<div class="empty-state">Nenhuma avaliação.</div>');
+  }
+
+  function cmTreinos(db) {
+    const logs = cmDoPac(db, 'saudeTreinoLog');
+    return cmFormHtml('treinos') + (cmDoPac(db, 'saudeTreinos', 'inicio').map(f => `<div class="sd-card">
+      <div style="display:flex; justify-content:space-between; gap:8px;"><strong>${esc(f.nome)}</strong><span>${cmBtn('Editar', `cmEditar('treinos','${escJs(f.id)}')`)} ${cmDel('treinos', f.id)}</span></div>
+      <small>${[f.profissional, f.objetivo, f.inicio && 'de ' + cmData(f.inicio), f.validade && 'até ' + cmData(f.validade)].filter(Boolean).map(v => esc(v)).join(' • ')}</small>
+      ${f.alerta ? `<div class="blk-info blk-diag" style="margin-top:6px;">⚠️ ${esc(f.alerta)}</div>` : ''}${f.obs ? `<div style="font-size:0.82rem; margin-top:4px;">${esc(f.obs)}</div>` : ''}
+      ${(f.blocos || []).map(b => `<details style="margin-top:6px;"><summary style="cursor:pointer;">Treino ${esc(b.nome)} (${b.itens.length})</summary><ul style="margin:6px 0 0 18px;">${b.itens.map(i => `<li>${esc(i.ex)}${i.reps ? ' <small>' + esc(i.reps) + '</small>' : ''}</li>`).join('')}</ul></details>`).join('')}</div>`).join('') || '<div class="empty-state">Nenhuma ficha.</div>')
+      + (logs.length ? `<div class="sd-card"><strong>Histórico de treinos feitos</strong>${logs.slice(0, 30).map(l => `<div style="display:flex; justify-content:space-between;"><span>${cmData(l.data)} • Treino ${esc(l.bloco)}</span>${cmDel('treinoLog', l.id)}</div>`).join('')}</div>` : '');
+  }
+
+  function cmDietas(db) {
+    return cmFormHtml('dietas') + (cmDoPac(db, 'saudeDietas').map(d => `<div class="sd-card">
+      <div style="display:flex; justify-content:space-between; gap:8px;"><strong>${esc(d.titulo || 'Plano alimentar')}</strong><span>${cmBtn('Editar', `cmEditar('dietas','${escJs(d.id)}')`)} ${cmDel('dietas', d.id)}</span></div>
+      <small>${[cmData(d.data), d.origem, d.status].filter(Boolean).map(v => esc(v)).join(' • ')}</small>
+      <details style="margin-top:6px;"><summary style="cursor:pointer;">Ver plano</summary><div style="white-space:pre-wrap; font-size:0.85rem; margin-top:6px;">${esc(d.texto)}</div></details></div>`).join('') || '<div class="empty-state">Nenhum plano.</div>');
+  }
+
+  function cmMente(db) {
+    return cmFormHtml('psico') + (cmDoPac(db, 'saudePsico').map(s => `<div class="sd-card">
+      <div style="display:flex; justify-content:space-between; gap:8px;"><strong>${cmData(s.data)} • ${esc(s.tipo || 'Sessão')}</strong><span>${cmBtn('Editar', `cmEditar('psico','${escJs(s.id)}')`)} ${cmDel('psico', s.id)}</span></div>
+      <small>${esc(s.profissional || '')}${s.temas ? ' • ' + esc(s.temas) : ''}</small>
+      <details style="margin-top:6px;"><summary style="cursor:pointer;">Resumo e combinados</summary><div style="white-space:pre-wrap; font-size:0.85rem; margin:6px 0;">${esc(s.resumo)}</div>
+      ${(s.combinados || []).map((c, i) => `<label style="display:flex; gap:8px; font-weight:400;"><input type="checkbox" style="width:auto;" ${c.feito ? 'checked' : ''} onchange="cmCombinado('${escJs(s.id)}',${i},this.checked)"> ${esc(c.t)}</label>`).join('')}</details></div>`).join('') || '<div class="empty-state">Nenhuma sessão.</div>');
+  }
+
+  function cmSecaoIr(s) { cmSecao = s; renderCorpo(); }
+
+  function renderCorpo() {
+    const db = ensureSaudeDB(loadDB());
+    const nav = document.getElementById('cm-nav');
+    if (!nav) return;
+    nav.innerHTML = [['painel', '📊 Painel'], ['avaliacoes', '📏 Avaliações'], ['treinos', '🏋️ Treinos'], ['dietas', '🥗 Alimentação'], ['mente', '🧠 Mente']]
+      .map(([k, r]) => cmBtn(r, `cmSecaoIr('${k}')`, k === cmSecao ? 'btn-primary' : 'btn-outline-corten')).join('');
+    document.getElementById('cm-corpo').innerHTML = { painel: cmPainel, avaliacoes: cmAvaliacoes, treinos: cmTreinos, dietas: cmDietas, mente: cmMente }[cmSecao](db);
+    renderEmergencia(db);
+  }
+
+  function renderEmergencia(db) {
+    const m = db.familia.find(x => x.id === cmPac(db)) || {};
+    const meds = db.saudeMedicacoes.filter(x => x.membroId === m.id && /uso cont|em tratamento/i.test(x.status || ''));
+    const intern = cmDoPac(db, 'saudeInternacoes', 'entrada');
+    const crise = cmDoPac(db, 'saudeCrise')[0];
+    const linha = (r, v) => v ? `<p style="margin:4px 0;"><strong>${r}:</strong> ${esc(v)}</p>` : '';
+    document.getElementById('emg-ficha').innerHTML = `<h3 style="margin-top:0;">🚑 ${esc(m.nome || '')}</h3>
+      ${linha('Nascimento', m.nasc && formatDate(m.nasc))}${linha('Tipo sanguíneo', m.sangue)}${linha('ALERGIAS', m.alergias)}${linha('Condições', m.cronicas)}${linha('Plano de saúde', m.plano)}
+      <h4>Medicações marcadas como em uso</h4><ul>${meds.map(x => `<li>${esc(x.nome)}${x.posologia ? ' — ' + esc(x.posologia) : ''}${x.inicio > cmHoje() ? ' (só a partir de ' + formatDate(x.inicio) + ')' : ''}</li>`).join('') || '<li>Nenhuma</li>'}</ul>
+      ${crise ? `<h4>Coração: o que fazer numa crise</h4><ul>${(crise.passos || []).map(p => `<li>${esc(p)}</li>`).join('')}</ul><small>${esc(crise.fonte || '')}</small>` : ''}
+      <h4>Internações</h4><ul>${intern.map(i => `<li>${cmData(i.entrada)} • ${esc(i.hospital || '')} — ${esc(i.motivo || '')}</li>`).join('') || '<li>Nenhuma</li>'}</ul>`;
+  }
+
+  function imprimirEmergencia() {
+    const w = window.open('', '_blank');
+    if (!w) return alert('Permita pop-ups para imprimir.');
+    w.document.write(`<meta charset="utf-8"><title>Ficha de emergência</title><body style="font-family:Arial; font-size:12pt; max-width:700px; margin:20px auto;">${document.getElementById('emg-ficha').innerHTML}</body>`);
+    w.document.close(); w.focus(); w.print();
+  }
+
   // ---------- Dentistas e Atestados ----------
   const ABAS_REG = {
     odontologia: { lista: 'saudeOdontologia', data: 'data', campos: ['membroId','data','tipo','status','profissional','clinica','procedimentos','valor','obs'] },
@@ -3677,11 +3889,19 @@
       });
     });
 
+    Object.entries(CM_LISTAS).forEach(([chave, lista]) => {
+      (payload[chave] || []).forEach((r, i) => {
+        const idx = db[lista].findIndex(x => r.id && x.id === r.id);
+        if (idx > -1) db[lista][idx] = { ...db[lista][idx], ...r, ...(db[lista][idx].combinados ? { combinados: db[lista][idx].combinados } : {}) };
+        else { db[lista].push({ membroId: defMembro, ...r, id: r.id || `${chave.slice(0, 3)}_${Date.now()}_${i}` }); regAdd++; }
+      });
+    });
+
     organizarPorNome(db);
 
     if (saveDB(db)) {
       renderAllSaude();
-      alert(`✅ Prontuário sincronizado sem duplicidades!\n• ${cAdd} consulta(s) nova(s)\n• ${eAdd} exame(s)\n• ${mAdd} medicação(ões)\n• ${cotAdd} cotação(ões)\n• ${intAdd} internação(ões)\n• ${espAdd} especialista(s) • ${agAdd} agendamento(s)\n• ${doaAdd} doação(ões) de sangue\n• ${regAdd} registro(s) de dentista/atestado`);
+      alert(`✅ Prontuário sincronizado sem duplicidades!\n• ${cAdd} consulta(s) nova(s)\n• ${eAdd} exame(s)\n• ${mAdd} medicação(ões)\n• ${cotAdd} cotação(ões)\n• ${intAdd} internação(ões)\n• ${espAdd} especialista(s) • ${agAdd} agendamento(s)\n• ${doaAdd} doação(ões) de sangue\n• ${regAdd} registro(s) novo(s) de dentista, atestado, corpo e mente`);
     }
   }
 
@@ -4153,6 +4373,7 @@ ${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
     renderVacinas(db);
     renderDoacoes();
     renderRegs();
+    renderCorpo();
     renderArquivos();
     if (!document.getElementById('tab-graficos').classList.contains('hidden')) renderPainelGraficosSaude();
   };
