@@ -787,13 +787,26 @@
     };
     const salva = (nota, msg) => nota ? { ok: true, nota, msg } : { msg: 'A nota foi encontrada, mas não foi possível salvar.', parar: true };
     const atual = acharPorChave(loadDB(), chave);
-    // Cupom SAT não tem busca na internet: aproveita o que veio no QR Code
+    // Cupom SAT: o do Ceará é consultado; se falhar, ou for de outro estado, aproveita o que veio no QR Code
     if (chave.slice(20, 22) === '59') {
       const qr = satLidos.get(chave);
       if (atual && !atual.pendente) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
       const loja = (loadDB().notasFiscais || []).find(n => chaveDaNota(n).slice(6, 20) === chave.slice(6, 20) && n.empresa && !n.empresa.startsWith('CNPJ '));
+      let falha = '', parar = false;
+      if (chave.startsWith('23')) {
+        try {
+          const d = await (await fetch('/api/nfe/' + chave, { method: 'POST' })).json();
+          if (d.ok && d.nota) {
+            const cupom = gravar({ ...d.nota, chave, pendente: false });
+            return cupom ? { ok: true, nota: cupom, msg: 'Cupom SAT salvo no portal.' } : { msg: 'Não foi possível salvar.', parar: true };
+          }
+          falha = d.error || 'Não foi possível consultar.';
+          parar = d.parar;
+        } catch { falha = 'Sem conexão com o servidor.'; }
+      }
       const nota = gravar({ ...(loja ? { empresa: loja.empresa, cidade: loja.cidade } : {}), ...(qr || {}) });
       if (!nota) return { msg: 'Não foi possível salvar.', parar: true };
+      if (falha) return { msg: falha + ' A nota ficou salva como pendente.', parar };
       return { ok: true, nota, msg: qr ? 'Cupom SAT salvo com a data e o valor do QR Code. Edite para incluir os itens.' : 'Cupom SAT salvo como pendente. Edite para completar.' };
     }
     // Cupom gravado com dados de outra loja é consultado de novo
@@ -816,7 +829,7 @@
     const chaves = extrairChaves(campo.value);
     if (!chaves.length) return aviso('Confira: cada chave tem 44 dígitos. Número como 2,42E+43 perdeu os dígitos no Excel.');
     if (botao.disabled) return;
-    const novas = chaves.filter(ch => ch.slice(20, 22) !== '59' && !acharPorChave(loadDB(), ch)?.protocolo).length;
+    const novas = chaves.filter(ch => (ch.slice(20, 22) !== '59' || ch.startsWith('23')) && !acharPorChave(loadDB(), ch)?.protocolo).length;
     if (chaves.length > 1 && novas && !confirm(`Buscar ${novas} nota(s)? Cada consulta nova é cobrada do seu saldo.`)) return;
     botao.disabled = true;
     const sobras = [];
@@ -948,7 +961,7 @@
   async function completarCupons() {
     if (completando) return;
     const chaveDe = n => n.chave || nfChave(n.id.split('|')[0]);
-    const fila = (loadDB().notasFiscais || []).filter(n => n.pendente && chaveDe(n).slice(20, 22) === '65').slice(0, 50);
+    const fila = (loadDB().notasFiscais || []).filter(n => n.pendente && (chaveDe(n).slice(20, 22) === '65' || (chaveDe(n).slice(20, 22) === '59' && chaveDe(n).startsWith('23')))).slice(0, 50);
     if (!fila.length) return alert('Não há cupons pendentes com chave.');
     if (!confirm(`Buscar ${fila.length} cupom(ns)? Cada consulta é cobrada do seu saldo na Infosimples.`)) return;
     const aviso = t => document.getElementById('nf-busca-status').innerText = t;
@@ -1446,6 +1459,30 @@
   });
   document.getElementById('nf-lista').addEventListener('change', ev => { if (ev.target.dataset.sel) marcarNota(ev.target); });
 
+  // Correção: em consultas do RN o total do item vinha com o desconto da nota
+  function consertarNotas() {
+    const db = loadDB(), c = v => Math.round(v * 100) / 100;
+    let mudou = 0;
+    (db.notasFiscais || []).forEach(n => {
+      const it = n.itens || [], desc = n.desconto || 0;
+      if (n.fonte !== 'sefaz' || !it.length || !(desc < n.produtos - 0.01)) return;
+      if (!it.every(i => Math.abs(i[4] - desc) < 0.005)) return;
+      if (Math.abs(it.reduce((t, i) => t + c(i[1] * i[3]), 0) - n.produtos) > 0.05) return;
+      it.forEach(i => { i[4] = c(i[1] * i[3]); });
+      if (desc > 0 && Math.abs(n.total - n.produtos) < 0.05) n.total = c(n.produtos - desc);
+      mudou++;
+    });
+    if (mudou) saveDB(db);
+  }
+
+  function abrirNotaDoEndereco() {
+    const m = location.hash.match(/^#nota=(.+)$/);
+    const n = m && (loadDB().notasFiscais || []).find(x => x.id === decodeURIComponent(m[1]));
+    if (!n) return;
+    switchFinTab('notas', document.querySelector(`.sub-tab-btn[onclick*="'notas'"]`));
+    verNota(n);
+  }
+
   function renderAllFinanceiro() {
     const db = loadDB();
     populateFinSelects(db);
@@ -1457,7 +1494,9 @@
 
   if (checkAuthSession(true, false)) {
     document.getElementById('fn-data').value = new Date().toISOString().slice(0, 10);
+    consertarNotas();
     renderAllFinanceiro();
+    abrirNotaDoEndereco();
   }
 </script>
 </body>
