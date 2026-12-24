@@ -1056,36 +1056,39 @@
     const hora = String(n.emissao || '').match(/\d{2}:\d{2}(:\d{2})?/)?.[0] || '';
     const bruto = n.produtos || n.itens.reduce((t, i) => t + (Number(i[4]) || 0), 0);
     const pagos = (n.pagamentos || []).filter(p => p[0] || p[1]);
+    const sat = d.modelo === '59';
+    const rua = [n.endereco, n.cidade, n.cidade ? n.uf : ''].filter(Boolean).join(', ');
+    const nomePag = p => PAG[p[0]] || p[0] || 'PAGAMENTO';
     return `<div class="cupom">
       <div class="cp-centro">
-        <div>CNPJ: ${nfEsc(nfCnpj(n.cnpj || d.cnpj))}${n.ie ? ' IE: ' + nfEsc(n.ie) : ''}</div>
         <strong>${nfEsc(n.empresa)}</strong>
-        <div>${nfEsc([n.endereco, n.cidade, n.cidade ? n.uf : ''].filter(Boolean).join(', '))}</div>
+        <div>${nfEsc(rua)}</div>
+        <div>CNPJ - ${nfEsc(nfCnpj(n.cnpj || d.cnpj))}${n.ie ? ' IE: ' + nfEsc(n.ie) : ''}</div>
       </div>
-      <hr><div class="cp-centro"><strong>${d.modelo === '59' ? 'CUPOM FISCAL ELETRÔNICO - SAT<br>Extrato nº ' + nfEsc(n.extrato) : 'DANFE NFC-e - Documento Auxiliar da Nota Fiscal de Consumidor Eletrônica'}</strong></div>
+      <div class="cp-centro"><strong>${sat ? 'CUPOM FISCAL ELETRÔNICO - SAT<br>Extrato nº ' + nfEsc(n.extrato) : 'DOCUMENTO AUXILIAR DA NOTA FISCAL DE CONSUMIDOR ELETRÔNICA'}</strong></div>
       ${n.situacao === 'Cancelada' ? '<div class="cp-centro cp-forte">NOTA CANCELADA</div>' : ''}
-      <hr><div class="cp-linha"><span>CÓDIGO DESCRIÇÃO</span><span></span></div>
-      <div class="cp-linha"><span>QTDE UN x VL. UNIT.</span><span>VL. TOTAL</span></div><hr>
-      ${n.itens.map((i, k) => `<div>${nfEsc(i[6] || String(k + 1).padStart(3, '0'))} ${nfEsc(i[0])}</div>
-        ${linha(`${num(i[1], 0)} ${nfEsc(i[2] || 'UN')} x ${num(i[3])}`, num(i[4]))}${i[7] ? linha('desconto sobre item', '-' + num(i[7])) : ''}`).join('')}
-      <hr>
+      <div>#&nbsp;| COD | DESC | QTD | UN | VL UN R$ | VL ITEM R$</div><hr>
+      ${n.itens.map((i, k) => `<div class="cp-linha cp-item"><span>${String(k + 1).padStart(3, '0')} ${nfEsc(i[6] || '')} ${nfEsc(i[0])} ${num(i[1], 0)} ${nfEsc(i[2] || 'UN')} X ${num(i[3])}</span><span>${num(i[4])}</span></div>${i[7] ? linha('desconto sobre item', '-' + num(i[7])) : ''}`).join('')}
       ${linha('QTD. TOTAL DE ITENS', n.itens.length)}
-      ${linha('VALOR TOTAL R$', num(bruto))}
-      ${n.desconto ? linha('DESCONTO R$', num(n.desconto)) : ''}
-      ${linha('VALOR A PAGAR R$', num(n.total), true)}
-      ${pagos.length ? '<hr>' + linha('FORMA DE PAGAMENTO', 'VALOR PAGO') + pagos.map(p => linha(nfEsc(PAG[p[0]] || p[0]), num(p[1]))).join('') : ''}
+      ${linha('VALOR TOTAL R$', num(bruto), !n.desconto)}
+      ${n.desconto ? linha('DESCONTO R$', num(n.desconto)) + linha('VALOR A PAGAR R$', num(n.total), true) : ''}
+      ${pagos.map(p => linha(nfEsc(nomePag(p)), num(p[1]))).join('')}
       ${n.troco ? linha('TROCO R$', num(n.troco)) : ''}
-      <hr><div class="cp-centro">
+      <div class="cp-centro" style="margin-top:6px">
         <strong>Consulte pela Chave de Acesso em</strong>
-        ${d.modelo === '59' && d.uf === 'CE' ? '<div>cfe.sefaz.ce.gov.br</div>' : d.uf === 'RN' ? '<div>nfce.sefaz.rn.gov.br/portalDFE/NFCe/ConsultaNFCe.aspx</div>' : '<div>portal da SEFAZ do estado emitente</div>'}
+        <div>${sat && d.uf === 'CE' ? 'cfe.sefaz.ce.gov.br' : d.uf === 'RN' ? 'www.set.rn.gov.br/nfce/consulta' : 'portal da SEFAZ do estado emitente'}</div>
         <div class="nf-chave">${ch.replace(/(\d{4})/g, '$1 ')}</div>
-        <div class="cp-qr"></div>
-        <div>${n.qr ? 'QR Code do cupom' : 'QR Code com a chave de acesso'}</div>
-        <hr><div><strong>${d.modelo === '59' ? 'SAT nº ' + nfEsc(n.sat) : `NFC-e nº ${d.numero} Série ${d.serie}`}</strong></div>
-        <div>Emissão: ${formatDate(n.data)} ${nfEsc(hora)}</div>
-        ${/^\d+$/.test(n.protocolo) ? `<div>Protocolo de autorização: ${nfEsc(n.protocolo)}</div>` : ''}
-        <hr><div>Cópia gerada pelo portal para controle. Não substitui o documento original.</div>
-      </div></div>`;
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:6px">
+        <div class="cp-qr" style="flex:0 0 42%"></div>
+        <div class="cp-centro" style="flex:1">
+          <div><strong>${sat ? 'SAT nº ' + nfEsc(n.sat) : `NFC-e ${String(d.numero).padStart(9, '0')} Série ${d.serie}`}</strong></div>
+          <div>${formatDate(n.data)} ${nfEsc(hora)}</div>
+          ${/^\d+$/.test(n.protocolo) ? `<div>Protocolo de autorização:<br>${nfEsc(n.protocolo)}</div>` : ''}
+        </div>
+      </div>
+      <hr><div class="cp-centro">Cópia gerada pelo portal para controle. Não substitui o documento original.</div>
+    </div>`;
   }
 
   async function desenharQR(url) {
@@ -1095,7 +1098,7 @@
       q.addData(url);
       q.make();
       const alvo = document.querySelector('#nf-folha .cp-qr');
-      if (alvo) alvo.innerHTML = `<img alt="QR Code do cupom" src="${q.createDataURL(4, 8)}" style="width:40mm;max-width:100%">`;
+      if (alvo) alvo.innerHTML = `<img alt="QR Code do cupom" src="${q.createDataURL(4, 8)}" style="width:100%">`;
     } catch {
       const alvo = document.querySelector('#nf-folha .cp-qr');
       if (alvo) alvo.innerText = 'Não foi possível desenhar o QR Code.';
