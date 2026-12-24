@@ -300,8 +300,9 @@ async function buscarNFe(env, chave) {
 // e o que ele mesmo criou. Sem acesso à página Saúde, não recebe nenhum dado de saúde.
 const LISTAS_SAUDE = ["saudeRegistros", "saudeExames", "saudeConsultas", "saudeMedicacoes", "saudeCotacoesMed",
   "saudeInternacoes", "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "saudeDoacoes",
-  "saudeAtestados", "saudeOdontologia", "saudeArquivos"];
-const SO_PROPRIO = ["saudeArquivos", "saudeEspecialistas", "saudeCotacoesMed"];
+  "saudeAtestados", "saudeOdontologia", "saudeArquivos",
+  "saudeAvaliacoes", "saudeTreinos", "saudeTreinoLog", "saudeDietas", "saudePsico", "saudeCrise"];
+const SO_PROPRIO = ["saudeArquivos", "saudeEspecialistas", "saudeCotacoesMed", "saudePsico", "saudeCrise"];
 const CAMPOS_FICHA = ["sangue", "alergias", "plano", "cronicas", "doacoesSangue", "sexoDoacao", "internacoesResumo"];
 
 const titularDe = db => ((db.familia || []).find(f => f.papel === "Titular") || {}).id || "fam_mavi";
