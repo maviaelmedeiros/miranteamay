@@ -85,6 +85,15 @@
     .sub-tab-btn.active[data-tab="emergencia"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
     .cm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
     .cm-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; margin-bottom:10px; }
+    @media (max-width:700px) { header { flex-wrap:wrap; height:auto; row-gap:8px; position:relative; } #saude-kpis { display:none !important; } header .brand-bar { min-width:0; } header .header-actions { width:100%; justify-content:flex-start; } header .header-actions .btn-top kbd { display:none; } }
+    .sd-grupo { border:1px solid var(--border); background:#fff; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .sd-grupo.active { background:var(--primary, #221812); color:#fff; }
+    .sd-grupos, .sd-subabas { margin-bottom:8px; }
+    @media (max-width:700px) { .sd-grupos, .sd-subabas { flex-wrap:wrap !important; } .sd-grupo { flex:1 1 30%; } }
+    .sub-tab-btn[data-tab="revisar"].active { background:var(--primary, #221812); color:#fff; }
+    .rev-item { display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; border:1px solid var(--border); border-radius:12px; background:#fff; padding:11px 12px; margin-bottom:8px; cursor:pointer; font:inherit; }
+    .rev-item small { display:block; color:var(--muted); margin-top:3px; }
+    @media (max-width:600px) { .kpi-box { padding:10px !important; } .kpi-box strong { font-size:1.05rem !important; } .kpi-box small { display:none; } }
     .sub-tab-btn.active[data-tab="doacoes"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
 
     .patient-banner {
@@ -312,24 +321,35 @@
 
   <div class="kpi-grid" id="saude-kpis"></div>
 
-  <div class="sub-tabs" role="tablist" aria-label="Abas do Prontuário de Saúde">
-    <button type="button" data-tab="emergencia" class="sub-tab-btn" onclick="switchSaudeTab('emergencia', this)">🚑 Emergência</button>
-    <button type="button" data-tab="corpo" class="sub-tab-btn" onclick="switchSaudeTab('corpo', this)">💪 Corpo &amp; Mente</button>
-    <button type="button" data-tab="consultas" class="sub-tab-btn active" onclick="switchSaudeTab('consultas', this)">📋 Consultas, Receitas &amp; PDFs</button>
-    <button type="button" data-tab="exames" class="sub-tab-btn" onclick="switchSaudeTab('exames', this)">🧪 Exames &amp; Biomarcadores</button>
-    <button type="button" data-tab="graficos" class="sub-tab-btn" onclick="switchSaudeTab('graficos', this)">📈 Gráficos &amp; Sinais</button>
-    <button type="button" data-tab="medicacoes" class="sub-tab-btn" onclick="switchSaudeTab('medicacoes', this)">💊 Medicações &amp; Cotações</button>
-    <button type="button" data-tab="internacoes" class="sub-tab-btn" onclick="switchSaudeTab('internacoes', this)">🏥 Internações</button>
-    <button type="button" data-tab="especialistas" class="sub-tab-btn" onclick="switchSaudeTab('especialistas', this)">👨‍⚕️ Especialistas &amp; Agenda</button>
-    <button type="button" data-tab="vacinas" class="sub-tab-btn" onclick="switchSaudeTab('vacinas', this)">💉 Vacinas</button>
-    <button type="button" data-tab="doacoes" class="sub-tab-btn" onclick="switchSaudeTab('doacoes', this)">🩸 Doações de Sangue</button>
-    <button type="button" data-tab="odontologia" class="sub-tab-btn" onclick="switchSaudeTab('odontologia', this)">🦷 Dentistas</button>
-    <button type="button" data-tab="atestados" class="sub-tab-btn" onclick="switchSaudeTab('atestados', this)">📄 Atestados &amp; Licenças</button>
-    <button type="button" data-tab="arquivos" class="sub-tab-btn" onclick="switchSaudeTab('arquivos', this)">📥 Enviar Arquivos</button>
+  <div class="sub-tabs sd-grupos" role="tablist" aria-label="Áreas do prontuário">
+    <button type="button" data-g="inicio" class="sd-grupo" onclick="abrirGrupo('inicio')">🏠 Início</button>
+    <button type="button" data-g="atend" class="sd-grupo" onclick="abrirGrupo('atend')">🩺 Atendimento</button>
+    <button type="button" data-g="exames" class="sd-grupo" onclick="abrirGrupo('exames')">🧪 Exames</button>
+    <button type="button" data-g="remedios" class="sd-grupo" onclick="abrirGrupo('remedios')">💊 Remédios</button>
+    <button type="button" data-g="corpo" class="sd-grupo" onclick="abrirGrupo('corpo')">💪 Corpo &amp; Mente</button>
+    <button type="button" data-g="arquivos" class="sd-grupo" onclick="abrirGrupo('arquivos')">📥 Arquivos</button>
+  </div>
+  <div class="sub-tabs sd-subabas" role="tablist" aria-label="Seções">
+    <button type="button" data-tab="revisar" data-grupo="inicio" class="sub-tab-btn active" onclick="switchSaudeTab('revisar', this)">✅ Revisar</button>
+    <button type="button" data-tab="emergencia" data-grupo="inicio" class="sub-tab-btn" onclick="switchSaudeTab('emergencia', this)">🚑 Emergência</button>
+    <button type="button" data-tab="consultas" data-grupo="atend" class="sub-tab-btn" onclick="switchSaudeTab('consultas', this)">📋 Consultas e Receitas</button>
+    <button type="button" data-tab="especialistas" data-grupo="atend" class="sub-tab-btn" onclick="switchSaudeTab('especialistas', this)">📅 Agenda e Médicos</button>
+    <button type="button" data-tab="internacoes" data-grupo="atend" class="sub-tab-btn" onclick="switchSaudeTab('internacoes', this)">🏥 Internações</button>
+    <button type="button" data-tab="atestados" data-grupo="atend" class="sub-tab-btn" onclick="switchSaudeTab('atestados', this)">📄 Atestados</button>
+    <button type="button" data-tab="odontologia" data-grupo="atend" class="sub-tab-btn" onclick="switchSaudeTab('odontologia', this)">🦷 Dentistas</button>
+    <button type="button" data-tab="exames" data-grupo="exames" class="sub-tab-btn" onclick="switchSaudeTab('exames', this)">🧪 Resultados</button>
+    <button type="button" data-tab="graficos" data-grupo="exames" class="sub-tab-btn" onclick="switchSaudeTab('graficos', this)">📈 Gráficos e Sinais</button>
+    <button type="button" data-tab="medicacoes" data-grupo="remedios" class="sub-tab-btn" onclick="switchSaudeTab('medicacoes', this)">💊 Medicações e Preços</button>
+    <button type="button" data-tab="vacinas" data-grupo="remedios" class="sub-tab-btn" onclick="switchSaudeTab('vacinas', this)">💉 Vacinas</button>
+    <button type="button" data-tab="doacoes" data-grupo="remedios" class="sub-tab-btn" onclick="switchSaudeTab('doacoes', this)">🩸 Doações</button>
+    <button type="button" data-tab="corpo" data-grupo="corpo" class="sub-tab-btn" onclick="switchSaudeTab('corpo', this)">💪 Corpo &amp; Mente</button>
+    <button type="button" data-tab="arquivos" data-grupo="arquivos" class="sub-tab-btn" onclick="switchSaudeTab('arquivos', this)">📥 Arquivos</button>
   </div>
 
+  <div id="tab-revisar" class="saude-tab-panel"><div class="card"><h2 style="margin-top:0; font-size:1.05rem;">✅ O que revisar</h2><div id="rev-lista"></div></div></div>
+
   <!-- ABA 1: CONSULTAS -->
-  <div id="tab-consultas" class="saude-tab-panel">
+  <div id="tab-consultas" class="saude-tab-panel hidden">
     <div class="card">
       <div class="card-header">
         <div>
@@ -1469,8 +1489,65 @@
     const m = a > 3 ? a / 100 : a;
     return +(p / (m * m)).toFixed(1);
   }
+  function botoesExtras(db, ref, principal) {
+    return db.saudeArquivos.filter(a => (a.vinculos || []).includes(ref) && a.url !== principal).map((a, i) =>
+      `<button type="button" class="btn-outline-corten" style="width:auto; margin:0; padding:4px 9px; font-size:0.75rem;" title="${esc(a.nome)}" onclick="event.stopPropagation(); abrirViewerPdfSaude('${escJs(a.url)}', '${escJs(a.nome)}')">📎 Extra ${i + 1}</button>`).join('');
+  }
+
   function abrirAnexoSaude(src, titulo) {
     abrirViewerPdfSaude(src, titulo || 'Anexo');
+  }
+
+  let ultimaDoGrupo = {};
+  function mostrarGrupo(g) {
+    document.querySelectorAll('.sd-grupo').forEach(b => b.classList.toggle('active', b.dataset.g === g));
+    const subs = [...document.querySelectorAll('.sub-tab-btn[data-grupo]')];
+    subs.forEach(b => b.style.display = b.dataset.grupo === g ? '' : 'none');
+    document.querySelector('.sd-subabas').style.display = subs.filter(b => b.dataset.grupo === g).length > 1 ? '' : 'none';
+  }
+  function abrirGrupo(g) {
+    switchSaudeTab(ultimaDoGrupo[g] || document.querySelector(`.sub-tab-btn[data-grupo="${g}"]`).dataset.tab);
+  }
+
+  // ---------- Revisar: o que falta ou parece errado ----------
+  function pendenciasSaude(db) {
+    const out = [];
+    const hoje = cmHoje();
+    const nome = id => (db.familia.find(m => m.id === id)?.nome || 'Geral').split(' ')[0];
+    const porPessoa = l => Object.entries(l.reduce((a, x) => (a[nome(x.membroId)] = (a[nome(x.membroId)] || 0) + 1, a), {})).map(([n, q]) => `${n}: ${q}`).join(' • ');
+    const add = (icone, titulo, detalhe, aba) => out.push({ icone, titulo, detalhe, aba });
+
+    const alergico = db.familia.filter(m => /penicil/i.test(m.alergias || ''));
+    alergico.forEach(m => db.saudeMedicacoes.filter(x => x.membroId === m.id && /amoxi|clavul|penicil|ampicil/i.test(x.nome)).forEach(x =>
+      add('🚨', `${nome(m.id)}: alergia a penicilina e registro de ${x.nome.split(' (')[0]}`, `${x.inicio ? formatDate(x.inicio) + ' • ' : ''}Confirme com o médico se a alergia procede e se você chegou a tomar.`, 'medicacoes')));
+    const prox = db.saudeAgenda.filter(a => a.data >= hoje && !/cancel|realiz/i.test(a.status || '')).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 3);
+    if (prox.length) add('📅', 'Próximos compromissos', prox.map(a => `${formatDate(a.data)} ${a.hora || ''} ${a.medico || a.tipo}`).join(' • '), 'especialistas');
+    const vencida = db.saudeAgenda.filter(a => a.data < hoje && /agend|confirm/i.test(a.status || ''));
+    if (vencida.length) add('⏰', `${vencida.length} compromisso(s) com data passada ainda em aberto`, 'Marque como realizado ou cancelado.', 'especialistas');
+    const soltos = db.saudeArquivos.filter(a => !(a.vinculos || []).length);
+    const tamLigados = new Set(db.saudeArquivos.filter(a => (a.vinculos || []).length).map(a => a.tamanho));
+    const copias = soltos.filter(a => a.tamanho && tamLigados.has(a.tamanho)).length;
+    if (soltos.length) add('📎', `${soltos.length} arquivo(s) sem lugar definido`, copias ? `${copias} parecem cópias de arquivos já vinculados: toque e use "Remover repetidos".` : 'Toque para ver e vincular.', 'arquivos');
+    const semPdf = db.saudeConsultas.flatMap(c => (c.pdfs || []).filter(p => !p.url).map(p => p.titulo));
+    if (semPdf.length) add('💊', `${semPdf.length} receita(s) ou anexo(s) de consulta sem arquivo`, semPdf.slice(0, 3).join(' • ') + (semPdf.length > 3 ? '…' : ''), 'consultas');
+    const semLaudo = db.saudeExames.filter(e => !e.pdfUrl && !e.foto);
+    if (semLaudo.length) add('🧪', `${semLaudo.length} exame(s) sem laudo anexado`, porPessoa(semLaudo), 'exames');
+    const incompleta = db.familia.filter(m => !m.nasc || !m.sangue);
+    if (incompleta.length) add('👨‍👩‍👧', 'Ficha da família incompleta', incompleta.map(m => `${nome(m.id)}: falta ${[!m.nasc && 'nascimento', !m.sangue && 'tipo sanguíneo'].filter(Boolean).join(' e ')}`).join(' • '), 'emergencia');
+    const futuros = db.saudeMedicacoes.filter(x => /uso cont/i.test(x.status || '') && x.inicio > hoje);
+    if (futuros.length) add('💉', 'Remédio marcado como em uso, mas com início futuro', futuros.map(x => `${x.nome} (${formatDate(x.inicio)})`).join(' • '), 'medicacoes');
+    const duvida = db.saudeAtestados.filter(x => /conferir/i.test((x.cid || '') + ' ' + (x.obs || '')));
+    if (duvida.length) add('✍️', `${duvida.length} atestado(s) com letra a conferir no papel`, duvida.map(x => formatDate(x.inicio)).join(' • '), 'atestados');
+    if (db.saudeTreinos.some(t => t.validade && t.validade < hoje) && !db.saudeTreinos.some(t => !t.validade || t.validade >= hoje)) add('🏋️', 'Ficha de treino vencida', 'Peça uma nova ao personal, já com o limite de frequência do cardiologista.', 'corpo');
+    const abertos = db.saudePsico.flatMap(x => x.combinados || []).filter(c => !c.feito).length;
+    if (abertos) add('🧠', `${abertos} combinado(s) da terapia em aberto`, 'Marque o que já fez no painel.', 'corpo');
+    if (currentUser && String(currentUser.senha || '').length && String(currentUser.senha).length < 8) add('🔒', 'Sua senha é curta', 'Use 8 ou mais caracteres. O backup guarda as senhas em texto, então não o compartilhe sem necessidade.', '');
+    return out;
+  }
+
+  function renderRevisar() {
+    const itens = pendenciasSaude(ensureSaudeDB(loadDB()));
+    document.getElementById('rev-lista').innerHTML = itens.map(i => `<button type="button" class="rev-item" ${i.aba ? `onclick="switchSaudeTab('${i.aba}')"` : ''}><span style="font-size:1.3rem;">${i.icone}</span><span><strong>${esc(i.titulo)}</strong><small>${esc(i.detalhe)}</small></span></button>`).join('') || '<div class="empty-state">Tudo em dia.</div>';
   }
 
   function switchSaudeTab(tabName, btn) {
@@ -1478,10 +1555,12 @@
     document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
     const targetBtn = btn || document.querySelector(`.sub-tab-btn[data-tab="${tabName}"]`);
+    if (targetBtn) mostrarGrupo(targetBtn.dataset.grupo);
     if (targetBtn) {
       targetBtn.classList.add('active');
       targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
+    if (targetBtn) ultimaDoGrupo[targetBtn.dataset.grupo] = tabName;
     if (tabName === 'graficos') renderPainelGraficosSaude();
   }
 
@@ -2294,6 +2373,7 @@
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             ${temPdf ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem; border-color:var(--water); color:var(--water);" onclick="event.stopPropagation(); abrirViewerPdfSaude('${escJs(ex.pdfUrl)}', '${escJs(ex.titulo)}')">👁️ Laudo PDF</button>` : ''}
+            ${botoesExtras(db, `e|${ex.id}`, ex.pdfUrl || ex.foto)}
             ${temFoto ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(ex.foto)}', '${escJs(ex.titulo)}')">🖼️ Imagem</button>` : ''}
             <label class="btn-outline-corten perm-create" style="padding:4px 9px; font-size:0.74rem; border-color:${semAnexo ? 'var(--amber)' : 'var(--slate)'}; color:${semAnexo ? 'var(--amber)' : 'var(--slate)'}; margin:0; cursor:pointer;" onclick="event.stopPropagation()">
               📎 ${temPdf ? 'Trocar PDF' : 'Subir PDF'}
@@ -3084,6 +3164,7 @@
               <div style="font-size:0.79rem; color:var(--muted); margin-top:4px;">${esc(i.tipo)} • 🏢 ${esc(i.hospital)} • Entrada: ${esc(formatDate(i.entrada))} ${i.alta ? `• Alta: ${esc(formatDate(i.alta))}` : ''} ${i.medico ? `• 👨‍⚕️ ${esc(i.medico)}` : ''}</div>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
+              ${botoesExtras(db, `i|${i.id}`, i.foto)}
               ${i.foto ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(i.foto)}', 'Sumário de Alta')">📄 Sumário</button>` : ''}
               <span class="click-hint">✏️ Editar</span>
               <button type="button" class="action-btn del-link perm-create" onclick="event.stopPropagation(); removerInternacao('${escJs(i.id)}')">✕</button>
@@ -3569,7 +3650,8 @@
     return cmFormHtml('avaliacoes') + tabela + (todas.map(a => `<div class="sd-card clickable-record" onclick="cmEditar('avaliacoes','${escJs(a.id)}')">
       <div style="display:flex; justify-content:space-between;"><strong>${cmData(a.data)} • ${esc(a.tipo || 'Avaliação')}</strong>${cmDel('avaliacoes', a.id)}</div><small>${esc(a.profissional || '')}</small>
       <div style="display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; font-size:0.85rem;">${Object.entries(rot).filter(([f]) => a[f]).map(([f, r]) => `<span>${r}: <strong>${esc(a[f])}</strong></span>`).join('')}</div>
-      ${a.obs ? `<div class="blk-info blk-diag" style="margin-top:8px;">${esc(a.obs)}</div>` : ''}</div>`).join('') || '<div class="empty-state">Nenhuma avaliação.</div>');
+      ${a.obs ? `<div class="blk-info blk-diag" style="margin-top:8px;">${esc(a.obs)}</div>` : ''}
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">${db.saudeArquivos.filter(f => /bioimp|avalia|dxa|densitom/i.test(f.nome) && dataDoNome(f.nome) === a.data && f.url).map(f => cmBtn('👁 ' + esc(nomeBonito(f.nome)), `event.stopPropagation(); abrirViewerPdfSaude('${escJs(f.url)}','${escJs(f.nome)}')`)).join('')}</div></div>`).join('') || '<div class="empty-state">Nenhuma avaliação.</div>');
   }
 
   function cmTreinos(db) {
@@ -3737,19 +3819,16 @@
     });
     db.saudeExames.forEach(e => add(`e|${e.id}`, 'Exames', `${formatDate(e.data)} • ${e.titulo} • ${nomePaciente(db, e.membroId)}`, e, 'pdfUrl', nomes(e.laudo)));
     (db.saudeAtestados || []).forEach(x => add(`a|${x.id}`, 'Atestados', `${formatDate(x.inicio)} • ${x.tipo} • ${x.medico || x.local || ''}`, x, 'anexo', nomes(x.obs)));
-    (db.saudeOdontologia || []).forEach(x => add(`o|${x.id}`, 'Dentistas', `${x.data ? formatDate(x.data) : 'sem data'} • ${x.procedimentos || x.tipo}`, x, 'anexo', nomes(x.obs)));
+    (db.saudeOdontologia || []).forEach(x => add(`o|${x.id}`, 'Dentistas', `${x.data ? formatDate(x.data) : 'sem data'} • ${x.tipo} • ${x.procedimentos || ''}`.slice(0, 110), x, 'anexo', nomes(x.obs)));
     db.saudeInternacoes.forEach(x => add(`i|${x.id}`, 'Internações', `${formatDate(x.entrada)} • ${x.motivo}`, x, 'foto', nomes(x.resumo)));
-    db.saudeAtestados.forEach(x => add(`a|${x.id}`, 'Atestados', `${formatDate(x.inicio)} • ${x.tipo}`, x, 'anexo', nomes(x.obs)));
-    db.saudeOdontologia.forEach(x => add(`o|${x.id}`, 'Dentistas', `${x.data ? formatDate(x.data) : 'sem data'} • ${x.tipo} • ${x.procedimentos || ''}`.slice(0, 110), x, 'anexo', nomes(x.obs)));
     return out;
   }
 
   function ligarArquivo(d, arq) {
-    // atestado e dentista aceitam arquivos extras além do anexo principal
-    if (/^[ao]\|/.test(d.ref) && d.obj.anexo && d.obj.anexo !== arq.url) return true;
     if (d.campo) {
       const campo = d.campo === 'pdfUrl' && !/\.pdf$/i.test(arq.url) ? 'foto' : d.campo;
-      if (d.obj[campo] && d.obj[campo] !== arq.url) return false;
+      // já tem anexo principal: o arquivo entra como extra do mesmo registro
+      if (d.obj[campo] && d.obj[campo] !== arq.url) return /^[aoei]\|/.test(d.ref);
       d.obj[campo] = arq.url;
     } else {
       d.obj.pdfs = d.obj.pdfs || [];
@@ -3774,6 +3853,12 @@
       (porNome.get(chaveArq(a.nome)) || []).forEach(d => {
         if (ligarArquivo(d, a)) a.vinculos = [...new Set([...(a.vinculos || []), d.ref])];
       });
+    });
+    // "Nome.pdf" e "Nome(2).pdf" são do mesmo registro
+    const semCopia = n => chaveArq(String(n).replace(/\s*\(\d+\)(?=\.\w+$)/, ''));
+    db.saudeArquivos.filter(a => !a.manual && !(a.vinculos || []).length).forEach(a => {
+      const par = db.saudeArquivos.find(b => b !== a && (b.vinculos || []).length && semCopia(b.nome) === semCopia(a.nome));
+      if (par) a.vinculos = [...par.vinculos];
     });
   }
 
@@ -4566,6 +4651,8 @@ ${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
     renderRegs();
     renderCorpo();
     renderArquivos();
+    renderRevisar();
+    mostrarGrupo(document.querySelector('.sub-tab-btn.active')?.dataset.grupo || 'inicio');
     if (!document.getElementById('tab-graficos').classList.contains('hidden')) renderPainelGraficosSaude();
   };
 
