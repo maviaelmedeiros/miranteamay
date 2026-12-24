@@ -177,16 +177,27 @@ async function buscarNFCe(env, chave) {
     pagamentos: [].concat(d.formas_pagamento || []).map(f => [String(f.forma || f.descricao || ""), campo(f, "valor_pago") || campo(f, "valor")]),
     fonte: "sefaz"
   };
+  consertarItens(nota);
   if (!nota.empresa || !nota.itens.length) return jsonResponse({ error: "A consulta voltou sem os itens do cupom." }, 502);
   if (env.R2_BUCKET) await env.R2_BUCKET.put(arquivo, JSON.stringify(nota), { httpMetadata: { contentType: "application/json" } });
   return jsonResponse({ ok: true, nota });
+}
+
+// No RN o total de cada item chega com o desconto da nota: recalcula por quantidade x preço
+function consertarItens(nota) {
+  const c = v => Math.round(v * 100) / 100, it = nota.itens || [], desc = nota.desconto || 0;
+  if (!it.length || !(desc < nota.produtos - 0.01) || !it.every(i => Math.abs(i[4] - desc) < 0.005)) return nota;
+  if (Math.abs(it.reduce((t, i) => t + c(i[1] * i[3]), 0) - nota.produtos) > 0.05) return nota;
+  it.forEach(i => { i[4] = c(i[1] * i[3]); });
+  if (desc > 0 && Math.abs(nota.total - nota.produtos) < 0.05) nota.total = c(nota.produtos - desc);
+  return nota;
 }
 
 // Cupom SAT (CF-e) do Ceará pela Infosimples. CPF e nome do consumidor são descartados.
 async function buscarCFeCE(env, chave) {
   const arquivo = `cfe_${chave}.json`;
   const guardado = env.R2_BUCKET ? await env.R2_BUCKET.get(arquivo) : null;
-  if (guardado) return jsonResponse({ ok: true, nota: JSON.parse(await new Response(guardado.body).text()) });
+  if (guardado) return jsonResponse({ ok: true, nota: consertarItens(JSON.parse(await new Response(guardado.body).text())) });
   if (!env.INFOSIMPLES_TOKEN) return jsonResponse({ error: "Falta cadastrar o segredo INFOSIMPLES_TOKEN no Cloudflare.", parar: true }, 500);
 
   const r = await fetch("https://api.infosimples.com/api/v2/consultas/sefaz/ce/cfe", {
