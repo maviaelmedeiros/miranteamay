@@ -736,7 +736,7 @@
             <option value="Uso Contínuo">🔄 Uso Contínuo</option>
             <option value="Concluído">✅ Concluído</option>
             <option value="Suspenso">⛔ Suspenso</option>
-            <option value="Não iniciado">📋 Não iniciado (avaliar com o médico)</option>
+            <option value="Ignorado">🚫 Ignorado (não vou iniciar)</option>
           </select>
         </div>
       </div>
@@ -1515,7 +1515,7 @@
               <option value="Uso Contínuo" ${st === 'Uso Contínuo' ? 'selected' : ''}>🔄 Uso Contínuo</option>
               <option value="Concluído" ${st === 'Concluído' ? 'selected' : ''}>✅ Concluído</option>
               <option value="Suspenso" ${st === 'Suspenso' ? 'selected' : ''}>⛔ Suspenso</option>
-              <option value="Não iniciado" ${st === 'Não iniciado' ? 'selected' : ''}>📋 Não iniciado</option>
+              <option value="Ignorado" ${st === 'Ignorado' ? 'selected' : ''}>🚫 Ignorado</option>
             </select>
           </div>
           <div><label>Duração / Escalonamento</label><input type="text" class="cm-dur" value="${esc(med.duracao || '')}" placeholder="Ex.: 30 dias / Dose única"></div>
@@ -1827,7 +1827,7 @@
         htmlPresc = `<div class="blk-info blk-presc"><strong>💊 Medicamentos Prescritos &amp; Melhor Cotação:</strong><div style="display:flex; flex-direction:column; gap:5px; margin-top:5px;">` +
           medsVinc.map(m => {
             const best = buscarMelhorCotacaoPorNomeMed(db, m.nome);
-            const badgeSt = m.status === 'Suspenso' ? `<span class="flag-badge flag-high">Suspenso</span>` : (m.status === 'Não iniciado' ? '<span class="flag-badge flag-low">📋 Não iniciado</span>' : '');
+            const badgeSt = m.status === 'Suspenso' ? `<span class="flag-badge flag-high">Suspenso</span>` : (m.status === 'Ignorado' ? '<span class="flag-badge flag-low">🚫 Ignorado</span>' : '');
             const badgeUnica = m.aplicacaoUnica ? `<span class="badge-plum">Dose única${m.dataAplicacaoUnica ? `: ${esc(formatDate(m.dataAplicacaoUnica))}` : ''}</span>` : '';
             const datasTxt = [
               m.dataCompra ? `🛒 ${formatDate(m.dataCompra)}` : '',
@@ -1838,7 +1838,7 @@
               : `<span style="font-size:0.73rem; color:var(--gold); font-weight:700;">💲 Clique p/ cotar</span>`;
             return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(255,255,255,0.78); padding:5px 9px; border-radius:8px;">
               <span>${badgeSt} ${badgeUnica} <strong>${esc(m.nome)}</strong> ${m.posologia ? `— ${esc(m.posologia)}` : ''}${datasTxt ? `<small style="display:block; color:var(--muted); margin-top:2px;">${esc(datasTxt)}</small>` : ''}${htmlComprasDaMed(db, m)}</span>
-              ${m.status === 'Suspenso' || m.status === 'Não iniciado' ? '' : cotBadge}
+              ${m.status === 'Suspenso' || m.status === 'Ignorado' ? '' : cotBadge}
             </div>`;
           }).join('') + `</div></div>`;
       } else if (c.prescricoes && c.prescricoes.length) {
@@ -2623,7 +2623,7 @@
             : (m.inicio ? `💉 Início: ${esc(formatDate(m.inicio))}` : '')
         ].filter(Boolean).join('<br>');
         return `<tr class="clickable-row" onclick="abrirModalMedicacao('${escJs(m.id)}')">
-          <td><span class="flag-badge ${m.status === 'Suspenso' ? 'flag-high' : (m.status === 'Não iniciado' ? 'flag-low' : 'flag-ok')}">${esc(m.status)}</span></td>
+          <td><span class="flag-badge ${m.status === 'Suspenso' ? 'flag-high' : (m.status === 'Ignorado' ? 'flag-low' : 'flag-ok')}">${esc(m.status)}</span></td>
           <td><strong style="color:var(--forest)">${esc(m.nome)}</strong>${htmlComprasDaMed(db, m)}</td>
           <td>${esc(nomePaciente(db, m.membroId))}</td>
           <td style="font-size:0.78rem;">${datasInfo || '—'}</td>
@@ -3609,7 +3609,7 @@
 
   // Liga a medicação aos itens das notas fiscais: mesmo nome e mesma dose
   function comprasDaMedicacao(db, m) {
-    if (m.status === 'Não iniciado') return [];
+    if (m.status === 'Ignorado') return [];
     const base = t => normTxt(t).split('(')[0].trim();
     const primeira = t => base(t).split(/[^a-z0-9]+/)[0];
     const dose = t => ((base(t).match(/\d+(?:[.,]\d+)?/) || [''])[0]).replace(/[.,]/, '');
