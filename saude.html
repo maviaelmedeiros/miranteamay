@@ -736,6 +736,7 @@
             <option value="Uso Contínuo">🔄 Uso Contínuo</option>
             <option value="Concluído">✅ Concluído</option>
             <option value="Suspenso">⛔ Suspenso</option>
+            <option value="Não iniciado">📋 Não iniciado (avaliar com o médico)</option>
           </select>
         </div>
       </div>
@@ -1514,6 +1515,7 @@
               <option value="Uso Contínuo" ${st === 'Uso Contínuo' ? 'selected' : ''}>🔄 Uso Contínuo</option>
               <option value="Concluído" ${st === 'Concluído' ? 'selected' : ''}>✅ Concluído</option>
               <option value="Suspenso" ${st === 'Suspenso' ? 'selected' : ''}>⛔ Suspenso</option>
+              <option value="Não iniciado" ${st === 'Não iniciado' ? 'selected' : ''}>📋 Não iniciado</option>
             </select>
           </div>
           <div><label>Duração / Escalonamento</label><input type="text" class="cm-dur" value="${esc(med.duracao || '')}" placeholder="Ex.: 30 dias / Dose única"></div>
@@ -1825,7 +1827,7 @@
         htmlPresc = `<div class="blk-info blk-presc"><strong>💊 Medicamentos Prescritos &amp; Melhor Cotação:</strong><div style="display:flex; flex-direction:column; gap:5px; margin-top:5px;">` +
           medsVinc.map(m => {
             const best = buscarMelhorCotacaoPorNomeMed(db, m.nome);
-            const badgeSt = m.status === 'Suspenso' ? `<span class="flag-badge flag-high">Suspenso</span>` : '';
+            const badgeSt = m.status === 'Suspenso' ? `<span class="flag-badge flag-high">Suspenso</span>` : (m.status === 'Não iniciado' ? '<span class="flag-badge flag-low">📋 Não iniciado</span>' : '');
             const badgeUnica = m.aplicacaoUnica ? `<span class="badge-plum">Dose única${m.dataAplicacaoUnica ? `: ${esc(formatDate(m.dataAplicacaoUnica))}` : ''}</span>` : '';
             const datasTxt = [
               m.dataCompra ? `🛒 ${formatDate(m.dataCompra)}` : '',
@@ -1835,8 +1837,8 @@
               ? `<span class="badge-gold">🏆 ${fmtBRL(best._calc.melhor)} • ${esc(best.farmacia)} (${esc(best._calc.canal)})</span>`
               : `<span style="font-size:0.73rem; color:var(--gold); font-weight:700;">💲 Clique p/ cotar</span>`;
             return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(255,255,255,0.78); padding:5px 9px; border-radius:8px;">
-              <span>${badgeSt} ${badgeUnica} <strong>${esc(m.nome)}</strong> ${m.posologia ? `— ${esc(m.posologia)}` : ''}${datasTxt ? `<small style="display:block; color:var(--muted); margin-top:2px;">${esc(datasTxt)}</small>` : ''}</span>
-              ${m.status === 'Suspenso' ? '' : cotBadge}
+              <span>${badgeSt} ${badgeUnica} <strong>${esc(m.nome)}</strong> ${m.posologia ? `— ${esc(m.posologia)}` : ''}${datasTxt ? `<small style="display:block; color:var(--muted); margin-top:2px;">${esc(datasTxt)}</small>` : ''}${htmlComprasDaMed(db, m)}</span>
+              ${m.status === 'Suspenso' || m.status === 'Não iniciado' ? '' : cotBadge}
             </div>`;
           }).join('') + `</div></div>`;
       } else if (c.prescricoes && c.prescricoes.length) {
@@ -2621,8 +2623,8 @@
             : (m.inicio ? `💉 Início: ${esc(formatDate(m.inicio))}` : '')
         ].filter(Boolean).join('<br>');
         return `<tr class="clickable-row" onclick="abrirModalMedicacao('${escJs(m.id)}')">
-          <td><span class="flag-badge ${m.status === 'Suspenso' ? 'flag-high' : 'flag-ok'}">${esc(m.status)}</span></td>
-          <td><strong style="color:var(--forest)">${esc(m.nome)}</strong></td>
+          <td><span class="flag-badge ${m.status === 'Suspenso' ? 'flag-high' : (m.status === 'Não iniciado' ? 'flag-low' : 'flag-ok')}">${esc(m.status)}</span></td>
+          <td><strong style="color:var(--forest)">${esc(m.nome)}</strong>${htmlComprasDaMed(db, m)}</td>
           <td>${esc(nomePaciente(db, m.membroId))}</td>
           <td style="font-size:0.78rem;">${datasInfo || '—'}</td>
           <td>${esc(m.posologia || '—')}${m.duracao ? `<div style="font-size:0.73rem;color:var(--muted)">${esc(m.duracao)}</div>` : ''}</td>
@@ -3600,11 +3602,37 @@
     const hoje = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
     const lista = db.saudeAgenda.filter(a => matchPaciente(a.membroId, filtro) && a.data >= hoje && !/cancel|realiz|conclu/i.test(a.status || ''))
       .sort((a, b) => `${a.data} ${a.hora || ''}`.localeCompare(`${b.data} ${b.hora || ''}`));
-    const qtd = {};
-    lista.forEach(a => { qtd[a.medico] = (qtd[a.medico] || 0) + 1; });
     el.innerHTML = !lista.length ? '' : `<div class="blk-info blk-conduta" style="margin-bottom:12px;"><strong>📅 Próximos compromissos</strong>` +
       lista.map(a => `<div class="clickable-record" style="margin-top:5px; background:#fff; padding:6px 9px; border-radius:8px;" onclick="abrirModalAgenda('${escJs(a.id)}')">
-        <strong>${esc(formatDate(a.data))}${a.hora ? ` às ${esc(a.hora)}` : ''}</strong> • ${esc(a.medico || '')} <small>(${esc(a.tipo || '')})</small>${qtd[a.medico] > 1 ? ' <span class="flag-badge flag-low">⚠️ há outra data com este médico</span>' : ''}</div>`).join('') + '</div>';
+        <strong>${esc(formatDate(a.data))}${a.hora ? ` às ${esc(a.hora)}` : ''}</strong> • ${esc(a.medico || '')} <small>(${esc(a.tipo || '')})</small>${a.obs ? `<small style="display:block; color:var(--muted); margin-top:2px;">${esc(a.obs)}</small>` : ''}</div>`).join('') + '</div>';
+  }
+
+  // Liga a medicação aos itens das notas fiscais: mesmo nome e mesma dose
+  function comprasDaMedicacao(db, m) {
+    if (m.status === 'Não iniciado') return [];
+    const base = t => normTxt(t).split('(')[0].trim();
+    const primeira = t => base(t).split(/[^a-z0-9]+/)[0];
+    const dose = t => ((base(t).match(/\d+(?:[.,]\d+)?/) || [''])[0]).replace(/[.,]/, '');
+    const nome = primeira(m.nome), d = dose(m.nome);
+    if (!nome || ['corticoide', 'vitamina', 'undecilato'].includes(nome)) return [];
+    const ini = m.inicio ? new Date(`${m.inicio}T12:00:00`).getTime() : 0;
+    const achadas = [];
+    (db.notasFiscais || []).forEach(n => {
+      const t = new Date(`${n.data}T12:00:00`).getTime();
+      // ignora compras muito antigas e, em tratamento já encerrado, muito posteriores
+      if (ini && (t < ini - 30 * 864e5 || (m.status === 'Concluído' && t > ini + 60 * 864e5))) return;
+      const fator = n.produtos > 0 && n.desconto > 0 ? (n.produtos - n.desconto) / n.produtos : 1;
+      (n.itens || []).forEach(i => {
+        if (primeira(i[0]) !== nome || (d && dose(i[0]) !== d)) return;
+        const tabela = (Number(i[1]) || 1) * (Number(i[3]) || 0);
+        achadas.push({ notaId: n.id, data: n.data, loja: n.fantasia || n.empresa, item: i[0], pago: tabela * fator, tabela, rateado: fator < 1 });
+      });
+    });
+    return achadas.sort((a, b) => b.data.localeCompare(a.data));
+  }
+
+  function htmlComprasDaMed(db, m) {
+    return comprasDaMedicacao(db, m).map(c => `<small style="display:block; margin-top:3px; color:var(--forest);">🧾 Comprado em ${esc(formatDate(c.data))} • ${esc(c.loja)} • ${c.rateado ? '≈ ' : ''}<strong>${fmtBRL(c.pago)}</strong>${c.rateado ? ` <span style="color:var(--muted)">(tabela ${fmtBRL(c.tabela)})</span>` : ''} • <a href="financeiro.html#nota=${encodeURIComponent(c.notaId)}" onclick="event.stopPropagation()">ver nota</a></small>`).join('');
   }
 
   function htmlPedidosDoExame(db, ex) {
