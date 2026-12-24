@@ -279,6 +279,7 @@
         </div>
       </details>
       <input type="file" id="inp-json-saude" accept=".json,application/json" class="hidden" onchange="importarArquivoJsonSaude(event)">
+      <button type="button" class="btn-outline-corten perm-create" onclick="copiarPromptConsulta(false)">🤖 Copiar Prompt da Consulta</button>
       <button type="button" class="btn-new-toggle perm-create" onclick="abrirModalConsulta()">+ Nova Consulta / Receita</button>
     </div>
   </div>
@@ -328,6 +329,7 @@
           <button type="button" class="btn-new-toggle perm-create" onclick="abrirModalConsulta()">+ Nova Consulta</button>
         </div>
       </div>
+      <div id="painel-exames-pendentes"></div>
       <div id="timeline-consultas"></div>
     </div>
   </div>
@@ -554,14 +556,35 @@
         <div><label>Detalhes dos Sintomas / Evolução</label><input type="text" id="cons-sintomas-extra" placeholder="Ex.: Sintomas iniciados há 3 dias"></div>
         <div><label>Diagnóstico / Hipótese / CID</label><input type="text" id="cons-diag" placeholder="Ex.: Check-up / CID"></div>
       </div>
+      <div style="margin-bottom:10px; background:#fff; border:1px dashed var(--water); border-radius:12px; padding:10px;">
+        <label>📄 Transcrição bruta da consulta (cole o texto original, do jeito que o gravador gerou)</label>
+        <textarea id="cons-transcricao-bruta" rows="5" placeholder="00:04 Mavi: ...&#10;00:10 Médico: ..."></textarea>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:6px;">
+          <label class="btn-outline-corten" style="margin:0; cursor:pointer;">📂 Abrir arquivo .txt
+            <input type="file" accept=".txt,text/plain" class="hidden" onchange="lerArquivoTranscricao(this)">
+          </label>
+          <button type="button" class="btn-outline-corten" style="border-color:var(--water); color:var(--water);" onclick="copiarPromptConsulta(true)">1️⃣ 🤖 Copiar prompt para a IA</button>
+          <button type="button" class="btn-outline-corten" style="border-color:var(--forest); color:var(--forest);" onclick="colarRespostaIaNoModal()">2️⃣ 📥 Colar resposta da IA</button>
+        </div>
+        <small style="color:var(--muted); display:block; margin-top:5px;">Cole a transcrição, clique no 1, cole na IA, copie a resposta dela e clique no 2. Confira os campos e salve.</small>
+      </div>
       <div style="margin-bottom:10px;">
-        <label>🎙️ Transcrição Completa da Consulta / Relato Clínico</label>
-        <textarea id="cons-transcricao" rows="5" placeholder="Cole aqui a transcrição ou o resumo estruturado da consulta..."></textarea>
+        <label>📝 Resumo e reflexão da consulta (o que o médico avaliou e explicou)</label>
+        <textarea id="cons-transcricao" rows="8" placeholder="Preenchido pela IA ou escrito por você..."></textarea>
       </div>
       <div class="form-grid" style="margin-bottom:0;">
-        <div><label>Conduta &amp; Exames Solicitados</label><input type="text" id="cons-conduta" placeholder="Ex.: Solicitação de exames laboratoriais e retorno"></div>
+        <div><label>Conduta</label><input type="text" id="cons-conduta" placeholder="Ex.: Solicitação de exames laboratoriais e retorno"></div>
         <div><label>Imagem Avulsa / Foto (opcional)</label><input type="file" id="cons-foto" accept="image/*"></div>
       </div>
+    </div>
+
+    <div class="step-block theme-water">
+      <div class="step-block-head">
+        <span class="step-badge">🧪 Exames solicitados nesta consulta</span>
+        <button type="button" class="btn-outline-corten" style="border-color:var(--water); color:var(--water); padding:5px 11px; font-size:0.77rem;" onclick="addLinhaExameSolicitado()">+ Exame solicitado</button>
+      </div>
+      <div id="cons-exsol-container"></div>
+      <small style="color:var(--muted);">Quando o resultado estiver cadastrado, escolha-o na lista da direita (ou marque o pedido dentro do próprio exame).</small>
     </div>
 
     <div class="step-block theme-forest">
@@ -602,8 +625,8 @@
     </div>
     <input type="hidden" id="ex-edit-id">
     <div class="form-grid">
-      <div><label>Paciente</label><select id="ex-membro"></select></div>
-      <div><label>Data do Exame</label><input type="date" id="ex-data"></div>
+      <div><label>Paciente</label><select id="ex-membro" onchange="renderSolicitacoesNoModalExame()"></select></div>
+      <div><label>Data do Exame</label><input type="date" id="ex-data" onchange="renderSolicitacoesNoModalExame()"></div>
       <div>
         <label>Categoria</label>
         <select id="ex-cat">
@@ -624,6 +647,11 @@
       <div><label>Médico Solicitante</label><input type="text" id="ex-medico" placeholder="Ex.: Dr(a). Solicitante"></div>
       <div><label>Anexar Laudo em PDF ou Link</label><div style="display:flex; gap:6px;"><input type="url" id="ex-pdf-url" placeholder="Link ou suba ao lado ->"><input type="file" id="ex-pdf-file" accept="application/pdf,.pdf"></div></div>
       <div><label>Imagem do Laudo (opcional)</label><input type="file" id="ex-foto" accept="image/*"></div>
+    </div>
+
+    <div style="margin-bottom:12px; background:#f3f9fc; border:1px solid #c5dfed; border-radius:12px; padding:10px;">
+      <label>📝 Quem pediu este exame (marque o pedido da consulta)</label>
+      <div id="ex-solicitacoes" style="display:flex; flex-direction:column; gap:5px;"></div>
     </div>
 
     <div class="step-block theme-water">
@@ -1523,6 +1551,8 @@
     document.getElementById('cons-meds-container').innerHTML = '';
     document.getElementById('cons-pdfs-container').innerHTML = '';
     document.getElementById('cons-foto').value = '';
+    document.getElementById('cons-exsol-container').innerHTML = '';
+    document.getElementById('cons-transcricao-bruta').value = '';
 
     if (!id) {
       document.getElementById('cons-modal-title').innerText = '📋 Nova Consulta, Transcrição, Receita & PDFs';
@@ -1599,6 +1629,8 @@
     });
 
     (c.pdfs || []).forEach(p => addLinhaPdfModalConsulta(p));
+    document.getElementById('cons-transcricao-bruta').value = c.transcricaoBruta || '';
+    (c.examesSolicitados || []).forEach(sol => addLinhaExameSolicitado(sol));
     abrirModal('modal-consulta');
   }
 
@@ -1625,7 +1657,9 @@
     const retornoHora = document.getElementById('cons-retorno-hora').value || '09:00';
     const file = document.getElementById('cons-foto').files[0];
 
-    if (!data || (!esp && !medico && !transcricao && !diag)) return alert('Preencha a data e ao menos especialista, diagnóstico ou transcrição.');
+    const transcricaoBruta = document.getElementById('cons-transcricao-bruta').value.trim();
+    const examesSolicitados = lerExamesSolicitadosDoModal();
+    if (!data || (!esp && !medico && !transcricao && !diag && !transcricaoBruta)) return alert('Preencha a data e ao menos especialista, diagnóstico ou transcrição.');
     const novaFoto = file ? await enviarFotoSaude(file) : '';
 
     const db = ensureSaudeDB(loadDB());
@@ -1724,7 +1758,8 @@
       ...(existente || {}),
       id: consultaId, membroId, data, hora, medico, esp, local, valor, nfse,
       peso, altura, pa, fc, temp, sintomas, sintomasExtra, diag, transcricao, conduta,
-      retorno, retornoHora, prescricoes: prescricoesResumo, pdfs: pdfsSalvos, foto: novaFoto || prevFoto
+      retorno, retornoHora, prescricoes: prescricoesResumo, pdfs: pdfsSalvos, foto: novaFoto || prevFoto,
+      transcricaoBruta, examesSolicitados
     };
 
     if (eraLegado) {
@@ -1763,10 +1798,11 @@
       }))
     ].filter(c => {
       if (!tokens.length) return true;
-      const hay = normTxt(`${c.data || ''} ${formatDate(c.data)} ${c.medico || ''} ${c.esp || ''} ${c.local || ''} ${c.nfse || ''} ${(c.sintomas || []).join(' ')} ${c.sintomasExtra || ''} ${c.diag || ''} ${c.transcricao || ''} ${c.conduta || ''} ${(c.prescricoes || []).join(' ')} ${(c.pdfs || []).map(p => p.titulo).join(' ')}`);
+      const hay = normTxt(`${c.data || ''} ${formatDate(c.data)} ${c.medico || ''} ${c.esp || ''} ${c.local || ''} ${c.nfse || ''} ${(c.sintomas || []).join(' ')} ${c.sintomasExtra || ''} ${c.diag || ''} ${c.transcricao || ''} ${c.conduta || ''} ${(c.prescricoes || []).join(' ')} ${(c.pdfs || []).map(p => p.titulo).join(' ')} ${(c.examesSolicitados || []).map(x => x.nome).join(' ')} ${c.transcricaoBruta || ''}`);
       return tokens.every(tk => hay.includes(tk));
     }).sort((a, b) => `${b.data || ''} ${b.hora || ''}`.localeCompare(`${a.data || ''} ${a.hora || ''}`));
 
+    renderExamesPendentes(db, f);
     const el = document.getElementById('timeline-consultas');
     if (!itens.length) { el.innerHTML = '<div class="empty-state">Nenhuma consulta registrada. Clique em "+ Nova Consulta" ou use "📦 JSON / IA (Saúde)".</div>'; return; }
 
@@ -1861,10 +1897,12 @@
           </div>
           ${todosSintomas ? `<div class="blk-info blk-sintomas">🤒 <strong>Sintomas:</strong> ${esc(todosSintomas)}</div>` : ''}
           ${c.diag ? `<div class="blk-info blk-diag">🎯 <strong>Diagnóstico / CID:</strong> ${esc(c.diag)}</div>` : ''}
-          ${c.transcricao ? `<div class="blk-info blk-transcricao"><strong>🎙️ Transcrição / Relato Clínico:</strong>\n${esc(c.transcricao)}</div>` : ''}
+          ${c.transcricao ? `<div class="blk-info blk-transcricao"><strong>📝 Resumo e reflexão:</strong>\n${esc(c.transcricao)}</div>` : ''}
           ${c.conduta ? `<div class="blk-info blk-conduta">➡️ <strong>Conduta:</strong> ${esc(c.conduta)}</div>` : ''}
+          ${htmlExamesSolicitados(db, c)}
           ${htmlPresc}
           ${htmlPdfs}
+          ${c.transcricaoBruta ? `<details class="blk-info blk-pdfs" onclick="event.stopPropagation()"><summary style="cursor:pointer; font-weight:800;">📄 Ver transcrição bruta</summary><div style="white-space:pre-wrap; max-height:320px; overflow:auto; margin-top:6px;">${esc(c.transcricaoBruta)}</div></details>` : ''}
           ${c.foto ? `<div style="margin-top:8px;"><button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(c.foto)}', '${escJs(c.esp || 'Anexo')}')">🖼️ Ver Imagem Anexa</button></div>` : ''}
         </div>
       `;
@@ -1969,6 +2007,7 @@
     document.getElementById('ex-bio-container').innerHTML = '';
     document.getElementById('ex-foto').value = '';
     document.getElementById('ex-pdf-file').value = '';
+    document.getElementById('ex-solicitacoes').innerHTML = '';
 
     if (!id) {
       document.getElementById('ex-modal-title').innerText = '🧪 Novo Resultado de Exame';
@@ -1976,6 +2015,7 @@
       document.getElementById('ex-data').value = new Date().toISOString().slice(0, 10);
       ['ex-titulo', 'ex-lab', 'ex-medico', 'ex-pdf-url', 'ex-laudo'].forEach(k => document.getElementById(k).value = '');
       addLinhaBiomarcador();
+      renderSolicitacoesNoModalExame();
       abrirModal('modal-exame');
       return;
     }
@@ -1997,6 +2037,7 @@
     document.getElementById('ex-laudo').value = ex.laudo || '';
     (ex.biomarcadores || []).forEach(b => addLinhaBiomarcador(b.nome, b.valor, b.un, b.refMin ?? '', b.refMax ?? ''));
     if (!(ex.biomarcadores || []).length) addLinhaBiomarcador();
+    renderSolicitacoesNoModalExame();
     abrirModal('modal-exame');
   }
 
@@ -2041,6 +2082,8 @@
       if (idx > -1) db.saudeExames[idx] = payload;
     } else db.saudeExames.unshift(payload);
 
+    aplicarSolicitacoesDoModalExame(db, payload);
+
     if (saveDB(db)) { fecharModal('modal-exame'); renderAllSaude(); }
   }
 
@@ -2065,6 +2108,7 @@
             <span class="badge-pac" style="margin-left:6px;">👤 ${esc(nomePaciente(db, ex.membroId))}</span>
             <span class="badge-med" style="margin-left:4px;">${esc(ex.categoria || 'Exame')}</span>
             ${semAnexo ? `<span class="flag-badge flag-low" style="margin-left:4px;">⚠️ Sem PDF</span>` : ''}
+            ${htmlPedidosDoExame(db, ex)}
             <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
               📅 ${esc(formatDate(ex.data))} ${ex.lab ? `• 🏢 ${esc(ex.lab)}` : ''} ${ex.medico ? `• 👨‍⚕️ ${esc(ex.medico)}` : ''}
             </div>
@@ -3212,10 +3256,20 @@
       else { db.saudeEspecialistas.unshift({ id: e.id || ('esp_' + Date.now() + '_' + i), ...e }); espAdd++; }
     });
 
-    (payload.consultas || []).forEach((c, i) => {
+    const idsImportados = [];
+    (payload.consultas || []).forEach((bruto, i) => {
+      // Campos vazios vindos da IA não apagam o que já existe
+      const c = Object.fromEntries(Object.entries(bruto).filter(([, v]) => !(v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length))));
       const cid = c.id || ('cons_' + Date.now() + '_' + i);
       const idx = db.saudeConsultas.findIndex(x => (c.id && x.id === c.id) || (x.data === c.data && normTxt(x.medico) === normTxt(c.medico) && String(x.membroId) === String(c.membroId || defMembro)));
-      const reg = { id: idx > -1 ? db.saudeConsultas[idx].id : cid, membroId: c.membroId || defMembro, pdfs: [], ...c };
+      const ant = idx > -1 ? db.saudeConsultas[idx] : null;
+      const reg = { membroId: ant?.membroId || defMembro, pdfs: [], ...c, id: ant ? ant.id : cid };
+      if (c.examesSolicitados || ant?.examesSolicitados) reg.examesSolicitados = mesclarExamesSolicitados(ant?.examesSolicitados, c.examesSolicitados);
+      idsImportados.push(reg.id);
+      if (reg.retorno && !db.saudeAgenda.some(a => String(a.consultaOrigemId || '') === String(reg.id))) {
+        const full = { ...ant, ...reg };
+        db.saudeAgenda.unshift({ id: 'ag_ret_' + reg.id, consultaOrigemId: reg.id, membroId: full.membroId, data: full.retorno, hora: full.retornoHora || '09:00', medico: full.medico || full.esp, tipo: 'Retorno', local: full.local || '', obs: `Retorno (ref. consulta ${formatDate(full.data)})`, status: 'Agendada' });
+      }
       if (idx > -1) {
         const antPdfs = db.saudeConsultas[idx].pdfs || [];
         reg.pdfs = (c.pdfs || antPdfs).map(p => {
@@ -3249,6 +3303,7 @@
     });
 
     (payload.medicacoes || []).forEach((m, i) => {
+      if (!m.consultaId && idsImportados.length === 1) m = { ...m, consultaId: idsImportados[0] };
       const idx = db.saudeMedicacoes.findIndex(x => (m.id && x.id === m.id) || (String(x.membroId) === String(m.membroId || defMembro) && normTxt(x.nome).split('(')[0].trim() === normTxt(m.nome).split('(')[0].trim()));
       if (idx > -1) {
         const ant = db.saudeMedicacoes[idx];
@@ -3303,6 +3358,8 @@
     }
 
     txt = txt.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+
+    try { return JSON.parse(String(raw).slice(String(raw).indexOf('{'), String(raw).lastIndexOf('}') + 1)); } catch { /* tenta corrigir abaixo */ }
 
     try {
       return JSON.parse(txt);
@@ -3437,6 +3494,255 @@
     $('doa-membro').onchange();
     CAMPOS_DOACAO.forEach(c => $('doa-' + c).value = item[c] || '');
   };
+
+
+  // ===== Exames solicitados em consulta =====
+  const novoIdSol = () => 'sol_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+  function statusSolicitacao(db, sol) {
+    const ex = sol.exameId ? db.saudeExames.find(x => String(x.id) === String(sol.exameId)) : null;
+    if (ex) return { feito: true, ex, txt: `✅ Feito em ${formatDate(ex.data)}` };
+    if (sol.status === 'feito') return { feito: true, txt: '✅ Feito (sem laudo no portal)' };
+    if (sol.status === 'cancelado') return { cancelado: true, txt: '🚫 Não vai fazer' };
+    return { pendente: true, txt: '⏳ Pendente' };
+  }
+
+  function mesclarExamesSolicitados(antigos = [], novos = []) {
+    const lista = antigos.map(a => ({ ...a }));
+    (novos || []).forEach(n => {
+      const item = typeof n === 'string' ? { nome: n } : { ...n };
+      if (!item.nome) return;
+      const ja = lista.find(a => (item.id && a.id === item.id) || normTxt(a.nome) === normTxt(item.nome));
+      if (!ja) lista.push({ ...item, id: item.id || novoIdSol() });
+      else {
+        if (item.obs) ja.obs = item.obs;
+        if (item.exameId && !ja.exameId) ja.exameId = item.exameId;
+        if (item.status && !ja.status) ja.status = item.status;
+      }
+    });
+    return lista;
+  }
+
+  function addLinhaExameSolicitado(sol = {}) {
+    const db = ensureSaudeDB(loadDB());
+    const membro = document.getElementById('cons-membro').value;
+    const desde = document.getElementById('cons-data').value || '';
+    const exames = db.saudeExames
+      .filter(x => String(x.membroId) === String(membro) && ((x.data || '') >= desde || x.id === sol.exameId))
+      .sort((a, b) => String(b.data).localeCompare(String(a.data)));
+    const atual = sol.exameId && exames.some(x => x.id === sol.exameId) ? 'ex:' + sol.exameId : (sol.status || '');
+    const opt = (v, t) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(t)}</option>`;
+    const row = document.createElement('div');
+    row.className = 'exsol-row';
+    row.dataset.solId = sol.id || novoIdSol();
+    row.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap; margin-bottom:7px;';
+    row.innerHTML = `
+      <input type="text" class="es-nome" style="flex:2 1 200px;" placeholder="Nome do exame" value="${esc(sol.nome || '')}">
+      <input type="text" class="es-obs" style="flex:2 1 180px;" placeholder="Quando fazer / observação" value="${esc(sol.obs || '')}">
+      <select class="es-status" style="flex:1 1 200px;">
+        ${opt('', '⏳ Pendente')}${opt('feito', '✅ Feito (sem laudo no portal)')}${opt('cancelado', '🚫 Não vai fazer')}
+        ${exames.map(x => opt('ex:' + x.id, `✅ ${formatDate(x.data)} • ${x.titulo}`)).join('')}
+      </select>
+      <button type="button" class="action-btn del-link" onclick="this.closest('.exsol-row').remove()">✕</button>`;
+    document.getElementById('cons-exsol-container').appendChild(row);
+  }
+
+  function lerExamesSolicitadosDoModal() {
+    return [...document.querySelectorAll('#cons-exsol-container .exsol-row')].map(r => {
+      const v = r.querySelector('.es-status').value;
+      return {
+        id: r.dataset.solId,
+        nome: r.querySelector('.es-nome').value.trim(),
+        obs: r.querySelector('.es-obs').value.trim(),
+        exameId: v.startsWith('ex:') ? v.slice(3) : '',
+        status: v.startsWith('ex:') ? '' : v
+      };
+    }).filter(x => x.nome);
+  }
+
+  function htmlExamesSolicitados(db, c) {
+    const lista = c.examesSolicitados || [];
+    if (!lista.length) return '';
+    const feitos = lista.filter(s => statusSolicitacao(db, s).feito).length;
+    return `<div class="blk-info blk-conduta" onclick="event.stopPropagation()"><strong>🧪 Exames solicitados (${feitos}/${lista.length} feitos):</strong>` +
+      lista.map(s => {
+        const st = statusSolicitacao(db, s);
+        return `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:5px; background:rgba(255,255,255,0.8); padding:5px 9px; border-radius:8px;">
+          <span><strong>${esc(s.nome)}</strong>${s.obs ? ` — ${esc(s.obs)}` : ''}</span>
+          <span><span class="flag-badge ${st.feito ? 'flag-ok' : 'flag-low'}">${esc(st.txt)}</span>
+          ${st.ex ? `<button type="button" class="action-btn" style="color:var(--water);" onclick="abrirModalExame('${escJs(st.ex.id)}')">Ver exame</button>` : ''}</span>
+        </div>`;
+      }).join('') + '</div>';
+  }
+
+  function renderExamesPendentes(db, filtro) {
+    const el = document.getElementById('painel-exames-pendentes');
+    if (!el) return;
+    const pend = [];
+    db.saudeConsultas.filter(c => matchPaciente(c.membroId, filtro)).forEach(c =>
+      (c.examesSolicitados || []).forEach(s => { if (statusSolicitacao(db, s).pendente) pend.push({ c, s }); }));
+    pend.sort((a, b) => String(a.c.data).localeCompare(String(b.c.data)));
+    el.innerHTML = !pend.length ? '' : `<details class="blk-info blk-sintomas" style="margin-bottom:12px;"><summary style="cursor:pointer; font-weight:800;">⏳ ${pend.length} exame(s) solicitado(s) ainda não feito(s)</summary>` +
+      pend.map(({ c, s }) => `<div class="clickable-record" style="margin-top:5px; background:#fff; padding:6px 9px; border-radius:8px;" onclick="abrirModalConsulta('${escJs(c.id)}')">
+        <strong>${esc(s.nome)}</strong>${s.obs ? ` — ${esc(s.obs)}` : ''}<br><small>👨‍⚕️ ${esc(c.medico || c.esp)} • consulta de ${esc(formatDate(c.data))}</small></div>`).join('') + '</details>';
+  }
+
+  function htmlPedidosDoExame(db, ex) {
+    return db.saudeConsultas.filter(c => (c.examesSolicitados || []).some(s => String(s.exameId) === String(ex.id)))
+      .map(c => `<div style="margin-top:4px;" onclick="event.stopPropagation(); abrirModalConsulta('${escJs(c.id)}')"><span class="badge-plum">📝 Pedido por ${esc(c.medico || c.esp)} • consulta de ${esc(formatDate(c.data))}</span></div>`).join('');
+  }
+
+  function renderSolicitacoesNoModalExame() {
+    const el = document.getElementById('ex-solicitacoes');
+    const db = ensureSaudeDB(loadDB());
+    const exId = document.getElementById('ex-edit-id').value;
+    const membro = document.getElementById('ex-membro').value;
+    const data = document.getElementById('ex-data').value;
+    const marcados = new Set([...el.querySelectorAll('input:checked')].map(i => i.value));
+    const itens = [];
+    db.saudeConsultas.filter(c => String(c.membroId) === String(membro))
+      .sort((a, b) => String(b.data).localeCompare(String(a.data)))
+      .forEach(c => (c.examesSolicitados || []).forEach(s => {
+        const meu = exId && String(s.exameId) === String(exId);
+        if (meu || (statusSolicitacao(db, s).pendente && (!data || String(c.data) <= data))) itens.push({ c, s, meu });
+      }));
+    el.innerHTML = itens.length ? itens.map(({ c, s, meu }) => {
+      const k = `${c.id}|${s.id}`;
+      return `<label style="display:flex; gap:7px; align-items:center; cursor:pointer;"><input type="checkbox" style="width:auto; margin:0;" value="${esc(k)}" data-antes="${meu ? '1' : ''}" ${meu || marcados.has(k) ? 'checked' : ''}><span><strong>${esc(s.nome)}</strong> — ${esc(c.medico || c.esp)}, ${esc(formatDate(c.data))}</span></label>`;
+    }).join('') : '<small style="color:var(--muted);">Nenhum pedido pendente. Cadastre o pedido dentro da consulta.</small>';
+  }
+
+  function aplicarSolicitacoesDoModalExame(db, exame) {
+    document.querySelectorAll('#ex-solicitacoes input').forEach(i => {
+      const [cid, sid] = i.value.split('|');
+      const c = db.saudeConsultas.find(x => String(x.id) === cid);
+      const s = c?.examesSolicitados?.find(x => String(x.id) === sid);
+      if (!s) return;
+      if (i.checked) {
+        s.exameId = exame.id; s.status = '';
+        if (!exame.medico) exame.medico = c.medico || '';
+      } else if (i.dataset.antes) s.exameId = '';
+    });
+  }
+
+  // ===== Transcrição e prompt para IA =====
+  function lerArquivoTranscricao(input) {
+    const f = input.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = e => { document.getElementById('cons-transcricao-bruta').value = e.target.result; input.value = ''; };
+    r.readAsText(f);
+  }
+
+  function montarPromptConsulta(noModal) {
+    const db = ensureSaudeDB(loadDB());
+    const val = id => noModal ? document.getElementById(id).value.trim() : '';
+    const membroId = val('cons-membro') || getPacientePadraoForm(db);
+    const editId = noModal ? document.getElementById('cons-edit-id').value : '';
+    const bruta = val('cons-transcricao-bruta');
+    const modelo = {
+      tipo: 'MIRANTE_AMAY_ADD_SAUDE',
+      consultas: [{
+        ...(editId ? { id: editId } : {}),
+        membroId, data: val('cons-data') || 'AAAA-MM-DD', hora: val('cons-hora'), medico: val('cons-medico'), esp: val('cons-esp'), local: val('cons-local'),
+        sintomas: [], sintomasExtra: '', diag: '', transcricao: '', conduta: '', retorno: '', retornoHora: '', peso: null, altura: null, pa: '', fc: null, temp: null,
+        examesSolicitados: [{ nome: '', obs: '' }]
+      }],
+      medicacoes: [{ membroId, nome: '', posologia: '', status: 'Em Tratamento', duracao: '', inicio: '' }]
+    };
+    const emUso = db.saudeMedicacoes.filter(m => String(m.membroId) === String(membroId) && /Tratamento|Cont/.test(m.status || '')).map(m => m.nome);
+    const medicos = db.saudeEspecialistas.map(e => e.nome);
+    return `Você vai organizar a transcrição de uma consulta médica para o meu prontuário.
+
+COMO LER A TRANSCRIÇÃO
+- Ela foi gerada automaticamente: tem palavras erradas, frases soltas e falas atribuídas à pessoa errada. Interprete pelo contexto.
+- Use somente o que foi dito. Não invente diagnóstico, dose, exame, data ou valor. O que não apareceu fica vazio ("" , null ou []).
+- Deixe de fora piadas, conversa sem relação com a saúde, dados de outras pessoas sem relevância para mim e CPF ou outros documentos.
+
+O CAMPO "transcricao" É O MEU RESUMO E REFLEXÃO. Escreva em português, em texto corrido com tópicos, neste formato:
+O QUE O(A) DR(A). [NOME] AVALIOU E EXPLICOU:
+
+1. [Assunto]:
+• ...
+
+(um bloco numerado por assunto)
+
+PONTOS PARA EU ACOMPANHAR:
+• o que ficou combinado e o que preciso fazer
+
+PONTOS A CONFIRMAR:
+• trechos que a transcrição não deixou claros (omita este bloco se não houver)
+
+DEMAIS CAMPOS
+- "diag": diagnósticos e hipóteses citados, separados por " • ". CID só se o médico informou.
+- "conduta": uma ou duas frases.
+- "sintomas": somente itens desta lista: ${SINTOMAS_CATALOGO.join('; ')}. Outros sintomas vão em "sintomasExtra".
+- "examesSolicitados": um item para cada exame que ESTE médico pediu nesta consulta, com quando ou como fazer em "obs". Exames antigos apenas comentados não entram. Se não pediu, use [].
+- "medicacoes": apenas remédios receitados ou alterados NESTA consulta. Se não houve, use [].
+- Datas em AAAA-MM-DD e horas em HH:MM.
+- Médicos já cadastrados (use o nome exatamente assim se for um deles): ${medicos.join('; ')}
+- Medicações que já uso (não repita se não mudaram): ${emUso.join('; ') || 'nenhuma'}
+
+RESPOSTA
+Responda APENAS com um bloco de código JSON válido, neste formato. Dentro dos textos use \\n para quebra de linha e aspas simples no lugar de aspas duplas.
+\`\`\`json
+${JSON.stringify(modelo, null, 2)}
+\`\`\`
+
+TRANSCRIÇÃO BRUTA:
+${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
+  }
+
+  async function copiarPromptConsulta(noModal) {
+    const txt = montarPromptConsulta(noModal);
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch { /* usa o método antigo */ }
+    if (!ok) {
+      const t = document.createElement('textarea');
+      t.value = txt; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      t.remove();
+    }
+    if (!ok) return prompt('Não consegui copiar sozinho. Selecione tudo e copie:', txt);
+    const temBruta = noModal && document.getElementById('cons-transcricao-bruta').value.trim();
+    alert(temBruta ? '✅ Prompt copiado, já com a transcrição. Cole na IA.' : '✅ Prompt copiado. Cole na IA e envie junto a transcrição.');
+  }
+
+  async function colarRespostaIaNoModal() {
+    let raw = '';
+    try { raw = await navigator.clipboard.readText(); } catch { raw = ''; }
+    if (!raw.includes('MIRANTE_AMAY_ADD_SAUDE') || raw.includes('TRANSCRIÇÃO BRUTA:')) raw = prompt('Cole aqui a resposta da IA:') || '';
+    if (!raw.trim()) return;
+    let p;
+    try { p = extrairJsonDeTexto(raw); } catch (e) { return alert('❌ Não consegui ler a resposta. Peça à IA para devolver somente o JSON.'); }
+    const c = p?.consultas?.[0];
+    if (!c) return alert('❌ A resposta não trouxe a consulta.');
+    const db = ensureSaudeDB(loadDB());
+    const set = (id, v) => { if (v !== undefined && v !== null && v !== '') document.getElementById(id).value = v; };
+
+    if (c.medico) {
+      const sel = document.getElementById('cons-medico');
+      const nome = [...sel.options].find(o => normTxt(o.value) === normTxt(c.medico))?.value || c.medico;
+      if (![...sel.options].some(o => o.value === nome)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(nome)}">${esc(nome)}</option>`);
+      sel.value = nome;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(c.data || '')) set('cons-data', c.data);
+    ['hora', 'esp', 'local', 'diag', 'transcricao', 'conduta', 'retorno', 'peso', 'altura', 'pa', 'fc', 'temp'].forEach(k => set('cons-' + k, c[k]));
+    set('cons-sintomas-extra', c.sintomasExtra);
+    set('cons-retorno-hora', c.retornoHora);
+    (c.sintomas || []).filter(s => SINTOMAS_CATALOGO.includes(s)).forEach(s => sintomasSelecionadosConsulta.add(s));
+    renderChipsSintomasConsulta();
+
+    const sols = mesclarExamesSolicitados(lerExamesSolicitadosDoModal(), c.examesSolicitados);
+    document.getElementById('cons-exsol-container').innerHTML = '';
+    sols.forEach(s => addLinhaExameSolicitado(s));
+
+    const blocos = [...document.querySelectorAll('#cons-meds-container .cons-med-box')];
+    const ja = new Set(blocos.map(b => normTxt(b.querySelector('.cm-nome').value)).filter(Boolean));
+    blocos.filter(b => !b.querySelector('.cm-nome').value.trim()).forEach(b => b.remove());
+    (p.medicacoes || []).filter(m => m.nome && !ja.has(normTxt(m.nome))).forEach(m => addBlocoMedNaConsulta({ ...m, inicio: m.inicio || document.getElementById('cons-data').value }, []));
+    alert('✅ Campos preenchidos. Confira e clique em Salvar.');
+  }
 
   window.renderAllSaude = function () {
     const db = ensureSaudeDB(loadDB());
