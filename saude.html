@@ -534,7 +534,7 @@
         <div><label>Procedimentos / dentes</label><input type="text" id="odontologia-procedimentos"></div>
         <div><label>Valor (R$)</label><input type="number" id="odontologia-valor"></div>
         <div><label>Observações</label><input type="text" id="odontologia-obs"></div>
-        <div><label>Anexo (PDF ou foto)</label><input type="file" id="odontologia-arq" accept="image/*,application/pdf,.pdf"></div>
+        <div><label>Anexos (pode escolher vários)</label><input type="file" id="odontologia-arq" multiple title="Pode escolher vários" onchange="separarExtras(this)" accept="image/*,application/pdf,.pdf"></div>
       </div>
       <button type="button" class="btn-primary" onclick="salvarReg('odontologia')">Salvar</button>
       <button type="button" class="btn-outline-corten" onclick="limparReg('odontologia')">Limpar</button>
@@ -548,14 +548,14 @@
       <input type="hidden" id="atestados-id">
       <div class="form-grid">
         <div><label>Paciente</label><select id="atestados-membroId"></select></div>
-        <div><label>Tipo</label><select id="atestados-tipo"><option>Atestado médico</option><option>Licença-saúde (CASSI)</option><option>Benefício INSS</option></select></div>
+        <div><label>Tipo</label><select id="atestados-tipo"><option>Atestado médico</option><option>Licença-saúde (CASSI)</option><option>Benefício INSS</option><option>Comparecimento</option><option>Aptidão para atividade física</option></select></div>
         <div><label>Início</label><input type="date" id="atestados-inicio"></div>
         <div><label>Fim</label><input type="date" id="atestados-fim"></div>
         <div><label>CID (se constar)</label><input type="text" id="atestados-cid"></div>
         <div><label>Médico</label><input type="text" id="atestados-medico"></div>
         <div><label>Local</label><input type="text" id="atestados-local"></div>
         <div><label>Observações</label><input type="text" id="atestados-obs"></div>
-        <div><label>Anexo (PDF ou foto)</label><input type="file" id="atestados-arq" accept="image/*,application/pdf,.pdf"></div>
+        <div><label>Anexos (pode escolher vários)</label><input type="file" id="atestados-arq" multiple title="Pode escolher vários" onchange="separarExtras(this)" accept="image/*,application/pdf,.pdf"></div>
       </div>
       <button type="button" class="btn-primary" onclick="salvarReg('atestados')">Salvar</button>
       <button type="button" class="btn-outline-corten" onclick="limparReg('atestados')">Limpar</button>
@@ -650,7 +650,7 @@
       </div>
       <div class="form-grid" style="margin-bottom:0;">
         <div><label>Conduta</label><input type="text" id="cons-conduta" placeholder="Ex.: Solicitação de exames laboratoriais e retorno"></div>
-        <div><label>Imagem Avulsa / Foto (opcional)</label><input type="file" id="cons-foto" accept="image/*"></div>
+        <div><label>Imagem Avulsa / Foto (opcional)</label><input type="file" id="cons-foto" multiple title="Pode escolher vários" onchange="separarExtras(this)" accept="image/*"></div>
       </div>
     </div>
 
@@ -721,8 +721,8 @@
     <div class="form-grid">
       <div><label>Laboratório / Clínica</label><input type="text" id="ex-lab" placeholder="Ex.: Laboratório Central"></div>
       <div><label>Médico Solicitante</label><input type="text" id="ex-medico" placeholder="Ex.: Dr(a). Solicitante"></div>
-      <div><label>Anexar Laudo em PDF ou Link</label><div style="display:flex; gap:6px;"><input type="url" id="ex-pdf-url" placeholder="Link ou suba ao lado ->"><input type="file" id="ex-pdf-file" accept="application/pdf,.pdf"></div></div>
-      <div><label>Imagem do Laudo (opcional)</label><input type="file" id="ex-foto" accept="image/*"></div>
+      <div><label>Anexar Laudo em PDF ou Link</label><div style="display:flex; gap:6px;"><input type="url" id="ex-pdf-url" placeholder="Link ou suba ao lado ->"><input type="file" id="ex-pdf-file" multiple title="Pode escolher vários" onchange="separarExtras(this)" accept="application/pdf,.pdf"></div></div>
+      <div><label>Imagem do Laudo (opcional)</label><input type="file" id="ex-foto" multiple title="Pode escolher vários" onchange="separarExtras(this)" accept="image/*"></div>
     </div>
 
     <div style="margin-bottom:12px; background:#f3f9fc; border:1px solid #c5dfed; border-radius:12px; padding:10px;">
@@ -914,7 +914,7 @@
       <div><label>Hospital / Instituição</label><input type="text" id="int-hospital" placeholder="Nome do hospital"></div>
       <div><label>Médico / Equipe</label><input type="text" id="int-medico" placeholder="Médico responsável"></div>
       <div><label>Motivo / Diagnóstico</label><input type="text" id="int-motivo" placeholder="Diagnóstico principal"></div>
-      <div><label>Foto / PDF do Sumário de Alta</label><input type="file" id="int-foto" accept="image/*,application/pdf,.pdf"></div>
+      <div><label>Foto / PDF do Sumário de Alta</label><input type="file" id="int-foto" multiple title="Pode escolher vários" onchange="separarExtras(this)" accept="image/*,application/pdf,.pdf"></div>
     </div>
     <div style="margin-bottom:12px;"><label>Procedimentos, Evolução &amp; Orientações Pós-Alta</label><textarea id="int-resumo" rows="3"></textarea></div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
@@ -3538,6 +3538,7 @@
     odontologia: { lista: 'saudeOdontologia', data: 'data', campos: ['membroId','data','tipo','status','profissional','clinica','procedimentos','valor','obs'] },
     atestados: { lista: 'saudeAtestados', data: 'inicio', campos: ['membroId','tipo','inicio','fim','cid','medico','local','obs'] }
   };
+  const semAfastamento = x => /comparecimento|aptid/i.test(x.tipo || '');
   const diasEntre = (a, b) => (a && b) ? Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000) + 1 : 0;
 
   function limparReg(k) {
@@ -3593,12 +3594,12 @@
       sel.value = prev || getPacientePadraoForm(db);
       const list = db[cfg.lista].filter(x => matchPaciente(x.membroId)).sort((a, b) => (b[cfg.data] || '').localeCompare(a[cfg.data] || ''));
       document.getElementById(k + '-resumo').innerHTML = !list.length ? '' : k === 'atestados'
-        ? `<small>${list.length} registro(s) • ${list.reduce((t, x) => t + diasEntre(x.inicio, x.fim), 0)} dia(s) no total (períodos sobrepostos contam duas vezes)</small>`
+        ? `<small>${list.length} registro(s) • ${list.reduce((t, x) => t + (semAfastamento(x) ? 0 : diasEntre(x.inicio, x.fim)), 0)} dia(s) de afastamento (comparecimentos não contam; períodos sobrepostos contam duas vezes)</small>`
         : `<small>${list.length} registro(s)</small>`;
       document.getElementById(k + '-lista').innerHTML = !list.length ? '<div class="empty-state">Nenhum registro.</div>' : list.map(x => {
-        const titulo = k === 'atestados' ? `${x.tipo} • ${diasEntre(x.inicio, x.fim)} dia(s)` : `${x.tipo} • ${x.procedimentos || ''}`;
+        const titulo = k === 'atestados' ? (semAfastamento(x) ? x.tipo : `${x.tipo} • ${diasEntre(x.inicio, x.fim)} dia(s)`) : `${x.tipo} • ${x.procedimentos || ''}`;
         const linha = k === 'atestados'
-          ? [`${formatDate(x.inicio)} a ${formatDate(x.fim)}`, x.cid && 'CID ' + x.cid, x.medico, x.local]
+          ? [semAfastamento(x) ? formatDate(x.inicio) : `${formatDate(x.inicio)} a ${formatDate(x.fim)}`, x.cid && 'CID ' + x.cid, x.medico, x.local]
           : [x.data ? formatDate(x.data) : 'sem data', x.status, x.profissional, x.clinica, x.valor && Number(x.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })];
         return `<div class="sd-card clickable-record" onclick="editarReg('${k}','${escJs(x.id)}')">
           <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
@@ -3606,6 +3607,7 @@
               <div style="font-size:0.79rem; color:var(--muted); margin-top:4px;">${linha.filter(Boolean).map(v => esc(v)).join(' • ')}</div></div>
             <div style="display:flex; gap:8px; align-items:center;">
               ${x.anexo ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(x.anexo)}', 'Anexo')">📄 Anexo</button>` : ''}
+              ${(db.saudeArquivos || []).filter(a => a.url !== x.anexo && (a.vinculos || []).includes(`${k[0]}|${x.id}`)).map(a => `<a class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.nome)}" onclick="event.stopPropagation()">📎 Extra</a>`).join('')}
               <button type="button" class="action-btn del-link perm-create" onclick="event.stopPropagation(); removerReg('${k}','${escJs(x.id)}')">✕</button>
             </div>
           </div>
@@ -3630,6 +3632,8 @@
       add(`cn|${c.id}`, 'Consultas e receitas', `${base} • (novo anexo)`, c, null, []);
     });
     db.saudeExames.forEach(e => add(`e|${e.id}`, 'Exames', `${formatDate(e.data)} • ${e.titulo} • ${nomePaciente(db, e.membroId)}`, e, 'pdfUrl', nomes(e.laudo)));
+    (db.saudeAtestados || []).forEach(x => add(`a|${x.id}`, 'Atestados', `${formatDate(x.inicio)} • ${x.tipo} • ${x.medico || x.local || ''}`, x, 'anexo', nomes(x.obs)));
+    (db.saudeOdontologia || []).forEach(x => add(`o|${x.id}`, 'Dentistas', `${x.data ? formatDate(x.data) : 'sem data'} • ${x.procedimentos || x.tipo}`, x, 'anexo', nomes(x.obs)));
     db.saudeInternacoes.forEach(x => add(`i|${x.id}`, 'Internações', `${formatDate(x.entrada)} • ${x.motivo}`, x, 'foto', nomes(x.resumo)));
     db.saudeAtestados.forEach(x => add(`a|${x.id}`, 'Atestados', `${formatDate(x.inicio)} • ${x.tipo}`, x, 'anexo', nomes(x.obs)));
     db.saudeOdontologia.forEach(x => add(`o|${x.id}`, 'Dentistas', `${x.data ? formatDate(x.data) : 'sem data'} • ${x.tipo} • ${x.procedimentos || ''}`.slice(0, 110), x, 'anexo', nomes(x.obs)));
@@ -3637,6 +3641,8 @@
   }
 
   function ligarArquivo(d, arq) {
+    // atestado e dentista aceitam arquivos extras além do anexo principal
+    if (/^[ao]\|/.test(d.ref) && d.obj.anexo && d.obj.anexo !== arq.url) return true;
     if (d.campo) {
       const campo = d.campo === 'pdfUrl' && !/\.pdf$/i.test(arq.url) ? 'foto' : d.campo;
       if (d.obj[campo] && d.obj[campo] !== arq.url) return false;
@@ -3667,7 +3673,18 @@
     });
   }
 
-  async function enviarArquivos(input) {
+  function separarExtras(input) {
+    if (input.files.length < 2) return;
+    const [primeiro, ...resto] = input.files;
+    if (enviandoArquivos) { input.value = ''; return alert('Aguarde o envio atual terminar e escolha de novo.'); }
+    const dt = new DataTransfer();
+    dt.items.add(primeiro);
+    input.files = dt.files;
+    alert(`"${primeiro.name}" fica neste registro quando você salvar.\n\nOs outros ${resto.length} vão para 📥 Enviar Arquivos, onde você escolhe o lugar de cada um.`);
+    enviarArquivos({ files: resto, value: '' }, true);
+  }
+
+  async function enviarArquivos(input, avisar) {
     if (enviandoArquivos) return alert('Aguarde o envio atual terminar.');
     const ja = new Set(ensureSaudeDB(loadDB()).saudeArquivos.map(a => a.nome + '|' + a.tamanho));
     const todos = [...input.files].filter(f => /\.(pdf|jpe?g|png|docx?|xlsx)$/i.test(f.name));
@@ -3701,6 +3718,7 @@
     gravar();
     enviandoArquivos = false;
     prog.textContent = `✅ ${ok} enviado(s)` + (falhas.length ? ` • ❌ ${falhas.length} com falha (selecione de novo): ${falhas.slice(0, 8).join(', ')}` : '');
+    if (avisar) alert(prog.textContent);
     renderAllSaude();
   }
 
