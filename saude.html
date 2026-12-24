@@ -3344,7 +3344,7 @@
   const cmDel = (k, id) => `<button type="button" class="action-btn del-link perm-create" onclick="event.preventDefault(); event.stopPropagation(); cmExcluir('${k}','${escJs(id)}')">✕</button>`;
 
   const CM_FORM = {
-    avaliacoes: [['data', 'Data', 'date'], ['profissional', 'Avaliador'], ['tipo', 'Método (dobras, bioimpedância, DXA...)'], ['peso', 'Peso (kg)', 'number'], ['gordura', 'Gordura (%)', 'number'], ['massaMagra', 'Massa magra (kg)', 'number'], ['cintura', 'Cintura (cm)', 'number'], ['abdome', 'Abdome (cm)', 'number'], ['pa', 'Pressão arterial'], ['obs', 'Observações']],
+    avaliacoes: [['data', 'Data', 'date'], ['profissional', 'Avaliador'], ['tipo', 'Método (dobras, bioimpedância, DXA...)'], ['peso', 'Peso (kg)', 'number'], ['gordura', 'Gordura (%)', 'number'], ['massaMagra', 'Massa magra (kg)', 'number'], ['massaGorda', 'Massa gorda (kg)', 'number'], ['musculo', 'Músculo esquelético (kg)', 'number'], ['visceral', 'Gordura visceral (nível)', 'number'], ['cintura', 'Cintura (cm)', 'number'], ['abdome', 'Abdome (cm)', 'number'], ['pa', 'Pressão arterial'], ['obs', 'Observações']],
     treinos: [['nome', 'Nome da ficha'], ['profissional', 'Personal'], ['inicio', 'Início', 'date'], ['validade', 'Validade', 'date'], ['objetivo', 'Objetivo'], ['exercicios', 'Exercícios (comece cada treino com "# A"; um exercício por linha: Nome | 3x10)', 'area']],
     dietas: [['data', 'Data', 'date'], ['titulo', 'Título'], ['origem', 'Quem fez'], ['status', 'Situação (Atual, Antiga, Referência)'], ['texto', 'Plano (uma refeição por linha)', 'area']],
     psico: [['data', 'Data', 'date'], ['profissional', 'Profissional'], ['tipo', 'Tipo (Psicoterapia, Psiquiatria...)'], ['temas', 'Temas'], ['resumo', 'Resumo / reflexão', 'area'], ['combinadosTxt', 'Combinados (um por linha)', 'area']]
@@ -3417,10 +3417,10 @@
   }
 
   // peso e % de gordura: avaliações + sinais vitais já registrados
-  function cmSerie(db, campo) {
+  function cmSerie(db, campo, metodo) {
     const mapa = {};
     if (campo === 'peso') cmDoPac(db, 'saudeBiometria').forEach(b => { if (b.peso && b.data) mapa[b.data] = Number(b.peso); });
-    cmDoPac(db, 'saudeAvaliacoes').forEach(a => { if (a[campo] && a.data) mapa[a.data] = Number(a[campo]); });
+    cmDoPac(db, 'saudeAvaliacoes').forEach(a => { if (a[campo] && a.data && (!metodo || (a.tipo || '').includes(metodo))) mapa[a.data] = Number(a[campo]); });
     return Object.entries(mapa).sort((a, b) => a[0].localeCompare(b[0]));
   }
 
@@ -3462,13 +3462,15 @@
         <div><small>${sessoes[0] ? `Última sessão registrada: ${cmData(sessoes[0].data)} • ${esc(sessoes[0].profissional || '')}` : 'Nenhuma sessão registrada.'}</small></div>
         ${abertos.length ? '<div style="margin-top:6px;">Combinados em aberto:</div>' : ''}
         ${abertos.map(x => `<label style="display:flex; gap:8px; font-weight:400;"><input type="checkbox" style="width:auto;" onchange="cmCombinado('${escJs(x.s.id)}',${x.i},this.checked)"> ${esc(x.c.t)}</label>`).join('')}</div>
-    </div><div class="cm-cards">${cmGrafico('⚖️ Peso', 'kg', cmSerie(db, 'peso'))}${cmGrafico('📉 Gordura corporal', '%', cmSerie(db, 'gordura'))}</div>
+    </div><div class="cm-cards">${cmGrafico('⚖️ Peso', 'kg', cmSerie(db, 'peso'))}${cmGrafico('📉 Gordura • InBody', '%', cmSerie(db, 'gordura', 'InBody'))}${cmGrafico('💪 Músculo esquelético • InBody', 'kg', cmSerie(db, 'musculo', 'InBody'))}${cmGrafico('🩻 Gordura • DXA', '%', cmSerie(db, 'gordura', 'DXA'))}</div>
     <small style="color:var(--muted);">Os métodos de medir gordura (dobras, DXA, bioimpedância) não são iguais: compare sempre o mesmo método.</small>`;
   }
 
   function cmAvaliacoes(db) {
-    const rot = { peso: 'Peso (kg)', imc: 'IMC', gordura: 'Gordura (%)', massaMagra: 'Massa magra (kg)', massaGorda: 'Massa gorda (kg)', cintura: 'Cintura (cm)', abdome: 'Abdome (cm)', quadril: 'Quadril (cm)', pa: 'Pressão', fc: 'FC repouso', vo2: 'VO² máx', flexoes: 'Flexões (1 min)', abdominais: 'Abdominais (1 min)', flexibilidade: 'Flexibilidade (cm)' };
-    return cmFormHtml('avaliacoes') + (cmDoPac(db, 'saudeAvaliacoes').map(a => `<div class="sd-card clickable-record" onclick="cmEditar('avaliacoes','${escJs(a.id)}')">
+    const rot = { peso: 'Peso (kg)', imc: 'IMC', gordura: 'Gordura (%)', massaMagra: 'Massa magra (kg)', massaGorda: 'Massa gorda (kg)', musculo: 'Músculo esquelético (kg)', musculoPct: 'Músculo esquelético (%)', visceral: 'Gordura visceral', agua: 'Água corporal (L)', tmb: 'Metabolismo basal (kcal)', rcq: 'Cintura/quadril', idadeCorporal: 'Idade corporal', pontos: 'Pontuação InBody', cintura: 'Cintura (cm)', abdome: 'Abdome (cm)', quadril: 'Quadril (cm)', pa: 'Pressão', fc: 'FC repouso', vo2: 'VO² máx', flexoes: 'Flexões (1 min)', abdominais: 'Abdominais (1 min)', flexibilidade: 'Flexibilidade (cm)' };
+    const todas = cmDoPac(db, 'saudeAvaliacoes');
+    const tabela = !todas.length ? '' : `<div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr><th>Data</th><th>Método</th><th>Peso</th><th>Gordura %</th><th>Gordura kg</th><th>Músculo kg</th></tr></thead><tbody>${todas.map(a => `<tr><td>${cmData(a.data)}</td><td>${esc((a.tipo || '').split(' • ')[0])}</td>${['peso', 'gordura', 'massaGorda', 'musculo'].map(f => `<td>${esc(a[f] ?? '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return cmFormHtml('avaliacoes') + tabela + (todas.map(a => `<div class="sd-card clickable-record" onclick="cmEditar('avaliacoes','${escJs(a.id)}')">
       <div style="display:flex; justify-content:space-between;"><strong>${cmData(a.data)} • ${esc(a.tipo || 'Avaliação')}</strong>${cmDel('avaliacoes', a.id)}</div><small>${esc(a.profissional || '')}</small>
       <div style="display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; font-size:0.85rem;">${Object.entries(rot).filter(([f]) => a[f]).map(([f, r]) => `<span>${r}: <strong>${esc(a[f])}</strong></span>`).join('')}</div>
       ${a.obs ? `<div class="blk-info blk-diag" style="margin-top:8px;">${esc(a.obs)}</div>` : ''}</div>`).join('') || '<div class="empty-state">Nenhuma avaliação.</div>');
