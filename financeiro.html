@@ -220,7 +220,7 @@
         <input type="file" id="nf-planilha" accept=".xlsm,.xlsx" class="hidden" onchange="importarPlanilhaNotas(event)">
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; align-items:flex-end;">
-        <div style="flex:1 1 100%;"><label>Chaves de acesso (44 dígitos, uma por linha)</label><textarea id="nf-chave-busca" rows="3" placeholder="Digite, cole várias ou use a câmera"></textarea></div>
+        <div style="flex:1 1 100%;"><label>Chaves de acesso (44 dígitos, uma por linha)</label><textarea id="nf-chave-busca" rows="3" inputmode="numeric" oninput="formatarChaves(this)" placeholder="Digite, cole várias ou use a câmera"></textarea></div>
         <button type="button" class="btn-outline-corten" onclick="abrirCamera()">📷 Ler com a câmera</button>
         <button type="button" class="btn-primary" id="nf-btn-busca" onclick="buscarPelaChave()">🔎 Buscar nota</button>
         <button type="button" class="btn-outline-corten" onclick="completarCupons()">🧾 Completar cupons pendentes</button>
@@ -637,6 +637,20 @@
     if (mudou) saveDB(db);
   }
 
+  // Mostra a chave em blocos de 4; linhas com endereço ou letras ficam como foram coladas
+  function formatarChaves(campo) {
+    const agrupar = texto => texto.split('\n').map(linha => {
+      if (!/^[\d \t]*$/.test(linha)) return linha;
+      return (linha.replace(/\D/g, '').match(/\d{1,44}/g) || []).map(ch => ch.match(/\d{1,4}/g).join(' ')).join('\n');
+    }).join('\n');
+    const cursor = campo.selectionStart;
+    const antes = agrupar(campo.value.slice(0, cursor)).length;
+    const novo = agrupar(campo.value);
+    if (novo === campo.value) return;
+    campo.value = novo;
+    campo.setSelectionRange(antes, antes);
+  }
+
   async function buscarUma(chave) {
     const gravar = dados => {
       const db = loadDB();
@@ -684,6 +698,7 @@
     botao.disabled = false;
     // O que não deu certo continua no campo para tentar de novo
     campo.value = sobras.join('\n');
+    formatarChaves(campo);
     renderNotas();
     if (chaves.length === 1) { aviso(ultimo); if (nota) verNota(nota); return; }
     aviso(`${ok} nota(s) no portal, ${sobras.length} sem sucesso.${sobras.length ? ' Último aviso: ' + ultimo : ''}`);
@@ -707,6 +722,7 @@
     if (!chaves.includes(chave)) {
       chaves.push(chave);
       campo.value = chaves.join('\n');
+      formatarChaves(campo);
       navigator.vibrate?.(150);
     }
     camAviso(`${chaves.length} nota(s) na lista. Aponte para a próxima ou toque em Concluir.`);
