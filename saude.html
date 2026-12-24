@@ -2886,6 +2886,33 @@
 
   function filtrarMeds(g) { filtroStatusMed = g; renderMedicacoesSaude(); }
 
+  // receitas do remédio: mesma data de início (ou mesma consulta), preferindo o nome do remédio no arquivo
+  function receitasDaMed(db, m) {
+    const limpo = t => normTxt(t || '').replace(/[^a-z0-9]/g, '');
+    const primeiro = id => limpo((db.familia.find(x => x.id === id)?.nome || '').split(' ')[0]);
+    const outros = db.familia.filter(x => x.id !== m.membroId).map(x => primeiro(x.id)).filter(n => n.length > 2);
+    const dia = (m.inicio || '').replace(/-/g, '_');
+    const daConsulta = db.saudeConsultas.filter(c => c.membroId === m.membroId)
+      .flatMap(c => (c.pdfs || []).map(p => ({ nome: p.titulo || '', url: p.url, consulta: c.id, data: c.data })));
+    const soltas = db.saudeArquivos.map(a => ({ nome: a.nome, url: a.url }));
+    const lista = [...daConsulta, ...soltas].filter(x => x.url && /receita|prescri|medicamento/i.test(x.nome)
+      && !/oculos/i.test(x.nome) && !outros.some(n => limpo(x.nome).includes(n))
+      && ((m.consultaId && x.consulta === m.consultaId) || (dia && x.nome.startsWith(dia))));
+    const unicas = [...new Map(lista.map(x => [x.url, x])).values()];
+    const marca = limpo(String(m.nome).split(/[ (]/)[0]);
+    const dose = limpo((String(m.nome).match(/^\S+\s+(\d+)\s*mg/i) || [])[1]);
+    const comDose = dose ? unicas.filter(x => limpo(x.nome).includes(marca + dose)) : [];
+    const comNome = unicas.filter(x => limpo(x.nome).includes(marca));
+    return comDose.length ? comDose : comNome.length ? comNome : unicas;
+  }
+
+  function botoesReceita(db, m) {
+    const r = receitasDaMed(db, m).slice(0, 3);
+    return r.length ? '<div style="margin-top:5px; display:flex; gap:5px; flex-wrap:wrap;">' + r.map((x, i) =>
+      `<button type="button" class="btn-outline-corten" style="width:auto; margin:0; padding:3px 9px; font-size:0.73rem;" title="${esc(x.nome)}" onclick="event.stopPropagation(); abrirViewerPdfSaude('${escJs(x.url)}', '${escJs(x.nome)}')">📄 Receita${r.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('') + '</div>'
+      : '<div style="margin-top:4px; font-size:0.72rem; color:var(--muted);">Sem receita anexada</div>';
+  }
+
   function renderMedicacoesSaude() {
     const db = ensureSaudeDB(loadDB());
     const f = getPacienteFiltro();
@@ -2911,7 +2938,7 @@
         ].filter(Boolean).join('<br>');
         return `<tr class="clickable-row" onclick="abrirModalMedicacao('${escJs(m.id)}')">
           <td>${seloStatusMed(m)}</td>
-          <td><strong style="color:var(--forest)">${esc(m.nome)}</strong>${htmlComprasDaMed(db, m)}</td>
+          <td><strong style="color:var(--forest)">${esc(m.nome)}</strong>${botoesReceita(db, m)}${htmlComprasDaMed(db, m)}</td>
           <td>${esc(nomePaciente(db, m.membroId))}</td>
           <td style="font-size:0.78rem;">${datasInfo || '—'}</td>
           <td>${esc(m.posologia || '—')}${m.duracao ? `<div style="font-size:0.73rem;color:var(--muted)">${esc(m.duracao)}</div>` : ''}</td>
@@ -3601,7 +3628,7 @@
     return Object.entries(mapa).sort((a, b) => a[0].localeCompare(b[0]));
   }
 
-  function cmGrafico(titulo, unid, pts) {
+  function cmGrafico(titulo, unid, pts, campo, metodo = '') {
     if (!pts.length) return '';
     const ult = pts[pts.length - 1], ant = pts[pts.length - 2];
     const dif = ant ? ult[1] - ant[1] : null;
@@ -3609,10 +3636,46 @@
     const t = pts.map(p => new Date(p[0] + 'T12:00:00').getTime()), t0 = t[0], t1 = t[t.length - 1];
     const xy = pts.map((p, i) => [8 + (t1 === t0 ? 150 : (t[i] - t0) / (t1 - t0) * 304), 72 - (max === min ? 32 : (p[1] - min) / (max - min) * 62)]);
     const br = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-    return `<div class="sd-card"><small>${titulo}</small><div style="font-size:1.5rem; font-weight:700;">${br(ult[1])} ${unid}
+    return `<div class="sd-card clickable-record" role="button" tabindex="0" onclick="cmDetalhe('${campo}','${metodo}','${escJs(titulo)}','${unid}')" onkeydown="if(event.key==='Enter')this.click()"><small>${titulo} • toque para ver detalhes</small><div style="font-size:1.5rem; font-weight:700;">${br(ult[1])} ${unid}
       ${dif === null ? '' : `<small style="color:var(--muted);">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='} ${br(Math.abs(dif))}</small>`}</div>
       <svg viewBox="0 0 320 80" style="width:100%; height:80px;"><polyline fill="none" stroke="var(--teal,#0f766e)" stroke-width="2" points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--teal,#0f766e)"><title>${cmData(pts[i][0])}: ${br(pts[i][1])} ${unid}</title></circle>`).join('')}</svg>
       <small style="color:var(--muted);">${cmData(pts[0][0])} a ${cmData(ult[0])} • mín. ${br(min)} • máx. ${br(max)}</small></div>`;
+  }
+
+  function cmDetalhe(campo, metodo, titulo, unid) {
+    const db = ensureSaudeDB(loadDB());
+    const pts = cmSerie(db, campo, metodo);
+    if (!pts.length) return;
+    const br = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    const sinal = d => d > 0 ? `▲ ${br(d)}` : d < 0 ? `▼ ${br(-d)}` : '=';
+    const vals = pts.map(p => p[1]), min = Math.min(...vals), max = Math.max(...vals);
+    const t = pts.map(p => new Date(p[0] + 'T12:00:00').getTime()), t0 = t[0], t1 = t[t.length - 1];
+    const xy = pts.map((p, i) => [44 + (t1 === t0 ? 270 : (t[i] - t0) / (t1 - t0) * 540), 200 - (max === min ? 90 : (p[1] - min) / (max - min) * 175)]);
+    const svg = `<svg viewBox="0 0 600 230" style="width:100%; height:auto;">
+      ${[max, (max + min) / 2, min].map((v, i) => `<line x1="44" x2="584" y1="${25 + i * 87.5}" y2="${25 + i * 87.5}" stroke="#ddd"/><text x="38" y="${29 + i * 87.5}" font-size="11" text-anchor="end" fill="#666">${br(v)}</text>`).join('')}
+      <polyline fill="none" stroke="#0f766e" stroke-width="2.4" points="${xy.map(p => p.join(',')).join(' ')}"/>
+      ${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#0f766e"><title>${cmData(pts[i][0])}: ${br(pts[i][1])} ${unid}</title></circle>`).join('')}
+      <text x="44" y="222" font-size="11" fill="#666">${cmData(pts[0][0])}</text><text x="584" y="222" font-size="11" text-anchor="end" fill="#666">${cmData(pts[pts.length - 1][0])}</text></svg>`;
+    const linhas = pts.map((p, i) => {
+      const a = cmDoPac(db, 'saudeAvaliacoes').find(x => x.data === p[0] && x[campo] && (!metodo || (x.tipo || '').includes(metodo)));
+      const laudos = db.saudeArquivos.filter(f => f.url && /bioimp|avalia|dxa|densitom/i.test(f.nome) && dataDoNome(f.nome) === p[0]);
+      return `<tr><td>${cmData(p[0])}</td><td><strong>${br(p[1])} ${unid}</strong></td><td>${i ? sinal(p[1] - pts[i - 1][1]) : '—'}</td>
+        <td style="font-size:0.78rem;">${esc(a ? (a.tipo || 'Avaliação') : 'Sinais vitais')}${laudos.length ? ' ' + cmBtn('👁 Laudo', `abrirViewerPdfSaude('${escJs(laudos[0].url)}','${escJs(laudos[0].nome)}')`) : ''}</td></tr>`;
+    }).reverse().join('');
+    let m = document.getElementById('modal-cm-detalhe');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'modal-cm-detalhe';
+      m.className = 'modal-backdrop';
+      m.onclick = e => { if (e.target === m) m.classList.add('hidden'); };
+      document.getElementById('modal-pdf-saude').before(m);
+    }
+    const total = pts[pts.length - 1][1] - pts[0][1];
+    m.innerHTML = `<div class="modal-card" style="max-width:720px; width:94vw; max-height:90vh; overflow:auto;">
+      <div class="card-header"><h2 style="font-size:1rem;">${esc(titulo)}</h2><button type="button" class="action-btn del-link" onclick="document.getElementById('modal-cm-detalhe').classList.add('hidden')">Fechar ✕</button></div>
+      <p style="margin:6px 0;">Atual <strong>${br(pts[pts.length - 1][1])} ${unid}</strong> • mín. ${br(min)} • máx. ${br(max)} • desde o início ${sinal(total)}</p>
+      ${svg}<div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Variação</th><th>Origem</th></tr></thead><tbody>${linhas}</tbody></table></div></div>`;
+    m.classList.remove('hidden');
   }
 
   function cmPainel(db) {
@@ -3639,7 +3702,7 @@
         <div><small>${sessoes[0] ? `Última sessão registrada: ${cmData(sessoes[0].data)} • ${esc(sessoes[0].profissional || '')}` : 'Nenhuma sessão registrada.'}</small></div>
         ${abertos.length ? '<div style="margin-top:6px;">Combinados em aberto:</div>' : ''}
         ${abertos.map(x => `<label style="display:flex; gap:8px; font-weight:400;"><input type="checkbox" style="width:auto;" onchange="cmCombinado('${escJs(x.s.id)}',${x.i},this.checked)"> ${esc(x.c.t)}</label>`).join('')}</div>
-    </div><div class="cm-cards">${cmGrafico('⚖️ Peso', 'kg', cmSerie(db, 'peso'))}${cmGrafico('📉 Gordura • InBody', '%', cmSerie(db, 'gordura', 'InBody'))}${cmGrafico('💪 Músculo esquelético • InBody', 'kg', cmSerie(db, 'musculo', 'InBody'))}${cmGrafico('🩻 Gordura • DXA', '%', cmSerie(db, 'gordura', 'DXA'))}</div>
+    </div><div class="cm-cards">${cmGrafico('⚖️ Peso', 'kg', cmSerie(db, 'peso'), 'peso', '')}${cmGrafico('📉 Gordura • InBody', '%', cmSerie(db, 'gordura', 'InBody'), 'gordura', 'InBody')}${cmGrafico('💪 Músculo esquelético • InBody', 'kg', cmSerie(db, 'musculo', 'InBody'), 'musculo', 'InBody')}${cmGrafico('🩻 Gordura • DXA', '%', cmSerie(db, 'gordura', 'DXA'), 'gordura', 'DXA')}</div>
     <small style="color:var(--muted);">Os métodos de medir gordura (dobras, DXA, bioimpedância) não são iguais: compare sempre o mesmo método.</small>`;
   }
 
