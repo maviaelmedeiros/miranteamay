@@ -124,7 +124,12 @@ const numeroBR = v => typeof v === "number" ? v : Number(String(v ?? "").replace
 async function buscarNFCe(env, chave) {
   const arquivo = `nfce_${chave}.json`;
   const guardado = env.R2_BUCKET ? await env.R2_BUCKET.get(arquivo) : null;
-  if (guardado) return jsonResponse({ ok: true, nota: JSON.parse(await new Response(guardado.body).text()) });
+  const cnpjDaChave = chave.slice(6, 20);
+  if (guardado) {
+    const salva = JSON.parse(await new Response(guardado.body).text());
+    // Guardado de outra loja é descartado e consultado de novo
+    if (salva.cnpj === cnpjDaChave) return jsonResponse({ ok: true, nota: salva });
+  }
   if (!env.INFOSIMPLES_TOKEN) return jsonResponse({ error: "Falta cadastrar o segredo INFOSIMPLES_TOKEN no Cloudflare.", parar: true }, 500);
 
   const r = await fetch("https://api.infosimples.com/api/v2/consultas/sefaz/nfce", {
@@ -134,7 +139,9 @@ async function buscarNFCe(env, chave) {
   });
   const resposta = await r.json().catch(() => null);
   if (!resposta) return jsonResponse({ error: `A Infosimples respondeu ${r.status} sem dados.` }, 502);
-  const d = [].concat(resposta.data || [])[0];
+  const soDigitos = v => String(v || "").replace(/\D/g, "");
+  const lista = [].concat(resposta.data || []);
+  const d = lista.find(x => soDigitos(x?.informacoes_nota?.chave_acesso) === chave) || lista[0];
   if (resposta.code !== 200 || !d) {
     const detalhe = [resposta.code_message, ...[].concat(resposta.errors || [])].filter(Boolean).join(" ");
     // 601 a 603: problema de token ou de conta, não adianta continuar
@@ -142,22 +149,84 @@ async function buscarNFCe(env, chave) {
   }
 
   const info = d.informacoes_nota || {}, emit = d.emitente || {};
+  // Só grava se a resposta for da mesma nota pedida
+  const chaveVeio = soDigitos(info.chave_acesso), cnpjVeio = soDigitos(emit.cnpj).padStart(14, "0");
+  if ((chaveVeio && chaveVeio !== chave) || cnpjVeio !== cnpjDaChave) {
+    return jsonResponse({ error: `A Infosimples devolveu dados de outra nota (CNPJ ${cnpjVeio || "ausente"}). Nada foi gravado.`, parar: true }, 502);
+  }
   const campo = (o, nome) => numeroBR(o["normalizado_" + nome] ?? o[nome]);
-  const emissao = String(info.data_emissao || "");
+  // A chave diz o mês de emissão: só aceita uma data que bata com ele
+  const mesAno = `/${chave.slice(4, 6)}/20${chave.slice(2, 4)}`;
+  const datas = [info.data_emissao, info.data_hora_emissao, ...(JSON.stringify(d).match(/\d{2}\\?\/\d{2}\\?\/\d{4}( \d{2}:\d{2}(:\d{2})?)?/g) || [])]
+    .map(v => String(v || "").replace(/\\/g, ""));
+  const confere = datas.find(v => v.slice(2, 10) === mesAno);
+  const emissao = confere || String(info.data_emissao || "");
   const br = emissao.match(/(\d{2})\/(\d{2})\/(\d{4})/);
   const nota = {
     empresa: emit.nome_razao_social || emit.nome || "",
-    cnpj: String(emit.cnpj || "").replace(/\D/g, ""),
+    cnpj: cnpjVeio,
     endereco: typeof emit.endereco === "string" ? emit.endereco : "",
     data: br ? `${br[3]}-${br[2]}-${br[1]}` : emissao.slice(0, 10),
     protocolo: String(info.protocolo_autorizacao || "").split(" ")[0] || "consulta SEFAZ",
-    situacao: d.cancelada === true || d.cancelada === "true" ? "Cancelada" : "",
+    situacao: d.cancelada === true || d.cancelada === "true" ? "Cancelada" : confere ? "" : "Data a conferir com o cupom",
     total: campo(d, "valor_a_pagar") || campo(d, "valor_total"),
     produtos: campo(d, "valor_total"),
     desconto: campo(d, "valor_desconto"),
-    itens: [].concat(d.produtos || []).map(p => [p.nome || p.descricao || "", campo(p, "quantidade") || 1, p.unidade || "UN", campo(p, "valor_unitario"), campo(p, "valor_total_produto"), ""]),
+    itens: [].concat(d.produtos || []).map(p => [p.nome || p.descricao || "", campo(p, "quantidade") || 1, p.unidade || "UN", campo(p, "valor_unitario"), campo(p, "valor_total_produto"), "", String(p.codigo || "")]),
+    emissao,
+    pagamentos: [].concat(d.formas_pagamento || []).map(f => [String(f.forma || f.descricao || ""), campo(f, "valor_pago") || campo(f, "valor")]),
     fonte: "sefaz"
   };
+  if (!nota.empresa || !nota.itens.length) return jsonResponse({ error: "A consulta voltou sem os itens do cupom." }, 502);
+  if (env.R2_BUCKET) await env.R2_BUCKET.put(arquivo, JSON.stringify(nota), { httpMetadata: { contentType: "application/json" } });
+  return jsonResponse({ ok: true, nota });
+}
+
+// Cupom SAT (CF-e) do Ceará pela Infosimples. CPF e nome do consumidor são descartados.
+async function buscarCFeCE(env, chave) {
+  const arquivo = `cfe_${chave}.json`;
+  const guardado = env.R2_BUCKET ? await env.R2_BUCKET.get(arquivo) : null;
+  if (guardado) return jsonResponse({ ok: true, nota: JSON.parse(await new Response(guardado.body).text()) });
+  if (!env.INFOSIMPLES_TOKEN) return jsonResponse({ error: "Falta cadastrar o segredo INFOSIMPLES_TOKEN no Cloudflare.", parar: true }, 500);
+
+  const r = await fetch("https://api.infosimples.com/api/v2/consultas/sefaz/ce/cfe", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token: env.INFOSIMPLES_TOKEN, chave })
+  });
+  const resposta = await r.json().catch(() => null);
+  if (!resposta) return jsonResponse({ error: `A Infosimples respondeu ${r.status} sem dados.` }, 502);
+  const d = [].concat(resposta.data || [])[0];
+  if (resposta.code !== 200 || !d) {
+    const detalhe = [resposta.code_message, ...[].concat(resposta.errors || [])].filter(Boolean).join(" ");
+    return jsonResponse({ error: `Infosimples ${resposta.code || r.status}: ${detalhe}`, parar: [601, 602, 603].includes(resposta.code) }, 502);
+  }
+
+  const soDigitos = v => String(v || "").replace(/\D/g, "");
+  const emit = d.emitente || {}, chaveVeio = soDigitos(d.chave_acesso), cnpj = soDigitos(emit.cnpj).padStart(14, "0");
+  if ((chaveVeio && chaveVeio !== chave) || cnpj !== chave.slice(6, 20)) {
+    return jsonResponse({ error: "A Infosimples devolveu dados de outra nota. Nada foi gravado.", parar: true }, 502);
+  }
+  const campo = (o, nome) => numeroBR(o["normalizado_" + nome] ?? o[nome]);
+  const emissao = String(d.data_hora_emissao || "");
+  const br = emissao.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  const data = br ? `${br[3]}-${br[2]}-${br[1]}` : emissao.slice(0, 10);
+  const serie = soDigitos(d.sat_numero_serie);
+  const nota = {
+    empresa: emit.nome_razao_social || "", cnpj, ie: soDigitos(emit.inscricao_estadual),
+    endereco: [emit.endereco, emit.bairro].filter(Boolean).join(", "), cidade: emit.municipio || "", uf: "CE",
+    data, emissao, extrato: String(d.numero_cfe || ""), sat: serie, protocolo: "SAT " + serie,
+    situacao: data.slice(0, 7) === `20${chave.slice(2, 4)}-${chave.slice(4, 6)}` ? "" : "Data a conferir com o cupom",
+    total: campo(d, "valor_total"), desconto: campo(d, "valor_desconto"),
+    itens: [].concat(d.produtos || []).map(p => [p.descricao || "", campo(p, "quantidade") || 1, String(p.unidade || "UN").replace(/\d+$/, ""), campo(p, "valor_unitario"), Math.round(campo(p, "valor_total_item") * 100) / 100, "", String(p.codigo || "")]),
+    pagamentos: [].concat(d.forma_pagamento || []).map(f => typeof f === "string" ? [f, 0] : [String(f.forma || f.descricao || f.meio || ""), numeroBR(f.valor_pago ?? f.valor)]),
+    fonte: "sefaz"
+  };
+  // Descontos dados item a item não vêm na consulta: a diferença entra como desconto da nota
+  nota.produtos = Math.round(nota.itens.reduce((t, i) => t + i[4], 0) * 100) / 100;
+  if (!nota.desconto && nota.produtos - nota.total > 0.05) nota.desconto = Math.round((nota.produtos - nota.total) * 100) / 100;
+  // Pagamento único sem valor informado é o total do cupom
+  if (nota.pagamentos.length === 1 && !nota.pagamentos[0][1]) nota.pagamentos[0][1] = nota.total;
   if (!nota.empresa || !nota.itens.length) return jsonResponse({ error: "A consulta voltou sem os itens do cupom." }, 502);
   if (env.R2_BUCKET) await env.R2_BUCKET.put(arquivo, JSON.stringify(nota), { httpMetadata: { contentType: "application/json" } });
   return jsonResponse({ ok: true, nota });
@@ -167,6 +236,7 @@ async function buscarNFCe(env, chave) {
 async function buscarNFe(env, chave) {
   if (!chaveValida(chave)) return jsonResponse({ error: "Chave inválida. Confira os 44 dígitos." }, 400);
   if (chave.slice(20, 22) === "65") return buscarNFCe(env, chave);
+  if (chave.slice(20, 22) === "59" && chave.startsWith("23")) return buscarCFeCE(env, chave);
   if (chave.slice(20, 22) !== "55") return jsonResponse({ error: "A chave não é de NF-e nem de NFC-e." }, 400);
   if (!env.R2_BUCKET) return jsonResponse({ error: "R2_BUCKET não configurado" }, 500);
 
