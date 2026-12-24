@@ -329,6 +329,7 @@
           <button type="button" class="btn-new-toggle perm-create" onclick="abrirModalConsulta()">+ Nova Consulta</button>
         </div>
       </div>
+      <div id="painel-proximos"></div>
       <div id="painel-exames-pendentes"></div>
       <div id="timeline-consultas"></div>
     </div>
@@ -1803,6 +1804,7 @@
     }).sort((a, b) => `${b.data || ''} ${b.hora || ''}`.localeCompare(`${a.data || ''} ${a.hora || ''}`));
 
     renderExamesPendentes(db, f);
+    renderProximosCompromissos(db, f);
     const el = document.getElementById('timeline-consultas');
     if (!itens.length) { el.innerHTML = '<div class="empty-state">Nenhuma consulta registrada. Clique em "+ Nova Consulta" ou use "📦 JSON / IA (Saúde)".</div>'; return; }
 
@@ -1896,12 +1898,12 @@
             </div>
           </div>
           ${todosSintomas ? `<div class="blk-info blk-sintomas">🤒 <strong>Sintomas:</strong> ${esc(todosSintomas)}</div>` : ''}
-          ${c.diag ? `<div class="blk-info blk-diag">🎯 <strong>Diagnóstico / CID:</strong> ${esc(c.diag)}</div>` : ''}
-          ${c.transcricao ? `<div class="blk-info blk-transcricao"><strong>📝 Resumo e reflexão:</strong>\n${esc(c.transcricao)}</div>` : ''}
+          ${c.diag ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">${c.diag.split('•').map(d => d.trim()).filter(Boolean).map(d => `<span style="background:var(--wine-soft); color:#701037; border-radius:999px; padding:3px 10px; font-size:0.76rem; font-weight:700;">🎯 ${esc(d)}</span>`).join('')}</div>` : ''}
           ${c.conduta ? `<div class="blk-info blk-conduta">➡️ <strong>Conduta:</strong> ${esc(c.conduta)}</div>` : ''}
           ${htmlExamesSolicitados(db, c)}
           ${htmlPresc}
-          ${htmlPdfs}
+          ${c.transcricao ? `<details class="blk-info blk-transcricao" style="white-space:normal;" onclick="event.stopPropagation()" ${tokens.length ? 'open' : ''}><summary style="cursor:pointer; font-weight:800;">📝 Ler resumo e reflexão</summary><div style="white-space:pre-line; margin-top:8px; line-height:1.6;">${esc(c.transcricao)}</div></details>` : ''}
+          ${htmlPdfs ? `<details onclick="event.stopPropagation()" ${pdfsProntos < pdfs.length ? 'open' : ''}><summary class="blk-info blk-pdfs" style="cursor:pointer; font-weight:800;">📄 Documentos em PDF (${pdfsProntos}/${pdfs.length})</summary>${htmlPdfs}</details>` : ''}
           ${c.transcricaoBruta ? `<details class="blk-info blk-pdfs" onclick="event.stopPropagation()"><summary style="cursor:pointer; font-weight:800;">📄 Ver transcrição bruta</summary><div style="white-space:pre-wrap; max-height:320px; overflow:auto; margin-top:6px;">${esc(c.transcricaoBruta)}</div></details>` : ''}
           ${c.foto ? `<div style="margin-top:8px;"><button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(c.foto)}', '${escJs(c.esp || 'Anexo')}')">🖼️ Ver Imagem Anexa</button></div>` : ''}
         </div>
@@ -2338,7 +2340,8 @@
     db.saudeExames.filter(ex => matchPaciente(ex.membroId, filtro)).forEach(ex => {
       (ex.biomarcadores || []).forEach(b => {
         if (isNaN(Number(b.valor))) return;
-        addPt(`BIO::${b.nome.trim().toLowerCase()}`, `🧬 ${b.nome.trim()}`, b.un || '', {
+        const nomeBio = b.nome.trim().replace(/triglic[eé]r[ií]di?[eo]?s?/i, 'Triglicerídeos');
+        addPt(`BIO::${nomeBio.toLowerCase()}`, `🧬 ${nomeBio}`, b.un || '', {
           data: ex.data, valor: Number(b.valor), refMin: b.refMin, refMax: b.refMax,
           origem: ex.lab || ex.titulo, editTipo: 'exame', editId: ex.id
         });
@@ -3162,7 +3165,8 @@
       instrucoes_ia: [
         'Remova "_somente_exemplo" ao gerar dados reais.',
         'Este formato faz inclusão/atualização incremental no prontuário sem apagar dados existentes.',
-        'Use membroId conforme listado em contexto_familia.'
+        'Use membroId conforme listado em contexto_familia.',
+        PADRAO_ARQUIVOS
       ],
       contexto_familia: db.familia.map(f => ({ id: f.id, nome: f.nome })),
       fichaPaciente: {
@@ -3271,11 +3275,13 @@
         db.saudeAgenda.unshift({ id: 'ag_ret_' + reg.id, consultaOrigemId: reg.id, membroId: full.membroId, data: full.retorno, hora: full.retornoHora || '09:00', medico: full.medico || full.esp, tipo: 'Retorno', local: full.local || '', obs: `Retorno (ref. consulta ${formatDate(full.data)})`, status: 'Agendada' });
       }
       if (idx > -1) {
-        const antPdfs = db.saudeConsultas[idx].pdfs || [];
-        reg.pdfs = (c.pdfs || antPdfs).map(p => {
-          const old = antPdfs.find(o => o.id === p.id || normTxt(o.titulo) === normTxt(p.titulo));
-          return old && old.url && !p.url ? { ...p, url: old.url } : p;
+        const lista = (db.saudeConsultas[idx].pdfs || []).map(p => ({ ...p }));
+        (c.pdfs || []).forEach((n, k) => {
+          const ja = lista.find(o => (n.id && o.id === n.id) || normTxt(o.titulo) === normTxt(n.titulo));
+          if (!ja) lista.push({ ...n, id: n.id || `pdf_${Date.now()}_${k}` });
+          else if (n.url && !ja.url) ja.url = n.url;
         });
+        reg.pdfs = lista;
         db.saudeConsultas[idx] = { ...db.saudeConsultas[idx], ...reg };
       } else { db.saudeConsultas.unshift(reg); cAdd++; }
 
@@ -3587,6 +3593,20 @@
         <strong>${esc(s.nome)}</strong>${s.obs ? ` — ${esc(s.obs)}` : ''}<br><small>👨‍⚕️ ${esc(c.medico || c.esp)} • consulta de ${esc(formatDate(c.data))}</small></div>`).join('') + '</details>';
   }
 
+  function renderProximosCompromissos(db, filtro) {
+    const el = document.getElementById('painel-proximos');
+    if (!el) return;
+    const h = new Date();
+    const hoje = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+    const lista = db.saudeAgenda.filter(a => matchPaciente(a.membroId, filtro) && a.data >= hoje && !/cancel|realiz|conclu/i.test(a.status || ''))
+      .sort((a, b) => `${a.data} ${a.hora || ''}`.localeCompare(`${b.data} ${b.hora || ''}`));
+    const qtd = {};
+    lista.forEach(a => { qtd[a.medico] = (qtd[a.medico] || 0) + 1; });
+    el.innerHTML = !lista.length ? '' : `<div class="blk-info blk-conduta" style="margin-bottom:12px;"><strong>📅 Próximos compromissos</strong>` +
+      lista.map(a => `<div class="clickable-record" style="margin-top:5px; background:#fff; padding:6px 9px; border-radius:8px;" onclick="abrirModalAgenda('${escJs(a.id)}')">
+        <strong>${esc(formatDate(a.data))}${a.hora ? ` às ${esc(a.hora)}` : ''}</strong> • ${esc(a.medico || '')} <small>(${esc(a.tipo || '')})</small>${qtd[a.medico] > 1 ? ' <span class="flag-badge flag-low">⚠️ há outra data com este médico</span>' : ''}</div>`).join('') + '</div>';
+  }
+
   function htmlPedidosDoExame(db, ex) {
     return db.saudeConsultas.filter(c => (c.examesSolicitados || []).some(s => String(s.exameId) === String(ex.id)))
       .map(c => `<div style="margin-top:4px;" onclick="event.stopPropagation(); abrirModalConsulta('${escJs(c.id)}')"><span class="badge-plum">📝 Pedido por ${esc(c.medico || c.esp)} • consulta de ${esc(formatDate(c.data))}</span></div>`).join('');
@@ -3634,6 +3654,14 @@
     r.readAsText(f);
   }
 
+  const PADRAO_ARQUIVOS = `NOME DOS ARQUIVOS (use sempre este padrão)
+AAAA_MM_DD_Tipo_Paciente_Profissional_Assunto.ext
+- Data do documento (não a de hoje).
+- Tipo: Consulta, Transcricao, Receita, Solicitacao, Laudo, Relatorio, Atestado, NFSE ou Sangria.
+- Paciente: primeiro nome. Profissional: DrNome ou DraNome. Assunto: 1 a 3 palavras juntas.
+- Sem acento, espaço, parênteses ou símbolos; só letras, números e sublinhado.
+Exemplo: 2026_12_23_Laudo_Mavi_DrAarao_UltrassomAbdome.pdf`;
+
   function montarPromptConsulta(noModal) {
     const db = ensureSaudeDB(loadDB());
     const val = id => noModal ? document.getElementById(id).value.trim() : '';
@@ -3646,7 +3674,8 @@
         ...(editId ? { id: editId } : {}),
         membroId, data: val('cons-data') || 'AAAA-MM-DD', hora: val('cons-hora'), medico: val('cons-medico'), esp: val('cons-esp'), local: val('cons-local'),
         sintomas: [], sintomasExtra: '', diag: '', transcricao: '', conduta: '', retorno: '', retornoHora: '', peso: null, altura: null, pa: '', fc: null, temp: null,
-        examesSolicitados: [{ nome: '', obs: '' }]
+        examesSolicitados: [{ nome: '', obs: '' }],
+        pdfs: [{ tipo: '', titulo: '' }]
       }],
       medicacoes: [{ membroId, nome: '', posologia: '', status: 'Em Tratamento', duracao: '', inicio: '' }]
     };
@@ -3682,6 +3711,9 @@ DEMAIS CAMPOS
 - Datas em AAAA-MM-DD e horas em HH:MM.
 - Médicos já cadastrados (use o nome exatamente assim se for um deles): ${medicos.join('; ')}
 - Medicações que já uso (não repita se não mudaram): ${emUso.join('; ') || 'nenhuma'}
+- "pdfs": um item para cada documento que eu anexar, com "titulo" já no padrão abaixo. Sem anexo, use [].
+
+${PADRAO_ARQUIVOS}
 
 RESPOSTA
 Responda APENAS com um bloco de código JSON válido, neste formato. Dentro dos textos use \\n para quebra de linha e aspas simples no lugar de aspas duplas.
@@ -3732,6 +3764,9 @@ ${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
     set('cons-retorno-hora', c.retornoHora);
     (c.sintomas || []).filter(s => SINTOMAS_CATALOGO.includes(s)).forEach(s => sintomasSelecionadosConsulta.add(s));
     renderChipsSintomasConsulta();
+
+    const temPdf = new Set([...document.querySelectorAll('#cons-pdfs-container .cpdf-titulo')].map(i => normTxt(i.value)));
+    (c.pdfs || []).filter(x => x.titulo && !temPdf.has(normTxt(x.titulo))).forEach(x => addLinhaPdfModalConsulta({ tipo: x.tipo, titulo: x.titulo }));
 
     const sols = mesclarExamesSolicitados(lerExamesSolicitadosDoModal(), c.examesSolicitados);
     document.getElementById('cons-exsol-container').innerHTML = '';
