@@ -78,6 +78,9 @@
     .sub-tab-btn.active[data-tab="especialistas"] { background: var(--plum, #6b3fa0); border-color: var(--plum, #6b3fa0); color: #fff; }
     .sub-tab-btn.active[data-tab="vacinas"] { background: var(--indigo, #3f3cbb); border-color: var(--indigo, #3f3cbb); color: #fff; }
 
+    .sub-tab-btn.active[data-tab="odontologia"] { background: var(--teal, #0f766e); border-color: var(--teal, #0f766e); color: #fff; }
+    .sub-tab-btn.active[data-tab="atestados"] { background: var(--corten, #b85d3b); border-color: var(--corten, #b85d3b); color: #fff; }
+    .sub-tab-btn.active[data-tab="arquivos"] { background: var(--indigo, #3f3cbb); border-color: var(--indigo, #3f3cbb); color: #fff; }
     .sub-tab-btn.active[data-tab="doacoes"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
 
     .patient-banner {
@@ -314,6 +317,9 @@
     <button type="button" data-tab="especialistas" class="sub-tab-btn" onclick="switchSaudeTab('especialistas', this)">👨‍⚕️ Especialistas &amp; Agenda</button>
     <button type="button" data-tab="vacinas" class="sub-tab-btn" onclick="switchSaudeTab('vacinas', this)">💉 Vacinas</button>
     <button type="button" data-tab="doacoes" class="sub-tab-btn" onclick="switchSaudeTab('doacoes', this)">🩸 Doações de Sangue</button>
+    <button type="button" data-tab="odontologia" class="sub-tab-btn" onclick="switchSaudeTab('odontologia', this)">🦷 Dentistas</button>
+    <button type="button" data-tab="atestados" class="sub-tab-btn" onclick="switchSaudeTab('atestados', this)">📄 Atestados &amp; Licenças</button>
+    <button type="button" data-tab="arquivos" class="sub-tab-btn" onclick="switchSaudeTab('arquivos', this)">📥 Enviar Arquivos</button>
   </div>
 
   <!-- ABA 1: CONSULTAS -->
@@ -501,6 +507,63 @@
       </div>
       <div id="doa-lista" class="table-wrap"></div>
     </div></div>
+  <div id="tab-odontologia" class="saude-tab-panel hidden"><div class="card">
+    <div class="card-header"><h2>🦷 Dentistas, orçamentos e tratamentos</h2></div>
+    <div id="odontologia-resumo" style="margin-bottom:12px;"></div>
+    <div class="perm-create" style="margin-bottom:16px;">
+      <input type="hidden" id="odontologia-id">
+      <div class="form-grid">
+        <div><label>Paciente</label><select id="odontologia-membroId"></select></div>
+        <div><label>Data</label><input type="date" id="odontologia-data"></div>
+        <div><label>Tipo</label><select id="odontologia-tipo"><option>Consulta / Procedimento</option><option>Orçamento</option><option>Plano de tratamento</option><option>Exame</option></select></div>
+        <div><label>Situação</label><select id="odontologia-status"><option>Orçado</option><option>Aprovado</option><option>Realizado</option><option>Não realizado</option></select></div>
+        <div><label>Dentista</label><input type="text" id="odontologia-profissional"></div>
+        <div><label>Clínica</label><input type="text" id="odontologia-clinica"></div>
+        <div><label>Procedimentos / dentes</label><input type="text" id="odontologia-procedimentos"></div>
+        <div><label>Valor (R$)</label><input type="number" id="odontologia-valor"></div>
+        <div><label>Observações</label><input type="text" id="odontologia-obs"></div>
+        <div><label>Anexo (PDF ou foto)</label><input type="file" id="odontologia-arq" accept="image/*,application/pdf,.pdf"></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="salvarReg('odontologia')">Salvar</button>
+      <button type="button" class="btn-outline-corten" onclick="limparReg('odontologia')">Limpar</button>
+    </div>
+    <div id="odontologia-lista"></div>
+  </div></div>
+  <div id="tab-atestados" class="saude-tab-panel hidden"><div class="card">
+    <div class="card-header"><h2>📄 Atestados e licenças-saúde</h2></div>
+    <div id="atestados-resumo" style="margin-bottom:12px;"></div>
+    <div class="perm-create" style="margin-bottom:16px;">
+      <input type="hidden" id="atestados-id">
+      <div class="form-grid">
+        <div><label>Paciente</label><select id="atestados-membroId"></select></div>
+        <div><label>Tipo</label><select id="atestados-tipo"><option>Atestado médico</option><option>Licença-saúde (CASSI)</option><option>Benefício INSS</option></select></div>
+        <div><label>Início</label><input type="date" id="atestados-inicio"></div>
+        <div><label>Fim</label><input type="date" id="atestados-fim"></div>
+        <div><label>CID (se constar)</label><input type="text" id="atestados-cid"></div>
+        <div><label>Médico</label><input type="text" id="atestados-medico"></div>
+        <div><label>Local</label><input type="text" id="atestados-local"></div>
+        <div><label>Observações</label><input type="text" id="atestados-obs"></div>
+        <div><label>Anexo (PDF ou foto)</label><input type="file" id="atestados-arq" accept="image/*,application/pdf,.pdf"></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="salvarReg('atestados')">Salvar</button>
+      <button type="button" class="btn-outline-corten" onclick="limparReg('atestados')">Limpar</button>
+    </div>
+    <div id="atestados-lista"></div>
+  </div></div>
+  <div id="tab-arquivos" class="saude-tab-panel hidden"><div class="card">
+    <div class="card-header"><div><h2>📥 Enviar arquivos e organizar depois</h2>
+      <small style="color:var(--muted);">Os arquivos com nome já conhecido vão sozinhos para o lugar certo. Os demais ficam aqui para você vincular.</small></div></div>
+    <div class="perm-create form-grid">
+      <div><label>Vários arquivos</label><input type="file" id="arq-varios" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx" onchange="enviarArquivos(this)"></div>
+      <div><label>Pasta inteira (no computador)</label><input type="file" id="arq-pasta" webkitdirectory multiple onchange="enviarArquivos(this)"></div>
+    </div>
+    <div id="arq-progresso" style="margin:8px 0; font-weight:600;"></div>
+    <div class="form-grid">
+      <div><label>Mostrar</label><select id="arq-filtro" onchange="renderArquivos()"><option value="pendentes">Sem lugar definido</option><option value="vinculados">Já organizados</option><option value="todos">Todos</option></select></div>
+      <div><label>Buscar pelo nome</label><input type="text" id="arq-busca" oninput="renderArquivos()"></div>
+    </div>
+    <div id="arq-lista"></div>
+  </div></div>
 </div>
 
 <!-- ==================== POPUPS / MODAIS ==================== -->
@@ -1095,6 +1158,9 @@
     db.saudeInternacoes = db.saudeInternacoes || [];
     db.saudeEspecialistas = db.saudeEspecialistas || [];
     db.saudeAgenda = db.saudeAgenda || [];
+    db.saudeOdontologia = db.saudeOdontologia || [];
+    db.saudeAtestados = db.saudeAtestados || [];
+    db.saudeArquivos = db.saudeArquivos || [];
     db.financas = db.financas || [];
     return db;
   }
@@ -3253,6 +3319,230 @@
     a.click();
   }
 
+  // ---------- Dentistas e Atestados ----------
+  const ABAS_REG = {
+    odontologia: { lista: 'saudeOdontologia', data: 'data', campos: ['membroId','data','tipo','status','profissional','clinica','procedimentos','valor','obs'] },
+    atestados: { lista: 'saudeAtestados', data: 'inicio', campos: ['membroId','tipo','inicio','fim','cid','medico','local','obs'] }
+  };
+  const diasEntre = (a, b) => (a && b) ? Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000) + 1 : 0;
+
+  function limparReg(k) {
+    document.getElementById(k + '-id').value = '';
+    document.getElementById(k + '-arq').value = '';
+    ABAS_REG[k].campos.forEach(f => {
+      const el = document.getElementById(k + '-' + f);
+      if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = '';
+    });
+    document.getElementById(k + '-membroId').value = getPacientePadraoForm(ensureSaudeDB(loadDB()));
+  }
+
+  async function salvarReg(k) {
+    const cfg = ABAS_REG[k];
+    const reg = Object.fromEntries(cfg.campos.map(f => [f, document.getElementById(k + '-' + f).value.trim()]));
+    if (k === 'atestados' && (!reg.inicio || !reg.fim)) return alert('Preencha início e fim.');
+    if (k === 'atestados' && reg.fim < reg.inicio) return alert('O fim não pode ser antes do início.');
+    if (k === 'odontologia' && !reg.procedimentos) return alert('Preencha os procedimentos.');
+    const file = document.getElementById(k + '-arq').files[0];
+    const anexo = !file ? '' : (file.name.toLowerCase().endsWith('.pdf') ? await uploadArquivoPdfSaude(file) : await enviarFotoSaude(file));
+    const db = ensureSaudeDB(loadDB());
+    const id = document.getElementById(k + '-id').value;
+    const idx = db[cfg.lista].findIndex(x => String(x.id) === id);
+    if (anexo) reg.anexo = anexo;
+    if (idx > -1) db[cfg.lista][idx] = { ...db[cfg.lista][idx], ...reg };
+    else db[cfg.lista].push({ id: k.slice(0, 3) + '_' + Date.now(), ...reg });
+    if (saveDB(db)) { limparReg(k); renderAllSaude(); }
+  }
+
+  function editarReg(k, id) {
+    const x = ensureSaudeDB(loadDB())[ABAS_REG[k].lista].find(r => String(r.id) === String(id));
+    if (!x) return;
+    limparReg(k);
+    document.getElementById(k + '-id').value = x.id;
+    ABAS_REG[k].campos.forEach(f => { if (x[f] !== undefined && x[f] !== '') document.getElementById(k + '-' + f).value = x[f]; });
+    document.getElementById('tab-' + k).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerReg(k, id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Excluir este registro?')) return;
+    const db = ensureSaudeDB(loadDB());
+    db[ABAS_REG[k].lista] = db[ABAS_REG[k].lista].filter(x => String(x.id) !== String(id));
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function renderRegs() {
+    const db = ensureSaudeDB(loadDB());
+    Object.entries(ABAS_REG).forEach(([k, cfg]) => {
+      const sel = document.getElementById(k + '-membroId');
+      const prev = sel.value;
+      sel.innerHTML = (db.familia || []).map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
+      sel.value = prev || getPacientePadraoForm(db);
+      const list = db[cfg.lista].filter(x => matchPaciente(x.membroId)).sort((a, b) => (b[cfg.data] || '').localeCompare(a[cfg.data] || ''));
+      document.getElementById(k + '-resumo').innerHTML = !list.length ? '' : k === 'atestados'
+        ? `<small>${list.length} registro(s) • ${list.reduce((t, x) => t + diasEntre(x.inicio, x.fim), 0)} dia(s) no total (períodos sobrepostos contam duas vezes)</small>`
+        : `<small>${list.length} registro(s)</small>`;
+      document.getElementById(k + '-lista').innerHTML = !list.length ? '<div class="empty-state">Nenhum registro.</div>' : list.map(x => {
+        const titulo = k === 'atestados' ? `${x.tipo} • ${diasEntre(x.inicio, x.fim)} dia(s)` : `${x.tipo} • ${x.procedimentos || ''}`;
+        const linha = k === 'atestados'
+          ? [`${formatDate(x.inicio)} a ${formatDate(x.fim)}`, x.cid && 'CID ' + x.cid, x.medico, x.local]
+          : [x.data ? formatDate(x.data) : 'sem data', x.status, x.profissional, x.clinica, x.valor && Number(x.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })];
+        return `<div class="sd-card clickable-record" onclick="editarReg('${k}','${escJs(x.id)}')">
+          <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div><strong>${esc(titulo)}</strong> <span class="badge-pac">👤 ${esc(nomePaciente(db, x.membroId))}</span>
+              <div style="font-size:0.79rem; color:var(--muted); margin-top:4px;">${linha.filter(Boolean).map(v => esc(v)).join(' • ')}</div></div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              ${x.anexo ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(x.anexo)}', 'Anexo')">📄 Anexo</button>` : ''}
+              <button type="button" class="action-btn del-link perm-create" onclick="event.stopPropagation(); removerReg('${k}','${escJs(x.id)}')">✕</button>
+            </div>
+          </div>
+          ${x.obs ? `<div class="blk-info blk-diag" style="margin-top:8px;">${esc(x.obs)}</div>` : ''}
+        </div>`;
+      }).join('');
+    });
+  }
+
+  // ---------- Envio em lote e organização de arquivos ----------
+  const chaveArq = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/mavi(?!ael)/g, '');
+  let enviandoArquivos = false;
+
+  // Todos os lugares que podem receber um arquivo
+  function destinosArquivo(db) {
+    const out = [];
+    const nomes = txt => (String(txt || '').match(/Arquivo(?: na pasta SAÚDE)?:\s*([^\n|]+)/i)?.[1] || '').split(';').map(chaveArq);
+    const add = (ref, grupo, rotulo, obj, campo, esperados) => out.push({ ref, grupo, rotulo, obj, campo, esperados });
+    db.saudeConsultas.forEach(c => {
+      const base = `${formatDate(c.data)} • ${c.medico || c.esp || ''} • ${nomePaciente(db, c.membroId)}`;
+      (c.pdfs || []).forEach((p, k) => add(`c|${c.id}|${k}`, 'Consultas e receitas', `${base} • ${p.titulo}`, p, 'url', [chaveArq(p.titulo)]));
+      add(`cn|${c.id}`, 'Consultas e receitas', `${base} • (novo anexo)`, c, null, []);
+    });
+    db.saudeExames.forEach(e => add(`e|${e.id}`, 'Exames', `${formatDate(e.data)} • ${e.titulo} • ${nomePaciente(db, e.membroId)}`, e, 'pdfUrl', nomes(e.laudo)));
+    db.saudeInternacoes.forEach(x => add(`i|${x.id}`, 'Internações', `${formatDate(x.entrada)} • ${x.motivo}`, x, 'foto', nomes(x.resumo)));
+    db.saudeAtestados.forEach(x => add(`a|${x.id}`, 'Atestados', `${formatDate(x.inicio)} • ${x.tipo}`, x, 'anexo', nomes(x.obs)));
+    db.saudeOdontologia.forEach(x => add(`o|${x.id}`, 'Dentistas', `${x.data ? formatDate(x.data) : 'sem data'} • ${x.tipo} • ${x.procedimentos || ''}`.slice(0, 110), x, 'anexo', nomes(x.obs)));
+    return out;
+  }
+
+  function ligarArquivo(d, arq) {
+    if (d.campo) {
+      const campo = d.campo === 'pdfUrl' && !/\.pdf$/i.test(arq.url) ? 'foto' : d.campo;
+      if (d.obj[campo] && d.obj[campo] !== arq.url) return false;
+      d.obj[campo] = arq.url;
+    } else {
+      d.obj.pdfs = d.obj.pdfs || [];
+      d.obj.pdfs.push({ id: 'pdf_' + arq.id, tipo: 'Anexo', titulo: arq.nome, url: arq.url });
+    }
+    return true;
+  }
+
+  function desligarArquivo(db, arq) {
+    destinosArquivo(db).forEach(d => {
+      if (d.campo) ['pdfUrl', 'foto', 'url', 'anexo'].forEach(k => { if (d.obj[k] === arq.url) d.obj[k] = ''; });
+      else d.obj.pdfs = (d.obj.pdfs || []).filter(p => p.id !== 'pdf_' + arq.id);
+    });
+    arq.vinculos = [];
+  }
+
+  function organizarPorNome(db) {
+    const porNome = new Map();
+    destinosArquivo(db).forEach(d => d.esperados.filter(Boolean).forEach(n => porNome.set(n, [...(porNome.get(n) || []), d])));
+    db.saudeArquivos.forEach(a => {
+      if (a.manual) return;
+      (porNome.get(chaveArq(a.nome)) || []).forEach(d => {
+        if (ligarArquivo(d, a)) a.vinculos = [...new Set([...(a.vinculos || []), d.ref])];
+      });
+    });
+  }
+
+  async function enviarArquivos(input) {
+    if (enviandoArquivos) return alert('Aguarde o envio atual terminar.');
+    const ja = new Set(ensureSaudeDB(loadDB()).saudeArquivos.map(a => a.nome + '|' + a.tamanho));
+    const todos = [...input.files].filter(f => /\.(pdf|jpe?g|png|docx?|xlsx)$/i.test(f.name));
+    const files = todos.filter(f => !ja.has(f.name + '|' + f.size));
+    input.value = '';
+    if (!files.length) return alert(todos.length ? 'Esses arquivos já foram enviados.' : 'Nenhum PDF, foto, Word ou Excel selecionado.');
+    if (!confirm(`Enviar ${files.length} arquivo(s)? Quem tem login no portal poderá ver o que for enviado.`)) return;
+    enviandoArquivos = true;
+    const prog = document.getElementById('arq-progresso');
+    const falhas = [];
+    let lote = [], ok = 0;
+    const gravar = () => {
+      if (!lote.length) return;
+      const db = ensureSaudeDB(loadDB());
+      db.saudeArquivos.push(...lote);
+      organizarPorNome(db);
+      if (saveDB(db)) lote = [];
+    };
+    for (const [i, f] of files.entries()) {
+      prog.textContent = `Enviando ${i + 1} de ${files.length}: ${f.name} (não feche a página)`;
+      try {
+        const form = new FormData();
+        form.append('file', f);
+        const r = await (await fetch('/api/upload', { method: 'POST', body: form })).json();
+        if (!r.ok || !r.url) throw new Error(r.error || 'falha');
+        lote.push({ id: `arq_${Date.now()}_${i}`, nome: f.name, tamanho: f.size, url: r.url, enviado: new Date().toISOString().slice(0, 10), vinculos: [] });
+        ok++;
+      } catch { falhas.push(f.name); }
+      if (lote.length >= 10) gravar();
+    }
+    gravar();
+    enviandoArquivos = false;
+    prog.textContent = `✅ ${ok} enviado(s)` + (falhas.length ? ` • ❌ ${falhas.length} com falha (selecione de novo): ${falhas.slice(0, 8).join(', ')}` : '');
+    renderAllSaude();
+  }
+
+  function vincularArquivo(id, ref) {
+    const db = ensureSaudeDB(loadDB());
+    const arq = db.saudeArquivos.find(a => a.id === id);
+    if (!arq) return;
+    desligarArquivo(db, arq);
+    arq.manual = true;
+    const d = destinosArquivo(db).find(x => x.ref === ref);
+    if (d) {
+      if (ligarArquivo(d, arq)) arq.vinculos = [ref];
+      else alert('Esse registro já tem um arquivo. Escolha outro lugar.');
+    }
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function excluirArquivo(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Retirar este arquivo do portal?')) return;
+    const db = ensureSaudeDB(loadDB());
+    const arq = db.saudeArquivos.find(a => a.id === id);
+    if (arq) desligarArquivo(db, arq);
+    db.saudeArquivos = db.saudeArquivos.filter(a => a.id !== id);
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  function renderArquivos() {
+    const db = ensureSaudeDB(loadDB());
+    const el = document.getElementById('arq-lista');
+    const filtro = document.getElementById('arq-filtro').value;
+    const busca = chaveArq(document.getElementById('arq-busca').value);
+    const pend = db.saudeArquivos.filter(a => !(a.vinculos || []).length).length;
+    const list = db.saudeArquivos.filter(a => (filtro === 'todos' || (filtro === 'pendentes') === !(a.vinculos || []).length) && chaveArq(a.nome).includes(busca));
+    const resumo = `<small>${db.saudeArquivos.length} arquivo(s) no portal • ${pend} sem lugar definido</small>`;
+    if (!list.length) { el.innerHTML = resumo + '<div class="empty-state">Nada para mostrar aqui.</div>'; return; }
+    const destinos = destinosArquivo(db);
+    const grupos = [...new Set(destinos.map(d => d.grupo))];
+    const opcoes = grupos.map(g => `<optgroup label="${g}">` + destinos.filter(d => d.grupo === g).map(d => `<option value="${esc(d.ref)}">${esc(d.rotulo)}</option>`).join('') + '</optgroup>').join('');
+    // Mostra 30 por vez para a página não travar
+    el.innerHTML = resumo + list.slice(0, 30).map(a => `
+      <div class="sd-card">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <strong style="overflow-wrap:anywhere;">${esc(a.nome)}</strong>
+          <div style="display:flex; gap:8px;">
+            <a class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" href="${esc(a.url)}" target="_blank" rel="noopener">📄 Abrir</a>
+            <button type="button" class="action-btn del-link perm-create" onclick="excluirArquivo('${escJs(a.id)}')">✕</button>
+          </div>
+        </div>
+        ${(a.vinculos || []).map(r => `<div style="font-size:0.79rem; color:var(--muted);">📌 ${esc(destinos.find(d => d.ref === r)?.rotulo || 'registro removido')}</div>`).join('')}
+        <select class="perm-create" style="margin-top:6px; max-width:100%;" onchange="vincularArquivo('${escJs(a.id)}', this.value)">
+          <option value="">${(a.vinculos || []).length ? 'Mover para…' : 'Vincular a…'}</option>${opcoes}<option value="nenhum">Deixar sem lugar</option>
+        </select>
+      </div>`).join('') + (list.length > 30 ? `<small>Mostrando 30 de ${list.length}. Use a busca ou vincule para ver os próximos.</small>` : '');
+  }
+
   function processarPayloadSaudeIncremental(payload) {
     if (!payload || payload.tipo !== 'MIRANTE_AMAY_ADD_SAUDE') return alert('⚠️ Use um JSON com tipo "MIRANTE_AMAY_ADD_SAUDE".');
     if (payload._somente_exemplo === true) return alert('⚠️ Este arquivo é apenas o modelo de exemplo. Remova "_somente_exemplo" com dados reais.');
@@ -3378,9 +3668,20 @@
       else { db.saudeAgenda.unshift({ id: ag.id || ('ag_' + Date.now() + '_' + i), membroId: ag.membroId || defMembro, status: 'Agendada', ...ag }); agAdd++; }
     });
 
+    let regAdd = 0;
+    Object.entries({ odontologia: 'saudeOdontologia', atestados: 'saudeAtestados' }).forEach(([chave, lista]) => {
+      (payload[chave] || []).forEach((r, i) => {
+        const idx = db[lista].findIndex(x => r.id && x.id === r.id);
+        if (idx > -1) db[lista][idx] = { ...db[lista][idx], ...r };
+        else { db[lista].push({ membroId: defMembro, ...r, id: r.id || `${chave.slice(0, 3)}_${Date.now()}_${i}` }); regAdd++; }
+      });
+    });
+
+    organizarPorNome(db);
+
     if (saveDB(db)) {
       renderAllSaude();
-      alert(`✅ Prontuário sincronizado sem duplicidades!\n• ${cAdd} consulta(s) nova(s)\n• ${eAdd} exame(s)\n• ${mAdd} medicação(ões)\n• ${cotAdd} cotação(ões)\n• ${intAdd} internação(ões)\n• ${espAdd} especialista(s) • ${agAdd} agendamento(s)\n• ${doaAdd} doação(ões) de sangue`);
+      alert(`✅ Prontuário sincronizado sem duplicidades!\n• ${cAdd} consulta(s) nova(s)\n• ${eAdd} exame(s)\n• ${mAdd} medicação(ões)\n• ${cotAdd} cotação(ões)\n• ${intAdd} internação(ões)\n• ${espAdd} especialista(s) • ${agAdd} agendamento(s)\n• ${doaAdd} doação(ões) de sangue\n• ${regAdd} registro(s) de dentista/atestado`);
     }
   }
 
@@ -3851,6 +4152,8 @@ ${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
     renderAgendaEspecialistas();
     renderVacinas(db);
     renderDoacoes();
+    renderRegs();
+    renderArquivos();
     if (!document.getElementById('tab-graficos').classList.contains('hidden')) renderPainelGraficosSaude();
   };
 
