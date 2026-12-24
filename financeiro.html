@@ -225,6 +225,11 @@
         <button type="button" class="btn-primary" id="nf-btn-busca" onclick="buscarPelaChave()">🔎 Buscar nota</button>
         <button type="button" class="btn-outline-corten" onclick="completarCupons()">🧾 Completar cupons pendentes</button>
       </div>
+      <details style="margin:6px 0;">
+        <summary style="cursor:pointer; font-weight:600;">📋 Colar cupom da página da SEFAZ (gratuito)</summary>
+        <textarea id="nf-colado" rows="6" placeholder="Na página do cupom: Ctrl + A, Ctrl + C. Depois cole aqui."></textarea>
+        <button type="button" class="btn-primary" onclick="incluirColado()">Incluir cupom</button>
+      </details>
       <p id="nf-busca-status" style="font-size:.8rem; color:var(--muted); margin:0 0 14px;"></p>
       <input type="hidden" id="nf-id">
       <div class="form-grid">
@@ -651,6 +656,54 @@
     campo.setSelectionRange(antes, antes);
   }
 
+  // Lê o texto copiado da página de consulta do cupom. CPF e nome do consumidor são ignorados.
+  function lerCupomColado(texto) {
+    const t = String(texto).replace(/\r/g, '').replace(/\u00a0/g, ' ');
+    const num = v => Number(String(v || '').replace(/\./g, '').replace(',', '.')) || 0;
+    const pega = re => (t.match(re) || [])[1] || '';
+    const linhas = t.split('\n').map(l => l.trim()).filter(Boolean);
+    const itens = [...t.matchAll(/^[ \t]*(.+?)[ \t]*\(C[óo]digo:[ \t]*([^)]*)\)\s*Qtde\.?:[ \t]*([\d.,]+)\s+UN:[ \t]*(\S+)\s+Vl\.[ \t]*Unit\.:[ \t]*([\d.,]+)\s+Vl\.[ \t]*Total\s+([\d.,]+)/gim)]
+      .map(m => [m[1], num(m[3]), m[4], num(m[5]), num(m[6]), '', m[2].trim()]);
+    const iCnpj = linhas.findIndex(l => /^CNPJ\s*:/i.test(l));
+    const endereco = iCnpj >= 0 ? (linhas[iCnpj + 1] || '') : '';
+    const partes = endereco.split(',').map(x => x.trim()).filter(Boolean);
+    const emissao = pega(/Emiss[ãa]o:\s*(\d{2}\/\d{2}\/\d{4}(?:\s+\d{2}:\d{2}(?::\d{2})?)?)/i);
+    const bloco = pega(/Forma de pagamento:[^\n]*\n([\s\S]*?)\n\s*(?:Troco|Informa)/i);
+    const total = num(pega(/Valor a pagar R\$:\s*([\d.,]+)/i) || pega(/Valor total R\$:\s*([\d.,]+)/i));
+    return {
+      chave: nfChave(pega(/Chave de acesso:\s*((?:\d[ .]?){44})/i)),
+      empresa: iCnpj > 0 ? linhas[iCnpj - 1] : '',
+      cnpj: pega(/CNPJ\s*:\s*([\d./-]+)/i).replace(/\D/g, ''),
+      endereco: partes.slice(0, -2).join(', '), cidade: partes.length > 2 ? partes[partes.length - 2] : '', uf: partes.length > 2 ? partes[partes.length - 1] : '',
+      data: emissao ? emissao.slice(0, 10).split('/').reverse().join('-') : '', emissao,
+      protocolo: pega(/Protocolo de Autoriza[çc][ãa]o:\s*(\d+)/i) || 'consulta SEFAZ',
+      itens, total,
+      produtos: num(pega(/Valor total R\$:\s*([\d.,]+)/i)), desconto: num(pega(/Descontos? R\$:\s*([\d.,]+)/i)),
+      pagamentos: bloco.split('\n').map(l => l.trim().match(/^(.*?)\s*([\d.]*\d,\d{2})$/)).filter(Boolean).map(m => [m[1], num(m[2])])
+    };
+  }
+
+  function incluirColado() {
+    const campo = document.getElementById('nf-colado');
+    const aviso = t => document.getElementById('nf-busca-status').innerText = t;
+    const c = lerCupomColado(campo.value);
+    if (!c.chave || !c.empresa || !c.data || !c.itens.length) return aviso('Não reconheci o cupom. Copie a página inteira, com os itens, a data e a chave de acesso.');
+    if (c.cnpj !== c.chave.slice(6, 20)) return aviso('O CNPJ do texto não é o da chave. Nada foi salvo.');
+    const soma = c.itens.reduce((t, i) => t + i[4], 0);
+    if (Math.abs(soma - (c.produtos || c.total)) > 0.05 && !confirm(`Os ${c.itens.length} itens somam ${fmtBRL(soma)}, mas o cupom informa ${fmtBRL(c.produtos || c.total)}. Salvar assim mesmo?`)) return;
+    const db = loadDB();
+    db.notasFiscais = db.notasFiscais || [];
+    let nota = db.notasFiscais.find(n => (n.chave || nfChave(n.id.split('|')[0])) === c.chave);
+    if (!nota) { nota = { id: c.chave, arquivo: '' }; db.notasFiscais.push(nota); }
+    delete nota.situacao;
+    Object.assign(nota, c, { pendente: false, fonte: 'sefaz' });
+    if (!saveDB(db)) return aviso('Não foi possível salvar.');
+    campo.value = '';
+    aviso(`Cupom salvo: ${c.itens.length} itens, ${fmtBRL(c.total)}.`);
+    renderNotas();
+    verNota(nota);
+  }
+
   async function buscarUma(chave) {
     const gravar = dados => {
       const db = loadDB();
@@ -663,7 +716,9 @@
     };
     const salva = (nota, msg) => nota ? { ok: true, nota, msg } : { msg: 'A nota foi encontrada, mas não foi possível salvar.', parar: true };
     const atual = acharPorChave(loadDB(), chave);
-    if (atual?.protocolo) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
+    // Cupom gravado com dados de outra loja é consultado de novo
+    const trocada = atual?.fonte === 'sefaz' && atual.cnpj !== chave.slice(6, 20);
+    if (atual?.protocolo && !trocada) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
     try {
       const d = await (await fetch('/api/nfe/' + chave, { method: 'POST' })).json();
       if (!d.ok) { gravar(); return { msg: (d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.', parar: d.parar }; }
@@ -947,7 +1002,8 @@
   function verNota(n) {
     const ch = n.chave || nfChave(n.id.split('|')[0]);
     const d = dadosDaChave(ch);
-    const oficial = !!n.protocolo;
+    const trocada = n.fonte === 'sefaz' && !!ch && n.cnpj !== ch.slice(6, 20);
+    const oficial = !!n.protocolo && !trocada;
     const linha = (r, v) => v ? `<div><strong>${r}:</strong> ${nfEsc(v)}</div>` : '';
     const PAG = { '01': 'Dinheiro', '03': 'Cartão de crédito', '04': 'Cartão de débito', '17': 'Pix' };
     const arq = String(n.arquivo || '');
@@ -986,6 +1042,7 @@
       folha.appendChild(extras);
       desenharQR(n.qr || ch); // sem o endereço original, o QR leva a chave de acesso
     }
+    if (trocada) document.querySelector('#nf-folha .nf-folha').insertAdjacentHTML('afterbegin', '<p style="color:#b00020;font-weight:700">Atenção: estes dados são de outra nota. Exclua este registro e busque de novo.</p>');
     document.getElementById('nf-salvar-anot').onclick = () => salvarAnotacao(n.id);
     document.getElementById('modal-nf').classList.remove('hidden');
   }
