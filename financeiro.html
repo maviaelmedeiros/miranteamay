@@ -969,8 +969,13 @@
         s.onload = ok; s.onerror = erro; document.head.appendChild(s);
       });
       const wb = XLSX.read(await arquivo.arrayBuffer(), { type: 'array', cellDates: true });
-      const aba = wb.Sheets['Dados'];
-      if (!aba) return alert('A planilha precisa ter a aba "Dados".');
+      // A aba "Dados" ou qualquer outra com o mesmo cabeçalho
+      const temCabecalho = nome => {
+        const [c = []] = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: true });
+        return String(c[0]).trim() === 'Chave de acesso' && String(c[2]).trim() === 'Empresa' && String(c[7]).trim() === 'Descrição';
+      };
+      const aba = wb.Sheets['Dados'] || wb.Sheets[wb.SheetNames.find(temCabecalho)];
+      if (!aba) return alert('Não achei uma aba com as colunas "Chave de acesso", "Data de Emissão", "Empresa" ... "Descrição".');
       const lidas = montarNotasDaPlanilha(XLSX.utils.sheet_to_json(aba, { header: 1, raw: true }));
       // Chaves de acesso soltas em outras abas viram notas pendentes
       const vistas = new Set(lidas.map(n => n.chave).filter(Boolean));
@@ -982,8 +987,12 @@
       db.notasFiscais = db.notasFiscais || [];
       const existentes = new Set(db.notasFiscais.flatMap(n => [n.id, n.chave]).filter(Boolean));
       const novas = lidas.filter(n => !existentes.has(n.id) && !existentes.has(n.chave));
-      if (!novas.length) return alert('Nenhuma nota nova na planilha.');
-      if (!confirm(`Importar ${novas.length} nota(s)? ${lidas.length - novas.length} já estavam cadastradas.`)) return;
+      // Notas pendentes já cadastradas e sem itens recebem os dados da planilha
+      const completar = db.notasFiscais.filter(n => n.pendente && !n.itens.length)
+        .map(n => [n, lidas.find(l => l.itens.length && l.chave && l.chave === (n.chave || n.id))]).filter(([, l]) => l);
+      if (!novas.length && !completar.length) return alert('Nenhuma nota nova na planilha.');
+      if (!confirm(`Importar ${novas.length} nota(s) nova(s) e completar ${completar.length} pendente(s)?`)) return;
+      completar.forEach(([n, l]) => Object.assign(n, l, { id: n.id, arquivo: n.arquivo, pendente: false }));
       db.notasFiscais.push(...novas);
       if (saveDB(db)) renderNotas();
     } catch { alert('Não foi possível ler a planilha. Verifique a internet e o arquivo.'); }
