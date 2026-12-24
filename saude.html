@@ -571,7 +571,7 @@
     </div>
     <div id="arq-progresso" style="margin:8px 0; font-weight:600;"></div>
     <div class="form-grid">
-      <div><label>Mostrar</label><select id="arq-filtro" onchange="renderArquivos()"><option value="pendentes">Sem lugar definido</option><option value="vinculados">Já organizados</option><option value="todos">Todos</option></select></div>
+      <div><label>Mostrar</label><select id="arq-filtro" onchange="renderArquivos()"><option value="todos">Todos</option><option value="pendentes">Sem lugar definido</option><option value="vinculados">Já organizados</option></select></div>
       <div><label>Buscar pelo nome</label><input type="text" id="arq-busca" oninput="renderArquivos()"></div>
     </div>
     <div id="arq-lista"></div>
@@ -1049,14 +1049,15 @@
 <div id="modal-pdf-saude" class="modal-backdrop hidden" onclick="if(event.target===this)fecharViewerPdfSaude()">
   <div class="modal-card pdf-viewer-card">
     <div class="card-header" style="margin-bottom:10px;">
-      <h2 id="mpdf-titulo" style="font-size:0.98rem;">📄 Visualizador de Documento PDF</h2>
+      <h2 id="mpdf-titulo" style="font-size:0.98rem; overflow-wrap:anywhere; min-width:0;">📄 Visualizador de Documento PDF</h2>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <a id="mpdf-newtab" href="#" target="_blank" rel="noopener" class="btn-outline-corten" style="padding:5px 10px; font-size:0.76rem; border-color:var(--water); color:var(--water);">↗ Abrir em Nova Aba</a>
-        <a id="mpdf-download" href="#" download="documento_saude.pdf" class="btn-outline-corten" style="padding:5px 10px; font-size:0.76rem;">⬇ Baixar PDF</a>
+        <a id="mpdf-download" href="#" download="documento_saude.pdf" class="btn-outline-corten" style="padding:5px 10px; font-size:0.76rem;">⬇ Baixar</a>
         <button type="button" class="action-btn del-link" onclick="fecharViewerPdfSaude()">Fechar ✕</button>
       </div>
     </div>
-    <iframe id="mpdf-frame" src="" title="Visualizador PDF" style="flex:1; width:100%; border:1px solid var(--border); border-radius:10px; background:#334155;"></iframe>
+    <div id="mpdf-paginas" style="flex:1; min-height:55dvh; overflow:auto; padding:8px; border-radius:10px; background:#334155; text-align:center;"></div>
+    <div id="mpdf-barra" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:8px;"></div>
   </div>
 </div>
 
@@ -1228,21 +1229,122 @@
     return rawUrl;
   }
 
-  function abrirViewerPdfSaude(rawUrl, titulo = 'Documento PDF') {
+  // ---------- Visualizador na própria tela (PDF e imagem, sem baixar) ----------
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let verLista = [], verPos = 0, verVez = 0;
+
+  function carregarPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve();
+    return new Promise((ok, erro) => {
+      const s = document.createElement('script');
+      s.src = PDFJS + 'pdf.min.js';
+      s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(); };
+      s.onerror = () => { s.remove(); erro(new Error('leitor de PDF indisponível')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function abrirViewerPdfSaude(rawUrl, titulo = 'Documento') {
     if (!rawUrl) return alert(`O documento "${titulo}" ainda não possui arquivo anexado.\n\nClique em "📎 Subir" ou use "📂 Subir PDFs em Lote".`);
-    const viewUrl = resolverUrlParaVisualizacaoPdf(rawUrl);
-    document.getElementById('mpdf-titulo').innerText = `📄 ${titulo}`;
-    document.getElementById('mpdf-frame').src = viewUrl;
-    document.getElementById('mpdf-newtab').href = viewUrl;
+    verLista = [{ url: rawUrl, nome: titulo }];
+    verPos = 0;
+    mostrarNoViewer();
+  }
+
+  // abre um arquivo de Enviar Arquivos, com anterior/próximo e escolha do lugar
+  function verArquivo(id) {
+    const db = ensureSaudeDB(loadDB());
+    verLista = arquivosFiltrados(db).map(a => ({ url: a.url, nome: a.nome, id: a.id }));
+    verPos = verLista.findIndex(a => a.id === id);
+    if (verPos < 0) {
+      const a = db.saudeArquivos.find(x => x.id === id);
+      if (!a) return;
+      verLista = [{ url: a.url, nome: a.nome, id }];
+      verPos = 0;
+    }
+    mostrarNoViewer();
+  }
+
+  function andarViewer(passo) {
+    const p = verPos + passo;
+    if (p < 0 || p >= verLista.length) return;
+    verPos = p;
+    mostrarNoViewer();
+  }
+
+  function barraViewer() {
+    const item = verLista[verPos];
+    const barra = document.getElementById('mpdf-barra');
+    const nav = verLista.length > 1 ? `<button type="button" class="btn-outline-corten" style="width:auto; margin:0;" onclick="andarViewer(-1)" ${verPos ? '' : 'disabled'}>‹ Anterior</button>
+      <small>${verPos + 1} de ${verLista.length}</small>
+      <button type="button" class="btn-outline-corten" style="width:auto; margin:0;" onclick="andarViewer(1)" ${verPos < verLista.length - 1 ? '' : 'disabled'}>Próximo ›</button>` : '';
+    let lugar = '';
+    if (item.id) {
+      const db = ensureSaudeDB(loadDB());
+      const a = db.saudeArquivos.find(x => x.id === item.id);
+      if (a) {
+        const destinos = destinosArquivo(db);
+        lugar = `<div style="flex:1 1 100%; font-size:0.8rem;">${(a.vinculos || []).map(r => '📌 ' + esc(destinos.find(d => d.ref === r)?.rotulo || 'registro removido')).join('<br>') || 'Sem lugar definido'}</div>
+          <select class="perm-create" style="flex:1 1 100%; max-width:100%;" onchange="vincularArquivo('${escJs(a.id)}', this.value); barraViewer();">${opcoesDestino(destinos, (a.vinculos || []).length)}</select>`;
+      }
+    }
+    barra.innerHTML = nav + lugar;
+  }
+
+  async function mostrarNoViewer() {
+    const { url, nome } = verLista[verPos];
+    const vez = ++verVez;
+    const area = document.getElementById('mpdf-paginas');
+    const src = resolverUrlParaVisualizacaoPdf(url);
+    document.getElementById('mpdf-titulo').innerText = nome;
+    document.getElementById('mpdf-newtab').href = src;
     const dl = document.getElementById('mpdf-download');
-    dl.href = rawUrl;
-    dl.download = (titulo.toLowerCase().endsWith('.pdf') ? titulo : `${titulo}.pdf`).replace(/[^\w.\- ()]/g, '_');
+    dl.href = url;
+    dl.download = String(nome).replace(/[^\w.\- ()]/g, '_');
+    area.innerHTML = '<p style="color:#fff;">Abrindo…</p>';
+    area.scrollTop = 0;
+    barraViewer();
     abrirModal('modal-pdf-saude');
+    try {
+      const resp = await fetch(src);
+      if (!resp.ok) throw new Error(resp.status === 401 ? 'sessão expirada, entre novamente' : 'erro ' + resp.status);
+      const blob = await resp.blob();
+      if (vez !== verVez) return;
+      const inicio = await blob.slice(0, 5).text();
+      if (inicio === '%PDF-') {
+        await carregarPdfJs();
+        const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false }).promise;
+        if (vez !== verVez) return;
+        area.innerHTML = '';
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const pagina = await pdf.getPage(n);
+          if (vez !== verVez) return;
+          const base = pagina.getViewport({ scale: 1 });
+          const vp = pagina.getViewport({ scale: Math.min(2.5, (area.clientWidth - 16) / base.width * (window.devicePixelRatio || 1)) });
+          const tela = document.createElement('canvas');
+          tela.width = vp.width;
+          tela.height = vp.height;
+          tela.style.cssText = 'width:100%; max-width:820px; display:block; margin:0 auto 8px; background:#fff;';
+          area.appendChild(tela);
+          await pagina.render({ canvasContext: tela.getContext('2d'), viewport: vp }).promise;
+        }
+      } else if (/^image\//.test(blob.type) || /\.(jpe?g|png|webp|gif)$/i.test(nome + ' ' + url)) {
+        const img = new Image();
+        img.src = src;
+        img.style.cssText = 'max-width:100%; display:block; margin:0 auto;';
+        area.innerHTML = '';
+        area.appendChild(img);
+      } else {
+        area.innerHTML = '<p style="color:#fff;">Este tipo de arquivo (Word, Excel…) não abre na tela. Use "Baixar".</p>';
+      }
+    } catch (e) {
+      if (vez === verVez) area.innerHTML = `<p style="color:#fff;">Não consegui abrir aqui (${esc(e.message)}). Use "Abrir em nova aba".</p>`;
+    }
   }
 
   function fecharViewerPdfSaude() {
-    document.getElementById('mpdf-frame').src = '';
-    if (activePdfBlobUrl) { try { URL.revokeObjectURL(activePdfBlobUrl); } catch {} activePdfBlobUrl = null; }
+    verVez++;
+    document.getElementById('mpdf-paginas').innerHTML = '';
     fecharModal('modal-pdf-saude');
   }
 
@@ -1368,13 +1470,7 @@
     return +(p / (m * m)).toFixed(1);
   }
   function abrirAnexoSaude(src, titulo) {
-    if (String(src || '').startsWith('data:application/pdf') || String(src || '').toLowerCase().endsWith('.pdf')) {
-      abrirViewerPdfSaude(src, titulo);
-      return;
-    }
-    document.getElementById('mfs-img').src = src;
-    document.getElementById('mfs-titulo').innerText = titulo || 'Anexo Clínico';
-    abrirModal('modal-foto-saude');
+    abrirViewerPdfSaude(src, titulo || 'Anexo');
   }
 
   function switchSaudeTab(tabName, btn) {
@@ -3563,8 +3659,12 @@
     const id = document.getElementById(k + '-id').value;
     const idx = db[cfg.lista].findIndex(x => String(x.id) === id);
     if (anexo) reg.anexo = anexo;
+    const igual = idx > -1 ? -1 : db[cfg.lista].findIndex(x => x.membroId === reg.membroId && x.tipo === reg.tipo && (x[cfg.data] || '') === reg[cfg.data] && (k === 'atestados' ? x.fim === reg.fim : normTxt(x.procedimentos) === normTxt(reg.procedimentos)));
     if (idx > -1) db[cfg.lista][idx] = { ...db[cfg.lista][idx], ...reg };
-    else db[cfg.lista].push({ id: k.slice(0, 3) + '_' + Date.now(), ...reg });
+    else if (igual > -1) {
+      if (!confirm('Já existe um registro igual. Atualizar o existente em vez de criar outro?')) return;
+      db[cfg.lista][igual] = { ...db[cfg.lista][igual], ...Object.fromEntries(Object.entries(reg).filter(([, v]) => v !== '')) };
+    } else db[cfg.lista].push({ id: k.slice(0, 3) + '_' + Date.now(), ...reg });
     if (saveDB(db)) { limparReg(k); renderAllSaude(); }
   }
 
@@ -3596,18 +3696,22 @@
       document.getElementById(k + '-resumo').innerHTML = !list.length ? '' : k === 'atestados'
         ? `<small>${list.length} registro(s) • ${list.reduce((t, x) => t + (semAfastamento(x) ? 0 : diasEntre(x.inicio, x.fim)), 0)} dia(s) de afastamento (comparecimentos não contam; períodos sobrepostos contam duas vezes)</small>`
         : `<small>${list.length} registro(s)</small>`;
+      let anoAtual = '';
       document.getElementById(k + '-lista').innerHTML = !list.length ? '<div class="empty-state">Nenhum registro.</div>' : list.map(x => {
+        const ano = (x[cfg.data] || '').slice(0, 4) || 'Sem data';
+        const cab = ano !== anoAtual ? `<h3 style="margin:14px 0 6px;">${ano}</h3>` : '';
+        anoAtual = ano;
         const titulo = k === 'atestados' ? (semAfastamento(x) ? x.tipo : `${x.tipo} • ${diasEntre(x.inicio, x.fim)} dia(s)`) : `${x.tipo} • ${x.procedimentos || ''}`;
         const linha = k === 'atestados'
           ? [semAfastamento(x) ? formatDate(x.inicio) : `${formatDate(x.inicio)} a ${formatDate(x.fim)}`, x.cid && 'CID ' + x.cid, x.medico, x.local]
           : [x.data ? formatDate(x.data) : 'sem data', x.status, x.profissional, x.clinica, x.valor && Number(x.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })];
-        return `<div class="sd-card clickable-record" onclick="editarReg('${k}','${escJs(x.id)}')">
+        return cab + `<div class="sd-card clickable-record" onclick="editarReg('${k}','${escJs(x.id)}')">
           <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <div><strong>${esc(titulo)}</strong> <span class="badge-pac">👤 ${esc(nomePaciente(db, x.membroId))}</span>
               <div style="font-size:0.79rem; color:var(--muted); margin-top:4px;">${linha.filter(Boolean).map(v => esc(v)).join(' • ')}</div></div>
             <div style="display:flex; gap:8px; align-items:center;">
-              ${x.anexo ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(x.anexo)}', 'Anexo')">📄 Anexo</button>` : ''}
-              ${(db.saudeArquivos || []).filter(a => a.url !== x.anexo && (a.vinculos || []).includes(`${k[0]}|${x.id}`)).map(a => `<a class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.nome)}" onclick="event.stopPropagation()">📎 Extra</a>`).join('')}
+              ${x.anexo ? `<button type="button" class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" onclick="event.stopPropagation(); abrirAnexoSaude('${escJs(x.anexo)}', 'Anexo')">👁 Ver</button>` : ''}
+              ${(db.saudeArquivos || []).filter(a => a.url !== x.anexo && (a.vinculos || []).includes(`${k[0]}|${x.id}`)).map(a => `<button type="button" class="btn-outline-corten" style="width:auto; margin:0; padding:4px 9px; font-size:0.75rem;" title="${esc(a.nome)}" onclick="event.stopPropagation(); abrirViewerPdfSaude('${escJs(a.url)}', '${escJs(a.nome)}')">📎 Extra</button>`).join('')}
               <button type="button" class="action-btn del-link perm-create" onclick="event.stopPropagation(); removerReg('${k}','${escJs(x.id)}')">✕</button>
             </div>
           </div>
@@ -3673,15 +3777,66 @@
     });
   }
 
+  // Vários arquivos num campo de anexo: todos vão para Enviar Arquivos, sem depender de salvar o formulário
   function separarExtras(input) {
     if (input.files.length < 2) return;
-    const [primeiro, ...resto] = input.files;
-    if (enviandoArquivos) { input.value = ''; return alert('Aguarde o envio atual terminar e escolha de novo.'); }
-    const dt = new DataTransfer();
-    dt.items.add(primeiro);
-    input.files = dt.files;
-    alert(`"${primeiro.name}" fica neste registro quando você salvar.\n\nOs outros ${resto.length} vão para 📥 Enviar Arquivos, onde você escolhe o lugar de cada um.`);
-    enviarArquivos({ files: resto, value: '' }, true);
+    const todos = [...input.files];
+    input.value = '';
+    enviarArquivos({ files: todos, value: '' }, true);
+  }
+
+  function statusEnvio(texto, fim) {
+    let el = document.getElementById('envio-status');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'envio-status';
+      el.style.cssText = 'position:fixed; left:12px; right:12px; bottom:76px; z-index:100000; background:#201a16; color:#fff; padding:12px 14px; border-radius:10px; font-size:0.85rem; box-shadow:0 6px 24px rgba(0,0,0,.35);';
+      document.body.appendChild(el);
+    }
+    el.textContent = texto + (fim ? '  (toque para fechar)' : '');
+    el.onclick = fim ? () => el.remove() : null;
+    clearTimeout(el.sumir);
+    if (fim && !texto.includes('❌')) el.sumir = setTimeout(() => el.remove(), 6000);
+    document.getElementById('arq-progresso').textContent = texto;
+  }
+
+  window.addEventListener('beforeunload', e => { if (enviandoArquivos) { e.preventDefault(); e.returnValue = ''; } });
+
+  async function impressaoDigital(blob) {
+    const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+    return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function removerRepetidos() {
+    if (enviandoArquivos) return alert('Aguarde o envio atual terminar.');
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    const db = ensureSaudeDB(loadDB());
+    const digitais = {};
+    let semLer = 0;
+    for (const [i, a] of db.saudeArquivos.entries()) {
+      statusEnvio(`Conferindo ${i + 1} de ${db.saudeArquivos.length}…`);
+      if (a.hash) { digitais[a.id] = a.hash; continue; }
+      try {
+        const r = await fetch(a.url);
+        if (!r.ok) throw new Error();
+        const blob = await r.blob();
+        // só compara se o arquivo veio inteiro; resposta vazia ou de erro nunca vira "repetido"
+        if (!blob.size || (a.tamanho && blob.size !== a.tamanho)) throw new Error();
+        digitais[a.id] = await impressaoDigital(blob);
+      } catch { semLer++; }
+    }
+    const atual = ensureSaudeDB(loadDB());
+    const grupos = {};
+    atual.saudeArquivos.forEach(a => { if (digitais[a.id]) { a.hash = digitais[a.id]; (grupos[a.hash] = grupos[a.hash] || []).push(a); } });
+    const sobras = Object.values(grupos).flatMap(g => g.sort((x, y) => (y.vinculos || []).length - (x.vinculos || []).length).slice(1));
+    const aviso = semLer ? ` • ${semLer} não consegui ler` : '';
+    if (!sobras.length) { saveDB(atual); return statusEnvio('✅ Nenhum arquivo repetido' + aviso, true); }
+    if (!confirm(`${sobras.length} arquivo(s) repetido(s):\n\n${sobras.slice(0, 10).map(a => a.nome).join('\n')}\n\nRemover as cópias? Uma de cada fica.`)) return statusEnvio('Nada foi removido.', true);
+    sobras.forEach(a => desligarArquivo(atual, a));
+    const fora = new Set(sobras.map(a => a.id));
+    atual.saudeArquivos = atual.saudeArquivos.filter(a => !fora.has(a.id));
+    organizarPorNome(atual);
+    if (saveDB(atual)) { renderAllSaude(); statusEnvio(`✅ ${sobras.length} cópia(s) removida(s)` + aviso, true); }
   }
 
   async function enviarArquivos(input, avisar) {
@@ -3690,12 +3845,12 @@
     const todos = [...input.files].filter(f => /\.(pdf|jpe?g|png|docx?|xlsx)$/i.test(f.name));
     const files = todos.filter(f => !ja.has(f.name + '|' + f.size));
     input.value = '';
-    if (!files.length) return alert(todos.length ? 'Esses arquivos já foram enviados.' : 'Nenhum PDF, foto, Word ou Excel selecionado.');
-    if (!confirm(`Enviar ${files.length} arquivo(s)? Quem tem login no portal poderá ver o que for enviado.`)) return;
+    if (!files.length) return statusEnvio(todos.length ? 'Esses arquivos já estão no portal. Nada foi enviado de novo.' : 'Nenhum PDF, foto, Word ou Excel selecionado.', true);
+    if (!confirm(`Enviar ${files.length} arquivo(s) agora para 📥 Enviar Arquivos?${avisar ? ' Não é preciso salvar o formulário.' : ''} Quem tem login no portal e o link do arquivo poderá abrir.`)) return statusEnvio('Envio cancelado. Nada foi enviado.', true);
     enviandoArquivos = true;
-    const prog = document.getElementById('arq-progresso');
     const falhas = [];
-    let lote = [], ok = 0;
+    let lote = [], ok = 0, repetidos = 0;
+    const vistos = new Set(ensureSaudeDB(loadDB()).saudeArquivos.map(a => a.hash).filter(Boolean));
     const gravar = () => {
       if (!lote.length) return;
       const db = ensureSaudeDB(loadDB());
@@ -3704,21 +3859,25 @@
       if (saveDB(db)) lote = [];
     };
     for (const [i, f] of files.entries()) {
-      prog.textContent = `Enviando ${i + 1} de ${files.length}: ${f.name} (não feche a página)`;
+      statusEnvio(`Enviando ${i + 1} de ${files.length}: ${f.name} • não feche a página`);
       try {
+        const hash = await impressaoDigital(f);
+        if (vistos.has(hash)) { repetidos++; continue; }
         const form = new FormData();
         form.append('file', f);
-        const r = await (await fetch('/api/upload', { method: 'POST', body: form })).json();
-        if (!r.ok || !r.url) throw new Error(r.error || 'falha');
-        lote.push({ id: `arq_${Date.now()}_${i}`, nome: f.name, tamanho: f.size, url: r.url, enviado: new Date().toISOString().slice(0, 10), vinculos: [] });
+        const resp = await fetch('/api/upload', { method: 'POST', body: form });
+        const r = await resp.json().catch(() => ({}));
+        if (!r.ok || !r.url) throw new Error(r.error || `erro ${resp.status}`);
+        lote.push({ id: `arq_${Date.now()}_${i}`, nome: f.name, tamanho: f.size, hash, url: r.url, enviado: new Date().toISOString().slice(0, 10), vinculos: [] });
+        vistos.add(hash);
         ok++;
-      } catch { falhas.push(f.name); }
-      if (lote.length >= 10) gravar();
+      } catch (e) { falhas.push(`${f.name} (${e.message})`); }
+      gravar(); // grava a cada arquivo: nada se perde se a página fechar no meio
     }
     gravar();
     enviandoArquivos = false;
-    prog.textContent = `✅ ${ok} enviado(s)` + (falhas.length ? ` • ❌ ${falhas.length} com falha (selecione de novo): ${falhas.slice(0, 8).join(', ')}` : '');
-    if (avisar) alert(prog.textContent);
+    const pendentes = ensureSaudeDB(loadDB()).saudeArquivos.filter(a => !(a.vinculos || []).length).length;
+    statusEnvio(`✅ ${ok} enviado(s)` + (repetidos ? ` • ${repetidos} repetido(s) ignorado(s)` : '') + ` • ${pendentes} sem lugar definido em 📥 Enviar Arquivos` + (lote.length ? ' • ❌ não foi possível gravar, verifique a permissão' : '') + (falhas.length ? ` • ❌ ${falhas.length} com falha, selecione de novo: ${falhas.slice(0, 5).join(', ')}` : ''), true);
     renderAllSaude();
   }
 
@@ -3746,33 +3905,45 @@
     if (saveDB(db)) renderAllSaude();
   }
 
+  const dataDoNome = n => (String(n).match(/(20\d\d)[_\-](\d\d)[_\-](\d\d)/) || []).slice(1, 4).join('-');
+  const nomeBonito = n => String(n).replace(/\.[a-z0-9]+$/i, '').replace(/^20\d\d[_\-]\d\d[_\-]\d\d[_\-]?/, '').replace(/[_]+/g, ' ').replace(/\bMavi\b\s*/i, '').trim() || n;
+  const tipoDoNome = n => /atestado|comparecimento|licen/i.test(n) ? '📄 Atestados' : /receita|prescri/i.test(n) ? '💊 Receitas' : /bioimped|avalia|treino|dieta|nutri|aliment/i.test(n) ? '💪 Corpo e alimentação' : /exame|laudo|holter|mapa|eco|tomo|ultra|resson|dxa|sangue/i.test(n) ? '🧪 Exames' : /dent|odonto/i.test(n) ? '🦷 Dentista' : '📁 Outros';
+
+  function arquivosFiltrados(db) {
+    const filtro = document.getElementById('arq-filtro').value;
+    const busca = chaveArq(document.getElementById('arq-busca').value);
+    return db.saudeArquivos
+      .filter(a => (filtro === 'todos' || (filtro === 'pendentes') === !(a.vinculos || []).length) && chaveArq(a.nome).includes(busca))
+      .sort((a, b) => tipoDoNome(a.nome).localeCompare(tipoDoNome(b.nome)) || dataDoNome(b.nome).localeCompare(dataDoNome(a.nome)));
+  }
+
+  function opcoesDestino(destinos, temVinculo) {
+    const grupos = [...new Set(destinos.map(d => d.grupo))];
+    return `<option value="">${temVinculo ? 'Mover para…' : 'Vincular a…'}</option>` + grupos.map(g => `<optgroup label="${g}">` + destinos.filter(d => d.grupo === g).map(d => `<option value="${esc(d.ref)}">${esc(d.rotulo)}</option>`).join('') + '</optgroup>').join('') + '<option value="nenhum">Deixar sem lugar</option>';
+  }
+
   function renderArquivos() {
     const db = ensureSaudeDB(loadDB());
     const el = document.getElementById('arq-lista');
-    const filtro = document.getElementById('arq-filtro').value;
-    const busca = chaveArq(document.getElementById('arq-busca').value);
     const pend = db.saudeArquivos.filter(a => !(a.vinculos || []).length).length;
-    const list = db.saudeArquivos.filter(a => (filtro === 'todos' || (filtro === 'pendentes') === !(a.vinculos || []).length) && chaveArq(a.nome).includes(busca));
-    const resumo = `<small>${db.saudeArquivos.length} arquivo(s) no portal • ${pend} sem lugar definido</small>`;
+    const list = arquivosFiltrados(db);
+    const resumo = `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;"><small>${db.saudeArquivos.length} arquivo(s) no portal • ${pend} sem lugar definido</small><button type="button" class="btn-outline-corten perm-create" style="width:auto; margin:0; padding:4px 10px; font-size:0.75rem;" onclick="removerRepetidos()">🧹 Remover repetidos</button></div>`;
     if (!list.length) { el.innerHTML = resumo + '<div class="empty-state">Nada para mostrar aqui.</div>'; return; }
     const destinos = destinosArquivo(db);
-    const grupos = [...new Set(destinos.map(d => d.grupo))];
-    const opcoes = grupos.map(g => `<optgroup label="${g}">` + destinos.filter(d => d.grupo === g).map(d => `<option value="${esc(d.ref)}">${esc(d.rotulo)}</option>`).join('') + '</optgroup>').join('');
-    // Mostra 30 por vez para a página não travar
-    el.innerHTML = resumo + list.slice(0, 30).map(a => `
-      <div class="sd-card">
-        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <strong style="overflow-wrap:anywhere;">${esc(a.nome)}</strong>
-          <div style="display:flex; gap:8px;">
-            <a class="btn-outline-corten" style="padding:4px 9px; font-size:0.75rem;" href="${esc(a.url)}" target="_blank" rel="noopener">📄 Abrir</a>
-            <button type="button" class="action-btn del-link perm-create" onclick="excluirArquivo('${escJs(a.id)}')">✕</button>
-          </div>
-        </div>
-        ${(a.vinculos || []).map(r => `<div style="font-size:0.79rem; color:var(--muted);">📌 ${esc(destinos.find(d => d.ref === r)?.rotulo || 'registro removido')}</div>`).join('')}
-        <select class="perm-create" style="margin-top:6px; max-width:100%;" onchange="vincularArquivo('${escJs(a.id)}', this.value)">
-          <option value="">${(a.vinculos || []).length ? 'Mover para…' : 'Vincular a…'}</option>${opcoes}<option value="nenhum">Deixar sem lugar</option>
-        </select>
-      </div>`).join('') + (list.length > 30 ? `<small>Mostrando 30 de ${list.length}. Use a busca ou vincule para ver os próximos.</small>` : '');
+    let grupo = '';
+    // Mostra 60 por vez para a página não travar
+    el.innerHTML = resumo + list.slice(0, 60).map(a => {
+      const g = tipoDoNome(a.nome);
+      const cab = g !== grupo ? `<h3 style="margin:14px 0 6px;">${g} (${list.filter(x => tipoDoNome(x.nome) === g).length})</h3>` : '';
+      grupo = g;
+      const data = dataDoNome(a.nome);
+      return cab + `<div class="sd-card clickable-record" style="display:flex; gap:10px; align-items:center;" onclick="verArquivo('${escJs(a.id)}')">
+        <span style="font-size:1.3rem;">👁</span>
+        <div style="flex:1; min-width:0; overflow-wrap:anywhere;"><strong>${data ? formatDate(data) + ' • ' : ''}${esc(nomeBonito(a.nome))}</strong>
+          <div style="font-size:0.77rem; color:var(--muted);">${(a.vinculos || []).map(r => '📌 ' + esc(destinos.find(d => d.ref === r)?.rotulo || 'registro removido')).join('<br>') || '⚠️ Sem lugar definido (toque para ver e vincular)'}</div></div>
+        <button type="button" class="action-btn del-link perm-create" onclick="event.stopPropagation(); excluirArquivo('${escJs(a.id)}')">✕</button>
+      </div>`;
+    }).join('') + (list.length > 60 ? `<small>Mostrando 60 de ${list.length}. Use a busca para ver os demais.</small>` : '');
   }
 
   function processarPayloadSaudeIncremental(payload) {
