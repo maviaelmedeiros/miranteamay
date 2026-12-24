@@ -52,8 +52,14 @@
     .nf-folha { font-size: .82rem; color: #000; background: #fff; }
     .nf-quadro { border: 1px solid #999; padding: 8px 10px; margin-bottom: 8px; }
     .nf-chave { font-family: monospace; word-break: break-all; }
-    @media print {
+    .cupom { max-width: 80mm; margin: 0 auto; padding: 8px; background: #fff; color: #000; font: 11px/1.35 "Courier New", monospace; border: 1px solid #ccc; overflow-wrap: anywhere; }
+      .cupom hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
+      .cupom .cp-centro { text-align: center; }
+      .cupom .cp-linha { display: flex; justify-content: space-between; gap: 8px; }
+      .cupom .cp-forte { font-weight: bold; font-size: 13px; }
+      @media print {
       body.nf-imprimindo > *:not(#modal-nf), body.nf-imprimindo .nf-nao-imprime { display: none !important; }
+      body.nf-cupom .cupom { border: 0; max-width: 76mm; padding: 0; }
       body.nf-cupom #modal-nf .modal-card { width: 76mm; max-width: 76mm; margin: 0; padding: 0; }
       body.nf-cupom .nf-folha, body.nf-cupom .nf-folha * { font-size: 10px !important; font-family: monospace; }
       body.nf-cupom .nf-folha th, body.nf-cupom .nf-folha td { padding: 2px; white-space: normal; }
@@ -214,7 +220,8 @@
         <input type="file" id="nf-planilha" accept=".xlsm,.xlsx" class="hidden" onchange="importarPlanilhaNotas(event)">
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; align-items:flex-end;">
-        <div style="flex:1; min-width:240px;"><label>Chave de acesso (44 dígitos)</label><input type="text" id="nf-chave-busca" inputmode="numeric" placeholder="Digite ou leia o código de barras" onkeydown="if(event.key==='Enter') buscarPelaChave()"></div>
+        <div style="flex:1 1 100%;"><label>Chaves de acesso (44 dígitos, uma por linha)</label><textarea id="nf-chave-busca" rows="3" placeholder="Digite, cole várias ou use a câmera"></textarea></div>
+        <button type="button" class="btn-outline-corten" onclick="abrirCamera()">📷 Ler com a câmera</button>
         <button type="button" class="btn-primary" id="nf-btn-busca" onclick="buscarPelaChave()">🔎 Buscar nota</button>
         <button type="button" class="btn-outline-corten" onclick="completarCupons()">🧾 Completar cupons pendentes</button>
       </div>
@@ -271,6 +278,19 @@
       </div>
       <div class="table-wrap" id="pr-lista"></div>
     </div>
+  </div>
+</div>
+
+<div id="modal-camera" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="card-header">
+      <h2>Ler nota pela câmera</h2>
+      <button type="button" class="action-btn" onclick="fecharCamera()">Concluir ✓</button>
+    </div>
+    <div id="nf-leitor" style="width:100%;"></div>
+    <p id="nf-cam-status" style="font-size:.85rem; margin:8px 0;"></p>
+    <label>Ou tire uma foto do código</label>
+    <input type="file" accept="image/*" capture="environment" onchange="lerFoto(event)">
   </div>
 </div>
 
@@ -575,9 +595,9 @@
       endereco: [t('xLgr', end), t('nro', end), t('xBairro', end)].filter(Boolean).join(', '),
       cidade: t('xMun', end), uf: t('UF', end), natureza: t('natOp', inf),
       total: nfNum(t('vNF', total)), produtos: nfNum(t('vProd', total)), desconto: nfNum(t('vDesc', total)),
-      pagamento: t('tPag', inf), protocolo: t('nProt'), situacao: t('xMotivo'),
-      itens: [...inf.getElementsByTagName('det')].map(d => [t('xProd', d), nfNum(Number(t('qCom', d))), t('uCom', d), Number(t('vUnCom', d)), Number(t('vProd', d)), /^\d{8,14}$/.test(t('cEAN', d)) ? t('cEAN', d) : '']),
-      arquivo: '', pendente: false
+      pagamento: t('tPag', inf), pagamentos: [...inf.getElementsByTagName('detPag')].map(p => [t('tPag', p), Number(t('vPag', p))]), troco: Number(t('vTroco', inf)), protocolo: t('nProt'), situacao: t('xMotivo'),
+      itens: [...inf.getElementsByTagName('det')].map(d => [t('xProd', d), nfNum(Number(t('qCom', d))), t('uCom', d), Number(t('vUnCom', d)), Number(t('vProd', d)), /^\d{8,14}$/.test(t('cEAN', d)) ? t('cEAN', d) : '', t('cProd', d)]),
+      arquivo: '', pendente: false, ...(t('qrCode') ? { qr: t('qrCode') } : {})
     };
   }
 
@@ -595,47 +615,138 @@
     s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s);
   });
 
-  async function buscarPelaChave() {
-    const campo = document.getElementById('nf-chave-busca'), botao = document.getElementById('nf-btn-busca');
-    const aviso = t => document.getElementById('nf-busca-status').innerText = t;
-    const chave = campo.value.replace(/\D/g, '');
-    if (chave.length !== 44 || !nfChave(chave)) return aviso('Confira a chave: são 44 dígitos.');
-    if (botao.disabled) return;
-    const achar = db => (db.notasFiscais || []).find(n => (n.chave || n.id.split('|')[0]) === chave);
+  // Aceita chave digitada com espaços, várias coladas de uma vez e o endereço que vem no QR Code
+  const extrairChaves = texto => [...new Set((String(texto).match(/(?<!\d)(?:\d[ .\-]?){43}\d(?!\d)/g) || []).map(nfChave).filter(Boolean))];
+  const chaveDaNota = n => n.chave || nfChave(n.id.split('|')[0]);
+  const acharPorChave = (db, chave) => (db.notasFiscais || []).find(n => chaveDaNota(n) === chave);
+
+  // Guarda o endereço do QR Code lido (só de site do governo), para reproduzir o QR original no cupom
+  const qrLidos = new Map();
+  function guardarQR(texto) {
+    const enderecos = String(texto).match(/https?:\/\/[a-z0-9.-]+\.gov\.br(?::\d+)?\/\S+/gi) || [];
+    if (!enderecos.length) return;
+    const db = loadDB();
+    let mudou = false;
+    enderecos.forEach(url => {
+      const chave = extrairChaves(url)[0];
+      if (!chave) return;
+      qrLidos.set(chave, url);
+      const nota = acharPorChave(db, chave);
+      if (nota && nota.qr !== url) { nota.qr = url; mudou = true; }
+    });
+    if (mudou) saveDB(db);
+  }
+
+  async function buscarUma(chave) {
     const gravar = dados => {
       const db = loadDB();
       db.notasFiscais = db.notasFiscais || [];
-      let nota = achar(db);
+      let nota = acharPorChave(db, chave);
       if (!nota) { nota = notaDaChave(chave); db.notasFiscais.push(nota); }
-      if (dados) Object.assign(nota, dados, { id: nota.id, arquivo: nota.arquivo || dados.arquivo });
-      if (!saveDB(db)) return null;
-      renderNotas();
-      return nota;
+      if (dados) Object.assign(nota, dados, { id: nota.id, arquivo: nota.arquivo || dados.arquivo || '' });
+      if (qrLidos.has(chave)) nota.qr = qrLidos.get(chave);
+      return saveDB(db) ? nota : null;
     };
-    const atual = achar(loadDB());
-    if (atual?.protocolo) { campo.value = ''; aviso('Essa nota já estava no portal.'); return verNota(atual); }
-    botao.disabled = true;
-    aviso('Consultando a SEFAZ...');
+    const salva = (nota, msg) => nota ? { ok: true, nota, msg } : { msg: 'A nota foi encontrada, mas não foi possível salvar.', parar: true };
+    const atual = acharPorChave(loadDB(), chave);
+    if (atual?.protocolo) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
     try {
-      const r = await fetch('/api/nfe/' + chave, { method: 'POST' });
-      const d = await r.json();
-      if (!d.ok) { gravar(); return aviso((d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.'); }
-      if (d.nota) {
-        const cupom = gravar({ ...d.nota, chave, pendente: false });
-        if (!cupom) return aviso('O cupom foi encontrado, mas não foi possível salvar.');
-        campo.value = '';
-        aviso('Cupom salvo no portal.');
-        return verNota(cupom);
-      }
+      const d = await (await fetch('/api/nfe/' + chave, { method: 'POST' })).json();
+      if (!d.ok) { gravar(); return { msg: (d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.', parar: d.parar }; }
+      if (d.nota) return salva(gravar({ ...d.nota, chave, pendente: false }), 'Cupom salvo no portal.');
       const lida = notaDoXML(d.xml);
-      if (!lida || lida.chave !== chave) return aviso('O XML recebido não corresponde a essa chave.');
-      const nota = gravar({ ...lida, xml: d.urlXml, danfe: d.urlPdf, arquivo: d.urlPdf });
-      if (!nota) return aviso('A nota foi encontrada, mas não foi possível salvar.');
-      campo.value = '';
-      aviso('Nota salva no portal.');
-      verNota(nota);
-    } catch { aviso('Sem conexão com o servidor.'); }
-    finally { botao.disabled = false; }
+      if (!lida || lida.chave !== chave) return { msg: 'O XML recebido não corresponde a essa chave.' };
+      return salva(gravar({ ...lida, xml: d.urlXml, danfe: d.urlPdf, arquivo: d.urlPdf }), 'Nota salva no portal.');
+    } catch { return { msg: 'Sem conexão com o servidor.' }; }
+  }
+
+  async function buscarPelaChave() {
+    const campo = document.getElementById('nf-chave-busca'), botao = document.getElementById('nf-btn-busca');
+    const aviso = t => document.getElementById('nf-busca-status').innerText = t;
+    guardarQR(campo.value);
+    const chaves = extrairChaves(campo.value);
+    if (!chaves.length) return aviso('Confira: cada chave tem 44 dígitos. Número como 2,42E+43 perdeu os dígitos no Excel.');
+    if (botao.disabled) return;
+    const novas = chaves.filter(ch => !acharPorChave(loadDB(), ch)?.protocolo).length;
+    if (chaves.length > 1 && novas && !confirm(`Buscar ${novas} nota(s)? Cada consulta nova é cobrada do seu saldo.`)) return;
+    botao.disabled = true;
+    const sobras = [];
+    let ok = 0, seguidas = 0, ultimo = '', nota = null;
+    for (const [k, chave] of chaves.entries()) {
+      aviso(`Consultando ${k + 1} de ${chaves.length}...`);
+      const r = await buscarUma(chave);
+      ultimo = r.msg;
+      if (r.ok) { ok++; seguidas = 0; nota = r.nota; continue; }
+      sobras.push(chave);
+      seguidas++;
+      if (r.parar || seguidas >= 3) { sobras.push(...chaves.slice(k + 1)); break; }
+    }
+    botao.disabled = false;
+    // O que não deu certo continua no campo para tentar de novo
+    campo.value = sobras.join('\n');
+    renderNotas();
+    if (chaves.length === 1) { aviso(ultimo); if (nota) verNota(nota); return; }
+    aviso(`${ok} nota(s) no portal, ${sobras.length} sem sucesso.${sobras.length ? ' Último aviso: ' + ultimo : ''}`);
+  }
+
+  let camera = null;
+  const camAviso = t => document.getElementById('nf-cam-status').innerText = t;
+
+  async function prepararLeitor() {
+    if (!window.Html5Qrcode) await nfCarregar('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
+    const f = window.Html5QrcodeSupportedFormats;
+    return new Html5Qrcode('nf-leitor', { formatsToSupport: [f.QR_CODE, f.CODE_128], verbose: false });
+  }
+
+  function codigoLido(texto) {
+    const chave = extrairChaves(texto)[0];
+    if (!chave) return camAviso('Li um código, mas não é de nota fiscal.');
+    guardarQR(texto);
+    const campo = document.getElementById('nf-chave-busca');
+    const chaves = extrairChaves(campo.value);
+    if (!chaves.includes(chave)) {
+      chaves.push(chave);
+      campo.value = chaves.join('\n');
+      navigator.vibrate?.(150);
+    }
+    camAviso(`${chaves.length} nota(s) na lista. Aponte para a próxima ou toque em Concluir.`);
+  }
+
+  async function abrirCamera() {
+    if (camera) return;
+    document.getElementById('modal-camera').classList.remove('hidden');
+    camAviso('Abrindo a câmera...');
+    try {
+      camera = await prepararLeitor();
+      await camera.start({ facingMode: 'environment' },
+        { fps: 10, qrbox: (l, a) => ({ width: Math.floor(l * 0.92), height: Math.floor(a * 0.6) }), videoConstraints: { facingMode: 'environment', width: { ideal: 1920 } } },
+        codigoLido, () => {});
+      camAviso('Aponte para o QR Code do cupom ou o código de barras da nota.');
+    } catch {
+      camera = null;
+      camAviso('Não consegui abrir a câmera. Libere a permissão no navegador ou use o botão de foto abaixo.');
+    }
+  }
+
+  async function pararCamera() {
+    const atual = camera;
+    camera = null;
+    try { if (atual) { await atual.stop(); atual.clear(); } } catch {}
+  }
+
+  async function fecharCamera() {
+    await pararCamera();
+    document.getElementById('modal-camera').classList.add('hidden');
+  }
+
+  async function lerFoto(ev) {
+    const arquivo = ev.target.files[0];
+    ev.target.value = '';
+    if (!arquivo) return;
+    await pararCamera();
+    camAviso('Lendo a foto...');
+    try { codigoLido(await (await prepararLeitor()).scanFile(arquivo, false)); }
+    catch { camAviso('Não achei o código na foto. Tire mais de perto, sem sombra.'); }
   }
 
   let completando = false;
@@ -719,6 +830,60 @@
     alert(`${novas} nota(s) nova(s), ${atualizadas} atualizada(s).${falhas.length ? '\nNão importados: ' + falhas.join(', ') : ''}`);
   }
 
+  // Cupom no leiaute do DANFE NFC-e (bobina de 80 mm)
+  function cupomHTML(n, ch, d) {
+    const PAG = { '01': 'Dinheiro', '02': 'Cheque', '03': 'Cartão de Crédito', '04': 'Cartão de Débito', '05': 'Crédito Loja', '10': 'Vale Alimentação', '11': 'Vale Refeição', '15': 'Boleto', '17': 'PIX', '99': 'Outros' };
+    const num = (v, c = 2) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: Math.max(c, 4) });
+    const linha = (r, v, forte) => `<div class="cp-linha${forte ? ' cp-forte' : ''}"><span>${r}</span><span>${v}</span></div>`;
+    const hora = String(n.emissao || '').match(/\d{2}:\d{2}(:\d{2})?/)?.[0] || '';
+    const bruto = n.produtos || n.itens.reduce((t, i) => t + (Number(i[4]) || 0), 0);
+    const pagos = (n.pagamentos || []).filter(p => p[0] || p[1]);
+    return `<div class="cupom">
+      <div class="cp-centro">
+        <div>CNPJ: ${nfEsc(nfCnpj(n.cnpj || d.cnpj))}${n.ie ? ' IE: ' + nfEsc(n.ie) : ''}</div>
+        <strong>${nfEsc(n.empresa)}</strong>
+        <div>${nfEsc([n.endereco, n.cidade, n.cidade ? n.uf : ''].filter(Boolean).join(', '))}</div>
+      </div>
+      <hr><div class="cp-centro"><strong>DANFE NFC-e - Documento Auxiliar da Nota Fiscal de Consumidor Eletrônica</strong></div>
+      ${n.situacao === 'Cancelada' ? '<div class="cp-centro cp-forte">NOTA CANCELADA</div>' : ''}
+      <hr><div class="cp-linha"><span>CÓDIGO DESCRIÇÃO</span><span></span></div>
+      <div class="cp-linha"><span>QTDE UN x VL. UNIT.</span><span>VL. TOTAL</span></div><hr>
+      ${n.itens.map((i, k) => `<div>${nfEsc(i[6] || String(k + 1).padStart(3, '0'))} ${nfEsc(i[0])}</div>
+        ${linha(`${num(i[1], 0)} ${nfEsc(i[2] || 'UN')} x ${num(i[3])}`, num(i[4]))}`).join('')}
+      <hr>
+      ${linha('QTD. TOTAL DE ITENS', n.itens.length)}
+      ${linha('VALOR TOTAL R$', num(bruto))}
+      ${n.desconto ? linha('DESCONTO R$', num(n.desconto)) : ''}
+      ${linha('VALOR A PAGAR R$', num(n.total), true)}
+      ${pagos.length ? '<hr>' + linha('FORMA DE PAGAMENTO', 'VALOR PAGO') + pagos.map(p => linha(nfEsc(PAG[p[0]] || p[0]), num(p[1]))).join('') : ''}
+      ${n.troco ? linha('TROCO R$', num(n.troco)) : ''}
+      <hr><div class="cp-centro">
+        <strong>Consulte pela Chave de Acesso em</strong>
+        ${d.uf === 'RN' ? '<div>nfce.sefaz.rn.gov.br/portalDFE/NFCe/ConsultaNFCe.aspx</div>' : '<div>portal da SEFAZ do estado emitente</div>'}
+        <div class="nf-chave">${ch.replace(/(\d{4})/g, '$1 ')}</div>
+        <div class="cp-qr"></div>
+        <div>${n.qr ? 'QR Code do cupom' : 'QR Code com a chave de acesso'}</div>
+        <hr><div><strong>NFC-e nº ${d.numero} Série ${d.serie}</strong></div>
+        <div>Emissão: ${formatDate(n.data)} ${nfEsc(hora)}</div>
+        ${/^\d+$/.test(n.protocolo) ? `<div>Protocolo de autorização: ${nfEsc(n.protocolo)}</div>` : ''}
+        <hr><div>Cópia gerada pelo portal para controle. Não substitui o documento original.</div>
+      </div></div>`;
+  }
+
+  async function desenharQR(url) {
+    try {
+      if (!window.qrcode) await nfCarregar('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+      const q = qrcode(0, 'M');
+      q.addData(url);
+      q.make();
+      const alvo = document.querySelector('#nf-folha .cp-qr');
+      if (alvo) alvo.innerHTML = `<img alt="QR Code do cupom" src="${q.createDataURL(4, 8)}" style="width:40mm;max-width:100%">`;
+    } catch {
+      const alvo = document.querySelector('#nf-folha .cp-qr');
+      if (alvo) alvo.innerText = 'Não foi possível desenhar o QR Code.';
+    }
+  }
+
   function verNota(n) {
     const ch = n.chave || nfChave(n.id.split('|')[0]);
     const d = dadosDaChave(ch);
@@ -753,14 +918,27 @@
         ${seguro(n.xml) ? `<a href="${nfEsc(n.xml)}" download>⬇ Baixar XML</a> ` : ''}${seguro(n.danfe) && n.danfe !== arq ? `<a href="${nfEsc(n.danfe)}" target="_blank" rel="noopener">📄 DANFE em PDF</a> ` : ''}${seguro(arq) ? `<a href="${nfEsc(arq)}" target="_blank" rel="noopener">📎 Abrir documento original</a>` : ''}
         ${seguro(arq) ? (/\.pdf$/i.test(arq) ? `<iframe src="${nfEsc(arq)}" style="width:100%;height:520px;border:1px solid #999;margin-top:8px"></iframe>` : `<img src="${nfEsc(arq)}" alt="Documento original" style="max-width:100%;margin-top:8px">`) : ''}
       </div></div>`;
+    // NFC-e com dados oficiais aparece como cupom; o restante da tela (anotações e anexos) continua
+    if (oficial && d.modelo === '65') {
+      const folha = document.querySelector('#nf-folha .nf-folha');
+      const extras = folha.querySelector('.nf-nao-imprime');
+      folha.innerHTML = cupomHTML(n, ch, d);
+      folha.appendChild(extras);
+      desenharQR(n.qr || ch); // sem o endereço original, o QR leva a chave de acesso
+    }
     document.getElementById('nf-salvar-anot').onclick = () => salvarAnotacao(n.id);
     document.getElementById('modal-nf').classList.remove('hidden');
   }
   function fecharNota() { document.getElementById('modal-nf').classList.add('hidden'); document.body.classList.remove('nf-imprimindo'); }
   function imprimirNota(cupom) {
+    cupom = cupom || !!document.querySelector('#nf-folha .cupom');
     document.body.classList.add('nf-imprimindo');
-    document.body.classList.toggle('nf-cupom', !!cupom);
+    document.body.classList.toggle('nf-cupom', cupom);
+    const pagina = document.createElement('style');
+    if (cupom) pagina.textContent = '@page { size: 80mm 297mm; margin: 2mm; }';
+    document.head.appendChild(pagina);
     window.print();
+    pagina.remove();
     document.body.classList.remove('nf-imprimindo', 'nf-cupom');
   }
 
