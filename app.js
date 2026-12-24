@@ -170,7 +170,7 @@ const CAT_MAP_SAUDE = {
 const TABELAS_RASTREADAS = [
   "compras", "rdo", "etapas", "galeriaEtapas", "cronologiaPosts", "fornecedores",
   "contatosCadastro", "plantas", "agua", "trabalhadores", "pagamentosTrab", "casa",
-  "carros", "abastecimentos", "frotaManutencoes", "frotaReceitas", "frotaPercursos", "frotaLembretes", "pomarCompras", "saudeRegistros",
+  "carros", "abastecimentos", "frotaManutencoes", "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais", "pomarCompras", "saudeRegistros",
   "saudeExames", "saudeConsultas", "ideias", "produtos", "orcamentosItens",
   "orcamentosPropostas", "usuarios", "pendenciasObra", "listaComprasObra", "sobrasObra"
 ];
@@ -514,7 +514,7 @@ function normalizeDBStructure(db) {
     "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "financas", "ideias",
     "orcamentosItens", "orcamentosPropostas", "pendenciasObra", "listaComprasObra",
     "sobrasObra", "contatosCadastro", "equipeRdoCatalogo", "equipRdoCatalogo", "auditLog",
-    "frotaReceitas", "frotaPercursos", "frotaLembretes"
+    "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais"
   ];
   arrays.forEach(k => {
     if (!Array.isArray(out[k])) out[k] = Array.isArray(SEED_BACKUP_DB[k]) ? [...SEED_BACKUP_DB[k]] : [];
