@@ -432,10 +432,14 @@
       id: c.id, canDelete: false, origem: 'OBRAS', origemLabel: `Obras • ${c.etapa}`,
       data: c.data, tipo: 'Despesa', desc: c.item, obs: c.forn, valor: Number(c.valor) || 0
     }));
-    db.pagamentosTrab.forEach(p => unified.push({
-      id: p.id, canDelete: false, origem: 'EQUIPE', origemLabel: `Equipe • ${p.trabalhador}`,
-      data: p.data, tipo: 'Despesa', desc: p.servico || 'Mão de obra', obs: p.obs, valor: Number(p.valor) || 0
-    }));
+    // Pagamento de equipe ligado a uma compra da obra é o mesmo dinheiro: só aparece de novo no filtro "Equipe"
+    const idsCompras = new Set(db.compras.map(c => String(c.id)));
+    db.pagamentosTrab
+      .filter(p => origemFiltro === 'EQUIPE' || !(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))))
+      .forEach(p => unified.push({
+        id: p.id, canDelete: false, origem: 'EQUIPE', origemLabel: `Equipe • ${p.trabalhador}`,
+        data: p.data, tipo: 'Despesa', desc: p.servico || 'Mão de obra', obs: p.obs, valor: Number(p.valor) || 0
+      }));
     db.agua.forEach(a => unified.push({
       id: a.id, canDelete: false, origem: 'AGUA', origemLabel: `Água • ${a.origem}`,
       data: a.data, tipo: 'Despesa', desc: a.litros ? `${a.litros} L` : 'Abastecimento', obs: a.obs, valor: Number(a.valor) || 0
