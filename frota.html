@@ -1029,9 +1029,10 @@
 
   function verImportar() {
     const temDrivvo = DADOS.todos.filter(r => r.origem === 'drivvo').length;
-    let h = `<label class="fr-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Selecione os CSV do Drivvo ou o arquivo .json da frota</b>
+    let h = `<label class="fr-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Selecione os arquivos CSV do Drivvo</b>
       <div class="fr-hint">Pode selecionar todos de uma vez (Ctrl+A). Arquivos repetidos são ignorados.</div>
-      <input type="file" accept=".csv,.json,text/csv,application/json" multiple class="hidden" onchange="processarArquivos(this.files)"></label>`;
+      <input type="file" accept=".csv,text/csv" multiple class="hidden" onchange="processarArquivos(this.files)"></label>
+      <label class="btn-primary" style="display:block;text-align:center;margin-top:10px;cursor:pointer;box-sizing:border-box">📂 Incluir arquivo .json da frota<input type="file" data-paste-enhanced="1" class="hidden" onchange="processarArquivos(this.files); this.value=''"></label>`;
     if (importacao) {
       const { veiculos, registros, nArquivos, ignorados, pulados, reincluir } = importacao;
       const novos = registros.filter(r => !r.existe).length;
