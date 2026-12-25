@@ -15,6 +15,8 @@
     #modal-form-compra, #modal-pgto-compra, #modal-form-rdo, #modal-form-etapa,
     #modal-novo-orcamento, #modal-form-pendencia, #modal-form-sobra, #modal-form-gps, #modal-fvs,
     #modal-importar-diario, #modal-vincular-pgto { z-index: 1200 !important; }
+    #modal-fotos-lote { z-index: 1255 !important; }
+    #modal-juntar-dias { z-index: 1200 !important; }
     #modal-rdo-galeria-picker { z-index: 1250 !important; }
     #modal-editar-foto-compra, #modal-editar-foto-galeria { z-index: 1260 !important; }
     #modal-quick-add { z-index: 1300 !important; }
@@ -391,6 +393,33 @@
     .imp-foto { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 7px; }
     .imp-foto img, .imp-foto .sem { width: 74px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
 
+    /* JUNTAR DIAS DE UM SERVIÇO */
+    .jd-linha { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 6px; padding: 9px 11px; background: #fff; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; color: var(--text); font-weight: 500; }
+    .jd-linha:has(input:checked) { border-color: var(--forest); background: var(--forest-soft); }
+    .jd-linha input { width: auto; margin-top: 3px; flex-shrink: 0; }
+    .hist-dias { margin-top: 8px; font-size: 0.79rem; }
+    .hist-dias summary { cursor: pointer; font-weight: 800; color: var(--corten); }
+    .hist-dias button { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; margin-top: 5px; cursor: pointer; font-size: 0.78rem; color: var(--text); }
+
+    /* TELA ÚNICA DE FOTOS */
+    .ft-solta { border: 2px dashed var(--teal); background: var(--teal-soft); border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 12px; }
+    .ft-solta.sobre { background: #cdeeea; border-style: solid; }
+    .ft-solta .paste-photo-box { border: none; background: transparent; padding: 0; }
+    .ft-solta .paste-photo-hint { display: none; }
+    .ft-solta input[type="file"] { max-width: 340px; margin: 8px auto 0; display: block; }
+    .ft-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 11px; }
+    .ft-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+    .ft-card.nova { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+    .ft-card.marcada { border-color: var(--corten); box-shadow: 0 0 0 2px var(--corten); }
+    .ft-card img { width: 100%; height: 130px; object-fit: cover; display: block; cursor: zoom-in; background: var(--bg); }
+    .ft-card textarea { border: none; border-top: 1px solid var(--bg-soft); border-radius: 0; font-size: 0.82rem; resize: vertical; min-height: 62px; }
+    .ft-card .ft-pe { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 8px; border-top: 1px solid var(--bg-soft); }
+    .ft-card .ft-pe select { width: auto; padding: 4px 6px; font-size: 0.75rem; }
+    .ft-marca { position: absolute; top: 7px; left: 7px; display: flex; align-items: center; gap: 5px; margin: 0; background: rgba(20,14,10,0.78); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
+    .ft-marca input { width: auto; margin: 0; }
+    .ft-tag { position: absolute; top: 7px; right: 7px; background: var(--teal); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+    .ft-barra { position: sticky; bottom: -20px; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 0; margin-top: 12px; display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+
     :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--corten); outline-offset: 2px; }
 
     @media (max-width: 920px) {
@@ -567,7 +596,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-outline-corten perm-create" style="border-color:var(--teal); color:var(--teal);" onclick="abrirModalNovoGPS()">+ Ponto GPS</button>
-            <button type="button" class="btn-new-toggle perm-create" style="background:var(--teal);" onclick="abrirModalNovoRDO()">+ Fotos via Registro</button>
+            <button type="button" class="btn-new-toggle perm-create" style="background:var(--teal);" onclick="abrirFotosLote('galeria')">📷 + Adicionar fotos</button>
           </div>
         </div>
 
@@ -817,12 +846,14 @@
             <button type="button" class="btn-select-add perm-create" title="Adicionar nova etapa" onclick="quickAddEtapaObra('rdo-frente')">+</button>
           </div>
         </div>
-        <div><label>Data da Execução</label><input type="date" id="rdo-data"></div>
+        <div><label>Data (ou último dia)</label><input type="date" id="rdo-data"></div>
+        <div><label>Começou em (se durou vários dias)</label><input type="date" id="rdo-data-ini"></div>
         <div><label>Horas Trabalhadas</label><input type="number" id="rdo-horas" step="0.5" placeholder="Ex.: 8"></div>
         <div><label>Avanço da etapa após o dia (%)</label><input type="number" id="rdo-pct" min="0" max="100" step="1" placeholder="Opcional" oninput="if(this.value==='100')document.getElementById('rdo-marco-concluido').checked=true"></div>
         <div>
           <label>Clima</label>
           <select id="rdo-clima">
+            <option value="">Não informado</option>
             <option value="☀️ Sol / Tempo Aberto">☀️ Sol / Tempo Aberto</option>
             <option value="⛅ Parcialmente Nublado">⛅ Parcialmente Nublado</option>
             <option value="🌦️ Chuva Leve (Sem Impacto)">🌦️ Chuva Leve (Sem Impacto)</option>
@@ -1572,6 +1603,79 @@
       <span id="imp-diario-status" role="status" style="font-size:0.8rem; font-weight:700; color:var(--water);"></span>
       <button type="button" class="btn-outline-corten" onclick="fecharModalImportarDiario()">Cancelar</button>
       <button type="button" class="btn-primary perm-create hidden" id="btn-confirmar-import-diario" style="width:auto; margin-top:0; background:var(--forest);" onclick="confirmarImportDiario()">✅ Gravar no portal</button>
+    </div>
+  </div>
+</div>
+
+<!-- 23. MODAL POP-UP: JUNTAR DIAS DE UM SERVIÇO -->
+<div id="modal-juntar-dias" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-card rdo-modal-card" style="max-width:760px !important;">
+    <div class="card-header">
+      <div>
+        <h2>🧩 Juntar dias de um serviço</h2>
+        <small style="color:var(--muted);">Vários dias e pagamentos viram um serviço só, com período, diárias, custo total e fotos</small>
+      </div>
+      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-juntar-dias').classList.add('hidden')">Fechar ✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label>Quem fez o serviço</label><select id="jd-quem" onchange="aoTrocarQuemJuntar()"></select></div>
+      <div><label>Juntar em</label><select id="jd-destino" onchange="aoTrocarDestinoJuntar()"></select></div>
+      <div><label>Valor da diária (R$)</label><input type="text" inputmode="decimal" id="jd-diaria" placeholder="Ex.: 100" oninput="atualizarResumoJuntar()"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:7px;">
+      <strong style="font-size:0.85rem;">Marque os dias deste serviço</strong>
+      <button type="button" class="btn-outline-corten" style="padding:4px 10px; font-size:0.75rem;" onclick="marcarTodosJuntar()">Marcar todos</button>
+    </div>
+    <div id="jd-lista" style="max-height:290px; overflow-y:auto; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:9px; margin-bottom:12px;"></div>
+    <div id="jd-resumo" class="aviso-box" role="status"></div>
+    <div id="jd-novo">
+      <div class="form-grid">
+        <div><label>Nome do serviço</label><input type="text" id="jd-titulo" placeholder="Ex.: Broca do mirante"></div>
+        <div><label>Etapa</label><select id="jd-etapa"></select></div>
+        <div><label>Quem mais trabalhou (opcional)</label><input type="text" id="jd-outros" placeholder="Ex.: Irmão do Enildo"></div>
+      </div>
+      <div style="margin-bottom:10px;"><label>O que foi feito</label><textarea id="jd-atividades" rows="2" placeholder="Ex.: Broca da área do mirante"></textarea></div>
+      <label style="display:flex; align-items:center; gap:7px; cursor:pointer; margin-bottom:12px;"><input type="checkbox" id="jd-marco" style="width:auto;" checked> 🏆 Serviço concluído</label>
+    </div>
+    <button type="button" class="btn-primary perm-create" style="background:var(--forest);" onclick="salvarJuntarDias()">✅ Juntar dias</button>
+  </div>
+</div>
+
+<!-- 22. MODAL POP-UP: TELA ÚNICA DE FOTOS (NOTA, DIÁRIO OU GALERIA) -->
+<div id="modal-fotos-lote" class="modal-backdrop hidden">
+  <div class="modal-card rdo-modal-card">
+    <div class="card-header">
+      <div>
+        <h2 id="ft-titulo">📷 Fotos</h2>
+        <small id="ft-subtitulo" style="color:var(--muted);"></small>
+      </div>
+      <button type="button" class="action-btn del-link" onclick="fecharFotosLote()">Fechar ✕</button>
+    </div>
+    <div class="ft-solta" id="ft-solta">
+      <strong style="font-size:0.95rem; color:var(--teal);">Arraste as fotos para cá, cole com Ctrl+V ou escolha várias de uma vez</strong>
+      <input type="file" id="ft-arquivos" accept="image/*" multiple aria-label="Escolher várias fotos" onchange="receberFotosLote(this.files); this.value='';">
+      <small style="display:block; margin-top:6px; color:var(--muted);">Na janela de arquivos, segure Ctrl (ou use Ctrl+A) para marcar várias</small>
+    </div>
+    <div id="ft-destino" class="form-grid hidden">
+      <div><label>Etapa</label><select id="ft-etapa"></select></div>
+      <div><label>Data das fotos</label><input type="date" id="ft-data"></div>
+      <div><label>Ligar a um diário (opcional)</label><select id="ft-rdo" onchange="aoEscolherDiarioFotosLote()"></select></div>
+    </div>
+    <div id="ft-ferramentas" class="hidden" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px 13px; margin-bottom:12px;">
+      <label style="font-weight:800; color:var(--primary);">Legendas de uma vez</label>
+      <textarea id="ft-legendas" rows="2" placeholder="Uma linha: a mesma legenda em todas. Várias linhas: uma para cada foto, na ordem."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center;">
+        <button type="button" class="btn-outline-corten" onclick="aplicarLegendasLote()">Aplicar legendas</button>
+        <button type="button" class="btn-outline-corten" onclick="marcarTodasFotosLote()">Marcar todas</button>
+        <button type="button" class="btn-outline-corten" id="ft-btn-excluir" style="border-color:var(--danger); color:var(--danger);" onclick="tirarMarcadasLote()">Tirar marcadas</button>
+        <span id="ft-contagem" style="font-size:0.78rem; font-weight:700; color:var(--muted);"></span>
+      </div>
+    </div>
+    <div id="ft-grade" class="ft-grade"></div>
+    <div class="ft-barra">
+      <span id="ft-status" role="status" style="font-size:0.82rem; font-weight:700; color:var(--water); margin-right:auto;"></span>
+      <button type="button" class="btn-outline-corten" onclick="fecharFotosLote()">Cancelar</button>
+      <button type="button" class="btn-primary perm-create" id="ft-salvar" style="width:auto; margin-top:0; background:var(--forest);" onclick="salvarFotosLote()">✅ Salvar</button>
     </div>
   </div>
 </div>
@@ -2466,10 +2570,11 @@
 
   function limparCamposModalRDO() {
     document.getElementById('rdo-edit-id').value = '';
+    document.getElementById('rdo-clima').value = '☀️ Sol / Tempo Aberto';
     document.getElementById('rdo-data').value = hojeLocalISO();
     const chkMarco = document.getElementById('rdo-marco-concluido');
     if (chkMarco) chkMarco.checked = false;
-    ['rdo-horas', 'rdo-pct', 'rdo-titulo', 'rdo-mat-livre', 'rdo-vinc-busca', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
+    ['rdo-horas', 'rdo-data-ini', 'rdo-pct', 'rdo-titulo', 'rdo-mat-livre', 'rdo-vinc-busca', 'rdo-mat-usado', 'rdo-atividades', 'rdo-proximo', 'rdo-problemas', 'rdo-local-desc', 'rdo-lat', 'rdo-lon', 'rdo-fotos-input'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
@@ -2586,7 +2691,9 @@
     const lat = parseFloat(document.getElementById('rdo-lat').value);
     const lon = parseFloat(document.getElementById('rdo-lon').value);
 
+    const dataIni = document.getElementById('rdo-data-ini').value;
     if (!data || !atividades) return alert('Preencha a data e a descrição das atividades executadas.');
+    if (dataIni && dataIni > data) return alert('A data de início está depois do último dia. Confira as duas datas.');
 
     const inputFiles = Array.from(document.getElementById('rdo-fotos-input').files || []);
     for (const f of inputFiles) {
@@ -2684,7 +2791,7 @@
     (db.compras || []).forEach(c => { if (c.rdoId && String(c.rdoId) === String(rdoRegistroId) && !rdoComprasLinked.has(String(c.id))) delete c.rdoId; });
 
     const payloadRdo = {
-      id: rdoRegistroId, titulo, frente, etapa: frente, data, horas, clima, equipe, equipeIds, equipamentos,
+      id: rdoRegistroId, titulo, dataInicio: dataIni && dataIni < data ? dataIni : '', frente, etapa: frente, data, horas, clima, equipe, equipeIds, equipamentos,
       materiaisUsados: resumoMateriaisFinal, materiaisDetalhados, atividades, proximo, problemas,
       ocorrencias: problemas, localDesc, materiaisTextoLivre: livreFinal,
       compraIds: Array.from(rdoComprasLinked), orcamentoIds: Array.from(rdoOrcamentosLinked),
@@ -2751,8 +2858,14 @@
     return Math.max(0, +(bruto * (1 - (Number(o?.descontoPct) || 0) / 100) + (Number(o?.frete) || 0)).toFixed(2));
   }
 
+  function periodoRdo(r) {
+    if (!r?.dataInicio || r.dataInicio >= r.data) return formatDate(r?.data);
+    const ini = formatDate(r.dataInicio);
+    return `${r.dataInicio.slice(0, 4) === String(r.data).slice(0, 4) ? ini.slice(0, 5) : ini} a ${formatDate(r.data)}`;
+  }
+
   function nomeRdo(r) {
-    return `${formatDate(r.data)} • ${r.titulo || r.frente || r.etapa || 'Registro'}`;
+    return `${periodoRdo(r)} • ${r.titulo || r.frente || r.etapa || 'Registro'}`;
   }
 
   function chipsCompras(lista) {
@@ -2839,11 +2952,13 @@
     const et = (db.etapas || []).find(e => e.nome === etapa);
     const valor = Number(p.valor) || 0;
     const pago = p.pago !== false && p.status !== 'A Pagar';
+    const diarias = Number(extras.qtdNum) > 0 ? Number(extras.qtdNum) : 1;
     const c = sincronizarStatusCompra({
       id: novoId(), tipoItem: 'SERVICO', data: p.data, etapa, rateioId: et?.rateioId || 'rat_mavi_100',
       forn: fornObj ? fornObj.nome : forn, fornecedorId: fornObj ? fornObj.id : '',
-      item: extras.item || [p.servico || 'Mão de obra', String(p.obs || '').replace(/\s+/g, ' ').trim()].filter(Boolean).join(' • '),
-      qtd: '1', qtdNum: 1, unit: valor, valorBruto: valor, frete: 0, desconto: 0, valor,
+      item: extras.item || [p.servico || 'Mão de obra', String(p.obs || '').replace(/(pix\s*:?\s*)?\+?\d[\d.\-/]{7,}\d/gi, '').replace(/\s+/g, ' ').trim()].filter(Boolean).join(' • '),
+      qtd: String(diarias), qtdNum: diarias, unit: +(valor / diarias).toFixed(6), valorBruto: valor, frete: 0, desconto: 0, valor,
+      ...(diarias > 1 ? { unidade: 'Diária' } : {}),
       valorPago: pago ? valor : 0, pagamentos: pago && valor > 0 ? [{ id: `pg_eq_${p.id}`, data: p.data, valor, obs: p.formaPagamento || 'Pagamento da equipe' }] : [],
       status: pago ? 'Pago' : 'A Pagar', pago, marca: extras.marca || '', notaFotos: [], pagamentoTrabId: p.id
     });
@@ -2921,6 +3036,7 @@
           ${pgtos.map(p => `<span class="vinc-chip" style="cursor:default;">👷 Pago na Equipe em ${esc(formatDate(p.data))} • ${fmtBRL(p.valor)}</span>`).join('')}
         </div>
         <div class="form-grid perm-create" style="margin:10px 0 0;">
+          ${rdos.size ? '' : `<div style="grid-column:1/-1;"><button type="button" class="btn-new-toggle" style="background:var(--water); padding:8px 14px; font-size:0.82rem;" onclick="criarDiarioDaNota('${chaveSafe}')">📋 Criar diário com esta nota e as fotos</button></div>`}
           <div><label>Ligar a um diário / marco</label><select onchange="vincularNotaDiario('${chaveSafe}', this.value)"><option value="">Escolha...</option>${diarios.map(r => `<option value="${esc(r.id)}">${esc(nomeRdo(r))}</option>`).join('')}</select></div>
           <div><label>Orçamento de origem</label><select onchange="vincularNotaOrcamento('${chaveSafe}', this.value)"><option value="">Nenhum</option>${orcs.map(o => `<option value="${esc(o.id)}" ${String(o.id) === String(orcAtual) ? 'selected' : ''}>${esc(formatDate(o.data))} • ${esc(o.empresa)} • ${fmtBRL(totalOrcamento(o))}</option>`).join('')}</select></div>
         </div>
@@ -2931,15 +3047,28 @@
   function montarHistoriaObra(db, etapa = null) {
     const ev = [];
     const daEtapa = x => !etapa || x === etapa;
+    const dentroDeGrupo = new Set();
     (db.rdo || []).filter(r => daEtapa(r.frente || r.etapa)).forEach(r => {
       const marco = isRdoMarcoConcluido(db, r);
       const compras = comprasDoRdo(db, r);
-      ev.push({ data: r.data, ordem: 1, tipo: marco ? 'marco' : 'rdo', icone: marco ? '🏆' : '👷', titulo: r.titulo || r.frente || r.etapa, etapa: r.frente || r.etapa,
+      if (r.agrupado && compras.length) {
+        const meus = compras.filter(c => !dentroDeGrupo.has(String(c.id)));
+        meus.forEach(c => dentroDeGrupo.add(String(c.id)));
+        const porData = [...compras].sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+        const saldo = meus.reduce((s, c) => s + getCompraSaldo(c), 0);
+        ev.push({ data: r.data, periodo: periodoRdo(r), ordem: 1, tipo: marco ? 'marco' : 'rdo', icone: '🧩', titulo: r.titulo || r.frente, etapa: r.frente || r.etapa,
+          texto: [r.equipe, resumoDiarias(compras), r.atividades].filter(Boolean).join(' • '), busca: compras.map(c => `${c.forn} ${c.item}`).join(' '), fotos: resolverFotosDeUmRdo(db, r),
+          valor: +meus.reduce((s, c) => s + (Number(c.valor) || 0), 0).toFixed(2), sub: saldo > 0 ? `falta ${fmtBRL(saldo)}` : 'pago',
+          acao: `editarRDO('${escJs(r.id)}')`, chips: `<button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirFotosLote('rdo', '${escJs(r.id)}')">📷 Fotos</button><button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirJuntarDias('', '', '${escJs(r.id)}')">🧩 Juntar mais dias</button>` + chipsOrcamentos(orcamentosDoRdo(db, r)),
+          extra: `<details class="hist-dias" onclick="event.stopPropagation()"><summary>Ver os ${compras.length} lançamento(s)</summary>${porData.map(c => `<button type="button" onclick="abrirModalNotaDetalhe('${escJs(chaveLoteDaCompra(c))}')"><span>${esc(formatDate(c.data))} • ${c.unidade === 'Diária' ? `${esc(numParaInput(c.qtdNum))} diária(s) de ${fmtBRL(c.unit)}` : esc(c.item)}</span><strong>${fmtBRL(c.valor)}</strong></button>`).join('')}</details>` });
+        return;
+      }
+      ev.push({ data: r.data, periodo: periodoRdo(r), ordem: 1, tipo: marco ? 'marco' : 'rdo', icone: marco ? '🏆' : '👷', titulo: r.titulo || r.frente || r.etapa, etapa: r.frente || r.etapa,
         texto: [r.equipe, r.atividades].filter(Boolean).join(' • '), fotos: resolverFotosDeUmRdo(db, r),
         nota: compras.length ? { v: compras.reduce((s, c) => s + (Number(c.valor) || 0), 0), t: 'custo ligado' } : null,
         acao: `editarRDO('${escJs(r.id)}')`, chips: chipsCompras(compras) + chipsOrcamentos(orcamentosDoRdo(db, r)) });
     });
-    agruparComprasEmLotes((db.compras || []).filter(c => daEtapa(c.etapa))).forEach(l => {
+    agruparComprasEmLotes((db.compras || []).filter(c => daEtapa(c.etapa) && !dentroDeGrupo.has(String(c.id)))).forEach(l => {
       const servico = l.itens.every(i => i.tipoItem === 'SERVICO');
       const rdos = new Map();
       l.itens.forEach(i => rdosDaCompra(db, i.id).forEach(r => rdos.set(String(r.id), r)));
@@ -2947,10 +3076,10 @@
       ev.push({ data: l.data, ordem: 2, tipo: 'compra', icone: servico ? '🛠️' : '🧱', titulo: l.forn, etapa: Array.from(new Set(l.itens.map(i => i.etapa))).join(' / '),
         texto: l.itens.map(i => i.item).join(', '), valor: l.total, sub: l.aPagar > 0 ? `falta ${fmtBRL(l.aPagar)}` : 'pago', fotos: l.fotosMeta.map(f => ({ src: f.src, titulo: l.forn, legenda: f.legenda })),
         acao: `abrirModalNotaDetalhe('${escJs(l.chave)}')`,
-        chips: Array.from(rdos.values()).map(r => `<button type="button" class="vinc-chip" onclick="event.stopPropagation(); editarRDO('${escJs(r.id)}')">📋 ${esc(nomeRdo(r))}</button>`).join('') + chipsOrcamentos(orcs) });
+        chips: Array.from(rdos.values()).map(r => `<button type="button" class="vinc-chip" onclick="event.stopPropagation(); editarRDO('${escJs(r.id)}')">📋 ${esc(nomeRdo(r))}</button>`).join('') + chipsOrcamentos(orcs) + (servico ? `<button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirJuntarDias('${escJs(l.forn)}', 'c_${escJs(l.itens[0].id)}')">🧩 Juntar dias</button>` : '') });
     });
     if (!etapa) pagamentosSemVinculo(db).forEach(p => ev.push({ data: p.data, ordem: 3, tipo: 'pgto', icone: '👷', titulo: p.trabalhador || p.nome, etapa: 'Pagamento da equipe sem etapa',
-      texto: [p.servico, p.obs].filter(Boolean).join(' • '), valor: Number(p.valor) || 0, sub: 'sem vínculo', fotos: [], acao: `abrirVinculoPagamento('${escJs(p.id)}')`, chips: '<span class="vinc-chip">🔗 Escolher etapa</span>' }));
+      texto: [p.servico, p.obs].filter(Boolean).join(' • '), valor: Number(p.valor) || 0, sub: 'sem vínculo', fotos: [], acao: `abrirVinculoPagamento('${escJs(p.id)}')`, chips: `<span class="vinc-chip">🔗 Escolher etapa</span><button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirJuntarDias('${escJs(p.trabalhador || p.nome)}', 'p_${escJs(p.id)}')">🧩 Juntar dias</button>` }));
     (db.orcamentosPropostas || []).filter(o => daEtapa(o.etapa)).forEach(o => {
       const compras = (db.compras || []).filter(c => String(c.orcamentoId || '') === String(o.id));
       ev.push({ data: o.data, ordem: 4, tipo: 'orc', icone: '📊', titulo: `Orçamento ${o.empresa}`, etapa: o.etapa || 'Geral', texto: (o.itens || []).map(i => i.nome).join(', '),
@@ -2970,7 +3099,7 @@
   function htmlHistoriaObra(eventos, q = '') {
     const busca = _normInc(q);
     const sinal = historiaMaisAntigaPrimeiro ? 1 : -1;
-    const lista = eventos.filter(e => !busca || _normInc(`${e.titulo} ${e.etapa} ${e.texto} ${e.data} ${formatDate(e.data)}`).includes(busca))
+    const lista = eventos.filter(e => !busca || _normInc(`${e.titulo} ${e.etapa} ${e.texto} ${e.busca || ''} ${e.data} ${e.periodo || formatDate(e.data)}`).includes(busca))
       .sort((a, b) => sinal * (a.data || '').localeCompare(b.data || '') || a.ordem - b.ordem);
     if (!lista.length) return '<div class="empty-state">Nada encontrado.</div>';
     const gasto = lista.reduce((s, e) => s + (e.valor || 0), 0);
@@ -2980,7 +3109,8 @@
     return `
       <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:4px; font-size:0.84rem;">
         <span><strong>${lista.length}</strong> registro(s) • Gasto: <strong style="color:var(--corten);">${fmtBRL(gasto)}</strong></span>
-        <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.77rem;" onclick="historiaMaisAntigaPrimeiro = !historiaMaisAntigaPrimeiro; renderRDO(); renderHistoriaEtapaModal();">⇅ ${historiaMaisAntigaPrimeiro ? 'Do mais antigo' : 'Do mais novo'}</button>
+        <span style="display:flex; gap:7px; flex-wrap:wrap;"><button type="button" class="btn-outline-corten perm-create" style="padding:5px 11px; font-size:0.77rem; border-color:var(--forest); color:var(--forest);" onclick="abrirJuntarDias()">🧩 Juntar dias de um serviço</button>
+        <button type="button" class="btn-outline-corten" style="padding:5px 11px; font-size:0.77rem;" onclick="historiaMaisAntigaPrimeiro = !historiaMaisAntigaPrimeiro; renderRDO(); renderHistoriaEtapaModal();">⇅ ${historiaMaisAntigaPrimeiro ? 'Do mais antigo' : 'Do mais novo'}</button></span>
       </div>
       ${Array.from(meses.entries()).map(([k, itens]) => `
         <div class="hist-mes"><span>${esc(nomeMes(k))}</span><span>${fmtBRL(itens.reduce((s, e) => s + (e.valor || 0), 0))}</span></div>
@@ -2988,12 +3118,13 @@
           const fotos = (e.fotos || []).filter(f => f && f.src).map(f => ({ src: f.src, titulo: f.titulo, legenda: f.legenda }));
           return `
           <div class="hist-item t-${e.tipo} click-edit-card" onclick="${e.acao}">
-            <div class="hist-data">${esc(formatDate(e.data) || '—')}</div>
+            <div class="hist-data">${esc(e.periodo || formatDate(e.data) || '—')}</div>
             <div class="hist-corpo" style="min-width:0;">
               <strong style="font-size:0.88rem; color:var(--primary);">${e.icone} ${esc(e.titulo)}</strong>
               <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">${esc(e.etapa || '')}</div>
               <div style="font-size:0.81rem; margin-top:3px;">${esc(String(e.texto || '').length > 260 ? String(e.texto).slice(0, 260) + '…' : e.texto)}</div>
               ${fotos.length ? `<div class="hist-fotos" onclick="event.stopPropagation()">${fotos.slice(0, 8).map((f, i) => `<img src="${esc(f.src)}" alt="${esc(f.legenda || e.titulo)}" loading="lazy" onclick="abrirLightboxLista(${esc(JSON.stringify(fotos))}, ${i})">`).join('')}</div>` : ''}
+              ${e.extra || ''}
               ${e.chips ? `<div class="vinc-row">${e.chips}</div>` : ''}
             </div>
             <div class="hist-valor">${e.valor ? `${fmtBRL(e.valor)}<small>${esc(e.sub || '')}</small>` : (e.nota ? `<small>${fmtBRL(e.nota.v)}<br>${esc(e.nota.t)}</small>` : '')}</div>
@@ -3007,6 +3138,159 @@
     const db = loadDB();
     const et = activeEtapaDetalheIdx !== null ? db.etapas[activeEtapaDetalheIdx] : null;
     if (el && et) el.innerHTML = htmlHistoriaObra(montarHistoriaObra(db, et.nome));
+  }
+
+  /* ===== JUNTAR DIAS DE UM SERVIÇO ===== */
+  let jdItens = [];
+
+  function resumoDiarias(compras) {
+    const d = compras.filter(c => c.unidade === 'Diária').reduce((s, c) => s + (Number(c.qtdNum) || 0), 0);
+    return [`${compras.length} lançamento(s)`, d ? `${numParaInput(+d.toFixed(2))} diária(s)` : ''].filter(Boolean).join(' • ');
+  }
+
+  /* Pagamentos soltos e serviços já lançados de uma pessoa, menos os que já estão em outro serviço agrupado */
+  function lancamentosParaJuntar(db, nome) {
+    const k = normalizarChaveCadastro(nome);
+    const usados = new Set((db.rdo || []).filter(r => r.agrupado).flatMap(r => comprasDoRdo(db, r).map(c => String(c.id))));
+    return [
+      ...pagamentosSemVinculo(db).filter(p => normalizarChaveCadastro(p.trabalhador || p.nome) === k)
+        .map(p => ({ ref: `p_${p.id}`, tipo: 'p', id: p.id, data: p.data, valor: Number(p.valor) || 0, grupo: _normInc(p.servico), texto: [p.servico, String(p.obs || '').replace(/\s+/g, ' ').trim()].filter(Boolean).join(' • '), etapa: '' })),
+      ...(db.compras || []).filter(c => c.tipoItem === 'SERVICO' && normalizarChaveCadastro(c.forn) === k && !usados.has(String(c.id)))
+        .map(c => ({ ref: `c_${c.id}`, tipo: 'c', id: c.id, data: c.data, valor: Number(c.valor) || 0, grupo: _normInc(c.item).split(/[ (]/)[0], texto: c.item, etapa: c.etapa }))
+    ].sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+  }
+
+  function abrirJuntarDias(nome = '', refInicial = '', rdoId = '') {
+    if (typeof canWrite === 'function' && !canWrite()) return alert('⚠️ Seu perfil atual está em modo somente leitura.');
+    const db = loadDB();
+    const alvo = rdoId ? (db.rdo || []).find(r => String(r.id) === String(rdoId)) : null;
+    if (alvo) nome = comprasDoRdo(db, alvo)[0]?.forn || alvo.equipe.split(',')[0];
+    const nomes = new Map();
+    [...pagamentosSemVinculo(db).map(p => p.trabalhador || p.nome), ...(db.compras || []).filter(c => c.tipoItem === 'SERVICO').map(c => c.forn)]
+      .filter(Boolean).forEach(n => { const k = normalizarChaveCadastro(n); if (!nomes.has(k) && lancamentosParaJuntar(db, n).length) nomes.set(k, n); });
+    if (nome && !nomes.has(normalizarChaveCadastro(nome))) return alert(`${nome} não tem outros dias para juntar.`);
+    if (!nomes.size) return alert('Não há pagamentos ou serviços para juntar.');
+    const sel = document.getElementById('jd-quem');
+    sel.innerHTML = ordenarAlfabetico(Array.from(nomes.values())).map(n => `<option value="${esc(n)}">${esc(n)} (${lancamentosParaJuntar(db, n).length})</option>`).join('');
+    sel.value = nome ? nomes.get(normalizarChaveCadastro(nome)) : sel.options[0].value;
+    document.getElementById('jd-etapa').innerHTML = (db.etapas || []).map(e => `<option value="${esc(e.nome)}">${esc(e.nome)}</option>`).join('');
+    ['jd-titulo', 'jd-outros', 'jd-atividades'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('jd-marco').checked = true;
+    aoTrocarQuemJuntar(refInicial, rdoId);
+    document.getElementById('modal-juntar-dias').classList.remove('hidden');
+  }
+
+  function aoTrocarQuemJuntar(refInicial = '', rdoId = '') {
+    const db = loadDB();
+    const nome = document.getElementById('jd-quem').value;
+    const k = normalizarChaveCadastro(nome);
+    const base = Number((db.trabalhadores || []).find(t => normalizarChaveCadastro(t.nome) === k)?.base) || 0;
+    document.getElementById('jd-diaria').value = base > 0 ? numParaInput(base) : '';
+    const grupos = (db.rdo || []).filter(r => r.agrupado && comprasDoRdo(db, r).some(c => normalizarChaveCadastro(c.forn) === k));
+    document.getElementById('jd-destino').innerHTML = '<option value="">Um serviço novo</option>' + grupos.map(r => `<option value="${esc(r.id)}" ${String(r.id) === String(rdoId) ? 'selected' : ''}>${esc(nomeRdo(r))}</option>`).join('');
+    jdItens = lancamentosParaJuntar(db, nome);
+
+    /* A partir do dia clicado, sugere os vizinhos do mesmo tipo de serviço com até 31 dias de intervalo */
+    const i0 = jdItens.findIndex(x => x.ref === refInicial);
+    if (i0 > -1) {
+      const mesmos = jdItens.filter(x => x.tipo === jdItens[i0].tipo && x.grupo === jdItens[i0].grupo);
+      const p0 = mesmos.indexOf(jdItens[i0]);
+      const dias = (a, b) => Math.abs(new Date(`${a.data}T12:00:00`) - new Date(`${b.data}T12:00:00`)) / 86400000;
+      mesmos[p0].marcado = true;
+      for (let i = p0 + 1; i < mesmos.length && dias(mesmos[i], mesmos[i - 1]) <= 31; i++) mesmos[i].marcado = true;
+      for (let i = p0 - 1; i >= 0 && dias(mesmos[i], mesmos[i + 1]) <= 31; i--) mesmos[i].marcado = true;
+    }
+    const comEtapa = jdItens.find(x => x.marcado && x.etapa);
+    const sugerida = comEtapa?.etapa || (/broc|cerca|ro[cç]/i.test(jdItens.map(x => x.texto).join(' ')) ? (db.etapas || []).find(e => /cerca|broca/i.test(e.nome))?.nome : '');
+    if (sugerida) document.getElementById('jd-etapa').value = sugerida;
+    aoTrocarDestinoJuntar();
+    renderListaJuntar();
+  }
+
+  function aoTrocarDestinoJuntar() {
+    document.getElementById('jd-novo').classList.toggle('hidden', !!document.getElementById('jd-destino').value);
+  }
+
+  function renderListaJuntar() {
+    document.getElementById('jd-lista').innerHTML = jdItens.map((x, i) => `
+      <label class="jd-linha"><input type="checkbox" ${x.marcado ? 'checked' : ''} onchange="jdItens[${i}].marcado = this.checked; atualizarResumoJuntar()">
+        <span style="flex:1; min-width:0;"><strong>${esc(formatDate(x.data))}</strong> • ${esc(x.texto)}${x.etapa ? `<small style="display:block; color:var(--muted);">Já lançado em ${esc(x.etapa)}</small>` : ''}</span>
+        <span style="text-align:right; white-space:nowrap;"><strong>${fmtBRL(x.valor)}</strong><small id="jd-d-${i}" style="display:block; color:var(--forest); font-weight:700;"></small></span></label>`).join('') || '<div class="empty-state">Nada para juntar.</div>';
+    atualizarResumoJuntar();
+  }
+
+  function marcarTodosJuntar() {
+    const todos = jdItens.every(x => x.marcado);
+    jdItens.forEach(x => { x.marcado = !todos; });
+    renderListaJuntar();
+  }
+
+  /* Só vira quantidade de diárias quando o valor pago é múltiplo exato da diária */
+  function diariasDoValor(valor, diaria) {
+    const n = diaria > 0 ? valor / diaria : 0;
+    return n >= 1 && Math.abs(n * 2 - Math.round(n * 2)) < 0.0001 ? Math.round(n * 2) / 2 : 0;
+  }
+
+  function atualizarResumoJuntar() {
+    const diaria = parseMoedaFlex(document.getElementById('jd-diaria').value);
+    let n = 0;
+    jdItens.forEach((x, i) => {
+      const d = x.tipo === 'p' ? diariasDoValor(x.valor, diaria) : 0;
+      const el = document.getElementById(`jd-d-${i}`);
+      if (el) el.innerText = d ? `${numParaInput(d)} diária(s)` : '';
+      if (x.marcado) n += d;
+    });
+    const m = jdItens.filter(x => x.marcado);
+    const datas = m.map(x => x.data).sort();
+    document.getElementById('jd-resumo').innerHTML = m.length
+      ? `<strong>${m.length} lançamento(s)</strong> • ${esc(periodoRdo({ dataInicio: datas[0], data: datas[datas.length - 1] }))}${n ? ` • ${esc(numParaInput(n))} diária(s)` : ''} • Total: <strong>${fmtBRL(m.reduce((s, x) => s + x.valor, 0))}</strong>`
+      : 'Nenhum dia marcado ainda.';
+  }
+
+  function salvarJuntarDias() {
+    const m = jdItens.filter(x => x.marcado);
+    const destino = document.getElementById('jd-destino').value;
+    if (!m.length || (!destino && m.length < 2)) return alert(destino ? 'Marque pelo menos um dia.' : 'Marque pelo menos dois dias para juntar.');
+    const titulo = document.getElementById('jd-titulo').value.trim();
+    if (!destino && !titulo) { document.getElementById('jd-titulo').focus(); return alert('Dê um nome ao serviço. Ex.: Broca do mirante'); }
+
+    const db = JSON.parse(JSON.stringify(loadDB()));
+    const novoId = criarGeradorId(db);
+    const nome = document.getElementById('jd-quem').value;
+    const trab = (db.trabalhadores || []).find(t => normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(nome));
+    const diaria = parseMoedaFlex(document.getElementById('jd-diaria').value);
+    let r = destino ? (db.rdo || []).find(x => String(x.id) === destino) : null;
+    if (destino && !r) return alert('Este serviço foi excluído. Feche e abra de novo.');
+    const etapa = r ? (r.frente || r.etapa) : document.getElementById('jd-etapa').value;
+    const nomeServico = r ? (r.titulo || etapa) : titulo;
+
+    const ids = m.map(x => {
+      if (x.tipo === 'c') return String(x.id);
+      const p = (db.pagamentosTrab || []).find(y => String(y.id) === String(x.id));
+      return String(criarCompraDePagamento(db, p, etapa, novoId, { item: `Mão de obra • ${nomeServico}`, qtdNum: diariasDoValor(x.valor, diaria) || 1 }).id);
+    });
+    if (!r) {
+      const outros = document.getElementById('jd-outros').value.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+      const marco = document.getElementById('jd-marco').checked;
+      r = {
+        id: `rdo_grupo_${novoId()}`, agrupado: true, titulo, frente: etapa, etapa, data: '', dataInicio: '', horas: 0, clima: '',
+        equipe: [trab ? trab.nome : nome, ...outros].join(', '), equipeIds: trab ? [trab.id] : [], equipamentos: '', materiaisUsados: '', materiaisDetalhados: [], materiaisTextoLivre: '',
+        atividades: document.getElementById('jd-atividades').value.trim() || titulo, proximo: '', problemas: '', ocorrencias: '', localDesc: '', lat: null, lon: null,
+        marcoConcluido: marco, tipoRegistro: marco ? 'MARCO_ETAPA' : 'DIARIO_CAMPO', galeriaIds: [], fotos: [], fotosLegendas: [], compraIds: [], orcamentoIds: []
+      };
+      db.rdo = db.rdo || [];
+      db.rdo.unshift(r);
+    }
+    r.compraIds = Array.from(new Set([...(r.compraIds || []).map(String), ...ids]));
+    const datas = [r.dataInicio, r.data, ...m.map(x => x.data)].filter(Boolean).sort();
+    r.data = datas[datas.length - 1];
+    r.dataInicio = datas[0] < r.data ? datas[0] : '';
+    if (saveDB(db)) {
+      document.getElementById('modal-juntar-dias').classList.add('hidden');
+      switchObraTab('rdo');
+      setModoCronologicoObra('HISTORIA');
+      renderAllObras();
+    }
   }
 
   /* Dias dos últimos 15 com compra ou serviço lançado e nenhum diário */
@@ -3034,12 +3318,13 @@
     document.getElementById('rdo-frente').value = r.frente || r.etapa || '';
     document.getElementById('rdo-data').value = r.data;
     document.getElementById('rdo-horas').value = r.horas || '';
-    document.getElementById('rdo-clima').value = r.clima || '☀️ Sol / Tempo Aberto';
+    document.getElementById('rdo-clima').value = r.clima || '';
     const chkMarco = document.getElementById('rdo-marco-concluido');
     if (chkMarco) chkMarco.checked = isRdoMarcoConcluido(db, r);
     document.getElementById('rdo-mat-usado').value = r.materiaisUsados || '';
     document.getElementById('rdo-mat-livre').value = textoLivreMateriaisRdo(r);
     document.getElementById('rdo-titulo').value = r.titulo || '';
+    document.getElementById('rdo-data-ini').value = r.dataInicio || '';
     document.getElementById('rdo-pct').value = typeof r.pctAtual === 'number' ? r.pctAtual : '';
     document.getElementById('rdo-atividades').value = r.atividades || '';
     document.getElementById('rdo-proximo').value = r.proximo || '';
@@ -3049,7 +3334,10 @@
     document.getElementById('rdo-lon').value = r.lon ?? '';
 
     const equipePorId = (r.equipeIds || []).map(tid => db.trabalhadores.find(t => String(t.id) === String(tid))?.nome).filter(Boolean);
-    rdoEquipeSelecionada = new Set(equipePorId.length ? equipePorId : String(r.equipe || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
+    const equipeTexto = String(r.equipe || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean);
+    const foraDoCadastro = equipeTexto.length > equipePorId.length
+      ? equipeTexto.filter(n => !db.trabalhadores.some(t => normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(n))) : [];
+    rdoEquipeSelecionada = new Set(equipePorId.length ? [...equipePorId, ...foraDoCadastro] : equipeTexto);
     rdoEquipSelecionado = new Set(String(r.equipamentos || '').split(/[,;/]+/).map(s => s.trim()).filter(Boolean));
     renderChipsEquipeEquipRdo();
 
@@ -3159,12 +3447,13 @@
                 ${typeof r.pctAtual === 'number' ? `<span class="badge-rat">📈 ${typeof r.pctAnterior === 'number' ? `${r.pctAnterior}% → ` : ''}${r.pctAtual}%</span>` : ''}
               </div>
               <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
-                📅 ${esc(formatDate(r.data))}${r.titulo ? ` • 🏗️ ${esc(frenteNome)}` : ''}${r.horas ? ` • ⏱️ ${esc(r.horas)}h` : ''}${r.clima ? ` • ${esc(r.clima)}` : ''}
+                📅 ${esc(periodoRdo(r))}${r.agrupado ? ` • 🧩 ${esc(resumoDiarias(comprasLigadas))}` : ''}${r.titulo ? ` • 🏗️ ${esc(frenteNome)}` : ''}${r.horas ? ` • ⏱️ ${esc(r.horas)}h` : ''}${r.clima ? ` • ${esc(r.clima)}` : ''}
                 ${r.equipe ? ` • 👷 ${esc(r.equipe)}` : ''}
                 ${r.equipamentos ? ` • 🚜 ${esc(r.equipamentos)}` : ''}
               </div>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirFotosLote('rdo', '${escJs(r.id)}')">📷 Fotos (${fotosResolvidas.length})</button>
               <span class="edit-hint-pill">✏️ Editar</span>
               <button type="button" class="action-btn del-link" title="Excluir registro" onclick="event.stopPropagation(); removerRDO('${escJs(r.id)}')">✕</button>
             </div>
@@ -3500,6 +3789,7 @@
     delete compraObj.notaFoto;
 
     db.galeriaEtapas = db.galeriaEtapas || [];
+    const novoId = criarGeradorId(db);
     limpa.forEach(f => {
       const idxGal = db.galeriaEtapas.findIndex(g =>
         String(g.compraFotoId || '') === String(f.id) ||
@@ -3507,6 +3797,7 @@
       );
       if (f.tipo === 'MATERIAL') {
         const legFinal = (f.legenda || '').trim() || `${compraObj.item || 'Materiais'} • ${compraObj.forn || ''}`.trim();
+        if (idxGal > -1) (db.rdo || []).forEach(r => { const k = (r.fotos || []).indexOf(db.galeriaEtapas[idxGal].src); if (k > -1) { r.fotos[k] = f.src; if (Array.isArray(r.fotosLegendas)) r.fotosLegendas[k] = legFinal; } });
         if (idxGal > -1) {
           db.galeriaEtapas[idxGal] = {
             ...db.galeriaEtapas[idxGal],
@@ -3519,7 +3810,7 @@
           };
         } else {
           db.galeriaEtapas.unshift({
-            id: Date.now() + Math.floor(Math.random() * 1000),
+            id: novoId(),
             compraId: compraObj.id,
             compraFotoId: f.id,
             etapa: compraObj.etapa || 'Casa Principal',
@@ -3807,7 +4098,7 @@
     }
     for (let i = 0; i < filesMat.length; i++) {
       const src = await comprimirFotoObra(filesMat[i]);
-      if (src) novasMetas.push({ id: `cf_m_${Date.now()}_${i}`, src, tipo: 'MATERIAL', legenda: `Materiais • ${linhas[0].item}${forn ? ' (' + forn + ')' : ''}` });
+      if (src) novasMetas.push({ id: `cf_m_${Date.now()}_${i}`, src, tipo: 'MATERIAL', legenda: `${linhas[0].tipoItem === 'SERVICO' ? '' : 'Materiais • '}${linhas[0].item}${forn ? ' (' + forn + ')' : ''}` });
     }
 
     const editId = document.getElementById('comp-edit-id').value;
@@ -4211,30 +4502,313 @@
     if (saveDB(db)) { renderAllObras(); abrirModalNotaDetalhe(chaveLote); }
   }
 
-  async function anexarFotoNotaNoLote(chaveLote, fileList, tipoFoto = 'NOTA') {
-    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
-    if (!files.length) return;
-    const srcs = [];
-    for (const f of files) { const src = await comprimirFotoObra(f); if (src) srcs.push(src); }
-    if (!srcs.length) return;
+  /* ===== TELA ÚNICA DE FOTOS: várias de uma vez, legendas na mesma tela, um só Salvar ===== */
+  let ftLote = null;
+
+  function abrirFotosLote(modo, alvo = '', arquivos = null) {
+    if (typeof canWrite === 'function' && !canWrite()) return alert('⚠️ Seu perfil atual está em modo somente leitura.');
+    const db = loadDB();
+    ftLote = { modo, alvo: String(alvo), itens: [], removidas: [], servico: false, salvando: false, legendaPadrao: '' };
+    let titulo = '📷 Adicionar fotos à galeria', sub = '';
+
+    if (modo === 'nota') {
+      const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === alvo);
+      if (!lote) return;
+      ftLote.servico = lote.itens.every(i => i.tipoItem === 'SERVICO');
+      ftLote.itens = lote.fotosMeta.map(f => ({ id: f.id, compraId: f.compraId, src: f.src, tipo: f.tipo === 'MATERIAL' ? 'MATERIAL' : 'NOTA', legenda: f.legenda || '', nova: false }));
+      titulo = `📷 Fotos • ${lote.forn}`;
+      sub = `${formatDate(lote.data)} • ${lote.itens.map(i => i.item).join(', ')}`;
+    } else if (modo === 'rdo') {
+      const r = (db.rdo || []).find(x => String(x.id) === String(alvo));
+      if (!r) return;
+      const ids = (r.galeriaIds || []).map(String);
+      ftLote.itens = (db.galeriaEtapas || []).filter(g => ids.includes(String(g.id))).sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id)))
+        .map(g => ({ id: g.id, src: g.src, tipo: 'MATERIAL', legenda: g.legenda || '', nova: false }));
+      titulo = `📷 Fotos • ${r.titulo || r.frente || r.etapa}`;
+      sub = nomeRdo(r);
+    } else {
+      const filtro = document.getElementById('filtro-gal-etapa')?.value;
+      document.getElementById('ft-etapa').innerHTML = (db.etapas || []).map(e => `<option value="${esc(e.nome)}" ${e.nome === filtro ? 'selected' : ''}>${esc(e.nome)}</option>`).join('');
+      document.getElementById('ft-data').value = hojeLocalISO();
+      document.getElementById('ft-rdo').innerHTML = '<option value="">Sem diário por enquanto</option>' + [...(db.rdo || [])].sort((a, b) => (b.data || '').localeCompare(a.data || '')).map(r => `<option value="${esc(r.id)}">${esc(nomeRdo(r))}</option>`).join('');
+      sub = 'Escolha a etapa e a data; valem para todas as fotos desta vez';
+    }
+    document.getElementById('ft-titulo').innerText = titulo;
+    document.getElementById('ft-subtitulo').innerText = sub;
+    document.getElementById('ft-destino').classList.toggle('hidden', modo !== 'galeria');
+    document.getElementById('ft-btn-excluir').innerText = modo === 'rdo' ? 'Tirar marcadas do diário' : 'Excluir marcadas';
+    ['ft-arquivos', 'ft-legendas'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('ft-status').innerText = '';
+    document.getElementById('ft-salvar').disabled = false;
+    document.getElementById('modal-fotos-lote').classList.remove('hidden');
+    try { activePasteFileInput = document.getElementById('ft-arquivos'); } catch {}
+    renderFotosLote();
+    if (arquivos) receberFotosLote(arquivos);
+  }
+
+  function aoEscolherDiarioFotosLote() {
+    const r = (loadDB().rdo || []).find(x => String(x.id) === document.getElementById('ft-rdo').value);
+    if (!r) return;
+    document.getElementById('ft-etapa').value = r.frente || r.etapa || '';
+    document.getElementById('ft-data').value = r.data || hojeLocalISO();
+  }
+
+  function mudancasFotosLote() {
+    return ftLote ? ftLote.itens.filter(f => f.nova || f.mudou).length + ftLote.removidas.length : 0;
+  }
+
+  function fecharFotosLote(semPerguntar = false) {
+    if (ftLote?.salvando) return;
+    if (!semPerguntar && mudancasFotosLote() && !confirm('Há fotos ou legendas ainda não salvas. Fechar mesmo assim?')) return;
+    (ftLote?.itens || []).forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+    ftLote = null;
+    document.getElementById('modal-fotos-lote').classList.add('hidden');
+  }
+
+  function receberFotosLote(fileList) {
+    if (!ftLote || ftLote.salvando) return;
+    const files = Array.from(fileList || []).filter(f => f && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)));
+    let repetidas = 0;
+    files.forEach(file => {
+      const chave = `${file.name}|${file.size}|${file.lastModified}`;
+      if (!/^ctrlv_/.test(file.name) && ftLote.itens.some(f => f.chave === chave)) { repetidas++; return; }
+      ftLote.itens.push({ id: '', chave, file, url: URL.createObjectURL(file), tipo: 'MATERIAL', legenda: '', nova: true });
+    });
+    document.getElementById('ft-status').innerText = repetidas ? `${repetidas} foto(s) repetida(s) ficaram de fora` : '';
+    renderFotosLote();
+  }
+
+  function renderFotosLote() {
+    if (!ftLote) return;
+    const nota = ftLote.modo === 'nota';
+    document.getElementById('ft-ferramentas').classList.toggle('hidden', !ftLote.itens.length);
+    document.getElementById('ft-grade').innerHTML = ftLote.itens.map((f, i) => `
+      <div class="ft-card ${f.nova ? 'nova' : ''} ${f.marcada ? 'marcada' : ''}">
+        <img src="${esc(f.url || f.src)}" alt="Foto ${i + 1}" onclick="abrirLightboxLista(ftLote.itens.map(x => ({ src: x.url || x.src, titulo: 'Foto', legenda: x.legenda })), ${i})">
+        <label class="ft-marca"><input type="checkbox" ${f.marcada ? 'checked' : ''} onchange="ftLote.itens[${i}].marcada = this.checked; this.closest('.ft-card').classList.toggle('marcada', this.checked); atualizarBarraFotosLote()"> ${i + 1}</label>
+        ${f.nova ? '<span class="ft-tag">Nova</span>' : ''}
+        <textarea rows="2" aria-label="Legenda da foto ${i + 1}" placeholder="Legenda da foto ${i + 1}" oninput="ftLote.itens[${i}].legenda = this.value; ftLote.itens[${i}].mudou = true; atualizarBarraFotosLote()">${esc(f.legenda)}</textarea>
+        <div class="ft-pe">
+          ${nota ? `<select aria-label="Tipo da foto ${i + 1}" onchange="ftLote.itens[${i}].tipo = this.value; ftLote.itens[${i}].mudou = true; atualizarBarraFotosLote()">
+            <option value="MATERIAL" ${f.tipo === 'MATERIAL' ? 'selected' : ''}>${ftLote.servico ? '📷 Serviço' : '📦 Material'}</option>
+            <option value="NOTA" ${f.tipo === 'NOTA' ? 'selected' : ''}>🧾 Nota / recibo</option>
+          </select>` : '<span></span>'}
+          <button type="button" class="action-btn del-link" onclick="tirarFotosLote([${i}])">✕ ${ftLote.modo === 'rdo' && !f.nova ? 'Tirar' : 'Excluir'}</button>
+        </div>
+      </div>`).join('');
+    atualizarBarraFotosLote();
+  }
+
+  function atualizarBarraFotosLote() {
+    if (!ftLote) return;
+    const novas = ftLote.itens.filter(f => f.nova).length;
+    const marcadas = ftLote.itens.filter(f => f.marcada).length;
+    const n = mudancasFotosLote();
+    document.getElementById('ft-contagem').innerText = `${ftLote.itens.length} foto(s)${novas ? ` • ${novas} nova(s)` : ''}${marcadas ? ` • ${marcadas} marcada(s)` : ''}`;
+    document.getElementById('ft-btn-excluir').classList.toggle('hidden', !marcadas);
+    const btn = document.getElementById('ft-salvar');
+    btn.disabled = !n || ftLote.salvando;
+    btn.style.opacity = btn.disabled ? '0.5' : '1';
+    btn.innerText = novas ? `✅ Salvar ${novas} foto(s)` : '✅ Salvar alterações';
+  }
+
+  function marcarTodasFotosLote() {
+    if (!ftLote) return;
+    const todas = ftLote.itens.every(f => f.marcada);
+    ftLote.itens.forEach(f => { f.marcada = !todas; });
+    renderFotosLote();
+  }
+
+  /* Vale para as marcadas; sem nenhuma marcada, vale para todas */
+  function aplicarLegendasLote() {
+    if (!ftLote) return;
+    const linhas = document.getElementById('ft-legendas').value.split('\n').map(l => l.replace(/^\s*\d{1,2}\s*[.)-]\s+/, '').trim()).filter(Boolean);
+    if (!linhas.length) return alert('Escreva a legenda primeiro.');
+    const alvo = ftLote.itens.some(f => f.marcada) ? ftLote.itens.filter(f => f.marcada) : ftLote.itens;
+    if (linhas.length > 1 && linhas.length !== alvo.length && !confirm(`São ${linhas.length} legenda(s) para ${alvo.length} foto(s). Aplicar na ordem até onde der?`)) return;
+    alvo.forEach((f, i) => {
+      const leg = linhas.length === 1 ? linhas[0] : linhas[i];
+      if (leg !== undefined && leg !== f.legenda) { f.legenda = leg; f.mudou = true; }
+    });
+    renderFotosLote();
+  }
+
+  function tirarMarcadasLote() {
+    if (ftLote) tirarFotosLote(ftLote.itens.map((f, i) => f.marcada ? i : -1).filter(i => i > -1));
+  }
+
+  function tirarFotosLote(indices) {
+    if (!ftLote || !indices.length) return;
+    const salvas = indices.filter(i => !ftLote.itens[i].nova).length;
+    if (salvas && !confirm(ftLote.modo === 'rdo' ? `Tirar ${salvas} foto(s) deste diário? Elas continuam na galeria.` : `Excluir ${salvas} foto(s) já salva(s)? A exclusão vale quando você clicar em Salvar.`)) return;
+    const set = new Set(indices);
+    ftLote.itens = ftLote.itens.filter((f, i) => {
+      if (!set.has(i)) return true;
+      if (f.nova) URL.revokeObjectURL(f.url); else ftLote.removidas.push(f);
+      return false;
+    });
+    renderFotosLote();
+  }
+
+  function tirarFotosDaCompraDaGaleria(db, c, fotos) {
+    const daFoto = g => fotos.some(f => (f.id && String(g.compraFotoId || '') === String(f.id)) || (String(g.compraId || '') === String(c.id) && g.src === f.src));
+    (db.galeriaEtapas || []).filter(daFoto).forEach(g => (db.rdo || []).forEach(r => tirarFotoDoRdo(r, g)));
+    db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => !daFoto(g));
+  }
+
+  async function salvarFotosLote() {
+    if (!ftLote || ftLote.salvando || !mudancasFotosLote()) return;
+    const ft = ftLote;
+    const status = document.getElementById('ft-status');
+    ft.salvando = true;
+    atualizarBarraFotosLote();
+    let ok = false;
+    try {
+      const fila = ft.itens.filter(f => f.nova && !f.src);
+      const total = fila.length;
+      let feitas = 0;
+      if (total) status.innerText = `Enviando fotos: 0 de ${total}`;
+      /* Três envios por vez: mais rápido, sem sobrecarregar a internet da obra */
+      await Promise.all(Array.from({ length: Math.min(3, total) }, async () => {
+        while (fila.length) {
+          const f = fila.shift();
+          f.src = await comprimirFotoObra(f.file);
+          status.innerText = `Enviando fotos: ${++feitas} de ${total}`;
+        }
+      }));
+      const soLocal = ft.itens.filter(f => f.nova && String(f.src).startsWith('data:'));
+      if (soLocal.length && !confirm(`${soLocal.length} foto(s) não subiram para a nuvem (sem internet ou sessão expirada). Gravar assim deixa a foto dentro do banco e pesa o portal. Continuar?`)) {
+        soLocal.forEach(f => { f.src = ''; });
+        status.innerText = 'Nada foi salvo. Tente de novo quando a internet voltar.';
+        return;
+      }
+      const db = JSON.parse(JSON.stringify(loadDB()));
+      const erro = aplicarFotosLote(db, ft);
+      if (erro) { status.innerText = erro; return; }
+      ok = saveDB(db);
+      if (!ok) status.innerText = 'Nada foi salvo.';
+    } catch (e) {
+      console.error(e);
+      status.innerText = 'Deu erro e nada foi salvo. Me mande um print desta tela.';
+    } finally {
+      ft.salvando = false;
+      if (ftLote) atualizarBarraFotosLote();
+    }
+    if (!ok) return;
+    fecharFotosLote(true);
+    renderAllObras();
+    if (ft.modo === 'nota') abrirModalNotaDetalhe(ft.alvo);
+  }
+
+  function aplicarFotosLote(db, ft) {
+    const novas = ft.itens.filter(f => f.nova && f.src);
+    if (ft.modo === 'nota') {
+      const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === ft.alvo);
+      if (!lote) return 'Esta nota mudou ou foi excluída. Feche e abra de novo.';
+      lote.itens.forEach((c, idx) => {
+        const atuais = getCompraFotosMeta(c);
+        const daqui = f => String(f.compraId) === String(c.id);
+        const fora = ft.removidas.filter(daqui);
+        const mudadas = new Map(ft.itens.filter(f => !f.nova && f.mudou && daqui(f)).map(f => [String(f.id), f]));
+        const acrescenta = idx === 0 ? novas : [];
+        if (!fora.length && !mudadas.size && !acrescenta.length) return;
+        if (fora.length) tirarFotosDaCompraDaGaleria(db, c, fora);
+        const lista = atuais.filter(a => !fora.some(f => String(f.id) === String(a.id))).map(a => {
+          const m = mudadas.get(String(a.id));
+          return m ? { ...a, tipo: m.tipo, legenda: m.legenda.trim() } : a;
+        });
+        acrescenta.forEach((f, k) => lista.push({
+          id: `cf_${c.id}_${Date.now()}_${k}`, src: f.src, tipo: f.tipo,
+          legenda: f.legenda.trim() || (f.tipo === 'NOTA' ? `Nota / Recibo • ${lote.forn}` : `${c.item} • ${lote.forn}`)
+        }));
+        aplicarFotosMetaNaCompra(db, c, lista);
+      });
+      return '';
+    }
+
+    const novoId = criarGeradorId(db);
+    db.galeriaEtapas = db.galeriaEtapas || [];
+    const rdoId = ft.modo === 'rdo' ? ft.alvo : document.getElementById('ft-rdo').value;
+    const r = rdoId ? (db.rdo || []).find(x => String(x.id) === String(rdoId)) : null;
+    if (ft.modo === 'rdo') {
+      if (!r) return 'Este diário foi excluído. Feche e abra de novo.';
+      ft.removidas.forEach(f => {
+        const g = db.galeriaEtapas.find(x => String(x.id) === String(f.id));
+        if (!g) return;
+        tirarFotoDoRdo(r, g);
+        if (String(g.rdoId || '') === String(r.id)) delete g.rdoId;
+      });
+      ft.itens.filter(f => !f.nova && f.mudou).forEach(f => {
+        const g = db.galeriaEtapas.find(x => String(x.id) === String(f.id));
+        if (!g) return;
+        g.legenda = f.legenda.trim() || r.atividades || '';
+        atualizarLegendaNosDiarios(db, g);
+      });
+    }
+    const etapa = r ? (r.frente || r.etapa) : document.getElementById('ft-etapa').value;
+    const data = r ? r.data : (document.getElementById('ft-data').value || hojeLocalISO());
+    if (r) ['galeriaIds', 'fotos', 'fotosLegendas'].forEach(k => { r[k] = Array.isArray(r[k]) ? r[k] : []; });
+    const criadas = novas.map(f => ({ id: novoId(), etapa, data, legenda: f.legenda.trim() || r?.titulo || etapa, src: f.src, ...(r ? { rdoId: r.id } : {}) }));
+    criadas.forEach(g => { if (r) { r.galeriaIds.push(String(g.id)); r.fotos.push(g.src); r.fotosLegendas.push(g.legenda); } });
+    db.galeriaEtapas.unshift(...criadas);
+    return '';
+  }
+
+  function atualizarLegendaNosDiarios(db, g) {
+    (db.rdo || []).forEach(r => {
+      const k = (r.fotos || []).indexOf(g.src);
+      if (k > -1) { r.fotosLegendas = Array.isArray(r.fotosLegendas) ? r.fotosLegendas : []; r.fotosLegendas[k] = g.legenda; }
+    });
+    (db.compras || []).forEach(c => (c.fotosDetalhadas || []).forEach(f => { if (g.compraFotoId && String(f.id) === String(g.compraFotoId)) f.legenda = g.legenda; }));
+  }
+
+  /* Arrastar e soltar, e colar com a nota aberta */
+  function imagensDoEvento(dt) {
+    return Array.from(dt?.files || []).filter(f => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name));
+  }
+  const telaAberta = id => { const m = document.getElementById(id); return !!m && !m.classList.contains('hidden'); };
+  const JANELAS_SOBRE_NOTA = ['modal-juntar-dias', 'modal-form-compra', 'modal-pgto-compra', 'modal-form-rdo', 'modal-editar-foto-compra', 'modal-foto', 'modal-novo-orcamento', 'modal-quick-add'];
+  const notaNaFrente = () => telaAberta('modal-nota-detalhe') && !JANELAS_SOBRE_NOTA.some(telaAberta);
+
+  ['dragover', 'dragleave', 'drop'].forEach(tipo => document.addEventListener(tipo, ev => {
+    const fotos = telaAberta('modal-fotos-lote');
+    if (!fotos && !notaNaFrente()) return;
+    if (!Array.from(ev.dataTransfer?.types || []).includes('Files')) return;
+    ev.preventDefault();
+    document.getElementById('ft-solta').classList.toggle('sobre', tipo === 'dragover');
+    if (tipo !== 'drop') return;
+    const imgs = imagensDoEvento(ev.dataTransfer);
+    if (!imgs.length) return;
+    if (fotos) receberFotosLote(imgs); else abrirFotosLote('nota', activeChaveNotaModal, imgs);
+  }));
+
+  document.addEventListener('paste', ev => {
+    if (telaAberta('modal-fotos-lote') || !notaNaFrente()) return;
+    const imgs = imagensDoEvento(ev.clipboardData);
+    if (!imgs.length) return;
+    ev.preventDefault();
+    abrirFotosLote('nota', activeChaveNotaModal, imgs);
+  });
+
+  /* Abre o diário já preenchido com data, etapa, equipe, compra e fotos da nota */
+  function criarDiarioDaNota(chaveLote) {
     const db = loadDB();
     const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === chaveLote);
-    if (!lote || !lote.itens.length) return;
-    const alvo = (db.compras || []).find(c => String(c.id) === String(lote.itens[0].id));
-    if (!alvo) return;
-
-    const atuais = getCompraFotosMeta(alvo);
-    srcs.forEach((src, i) => atuais.push({
-      id: `cf_${alvo.id}_${Date.now()}_${i}`,
-      src,
-      tipo: tipoFoto,
-      legenda: tipoFoto === 'MATERIAL' ? `Materiais recebidos • ${lote.forn}` : `Nota / Recibo • ${lote.forn}`
-    }));
-    aplicarFotosMetaNaCompra(db, alvo, atuais);
-    if (saveDB(db)) {
-      renderAllObras();
-      abrirModalNotaDetalhe(chaveLote);
-    }
+    if (!lote) return;
+    document.getElementById('modal-nota-detalhe').classList.add('hidden');
+    abrirModalNovoRDO(lote.itens[0].etapa, lote.data);
+    const servico = lote.itens.find(i => i.tipoItem === 'SERVICO');
+    const trab = (db.trabalhadores || []).find(t => normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(lote.forn));
+    if (trab) rdoEquipeSelecionada.add(trab.nome);
+    const ids = new Set(lote.itens.map(i => String(i.id)));
+    ids.forEach(id => rdoComprasLinked.add(id));
+    (db.galeriaEtapas || []).filter(g => ids.has(String(g.compraId || ''))).forEach(g => rdoGaleriaLinkedIds.add(String(g.id)));
+    document.getElementById('rdo-titulo').value = servico ? servico.item : '';
+    document.getElementById('rdo-atividades').value = lote.itens.map(i => [i.item, i.marca].filter(Boolean).join(': ')).join('. ');
+    document.getElementById('rdo-marco-concluido').checked = !!servico;
+    renderChipsEquipeEquipRdo();
+    renderVinculosRdo();
+    renderFotosVinculadasNoFormRdo();
   }
 
   function abrirFotosLoteCompra(chaveLote, startIndex = 0) {
@@ -4324,9 +4898,7 @@
     if (!removida) return;
 
     lista.splice(Number(fotoIdx), 1);
-    if (removida.id) {
-      db.galeriaEtapas = (db.galeriaEtapas || []).filter(g => String(g.compraFotoId || '') !== String(removida.id));
-    }
+    tirarFotosDaCompraDaGaleria(db, c, [removida]);
     aplicarFotosMetaNaCompra(db, c, lista);
 
     if (saveDB(db)) {
@@ -4459,6 +5031,7 @@
     const chaveSafe = escJs(atual.chave);
     const qtdNotas = atual.fotosMeta.filter(f => f.tipo !== 'MATERIAL').length;
     const qtdMats = atual.fotosMeta.filter(f => f.tipo === 'MATERIAL').length;
+    const soServico = atual.itens.every(i => i.tipoItem === 'SERVICO');
     const brutoNota = +(atual.total + atual.desconto).toFixed(2);
     const infoDesc = atual.desconto > 0 ? ` (Bruto: ${fmtBRL(brutoNota)} • Desc.: -${fmtBRL(atual.desconto)})` : '';
 
@@ -4481,14 +5054,9 @@
     document.getElementById('modal-nota-conteudo').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding:10px 12px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <label class="btn-outline-corten perm-create" style="margin:0; cursor:pointer;">
-            🧾 + Foto da Nota (${qtdNotas})
-            <input type="file" accept="image/*" multiple style="display:none;" onchange="anexarFotoNotaNoLote('${chaveSafe}', this.files, 'NOTA')">
-          </label>
-          <label class="btn-outline-corten perm-create" style="margin:0; cursor:pointer; border-color:var(--forest); color:var(--forest);">
-            📦 + Foto dos Materiais (${qtdMats})
-            <input type="file" accept="image/*" multiple style="display:none;" onchange="anexarFotoNotaNoLote('${chaveSafe}', this.files, 'MATERIAL')">
-          </label>
+          <button type="button" class="btn-primary perm-create" style="width:auto; margin-top:0; background:var(--teal);" onclick="abrirFotosLote('nota', '${chaveSafe}')">📷 + Adicionar fotos</button>
+          ${atual.fotosMeta.length ? `<button type="button" class="btn-outline-corten perm-create" onclick="abrirFotosLote('nota', '${chaveSafe}')">✏️ Legendas e tipos (${atual.fotosMeta.length})</button>` : ''}
+          <small style="align-self:center; color:var(--muted); font-weight:700;">🧾 ${qtdNotas} • 📦 ${qtdMats} • arraste ou cole as fotos aqui</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           ${atual.aPagar > 0
@@ -4527,7 +5095,7 @@
               const idCompSafe = escJs(fm.compraId);
               return `
                 <div class="nota-foto-card ${isMat ? 'tipo-mat' : 'tipo-nota'}">
-                  <span class="nota-foto-badge ${isMat ? 'mat' : 'nota'}">${isMat ? '📦 Material' : '🧾 Nota/Recibo'}</span>
+                  <span class="nota-foto-badge ${isMat ? 'mat' : 'nota'}">${isMat ? (soServico ? '📷 Serviço' : '📦 Material') : '🧾 Nota/Recibo'}</span>
                   <img src="${esc(fm.src)}" alt="${esc(fm.legenda)}" onclick="abrirFotosLoteCompra('${chaveSafe}', ${idxGlobal})">
                   <div class="nota-foto-body">
                     <span class="nota-foto-leg">${esc(fm.legenda || (isMat ? 'Foto dos materiais' : 'Foto da nota'))}</span>
@@ -4786,6 +5354,7 @@
       g.data = novaData;
       g.legenda = novaLegenda || novaEtapaOuCat;
       vincularFotoAoRdo(db, g, document.getElementById('edit-gal-foto-rdo').value);
+      atualizarLegendaNosDiarios(db, g);
     }
 
     if (saveDB(db)) {
@@ -6407,7 +6976,7 @@
         const d = x.d;
         const ligadas = (db.compras || []).filter(c => (d.compraIds || []).map(String).includes(String(c.id)));
         const info = [Number(d.horas) ? `${d.horas}h` : '', d.clima, x.equipe.length ? `Equipe: ${x.equipe.join(', ')}` : '', d.pctAtual !== undefined && d.pctAtual !== null ? `Etapa vai para ${d.pctAtual}%` : ''].filter(Boolean).join(' • ');
-        return `<div class="imp-bloco ${x.erro ? 'erro' : (x.dup ? 'dup' : '')}">${chk('diarios', i, x, x.alvo ? `Completar diário: ${esc(nomeRdo(x.alvo))}` : `${esc(formatDate(d.data))} • ${esc(d.titulo || d.etapa)}${d.marco ? ' • 🏆 serviço concluído' : ''}`, !!x.erro)}
+        return `<div class="imp-bloco ${x.erro ? 'erro' : (x.dup ? 'dup' : '')}">${chk('diarios', i, x, x.alvo ? `Completar diário: ${esc(nomeRdo(x.alvo))}` : `${esc(periodoRdo(d))} • ${esc(d.titulo || d.etapa)}${d.marco ? ' • 🏆 serviço concluído' : ''}`, !!x.erro)}
           ${d.etapa && !x.alvo ? `<div style="font-weight:700; color:var(--muted);">${esc(d.etapa)}</div>` : ''}${info ? `<div>${esc(info)}</div>` : ''}
           ${d.atividades ? `<div style="margin-top:4px;">${esc(d.atividades)}</div>` : ''}${d.materiaisTexto ? `<div>Materiais: ${esc(d.materiaisTexto)}</div>` : ''}${d.problemas ? `<div>Problemas: ${esc(d.problemas)}</div>` : ''}${d.proximo ? `<div>Próximo passo: ${esc(d.proximo)}</div>` : ''}
           ${ligadas.length ? `<div style="margin-top:4px;">Liga a: ${ligadas.map(c => esc(`${c.forn} • ${c.item} • ${fmtBRL(c.valor)}`)).join('; ')}</div>` : ''}
@@ -6425,7 +6994,7 @@
           ${!x.etapaOk ? `<div style="color:var(--danger); font-weight:700;">Etapa "${esc(l.etapa)}" não existe</div>` : ''}</div>`;
       }).join('')) +
       sec('👷 Pagamentos da equipe', impDia.pagamentos.map((x, i) => `<div class="imp-bloco ${x.erro ? 'erro' : (x.dup ? 'dup' : '')}">${chk('pagamentos', i, x, `${esc(formatDate(x.p.data))} • ${esc(x.p.trabalhador)} • ${fmtBRL(x.p.valor)}`, !!x.erro)}<div>${esc([x.p.servico, x.p.obs].filter(Boolean).join(' • '))}</div>${x.erro ? `<div style="color:var(--danger); font-weight:700;">${esc(x.erro)}</div>` : ''}${x.dup ? '<div style="color:var(--amber); font-weight:700;">Já existe pagamento igual nesta data</div>' : ''}</div>`).join('')) +
-      sec('🔗 Pagamentos que ganham etapa', impDia.vinculosPgto.map((x, i) => `<div class="imp-bloco ${x.erro ? 'erro' : ''}">${chk('vinculosPgto', i, x, x.p ? `${esc(formatDate(x.p.data))} • ${esc(x.p.trabalhador)} • ${fmtBRL(x.p.valor)} → ${esc(x.v.etapa)}` : 'Pagamento', !!x.erro)}${x.erro ? `<div style="color:var(--danger); font-weight:700;">${esc(x.erro)}</div>` : ''}</div>`).join('')) +
+      sec('🔗 Pagamentos que ganham etapa', impDia.vinculosPgto.map((x, i) => `<div class="imp-bloco ${x.erro ? 'erro' : ''}">${chk('vinculosPgto', i, x, x.p ? `${esc(formatDate(x.p.data))} • ${esc(x.p.trabalhador)} • ${fmtBRL(x.p.valor)} → ${esc(x.v.etapa)}` : 'Pagamento', !!x.erro)}${x.v.item ? `<div>${esc(x.v.item)}${Number(x.v.qtdNum) > 1 && x.p ? ` • ${esc(numParaInput(x.v.qtdNum))} diárias de ${fmtBRL(Number(x.p.valor) / Number(x.v.qtdNum))}` : ''}</div>` : ''}${x.erro ? `<div style="color:var(--danger); font-weight:700;">${esc(x.erro)}</div>` : ''}</div>`).join('')) +
       sec('⚠️ Pendências', impDia.pendencias.map((x, i) => `<div class="imp-bloco ${x.dup ? 'dup' : ''}">${chk('pendencias', i, x, esc(x.p.desc), x.dup)}<div>${esc([x.p.etapa, x.p.resp, x.p.prazo ? `prazo ${formatDate(x.p.prazo)}` : ''].filter(Boolean).join(' • '))}</div>${x.dup ? '<div style="color:var(--amber); font-weight:700;">Já existe</div>' : ''}</div>`).join('')) ||
       '<div class="empty-state">O arquivo não tem nada para importar.</div>';
     atualizarBotaoImportDiario();
@@ -6579,7 +7148,7 @@
     plano.vinculosPgto.filter(x => x.incluir).forEach(({ v }) => {
       const p = (db.pagamentosTrab || []).find(x => String(x.id) === String(v.pagamentoId));
       if (!p) return;
-      const c = criarCompraDePagamento(db, p, v.etapa, novoId, { item: v.item, marca: v.obs });
+      const c = criarCompraDePagamento(db, p, v.etapa, novoId, { item: v.item, marca: v.obs, qtdNum: v.qtdNum });
       guardar(v.diarioRef, c.id);
       res.compras++; res.soma += c.valor;
     });
@@ -6598,6 +7167,7 @@
         });
         r = {
           id: `rdo_${String(d.data).replace(/-/g, '')}_${novoId()}`, titulo: d.titulo || '', frente: d.etapa, etapa: d.etapa, data: d.data,
+          dataInicio: d.dataInicio && d.dataInicio < d.data ? d.dataInicio : '', ...(d.agrupado ? { agrupado: true } : {}),
           horas: Number(d.horas) || 0, clima: d.clima || '', equipe: x.equipe.join(', '),
           equipeIds: x.equipe.map(n => (db.trabalhadores || []).find(t => normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(n))?.id).filter(Boolean),
           equipamentos: Array.isArray(d.equipamentos) ? d.equipamentos.join(', ') : (d.equipamentos || ''),
