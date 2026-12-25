@@ -938,8 +938,10 @@
   const chaveVeic = v => (v.placa || '').replace(/[^A-Z0-9]/gi, '').toUpperCase() || semAcento(v['nome do veiculo']);
 
   async function processarArquivos(files) {
+    const pacote = [...files].find(f => /\.json$/i.test(f.name));
+    if (pacote) return processarPacote(pacote);
     const arquivos = [...files].filter(f => /\.csv$/i.test(f.name));
-    if (!arquivos.length) return alert('Selecione os arquivos .csv exportados pelo Drivvo.');
+    if (!arquivos.length) return alert('Selecione os arquivos .csv exportados pelo Drivvo, ou o arquivo .json da frota.');
     const veiculos = {}, registros = [], ignorados = [];
     const vistos = new Set();
     for (const f of arquivos) {
@@ -987,10 +989,20 @@
     planejar(veiculos, registros, arquivos.length, ignorados);
   }
 
+  /* arquivo .json já preparado com os veículos e lançamentos do Drivvo */
+  async function processarPacote(f) {
+    let d;
+    try { d = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch { return alert('Este arquivo .json está incompleto ou corrompido.'); }
+    if (d.tipo !== 'MIRANTE_AMAY_ADD_FROTA') return alert('Este não é um arquivo de inclusão da frota.');
+    planejar(d.veiculos, d.registros, 1, []);
+  }
+
   /* decide o veículo de destino e separa o que já existe no portal */
-  function planejar(veiculos, registros, nArquivos, ignorados) {
+  function planejar(veiculos, registros, nArquivos, ignorados, reincluir = false) {
+    const bruto = JSON.stringify({ veiculos, registros });     // para refazer a conta se marcar "trazer de volta"
     const db = loadDB(), usados = new Set(), excl = new Set(db.frotaExcluidos || []);
-    const pulados = Object.values(veiculos).filter(v => excl.has(v.chave)).map(v => v.csv['nome do veiculo']);
+    const pulados = Object.values(veiculos).filter(v => excl.has(v.chave)).map(v => nomeBonito(v.csv));
+    if (reincluir) excl.clear();
     Object.keys(veiculos).forEach(k => { if (excl.has(k)) delete veiculos[k]; });
     registros = registros.filter(r => veiculos[r.kv]);
     Object.values(veiculos).forEach(v => {
@@ -1011,24 +1023,26 @@
         Math.abs(num(a.total) - x.total) < 1 && Math.abs(new Date(a.data) - new Date(x.data)) <= 10 * 864e5);
       if (igual) { casados.add(igual.id); r.existe = true; r.casaCom = igual.id; }
     });
-    importacao = { veiculos, registros, nArquivos, ignorados, pulados };
+    importacao = { veiculos, registros, nArquivos, ignorados, pulados, reincluir, bruto };
     renderAllFrota();
   }
 
   function verImportar() {
     const temDrivvo = DADOS.todos.filter(r => r.origem === 'drivvo').length;
-    let h = `<label class="fr-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Selecione os arquivos CSV do Drivvo</b>
+    let h = `<label class="fr-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Selecione os CSV do Drivvo ou o arquivo .json da frota</b>
       <div class="fr-hint">Pode selecionar todos de uma vez (Ctrl+A). Arquivos repetidos são ignorados.</div>
-      <input type="file" accept=".csv,text/csv" multiple class="hidden" onchange="processarArquivos(this.files)"></label>`;
+      <input type="file" accept=".csv,.json,text/csv,application/json" multiple class="hidden" onchange="processarArquivos(this.files)"></label>`;
     if (importacao) {
-      const { veiculos, registros, nArquivos, ignorados, pulados } = importacao;
+      const { veiculos, registros, nArquivos, ignorados, pulados, reincluir } = importacao;
       const novos = registros.filter(r => !r.existe).length;
       h += `<div class="card" style="margin-top:14px"><div class="card-header"><h2>${nArquivos} arquivo(s) • ${Object.keys(veiculos).length} veículo(s) • ${nf(novos)} lançamento(s) novo(s)</h2></div>
         <div style="overflow-x:auto"><table class="fr-table"><thead><tr><th>Veículo</th><th>Período</th><th>Novos</th><th>Já existem</th></tr></thead><tbody>${Object.values(veiculos).map(v => {
         const rs = registros.filter(r => r.kv === v.chave), ds = rs.map(r => r.x.data).sort();
         return `<tr><td><b>${esc(v.destino ? v.destino.nome : nomeBonito(v.csv))}</b><br><small>${esc([v.csv.placa, v.destino ? 'junta com o cadastro atual' : 'novo cadastro', v.arquivos > 1 ? v.arquivos + ' arquivos iguais/juntos' : ''].filter(Boolean).join(' • '))}</small></td><td>${ds.length ? dataBR(ds[0]) + ' a ' + dataBR(ds[ds.length - 1]) : '—'}</td><td>${rs.filter(r => !r.existe).length}</td><td>${rs.filter(r => r.existe).length}</td></tr>`;
       }).join('')}</tbody></table></div>
-        ${pulados.length ? `<p class="fr-hint">Excluídos por você, não serão importados: ${esc(pulados.join(', '))}</p>` : ''}
+        ${!novos && (reincluir || !pulados.length) ? '<p><b>✅ Não falta nada: tudo destes arquivos já está no portal.</b></p>' : ''}
+        ${Object.values(veiculos).some(v => v.destino?.oculto) ? `<p class="fr-hint">Ocultos da Frota (já estão no portal): ${esc(Object.values(veiculos).filter(v => v.destino?.oculto).map(v => v.destino.nome).join(', '))}. Para ver, abra Veículos e toque em "Mostrar de volta".</p>` : ''}
+        ${pulados.length ? `<p class="fr-hint">Você excluiu antes: <b>${esc(pulados.join(', '))}</b></p><label class="fr-hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" ${reincluir ? 'checked' : ''} onchange="trazerExcluidos(this.checked)"> trazer de volta estes veículos</label>` : ''}
         ${ignorados.length ? `<p class="fr-hint">Não reconhecidos: ${esc(ignorados.join(', '))}</p>` : ''}
         <label style="display:block;margin-top:14px;font-size:.82rem"><b>Somar no Financeiro os gastos a partir de:</b>
           <input class="fr-in" type="date" id="imp-fin" value="2026-01-01" style="max-width:200px;margin-top:4px"></label>
@@ -1039,6 +1053,10 @@
     return h;
   }
 
+  function trazerExcluidos(sim) {
+    const b = JSON.parse(importacao.bruto);
+    planejar(b.veiculos, b.registros, importacao.nArquivos, importacao.ignorados, sim);
+  }
   function confirmarImportacao() {
     if (!importacao) return;
     if (!canWrite()) return alert('Sem permissão para editar.');
@@ -1050,12 +1068,14 @@
       const comb = regs.filter(r => r.x.comb).map(r => r.x.comb), ele = comb.some(x => /el[eé]tric/i.test(x)), liq = comb.some(x => !/el[eé]tric/i.test(x));
       const motor = ele && liq ? db.veicTipos[3] : ele ? db.veicTipos[0] : comb.includes('Diesel') || /triton|bandeirante|renegade/i.test(c.modelo) ? db.veicTipos[1] : db.veicTipos[2];
       let dest = v.destino && db.carros.find(x => x.id === v.destino.id);
+      if (!dest && !regs.some(r => !r.existe)) return;       // nada novo: não cria cadastro vazio
       if (!dest) {
         dest = { id: 'veic_dv_' + Date.now() + '_' + i, nome: nomeBonito(c), tipo: motor || '', specs: c['tipo de veiculo'] || '', foto: '', placa: '', ativo: semAcento(c.ativo) === 'sim', origem: 'drivvo' };
         db.carros.push(dest);
       }
       Object.assign(dest, { drivvoChave: v.chave, placa: dest.placa || c.placa || '', ano: dest.ano || (Number(c.ano) > 1900 ? c.ano : '') });
       ids[v.chave] = dest.id;
+      db.frotaExcluidos = (db.frotaExcluidos || []).filter(k => k !== v.chave);
     });
     const base = Date.now();
     let novos = 0;
