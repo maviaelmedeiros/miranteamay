@@ -457,7 +457,7 @@
   <div class="page-top-bar">
     <div>
       <h2>🏗️ Engenharia &amp; Obras</h2>
-      <p>Clique em qualquer cartão ou linha para visualizar e editar direto em pop-up</p>
+      <p>Clique em qualquer cartão ou linha para visualizar e editar direto em pop-up <span id="versao-obras" style="font-weight:700; white-space:nowrap;"></span></p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;" class="perm-create">
       <button type="button" class="btn-outline-corten" onclick="abrirModalNovaCompra()">+ Nota / Compra</button>
@@ -1592,7 +1592,7 @@
       <input type="file" id="imp-diario-file" accept=".json,application/json" onchange="lerArquivoImportDiario(this.files[0])">
       <details style="margin-top:8px;"><summary style="cursor:pointer; font-size:0.8rem; font-weight:700; color:var(--corten);">Ou colar o texto</summary>
         <textarea id="imp-diario-texto" rows="4" style="margin-top:6px;" placeholder="Cole aqui o conteúdo do arquivo"></textarea>
-        <button type="button" class="btn-outline-corten" style="margin-top:6px;" onclick="analisarImportDiario(document.getElementById('imp-diario-texto').value)">Conferir</button>
+        <button type="button" class="btn-outline-corten" style="margin-top:6px;" onclick="conferirImportDiario()">Conferir</button>
       </details>
     </div>
     <div class="step-block step-c5 hidden" id="imp-diario-passo-fotos">
@@ -1701,6 +1701,8 @@
 
 <script src="app.js?v=44"></script>
 <script>
+  /* Aparece no topo da página: serve para saber se a publicação já entrou no ar */
+  const VERSAO_OBRAS = '25/12/2026 - 5';
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null, activeChaveNotaModal = '';
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
@@ -6932,6 +6934,22 @@
     if (file) analisarImportDiario(await file.text());
   }
 
+  /* Com a caixa de texto vazia, "Conferir" relê o arquivo escolhido em vez de dar erro */
+  function conferirImportDiario() {
+    const texto = document.getElementById('imp-diario-texto').value.trim();
+    const file = document.getElementById('imp-diario-file').files[0];
+    if (texto) return analisarImportDiario(texto);
+    if (file) return lerArquivoImportDiario(file);
+    document.getElementById('imp-diario-previa').innerHTML = '<div class="imp-bloco dup">Escolha o arquivo acima ou cole o texto antes de conferir.</div>';
+  }
+
+  function mostrarErroImportDiario(msg) {
+    impDia = null;
+    document.getElementById('imp-diario-previa').innerHTML = `<div class="imp-bloco erro">${esc(msg)}<br><small style="color:var(--muted);">Versão da página: ${VERSAO_OBRAS}</small></div>`;
+    document.getElementById('imp-diario-passo-fotos').classList.add('hidden');
+    atualizarBotaoImportDiario();
+  }
+
   function chaveRegistroAjuste(a, x) {
     return a.tabela === 'etapas' ? x.nome === a.nome : String(x.id) === String(a.id);
   }
@@ -6949,9 +6967,11 @@
       const raw = String(texto || '').trim();
       const cerca = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
       payload = JSON.parse(cerca ? cerca[1] : raw);
-    } catch { previa.innerHTML = '<div class="imp-bloco erro">Não consegui ler o arquivo. Ele precisa ser o .json do dia, sem alterações.</div>'; return; }
+    } catch { mostrarErroImportDiario('Não consegui ler o conteúdo. Ele precisa ser o arquivo .json do dia, sem alterações. Baixe o arquivo de novo e tente outra vez.'); return; }
     if (!TIPOS_IMPORT_ACEITOS.includes(payload?.tipo)) {
-      previa.innerHTML = `<div class="imp-bloco erro">Este arquivo não é de diário${payload?.tipo === 'MIRANTE_AMAY_ADD_COMPRAS' ? '. Ele é de compras: use Compras &amp; Notas, botão JSON' : ''}.</div>`;
+      mostrarErroImportDiario(payload?.tipo === 'MIRANTE_AMAY_ADD_COMPRAS'
+        ? 'Este arquivo é de compras. Use Compras & Notas, botão JSON.'
+        : (/^MIRANTE_AMAY_DIARIO/.test(payload?.tipo || '') ? 'Este arquivo é de uma versão mais nova da página. Publique o obras.html mais recente e aperte Ctrl+Shift+R.' : 'Este arquivo não é de diário.'));
       return;
     }
     (impDia?.fotos || []).forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
@@ -7298,6 +7318,7 @@
   }
 
   /* ===== INICIALIZAÇÃO ===== */
+  document.getElementById('versao-obras').innerText = `• Versão ${VERSAO_OBRAS}`;
   if (checkAuthSession(true, false)) {
     renderAllObras();
     const hashTab = (window.location.hash || '').replace('#tab-', '').replace('#', '').trim();
