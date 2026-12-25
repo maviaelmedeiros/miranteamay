@@ -1702,7 +1702,7 @@
 <script src="app.js?v=44"></script>
 <script>
   /* Aparece no topo da página: serve para saber se a publicação já entrou no ar */
-  const VERSAO_OBRAS = '25/12/2026 - 9';
+  const VERSAO_OBRAS = '25/12/2026 - 10';
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null, activeChaveNotaModal = '';
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
@@ -6961,7 +6961,7 @@
      Primeiro mostra tudo na tela; só grava depois do clique em "Gravar no portal". */
   const TIPO_IMPORT_DIARIO = 'MIRANTE_AMAY_DIARIO';
   /* _V2: organiza fotos já salvas. _V3: etapa nova, gasto no Financeiro e fotos dentro do arquivo. Versões antigas da página recusam os tipos que não conhecem. */
-  const TIPOS_IMPORT_ACEITOS = [TIPO_IMPORT_DIARIO, 'MIRANTE_AMAY_DIARIO_V2', 'MIRANTE_AMAY_DIARIO_V3', 'MIRANTE_AMAY_DIARIO_V4'];
+  const TIPOS_IMPORT_ACEITOS = [TIPO_IMPORT_DIARIO, 'MIRANTE_AMAY_DIARIO_V2', 'MIRANTE_AMAY_DIARIO_V3', 'MIRANTE_AMAY_DIARIO_V4', 'MIRANTE_AMAY_DIARIO_V5'];
   const TABELAS_AJUSTE = { compras: 'Compra', pagamentosTrab: 'Pagamento da equipe', rdo: 'Diário', galeriaEtapas: 'Foto', pendenciasObra: 'Pendência', orcamentosPropostas: 'Orçamento', etapas: 'Etapa' };
   const NOME_CAMPO_AJUSTE = { statusPgto: 'Situação do pagamento', status: 'Situação', pagamentos: 'Baixas', data: 'Data', dataInicio: 'Começou em', desc: 'Descrição', atividades: 'Descrição do serviço', titulo: 'Título', valor: 'Valor', qtdNum: 'Quantidade', etapa: 'Etapa', legenda: 'Legenda', trabalhador: 'Trabalhador', obs: 'Observação', prazo: 'Prazo', resp: 'Responsável', pct: 'Avanço (%)' };
   let impDia = null;
@@ -7005,7 +7005,10 @@
   }
 
   function chaveRegistroAjuste(a, x) {
-    return a.tabela === 'etapas' ? x.nome === a.nome : String(x.id) === String(a.id);
+    if (a.tabela === 'etapas') return x.nome === a.nome;
+    if (a.id !== undefined) return String(x.id) === String(a.id);
+    const busca = Object.entries(a.busca || {});
+    return busca.length > 0 && busca.every(([k, v]) => typeof v === 'number' ? Math.abs(Number(x[k]) - v) < 0.01 : _normInc(x[k]) === _normInc(v));
   }
 
   function textoValorAjuste(v) {
@@ -7018,7 +7021,7 @@
   const NOME_CAMPO_DIARIO = { titulo: 'título', data: 'data', dataInicio: 'data de início', atividades: 'descrição', problemas: 'problemas', proximo: 'próximo passo' };
   function trocasDoDiario(alvo, d) {
     if (!alvo || !d.antes) return [];
-    return Object.keys(NOME_CAMPO_DIARIO).filter(k => k in d.antes && d[k] !== undefined && (alvo[k] || '') === (d.antes[k] || '') && (alvo[k] || '') !== d[k]).map(k => [k, d[k]]);
+    return Object.keys(NOME_CAMPO_DIARIO).filter(k => k in d.antes && d[k] !== undefined && [].concat(d.antes[k]).some(v => (alvo[k] || '') === (v || '')) && (alvo[k] || '') !== d[k]).map(k => [k, d[k]]);
   }
 
   /* Foto que já veio dentro do arquivo: vira um arquivo de imagem comum, sem precisar escolher */
@@ -7056,13 +7059,14 @@
       return { g, dup, erro, incluir: !erro && !dup };
     });
 
-    const ajustes = arr('ajustes').map(a => {
-      const reg = TABELAS_AJUSTE[a.tabela] ? (db[a.tabela] || []).find(x => chaveRegistroAjuste(a, x)) : null;
+    const ajustes = arr('ajustes').map(orig => {
+      const reg = TABELAS_AJUSTE[orig.tabela] ? (db[orig.tabela] || []).find(x => chaveRegistroAjuste(orig, x)) : null;
+      const a = reg && orig.busca && orig.tabela !== 'etapas' ? { ...orig, id: reg.id } : orig;
       const igual = (x, y) => JSON.stringify(x ?? '') === JSON.stringify(y ?? '');
       const mudou = reg ? Object.entries(a.antes || {}).filter(([k, v]) => !igual(reg[k], v)).map(([k]) => k) : [];
       const jaFeito = !!reg && !a.excluir && Object.entries(a.depois || {}).every(([k, v]) => igual(reg[k], v));
       return { a, reg, mudou, jaFeito, incluir: !!reg && !mudou.length && !jaFeito };
-    });
+    }).filter(x => x.reg || !x.a.opcional);
 
     const compras = arr('lotes').map(lote => ({
       lote, incluir: true, etapaOk: !lote.etapa || etapaExiste(lote.etapa),
