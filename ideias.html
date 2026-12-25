@@ -1,4 +1,3 @@
-IDEIAS
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -10,24 +9,97 @@ IDEIAS
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
   <style>
-    .ideias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; }
+    .ideias-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ideias-situacoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .situacao-box {
+      text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 14px; cursor: pointer; box-shadow: var(--shadow); color: var(--text);
+    }
+    .situacao-box strong { display: block; font-size: 1.25rem; color: var(--primary); line-height: 1.2; }
+    .situacao-box span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .situacao-box.active { border-color: var(--corten); background: var(--corten-soft); }
+    .ideias-busca { display: grid; grid-template-columns: 1fr 190px; gap: 10px; margin-bottom: 12px; }
+    .ideias-areas { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ideias-areas .sub-tab-btn { border: 1px solid var(--border); background: var(--surface); }
+    .ideias-areas .sub-tab-btn.active { background: var(--corten); }
+    .ideias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; margin-top: 16px; }
+
     .ideia-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow);
     }
-    .ideia-media { position: relative; background: #140e0a; height: 210px; overflow: hidden; }
-    .ideia-media img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
-    .ideia-media iframe { width: 100%; height: 100%; border: 0; }
-    .ideia-tag {
-      position: absolute; top: 10px; left: 10px; background: rgba(20, 14, 10, 0.8);
-      color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    .ideia-card.descartada { opacity: 0.62; }
+    .ideia-media {
+      position: relative; background: #2c1e16; height: 210px; overflow: hidden; border: 0; padding: 0;
+      width: 100%; cursor: pointer; display: block; color: #fff;
     }
-    .ideia-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-    .ideia-body h3 { margin: 0; font-size: 1rem; color: var(--primary); }
-    .ideia-body p { margin: 0; font-size: 0.84rem; color: var(--text); flex: 1; }
+    .ideia-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ideia-semfoto {
+      height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      font-size: 0.85rem; font-weight: 700; color: #f7ebe4; background: linear-gradient(135deg, #473326 0%, #2f2118 100%);
+    }
+    .ideia-play {
+      width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.92); color: #a45a38;
+      display: flex; align-items: center; justify-content: center; font-size: 1.25rem; padding-left: 4px;
+    }
+    .ideia-media img + .ideia-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .ideia-tag, .ideia-selo, .ideia-qtd {
+      position: absolute; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(20, 14, 10, 0.82);
+    }
+    .ideia-tag { top: 10px; left: 10px; }
+    .ideia-selo { top: 10px; right: 10px; }
+    .ideia-qtd { bottom: 10px; right: 10px; }
+    .sit-quero { background: #1d638a; } .sit-fazendo { background: #a45a38; } .sit-feita { background: #2d5a3c; } .sit-descartada { background: #6b5a4d; }
+
+    .ideia-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .ideia-body h3 { margin: 0; font-size: 1rem; color: var(--primary); overflow-wrap: anywhere; }
+    .ideia-body p {
+      margin: 0; font-size: 0.84rem; color: var(--text); overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .ideia-meta { font-size: 0.75rem; color: var(--muted); margin-top: auto; }
     .ideia-footer {
-      padding: 10px 16px; border-top: 1px solid var(--border); display: flex;
-      justify-content: space-between; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted);
+      padding: 10px 12px; border-top: 1px solid var(--border); display: flex;
+      justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .ideia-footer select { width: auto; padding: 6px 8px; font-size: 0.78rem; border-radius: 8px; }
+    .ideia-link { color: var(--corten); font-weight: 700; font-size: 0.82rem; text-decoration: none; }
+    .fechar-modal { color: var(--danger); }
+
+    .fotos-form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .foto-form { width: 96px; }
+    .foto-form img { width: 96px; height: 76px; object-fit: cover; border-radius: 10px; border: 2px solid var(--border); display: block; }
+    .foto-form.capa img { border-color: var(--corten); }
+    .foto-form div { display: flex; justify-content: space-between; }
+    .foto-form .action-btn { font-size: 0.72rem; padding: 4px 2px; }
+
+    .detalhe-palco { background: #140e0a; border-radius: 12px; position: relative; overflow: hidden; }
+    .detalhe-palco img { width: 100%; max-height: 62vh; object-fit: contain; display: block; }
+    .detalhe-palco iframe { width: 100%; height: min(72vh, 680px); border: 0; display: block; background: #fff; }
+    .detalhe-palco iframe.largo { height: auto; aspect-ratio: 16 / 9; }
+    .detalhe-mini { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .detalhe-mini button { border: 2px solid var(--border); border-radius: 10px; padding: 0; overflow: hidden; cursor: pointer; width: 72px; height: 56px; background: #2c1e16; color: #fff; }
+    .detalhe-mini button.active { border-color: var(--corten); }
+    .detalhe-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detalhe-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; font-size: 0.86rem; }
+    .detalhe-dados span { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .imp-secao { margin: 16px 0 8px; font-size: 0.9rem; font-weight: 800; color: var(--primary); }
+    .imp-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 7px; background: #fff; cursor: pointer; margin-top: 0; }
+    .imp-item input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; padding: 0; }
+    .imp-item img, .imp-item .imp-ic { width: 58px; height: 46px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #ece3d5; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .imp-item b { display: block; color: var(--text); font-size: 0.86rem; }
+    .imp-item small { display: block; color: var(--muted); font-weight: 500; font-size: 0.78rem; overflow-wrap: anywhere; }
+    .imp-item.ja { opacity: 0.55; cursor: default; }
+    .btn-primary:disabled { opacity: 0.55; cursor: default; }
+    .imp-lista { max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+
+    @media (max-width: 640px) {
+      .ideias-situacoes, .ideias-areas { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-left: -18px; margin-right: -18px; padding: 2px 18px 6px; }
+      .situacao-box { flex: 0 0 118px; }
+      .ideias-areas .sub-tab-btn { flex: 0 0 auto; }
+      .ideias-busca { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -39,69 +111,106 @@ IDEIAS
   <div class="page-top-bar">
     <div>
       <h2>💡 Banco de Ideias &amp; Referências</h2>
-      <p>Inspirações visuais, vídeos e links de referência para o projeto e acabamento</p>
+      <p>Fotos, vídeos e links de referência para a casa, o mirante e a área de lazer</p>
     </div>
-    <button type="button" class="btn-new-toggle perm-create" onclick="abrirModalIdeia()">+ Nova Ideia</button>
+    <div class="ideias-acoes">
+      <button type="button" class="btn-outline-corten perm-create" data-acao="abrir-importar">⬆️ Importar</button>
+      <button type="button" class="btn-new-toggle perm-create" data-acao="nova">+ Nova Ideia</button>
+    </div>
   </div>
 
-  <div style="display:flex; gap:8px; flex-wrap:wrap;" id="ideias-filtros"></div>
+  <div class="ideias-situacoes" id="ideias-situacoes"></div>
+  <div class="ideias-busca">
+    <input type="search" id="ideias-busca" placeholder="Buscar por título, área ou descrição" aria-label="Buscar ideia">
+    <select id="ideias-ordem" aria-label="Ordenar">
+      <option value="recentes">Mais recentes</option>
+      <option value="antigas">Mais antigas</option>
+      <option value="titulo">Título (A a Z)</option>
+    </select>
+  </div>
+  <div class="ideias-areas" id="ideias-filtros"></div>
   <div class="ideias-grid" id="ideias-grid"></div>
 </div>
 
 <!-- Modal Nova / Editar Ideia -->
-<div id="modal-ideia" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:560px;">
+<div id="modal-ideia" class="modal-backdrop hidden">
+  <div class="modal-card">
     <div class="card-header">
-      <h2 id="modal-ideia-titulo">💡 Salvar Ideia / Referência</h2>
-      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-ideia').classList.add('hidden')">Fechar ✕</button>
+      <h2 id="modal-ideia-titulo">💡 Nova ideia</h2>
+      <button type="button" class="action-btn fechar-modal" data-acao="fechar">Fechar ✕</button>
     </div>
     <input type="hidden" id="ideia-id">
+    <div style="margin-bottom:12px;">
+      <label for="ideia-titulo">Título</label>
+      <input type="text" id="ideia-titulo" placeholder="Ex: Pergolado com telha sanduíche e madeira">
+    </div>
     <div class="form-grid">
       <div>
-        <label>Título da Ideia</label>
-        <input type="text" id="ideia-titulo" placeholder="Ex: Pergolado com telha sanduíche e madeira">
+        <label for="ideia-categoria">Área</label>
+        <select id="ideia-categoria"></select>
+        <input type="text" id="ideia-categoria-nova" class="hidden" placeholder="Nome da nova área" style="margin-top:6px;">
       </div>
       <div>
-        <label>Ambiente / Área</label>
-        <input type="text" id="ideia-categoria" list="lista-cat-ideias" placeholder="Ex: Casa no Platô">
-        <datalist id="lista-cat-ideias">
-          <option value="Casa no Platô">
-          <option value="Cozinha & Gourmet">
-          <option value="Banheiro & Hidráulica">
-          <option value="Cisterna & Água">
-          <option value="Pomar & Paisagismo">
-          <option value="Elétrica & Solar">
-        </datalist>
+        <label for="ideia-situacao">Situação</label>
+        <select id="ideia-situacao"></select>
       </div>
     </div>
-    <div style="margin-bottom:10px;">
-      <label>Descrição / O que aproveitar</label>
-      <textarea id="ideia-desc" rows="3" placeholder="Detalhes construtivos, medidas ou materiais..."></textarea>
+    <div style="margin-bottom:12px;">
+      <label for="ideia-desc">Descrição: o que aproveitar</label>
+      <textarea id="ideia-desc" rows="3" placeholder="Detalhes construtivos, medidas ou materiais"></textarea>
     </div>
-    <div style="margin-bottom:10px;">
-      <label>Link da Fonte (Site, Instagram, Pinterest, Produto)</label>
-      <input type="url" id="ideia-link" placeholder="https://...">
+    <div class="form-grid">
+      <div>
+        <label for="ideia-link">Link da fonte (site, Instagram, Pinterest, produto)</label>
+        <input type="url" id="ideia-link" placeholder="https://...">
+      </div>
+      <div>
+        <label for="ideia-video">Link de vídeo, se for outro</label>
+        <input type="url" id="ideia-video" placeholder="https://www.youtube.com/watch?v=...">
+      </div>
     </div>
-    <div style="margin-bottom:10px;">
-      <label>Link de Vídeo (YouTube, Reels - opcional)</label>
-      <input type="url" id="ideia-video" placeholder="https://www.youtube.com/watch?v=...">
+    <div class="form-grid">
+      <div>
+        <label for="ideia-etapa">Etapa da obra (opcional)</label>
+        <select id="ideia-etapa"></select>
+      </div>
+      <div id="ideia-custo-box">
+        <label for="ideia-custo">Custo estimado em R$ (opcional)</label>
+        <input type="text" id="ideia-custo" inputmode="decimal" placeholder="0,00">
+      </div>
+      <div>
+        <label for="ideia-sugerido">Quem sugeriu (opcional)</label>
+        <input type="text" id="ideia-sugerido">
+      </div>
     </div>
     <div style="margin-bottom:12px;">
-      <label>Imagem de Referência (ou cole com Ctrl+V)</label>
-      <input type="file" id="ideia-file" accept="image/*">
+      <label for="ideia-file">Fotos (pode escolher várias)</label>
+      <input type="file" id="ideia-file" accept="image/*" multiple>
+      <div class="fotos-form" id="ideia-fotos"></div>
     </div>
-    <button type="button" class="btn-primary" onclick="salvarIdeia()">Salvar Ideia</button>
+    <button type="button" class="btn-primary" id="btn-salvar-ideia" data-acao="salvar">Salvar ideia</button>
   </div>
 </div>
 
-<!-- Modal Zoom Imagem -->
-<div id="modal-zoom-ideia" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-card" style="max-width:92vw; width:980px; padding:14px;">
-    <div class="card-header" style="margin-bottom:8px;">
+<!-- Modal Detalhes: fotos, vídeo e dados -->
+<div id="modal-zoom-ideia" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:860px;">
+    <div class="card-header">
       <h2 id="zoom-ideia-titulo">Referência</h2>
-      <button type="button" class="action-btn del-link" onclick="document.getElementById('modal-zoom-ideia').classList.add('hidden')">Fechar ✕</button>
+      <button type="button" class="action-btn fechar-modal" data-acao="fechar">Fechar ✕</button>
     </div>
-    <img id="zoom-ideia-img" src="" style="width:100%; max-height:80vh; object-fit:contain; background:#140e0a; border-radius:12px; display:block;">
+    <div id="zoom-ideia-corpo"></div>
+  </div>
+</div>
+
+<!-- Modal Importar -->
+<div id="modal-importar" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:760px;">
+    <div class="card-header">
+      <h2>⬆️ Importar ideias</h2>
+      <button type="button" class="action-btn fechar-modal" data-acao="fechar">Fechar ✕</button>
+    </div>
+    <div id="importar-corpo"></div>
   </div>
 </div>
 
@@ -109,119 +218,500 @@ IDEIAS
 
 <script src="app.js"></script>
 <script>
-  let catIdeiaAtiva = 'TODAS';
+  const AREAS_PADRAO = [
+    'Mirante & Deck', 'Redário & Descanso', 'Fogo de Chão & Convívio', 'Piscina & Lago', 'Parquinho',
+    'Jardim & Caminhos', 'Pomar & Horta', 'Casa no Platô', 'Cozinha & Gourmet', 'Chalé & Hospedagem',
+    'Construção & Acabamento', 'Decoração & Placas', 'Cantinho de Oração', 'Banheiro & Hidráulica',
+    'Cisterna & Água', 'Elétrica & Solar', 'Compras & Equipamentos'
+  ];
+  const SITUACOES = [
+    { nome: 'Ideia', icone: '💡', plural: 'Só ideia', classe: '' },
+    { nome: 'Quero fazer', icone: '⭐', plural: 'Quero fazer', classe: 'sit-quero' },
+    { nome: 'Fazendo', icone: '🔨', plural: 'Fazendo', classe: 'sit-fazendo' },
+    { nome: 'Feita', icone: '✅', plural: 'Feitas', classe: 'sit-feita' },
+    { nome: 'Descartada', icone: '🗂️', plural: 'Descartadas', classe: 'sit-descartada' }
+  ];
+  const TIPO_PACOTE = 'ideias-mirante-amay';
+  const OUTRA_AREA = '__nova__';
 
-  function extrairYoutubeEmbed(url) {
-    if (!url) return null;
-    const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    return m ? `https://www.youtube.com/embed/${m[1]}` : null;
+  let catIdeiaAtiva = 'TODAS';
+  let sitIdeiaAtiva = 'TODAS';
+  let fotosForm = [];        // { src } já no portal | { file, previa } ainda por enviar
+  let pacoteImportar = null;
+  let importando = false;
+  let salvandoIdeia = false;
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const semAcento = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  /* ---------- Regras ---------- */
+  function podeIdeia(acao) {
+    if (!currentUser) return false;
+    return isAdmin() || !!(currentUser.poderes && currentUser.poderes[acao]);
   }
+  const situacaoDe = item => SITUACOES.find(s => s.nome === item.situacao) || SITUACOES[0];
+  const fotosDe = item => (Array.isArray(item.fotos) && item.fotos.length ? item.fotos : [item.imagem]).filter(Boolean);
+  const autorDe = item => item.sugeridoPor || String(item.criadoPor || '').split(' (')[0];
+
+  function linkSeguro(url) {
+    try { const u = new URL(String(url || '').trim()); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; }
+  }
+  // Tira do link do Instagram os códigos de compartilhamento, que não fazem falta
+  function limparLink(url) {
+    const seguro = linkSeguro(url);
+    if (!seguro) return '';
+    const u = new URL(seguro);
+    return /(^|\.)instagram\.com$/.test(u.hostname) ? `https://www.instagram.com${u.pathname}` : seguro;
+  }
+  function chaveLink(url) {
+    const v = videoDoLink(url);
+    if (v) return `${v.tipo}:${v.id}`;
+    const seguro = linkSeguro(url);
+    if (!seguro) return '';
+    const u = new URL(seguro);
+    return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '') + u.search;
+  }
+  function videoDoLink(url) {
+    const seguro = linkSeguro(url);
+    if (!seguro) return null;
+    const yt = seguro.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (yt) return { tipo: 'youtube', id: yt[1], embed: `https://www.youtube.com/embed/${yt[1]}`, capa: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
+    const ig = seguro.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/);
+    if (ig) return { tipo: 'instagram', id: ig[2], embed: `https://www.instagram.com/${ig[1] === 'p' ? 'p' : 'reel'}/${ig[2]}/embed/`, capa: '' };
+    return null;
+  }
+  const videoDe = item => videoDoLink(item.video) || videoDoLink(item.link);
+
+  function dataOrdem(item) {
+    const p = String(item.data || '').split('/');
+    return p.length === 3 ? `${p[2]}${p[1].padStart(2, '0')}${p[0].padStart(2, '0')}` : '';
+  }
+  function lerValor(txt) {
+    const t = String(txt || '').replace(/[^\d.,]/g, '');
+    if (!t) return 0;
+    const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t));
+    return Number.isFinite(n) ? n : 0;
+  }
+  function listaIdeias() {
+    const db = loadDB();
+    return Array.isArray(db.ideias) ? db.ideias : [];
+  }
+  const acharIdeia = id => listaIdeias().find(i => String(i.id) === String(id));
+
+  /* ---------- Lista ---------- */
+  // O app.js chama renderAllIdeias quando chegam dados novos da nuvem
+  function renderAllIdeias() { if (currentUser) renderIdeias(); }
 
   function renderIdeias() {
-    const db = loadDB();
-    const lista = Array.isArray(db.ideias) ? db.ideias : [];
-    const cats = ['TODAS', ...new Set(lista.map(i => i.categoria).filter(Boolean))];
+    const lista = listaIdeias();
+    const busca = semAcento($('ideias-busca').value.trim());
+    const naBusca = i => !busca || semAcento(`${i.titulo} ${i.categoria} ${i.desc} ${i.etapa || ''} ${autorDe(i)}`).includes(busca);
+    const naArea = i => catIdeiaAtiva === 'TODAS' || (i.categoria || 'Geral') === catIdeiaAtiva;
+    const naSituacao = i => sitIdeiaAtiva === 'TODAS' || situacaoDe(i).nome === sitIdeiaAtiva;
 
-    document.getElementById('ideias-filtros').innerHTML = cats.map(c => `
-      <button type="button" class="sub-tab-btn ${catIdeiaAtiva === c ? 'active' : ''}" onclick="catIdeiaAtiva='${c}'; renderIdeias()">
-        ${c === 'TODAS' ? 'Todas as Áreas' : c}
-      </button>
-    `).join('');
+    const areas = [...new Set(lista.map(i => i.categoria || 'Geral'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (catIdeiaAtiva !== 'TODAS' && !areas.includes(catIdeiaAtiva)) catIdeiaAtiva = 'TODAS';
 
-    const filtradas = catIdeiaAtiva === 'TODAS' ? lista : lista.filter(i => i.categoria === catIdeiaAtiva);
-    const grid = document.getElementById('ideias-grid');
-
-    if (!filtradas.length) {
-      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhuma ideia cadastrada nesta área ainda.</div>`;
-      return;
-    }
-
-    grid.innerHTML = filtradas.map(item => {
-      const ytEmbed = extrairYoutubeEmbed(item.video);
-      let mediaHtml = `<img src="${item.imagem || 'icon-512.png'}" alt="${item.titulo}" onclick="ampliarIdeia('${item.id}')">`;
-      if (ytEmbed && !item.imagem) mediaHtml = `<iframe src="${ytEmbed}" allowfullscreen loading="lazy"></iframe>`;
-      return `
-        <article class="ideia-card">
-          <div class="ideia-media">
-            <span class="ideia-tag">${item.categoria || 'Geral'}</span>
-            ${mediaHtml}
-          </div>
-          <div class="ideia-body">
-            <h3>${item.titulo}</h3>
-            <p>${item.desc || ''}</p>
-            <div style="display:flex; gap:12px; flex-wrap:wrap;">
-              ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener" style="color:var(--corten); font-weight:700; font-size:0.8rem; text-decoration:none;">🔗 Fonte Original →</a>` : ''}
-              ${item.video ? `<a href="${item.video}" target="_blank" rel="noopener" style="color:var(--water); font-weight:700; font-size:0.8rem; text-decoration:none;">▶️ Vídeo →</a>` : ''}
-            </div>
-          </div>
-          <div class="ideia-footer">
-            <span>${item.criadoPor ? `👤 ${item.criadoPor}` : (item.data || '')}</span>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="action-btn edit-link" onclick="abrirModalIdeia('${item.id}')">✏️ Editar</button>
-              <button type="button" class="action-btn del-link" onclick="excluirIdeia('${item.id}')">✕</button>
-            </div>
-          </div>
-        </article>
-      `;
+    const paraSituacao = lista.filter(i => naBusca(i) && naArea(i));
+    $('ideias-situacoes').innerHTML = [{ nome: 'TODAS', icone: '', plural: 'Todas' }, ...SITUACOES].map(s => {
+      const n = s.nome === 'TODAS' ? paraSituacao.length : paraSituacao.filter(i => situacaoDe(i).nome === s.nome).length;
+      return `<button type="button" class="situacao-box ${sitIdeiaAtiva === s.nome ? 'active' : ''}" data-acao="situacao" data-valor="${esc(s.nome)}"><strong>${n}</strong><span>${s.icone} ${esc(s.plural)}</span></button>`;
     }).join('');
+
+    const paraArea = lista.filter(i => naBusca(i) && naSituacao(i));
+    $('ideias-filtros').innerHTML = ['TODAS', ...areas].map(a => {
+      const n = a === 'TODAS' ? paraArea.length : paraArea.filter(i => (i.categoria || 'Geral') === a).length;
+      return `<button type="button" class="sub-tab-btn ${catIdeiaAtiva === a ? 'active' : ''}" data-acao="area" data-valor="${esc(a)}">${a === 'TODAS' ? 'Todas as áreas' : esc(a)} (${n})</button>`;
+    }).join('');
+
+    const ordem = $('ideias-ordem').value;
+    const filtradas = lista.filter(i => naBusca(i) && naArea(i) && naSituacao(i));
+    if (ordem === 'titulo') filtradas.sort((a, b) => String(a.titulo).localeCompare(String(b.titulo), 'pt-BR'));
+    else filtradas.sort((a, b) => dataOrdem(b).localeCompare(dataOrdem(a)) * (ordem === 'antigas' ? -1 : 1));
+
+    $('ideias-grid').innerHTML = filtradas.length
+      ? filtradas.map(cartaoIdeia).join('')
+      : `<div class="empty-state" style="grid-column:1/-1;">${lista.length ? 'Nenhuma ideia com esse filtro.' : 'Nenhuma ideia cadastrada ainda.'}</div>`;
   }
 
-  function ampliarIdeia(id) {
-    const item = (loadDB().ideias || []).find(i => i.id === id);
-    if (!item || !item.imagem) return;
-    document.getElementById('zoom-ideia-titulo').innerText = item.titulo;
-    document.getElementById('zoom-ideia-img').src = item.imagem;
-    document.getElementById('modal-zoom-ideia').classList.remove('hidden');
+  function capaHtml(item) {
+    const fotos = fotosDe(item), video = videoDe(item);
+    const capa = fotos[0] || (video && video.capa);
+    const play = video ? '<span class="ideia-play">▶</span>' : '';
+    if (capa) return `<img src="${esc(capa)}" alt="" loading="lazy">${play}`;
+    if (video) return `<span class="ideia-semfoto">${play}Ver no Instagram</span>`;
+    return `<span class="ideia-semfoto">${linkSeguro(item.link) ? '🔗 Abrir detalhes e link' : 'Sem foto'}</span>`;
   }
 
+  function cartaoIdeia(item) {
+    const sit = situacaoDe(item), qtd = fotosDe(item).length, link = linkSeguro(item.link) || linkSeguro(item.video);
+    return `
+      <article class="ideia-card ${sit.nome === 'Descartada' ? 'descartada' : ''}">
+        <button type="button" class="ideia-media" data-acao="detalhes" data-id="${esc(item.id)}" aria-label="Abrir ${esc(item.titulo)}">
+          ${capaHtml(item)}
+          <span class="ideia-tag">${esc(item.categoria || 'Geral')}</span>
+          ${sit.nome !== 'Ideia' ? `<span class="ideia-selo ${sit.classe}">${sit.icone} ${esc(sit.nome)}</span>` : ''}
+          ${qtd > 1 ? `<span class="ideia-qtd">📷 ${qtd} fotos</span>` : ''}
+        </button>
+        <div class="ideia-body">
+          <h3>${esc(item.titulo)}</h3>
+          ${item.desc ? `<p>${esc(item.desc)}</p>` : ''}
+          ${link ? `<a class="ideia-link" href="${esc(link)}" target="_blank" rel="noopener">🔗 Abrir fonte</a>` : ''}
+          <div class="ideia-meta">${[autorDe(item), item.data].filter(Boolean).map(esc).join(' • ')}</div>
+        </div>
+        <div class="ideia-footer">
+          <select class="perm-edit" data-muda-situacao="${esc(item.id)}" aria-label="Situação">
+            ${SITUACOES.map(s => `<option ${s.nome === sit.nome ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}
+          </select>
+          <div>
+            <button type="button" class="action-btn edit-link" data-acao="editar" data-id="${esc(item.id)}">✏️ Editar</button>
+            <button type="button" class="action-btn del-link" data-acao="excluir" data-id="${esc(item.id)}" aria-label="Excluir">✕</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  /* ---------- Detalhes ---------- */
+  function abrirDetalhes(id, mostrar) {
+    const item = acharIdeia(id);
+    if (!item) return;
+    const fotos = fotosDe(item), video = videoDe(item);
+    const atual = mostrar ?? (fotos.length ? 0 : 'video');
+    const link = linkSeguro(item.link), linkVideo = linkSeguro(item.video);
+    let palco = '';
+    if (atual === 'video' && video) palco = `<iframe class="${video.tipo === 'youtube' ? 'largo' : ''}" src="${esc(video.embed)}" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    else if (fotos[atual]) palco = `<img src="${esc(fotos[atual])}" alt="${esc(item.titulo)}">`;
+
+    const minis = fotos.map((f, i) => `<button type="button" class="${atual === i ? 'active' : ''}" data-acao="palco" data-id="${esc(id)}" data-valor="${i}" aria-label="Foto ${i + 1}"><img src="${esc(f)}" alt=""></button>`);
+    if (video) minis.push(`<button type="button" class="${atual === 'video' ? 'active' : ''}" data-acao="palco" data-id="${esc(id)}" data-valor="video" aria-label="Vídeo">▶</button>`);
+
+    const dados = [['Área', item.categoria || 'Geral'], ['Situação', situacaoDe(item).nome], ['Sugerida por', autorDe(item)], ['Data', item.data], ['Etapa da obra', item.etapa]];
+    if (Number(item.custo) > 0 && podeIdeia('financeiro')) dados.push(['Custo estimado', fmtBRL(item.custo)]);
+
+    $('zoom-ideia-titulo').innerText = item.titulo;
+    $('zoom-ideia-corpo').innerHTML = `
+      ${palco ? `<div class="detalhe-palco">${palco}</div>` : ''}
+      ${atual === 'video' && video && video.tipo === 'instagram' ? '<p style="margin:8px 0 0; font-size:0.8rem; color:var(--muted);">Se o vídeo não tocar aqui, use "Abrir fonte". Alguns reels só tocam no Instagram.</p>' : ''}
+      ${minis.length > 1 ? `<div class="detalhe-mini">${minis.join('')}</div>` : ''}
+      <div class="detalhe-dados">${dados.filter(d => d[1]).map(d => `<div><span>${d[0]}</span>${esc(d[1])}</div>`).join('')}</div>
+      ${item.desc ? `<p style="white-space:pre-line; overflow-wrap:anywhere; margin:0 0 14px;">${esc(item.desc)}</p>` : ''}
+      <div class="ideias-acoes">
+        ${link ? `<a class="ideia-link" href="${esc(link)}" target="_blank" rel="noopener">🔗 Abrir fonte</a>` : ''}
+        ${linkVideo && linkVideo !== link ? `<a class="ideia-link" href="${esc(linkVideo)}" target="_blank" rel="noopener">▶ Abrir vídeo</a>` : ''}
+        <button type="button" class="btn-outline-corten perm-edit" data-acao="editar" data-id="${esc(id)}">✏️ Editar</button>
+        ${item.pendenciaId
+          ? '<a class="ideia-link" href="obras.html">📌 Já está nas pendências da Obra</a>'
+          : `<button type="button" class="btn-outline-corten perm-edit" data-acao="pendencia" data-id="${esc(id)}">📌 Criar pendência na Obra</button>`}
+      </div>`;
+    abrirModal('modal-zoom-ideia');
+  }
+
+  function criarPendencia(id) {
+    if (!podeIdeia('editar')) return alert('Seu perfil não pode alterar ideias.');
+    const db = loadDB(), item = (db.ideias || []).find(i => String(i.id) === String(id));
+    if (!item) return;
+    if (!item.etapa) { alert('Escolha primeiro a etapa da obra desta ideia.'); return abrirModalIdeia(id); }
+    if (!confirm(`Criar em Obras a pendência "${item.titulo}", na etapa ${item.etapa}?`)) return;
+    const pend = { id: Date.now(), desc: `Ideia: ${item.titulo}`, etapa: item.etapa, resp: '', prazo: '', status: 'Aberta', foto: '' };
+    db.pendenciasObra = [pend, ...(db.pendenciasObra || [])];
+    item.pendenciaId = pend.id;
+    if (situacaoDe(item).nome === 'Ideia') item.situacao = 'Quero fazer';
+    if (saveDB(db)) { renderIdeias(); abrirDetalhes(id); }
+  }
+
+  /* ---------- Formulário ---------- */
   function abrirModalIdeia(id = '') {
-    const item = (loadDB().ideias || []).find(i => i.id === id);
-    document.getElementById('ideia-id').value = item ? item.id : '';
-    document.getElementById('ideia-titulo').value = item ? item.titulo : '';
-    document.getElementById('ideia-categoria').value = item ? item.categoria : 'Casa no Platô';
-    document.getElementById('ideia-desc').value = item ? item.desc : '';
-    document.getElementById('ideia-link').value = item ? item.link : '';
-    document.getElementById('ideia-video').value = item ? item.video : '';
-    document.getElementById('ideia-file').value = '';
-    document.getElementById('modal-ideia').classList.remove('hidden');
+    if (!podeIdeia(id ? 'editar' : 'criar')) return alert('Seu perfil não tem permissão para isso.');
+    const db = loadDB(), item = id ? acharIdeia(id) : null;
+    fecharModais();
+    const areas = [...new Set([...AREAS_PADRAO, ...listaIdeias().map(i => i.categoria).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    $('ideia-categoria').innerHTML = `<option value="">Escolha a área</option>${areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('')}<option value="${OUTRA_AREA}">➕ Outra área</option>`;
+    $('ideia-situacao').innerHTML = SITUACOES.map(s => `<option value="${esc(s.nome)}">${s.icone} ${esc(s.nome)}</option>`).join('');
+    const etapas = [...new Set([...(db.etapas || []).map(e => e.nome), item && item.etapa].filter(Boolean))];
+    $('ideia-etapa').innerHTML = `<option value="">Nenhuma</option>${etapas.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join('')}`;
+
+    $('modal-ideia-titulo').innerText = item ? '✏️ Editar ideia' : '💡 Nova ideia';
+    $('ideia-id').value = item ? item.id : '';
+    $('ideia-titulo').value = item ? item.titulo || '' : '';
+    $('ideia-categoria').value = item ? item.categoria || '' : (catIdeiaAtiva === 'TODAS' ? '' : catIdeiaAtiva);
+    $('ideia-categoria-nova').value = '';
+    $('ideia-categoria-nova').classList.add('hidden');
+    $('ideia-situacao').value = item ? situacaoDe(item).nome : 'Ideia';
+    $('ideia-desc').value = item ? item.desc || '' : '';
+    $('ideia-link').value = item ? item.link || '' : '';
+    $('ideia-video').value = item ? item.video || '' : '';
+    $('ideia-etapa').value = item ? item.etapa || '' : '';
+    $('ideia-custo').value = item && Number(item.custo) > 0 ? Number(item.custo).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '';
+    $('ideia-custo-box').classList.toggle('hidden', !podeIdeia('financeiro'));
+    $('ideia-sugerido').value = item ? item.sugeridoPor || '' : '';
+    $('ideia-file').value = '';
+    fotosForm = item ? fotosDe(item).map(src => ({ src })) : [];
+    renderFotosForm();
+    abrirModal('modal-ideia');
+  }
+
+  function renderFotosForm() {
+    $('ideia-fotos').innerHTML = fotosForm.map((f, i) => `
+      <div class="foto-form ${i === 0 ? 'capa' : ''}">
+        <img src="${esc(f.src || f.previa)}" alt="Foto ${i + 1}">
+        <div>
+          ${i === 0 ? '<span class="action-btn" style="cursor:default; color:var(--corten);">Capa</span>' : `<button type="button" class="action-btn" data-acao="foto-capa" data-valor="${i}">Usar capa</button>`}
+          <button type="button" class="action-btn fechar-modal" data-acao="foto-tirar" data-valor="${i}" aria-label="Tirar foto">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // Confere se o navegador consegue abrir a foto (HEIC do iPhone, por exemplo, nem sempre abre)
+  function fotoAbre(url) {
+    return new Promise(ok => { const img = new Image(); img.onload = () => ok(true); img.onerror = () => ok(false); img.src = url; });
+  }
+  async function receberFotos(input) {
+    const arquivos = Array.from(input.files || []);
+    input.value = '';
+    const recusadas = [];
+    for (const file of arquivos) {
+      const previa = URL.createObjectURL(file);
+      if (await fotoAbre(previa)) fotosForm.push({ file, previa });
+      else { URL.revokeObjectURL(previa); recusadas.push(file.name); }
+    }
+    renderFotosForm();
+    if (recusadas.length) alert(`Não consegui abrir: ${recusadas.join(', ')}.\nSalve a foto como JPG ou PNG e tente de novo.`);
   }
 
   async function salvarIdeia() {
-    const id = document.getElementById('ideia-id').value;
-    const titulo = document.getElementById('ideia-titulo').value.trim();
+    if (salvandoIdeia) return;
+    const id = $('ideia-id').value;
+    if (!podeIdeia(id ? 'editar' : 'criar')) return alert('Seu perfil não tem permissão para isso.');
+    const titulo = $('ideia-titulo').value.trim();
+    const categoria = $('ideia-categoria').value === OUTRA_AREA ? $('ideia-categoria-nova').value.trim() : $('ideia-categoria').value;
     if (!titulo) return alert('Informe o título da ideia.');
-    const file = document.getElementById('ideia-file').files[0];
-    const novaImg = file ? await compressImageFile(file, 1080, 0.8) : '';
+    if (!categoria) return alert('Escolha a área da ideia.');
+    for (const [campo, nome] of [['ideia-link', 'da fonte'], ['ideia-video', 'de vídeo']]) {
+      if ($(campo).value.trim() && !linkSeguro($(campo).value)) return alert(`O link ${nome} precisa começar com https://`);
+    }
 
-    const db = loadDB();
-    const existente = (db.ideias || []).find(i => i.id === id);
-    const registro = {
-      id: id || 'ideia_' + Date.now(),
-      data: existente ? existente.data : new Date().toLocaleDateString('pt-BR'),
-      titulo,
-      categoria: document.getElementById('ideia-categoria').value.trim() || 'Geral',
-      desc: document.getElementById('ideia-desc').value.trim(),
-      link: document.getElementById('ideia-link').value.trim(),
-      video: document.getElementById('ideia-video').value.trim(),
-      imagem: novaImg || (existente ? existente.imagem : '')
-    };
-    if (existente) Object.assign(existente, registro);
-    else db.ideias.unshift(registro);
-
-    if (saveDB(db)) {
-      document.getElementById('modal-ideia').classList.add('hidden');
-      renderIdeias();
+    const botao = $('btn-salvar-ideia');
+    salvandoIdeia = true; botao.disabled = true;
+    try {
+      const porEnviar = fotosForm.filter(f => f.file).length;
+      let n = 0;
+      for (const f of fotosForm) {
+        if (!f.file) continue;
+        botao.innerText = `Enviando foto ${++n} de ${porEnviar}...`;
+        const url = await compressImageFile(f.file, 1280, 0.82);
+        // Sem internet o app.js devolve a foto em texto, que encheria o banco. Melhor não gravar.
+        if (String(url).startsWith('data:')) return alert('A foto não subiu para a nuvem. Confira a internet e toque em Salvar de novo. Nada foi perdido.');
+        f.src = url; delete f.file;
+      }
+      const db = loadDB();
+      db.ideias = Array.isArray(db.ideias) ? db.ideias : [];
+      const existente = db.ideias.find(i => String(i.id) === id);
+      const fotos = fotosForm.map(f => f.src);
+      const registro = {
+        id: id || 'ideia_' + Date.now(),
+        data: existente ? existente.data : new Date().toLocaleDateString('pt-BR'),
+        titulo, categoria,
+        desc: $('ideia-desc').value.trim(),
+        link: limparLink($('ideia-link').value),
+        video: limparLink($('ideia-video').value),
+        imagem: fotos[0] || '',
+        fotos,
+        situacao: $('ideia-situacao').value,
+        etapa: $('ideia-etapa').value,
+        sugeridoPor: $('ideia-sugerido').value.trim()
+      };
+      if (podeIdeia('financeiro')) registro.custo = lerValor($('ideia-custo').value);
+      if (existente) { registro.id = existente.id; Object.assign(existente, registro); }
+      else db.ideias.unshift(registro);
+      if (saveDB(db)) { salvandoIdeia = false; fecharModais(); renderIdeias(); }
+    } finally {
+      salvandoIdeia = false; botao.disabled = false; botao.innerText = 'Salvar ideia';
     }
   }
 
+  function mudarSituacao(id, situacao) {
+    if (!podeIdeia('editar')) return renderIdeias();
+    const db = loadDB(), item = (db.ideias || []).find(i => String(i.id) === String(id));
+    if (!item) return;
+    item.situacao = situacao;
+    saveDB(db);
+    renderIdeias();
+  }
+
   function excluirIdeia(id) {
-    if (!confirm('Remover esta ideia?')) return;
+    if (!canDelete()) return alert('Seu perfil não pode excluir ideias.');
+    const item = acharIdeia(id);
+    if (!item || !confirm(`Excluir a ideia "${item.titulo}"? Não dá para desfazer.`)) return;
     const db = loadDB();
-    db.ideias = (db.ideias || []).filter(i => i.id !== id);
+    db.ideias = db.ideias.filter(i => String(i.id) !== String(id));
     if (saveDB(db)) renderIdeias();
   }
 
-  if (checkAuthSession(true, false)) { renderIdeias(); }
+  /* ---------- Importação: mostra tudo antes e só grava o que ficar marcado ---------- */
+  function abrirImportar() {
+    if (!podeIdeia('criar')) return alert('Seu perfil não pode importar ideias.');
+    pacoteImportar = null;
+    $('importar-corpo').innerHTML = `
+      <p style="margin-top:0;">Escolha o arquivo <strong>.json</strong> do pacote de ideias. Nada é gravado nesta etapa: primeiro você confere a lista.</p>
+      <input type="file" id="importar-arquivo" accept=".json,application/json">`;
+    abrirModal('modal-importar');
+  }
+
+  async function lerPacote(file) {
+    let p;
+    try { p = JSON.parse(await file.text()); } catch { return alert('Não consegui ler o arquivo. Confira se é o .json do pacote de ideias.'); }
+    if (!p || p.tipo !== TIPO_PACOTE) return alert('Este arquivo não é um pacote de ideias. Para backup, use Gestão > Restaurar Backup.');
+    pacoteImportar = { ideias: Array.isArray(p.ideias) ? p.ideias.filter(i => i && i.id && i.titulo) : [], ajustes: Array.isArray(p.ajustes) ? p.ajustes : [] };
+    renderConferencia();
+  }
+
+  const jaExiste = nova => listaIdeias().some(i => String(i.id) === String(nova.id)
+    || (chaveLink(nova.link) && [i.link, i.video].some(l => chaveLink(l) === chaveLink(nova.link))));
+  const CAMPOS_AJUSTE = { titulo: 'Título', categoria: 'Área', link: 'Link' };
+  function mudancasPendentes(aj) {
+    const item = acharIdeia(aj.id);
+    if (!item || !aj.campos) return [];
+    // Só ajusta se o valor ainda for o que foi conferido no backup
+    return Object.entries(aj.campos).filter(([c, v]) => CAMPOS_AJUSTE[c] && String(item[c] || '') === String(v.de || '') && v.de !== v.para);
+  }
+
+  function renderConferencia() {
+    const { ideias, ajustes } = pacoteImportar;
+    const podeEditar = podeIdeia('editar');
+    const linhasAjuste = ajustes.map((aj, n) => {
+      const item = acharIdeia(aj.id), muda = mudancasPendentes(aj), ativo = podeEditar && muda.length;
+      const texto = muda.map(([c, v]) => `${CAMPOS_AJUSTE[c]}: ${esc(v.de || 'vazio')} → <strong>${esc(v.para || 'vazio')}</strong>`).join('<br>');
+      return `<label class="imp-item ${ativo ? '' : 'ja'}"><input type="checkbox" data-ajuste="${n}" ${ativo ? (aj.marcado === false ? '' : 'checked') : 'disabled'}>
+        <div><b>${esc(item ? item.titulo : aj.titulo || aj.id)}</b><small>${texto || 'Já ajustada ou alterada depois do backup: fica como está.'}${ativo && aj.motivo ? `<br>${esc(aj.motivo)}` : ''}</small></div></label>`;
+    }).join('');
+
+    const areas = [...new Set(ideias.map(i => i.categoria || 'Geral'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const linhasNovas = areas.map(area => `<div class="imp-secao">${esc(area)}</div>` + ideias.map((i, n) => {
+      if ((i.categoria || 'Geral') !== area) return '';
+      const ja = jaExiste(i), foto = fotosDe(i)[0], qtd = fotosDe(i).length;
+      return `<label class="imp-item ${ja ? 'ja' : ''}"><input type="checkbox" data-nova="${n}" ${ja ? 'disabled' : (i.marcado === false ? '' : 'checked')}>
+        ${foto ? `<img src="${esc(foto)}" alt="">` : `<span class="imp-ic">${videoDe(i) ? '▶' : '🔗'}</span>`}
+        <div><b>${esc(i.titulo)}</b><small>${ja ? 'Já está no portal' : [i.sugeridoPor, i.data, qtd > 1 ? `${qtd} fotos` : ''].filter(Boolean).map(esc).join(' • ')}${i.desc && !ja ? `<br>${esc(i.desc)}` : ''}</small></div></label>`;
+    }).join('')).join('');
+
+    $('importar-corpo').innerHTML = `
+      <div class="ideias-acoes" style="margin-bottom:10px;">
+        <button type="button" class="btn-outline-corten" data-acao="imp-marcar" data-valor="1">Marcar todas</button>
+        <button type="button" class="btn-outline-corten" data-acao="imp-marcar" data-valor="">Desmarcar todas</button>
+      </div>
+      <div class="imp-lista">
+        ${ajustes.length ? `<div class="imp-secao" style="margin-top:0;">Ajustes em ideias que já existem</div>${linhasAjuste}` : ''}
+        ${linhasNovas}
+      </div>
+      <button type="button" class="btn-primary" id="btn-gravar-importacao" data-acao="imp-gravar"></button>
+      <p id="importar-aviso" style="margin:8px 0 0; font-size:0.82rem; color:var(--muted);"></p>`;
+    contarImportacao();
+  }
+
+  function contarImportacao() {
+    const n = document.querySelectorAll('#importar-corpo [data-nova]:checked').length;
+    const a = document.querySelectorAll('#importar-corpo [data-ajuste]:checked').length;
+    const botao = $('btn-gravar-importacao');
+    botao.innerText = n || a ? `Gravar: ${n} ideia(s) nova(s) e ${a} ajuste(s)` : 'Nada marcado para gravar';
+    botao.disabled = !(n || a);
+  }
+
+  async function gravarImportacao() {
+    if (importando || !pacoteImportar) return;
+    const marcadas = sel => Array.from(document.querySelectorAll(`#importar-corpo [data-${sel}]:checked`)).map(el => Number(el.dataset[sel]));
+    const novas = marcadas('nova').map(n => pacoteImportar.ideias[n]);
+    const ajustes = marcadas('ajuste').map(n => pacoteImportar.ajustes[n]);
+    const totalFotos = novas.reduce((s, i) => s + fotosDe(i).length, 0);
+    const botao = $('btn-gravar-importacao');
+    importando = true; botao.disabled = true;
+    document.querySelectorAll('#importar-corpo input').forEach(el => { el.disabled = true; });
+    let enviadas = 0, falhou = false;
+    const prontas = [];
+    try {
+      $('importar-aviso').innerText = 'Não feche esta página até terminar.';
+      for (const i of novas) {
+        const fotos = [];
+        for (const f of fotosDe(i)) {
+          botao.innerText = `Enviando foto ${++enviadas} de ${totalFotos}...`;
+          const url = String(f).startsWith('data:') ? await uploadDataUrlToR2(f) : f;
+          if (String(url).startsWith('data:')) { falhou = true; break; }
+          fotos.push(url);
+        }
+        if (falhou) break;
+        prontas.push({
+          id: i.id, data: i.data || new Date().toLocaleDateString('pt-BR'), titulo: i.titulo, categoria: i.categoria || 'Geral',
+          desc: i.desc || '', link: limparLink(i.link), video: limparLink(i.video), imagem: fotos[0] || '', fotos,
+          situacao: situacaoDe(i).nome, etapa: i.etapa || '', sugeridoPor: i.sugeridoPor || '', custo: Number(i.custo) || 0
+        });
+      }
+      // Lê o banco só agora: a nuvem pode ter trazido dados durante o envio das fotos
+      const db = loadDB();
+      db.ideias = Array.isArray(db.ideias) ? db.ideias : [];
+      const incluir = prontas.filter(i => !jaExiste(i));
+      let ajustadas = 0;
+      if (!falhou) ajustes.forEach(aj => {
+        const item = db.ideias.find(i => String(i.id) === String(aj.id)), muda = mudancasPendentes(aj);
+        if (!item || !muda.length) return;
+        muda.forEach(([c, v]) => { item[c] = v.para; });
+        ajustadas++;
+      });
+      db.ideias.unshift(...incluir);
+      const gravou = (incluir.length || ajustadas) ? saveDB(db) : true;
+      renderIdeias();
+      $('importar-corpo').innerHTML = !gravou
+        ? '<p>Nada foi gravado: seu perfil não tem permissão de edição.</p>'
+        : `<p style="margin-top:0;"><strong>${falhou ? 'Importação interrompida' : 'Importação concluída'}.</strong> ${incluir.length} ideia(s) nova(s) e ${ajustadas} ajuste(s) gravados.</p>
+           ${falhou ? '<p>Uma foto não subiu para a nuvem. Confira a internet e importe o mesmo arquivo de novo: o que já entrou aparece como "Já está no portal" e não duplica.</p>' : ''}
+           <button type="button" class="btn-primary" data-acao="fechar">Ver ideias</button>`;
+    } finally { importando = false; }
+  }
+
+  /* ---------- Modais e eventos ---------- */
+  function abrirModal(id) { $(id).classList.remove('hidden'); }
+  function fecharModais() {
+    if (importando || salvandoIdeia) return; // espera o envio das fotos terminar
+    ['modal-ideia', 'modal-zoom-ideia', 'modal-importar'].forEach(id => $(id).classList.add('hidden'));
+    $('zoom-ideia-corpo').innerHTML = ''; // para o vídeo ao fechar
+  }
+
+  const ACOES = {
+    'nova': () => abrirModalIdeia(),
+    'editar': d => abrirModalIdeia(d.id),
+    'excluir': d => excluirIdeia(d.id),
+    'detalhes': d => abrirDetalhes(d.id),
+    'palco': d => abrirDetalhes(d.id, d.valor === 'video' ? 'video' : Number(d.valor)),
+    'pendencia': d => criarPendencia(d.id),
+    'salvar': () => salvarIdeia(),
+    'fechar': () => fecharModais(),
+    'situacao': d => { sitIdeiaAtiva = d.valor; renderIdeias(); },
+    'area': d => { catIdeiaAtiva = d.valor; renderIdeias(); },
+    'foto-capa': d => { fotosForm.unshift(...fotosForm.splice(Number(d.valor), 1)); renderFotosForm(); },
+    'foto-tirar': d => { fotosForm.splice(Number(d.valor), 1); renderFotosForm(); },
+    'abrir-importar': () => abrirImportar(),
+    'imp-marcar': d => { document.querySelectorAll('#importar-corpo input[type="checkbox"]:not(:disabled)').forEach(el => { el.checked = !!d.valor; }); contarImportacao(); },
+    'imp-gravar': () => gravarImportacao()
+  };
+  document.addEventListener('click', e => {
+    const alvo = e.target.closest('[data-acao]');
+    if (alvo) return ACOES[alvo.dataset.acao]?.(alvo.dataset);
+    // Toque fora fecha os detalhes; o formulário não, para não perder o que foi digitado
+    if (e.target.id === 'modal-zoom-ideia') fecharModais();
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset.mudaSituacao) mudarSituacao(el.dataset.mudaSituacao, el.value);
+    else if (el.id === 'ideias-ordem') renderIdeias();
+    else if (el.id === 'ideia-file') receberFotos(el);
+    else if (el.id === 'ideia-categoria') $('ideia-categoria-nova').classList.toggle('hidden', el.value !== OUTRA_AREA);
+    else if (el.id === 'importar-arquivo' && el.files[0]) lerPacote(el.files[0]);
+    else if (el.dataset.nova !== undefined || el.dataset.ajuste !== undefined) contarImportacao();
+  });
+  $('ideias-busca').addEventListener('input', renderIdeias);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModais(); });
+  window.addEventListener('beforeunload', e => { if (importando) e.preventDefault(); });
+
+  if (checkAuthSession(true, false)) renderIdeias();
 </script>
 </body>
 </html>
