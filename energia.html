@@ -113,22 +113,40 @@
   const CORES = ['#b85d3b', '#2f6f95', '#6a8f3a', '#7a5c8e', '#d18a1f', '#5b4a3f'];
   /* numeração nova da distribuidora para as unidades antigas */
   const UC_NOVA = { '7020897850': '107185403250', '7010147063': '162846703267', '7018906290': '106615703281' };
-  const ABAS = [['painel','📊 Painel'],['ucs','🏠 Unidades'],['faturas','🧾 Faturas'],['sistema','☀️ Sistema'],['imp','📥 Importar']];
+  const ABAS = [['painel','📊 Painel'],['consumo','🔎 Consumo'],['retorno','💰 Retorno'],['ucs','🏠 Unidades'],['faturas','🧾 Faturas'],['sistema','☀️ Sistema'],['imp','📥 Importar']];
   let aba = 'painel', periodo = '12', ucFiltro = 'ALL', GRUPOS = [], D = null;
 
   function carregar() {
     const db = loadDB();
-    const faturas = [...(db.energiaFaturas || [])].sort((a, b) => a.mes.localeCompare(b.mes));
-    const meses = [...new Set(faturas.map(f => f.mes))];
-    const ids = [...new Set([...(db.energiaUCs || []).map(u => u.id), ...faturas.map(f => f.uc)])];
+    const todas = [...(db.energiaFaturas || [])].sort((a, b) => a.mes.localeCompare(b.mes));
+    const ids = [...new Set([...(db.energiaUCs || []).map(u => u.id), ...todas.map(f => f.uc)])];
     const ucs = ids.map(id => (db.energiaUCs || []).find(u => u.id === id) || { id, nome: 'Unidade ' + id.slice(-4) })
       .sort((a, b) => (b.geradora ? 1 : 0) - (a.geradora ? 1 : 0) || num(a.prioridade || 99) - num(b.prioridade || 99));
-    D = { db, faturas, meses, ucs, sis: db.energiaSistema || {} };
+    const fora = new Set(ucs.filter(u => u.gd === false).map(u => u.id));
+    const faturas = todas.filter(f => !fora.has(f.uc));
+    const meses = [...new Set(faturas.map(f => f.mes))];
+    D = { db, todas, faturas, meses, ucs, gd: ucs.filter(u => !fora.has(u.id)), sis: db.energiaSistema || {} };
   }
+  const minUC = id => num((D.ucs.find(u => u.id === id) || {}).min) || 30;
+  /* último mês em que chegaram as contas de quase todas as unidades */
+  function mesFechado() {
+    for (let i = D.meses.length - 1; i > 0; i--) if (doMes(D.meses[i]).length >= doMes(D.meses[i - 1]).length) return D.meses[i];
+    return D.meses[0];
+  }
+  const ultimaDe = id => [...D.todas].reverse().find(f => f.uc === id) || {};
+  const saldoAtual = () => D.gd.reduce((t, u) => t + num(ultimaDe(u.id).cred), 0);
+  /* energia que os créditos precisam cobrir: o mínimo da fase é cobrado de qualquer forma */
+  const necessario = m => doMes(m).reduce((t, f) => t + Math.max(0, num(f.cons) - minUC(f.uc)), 0);
+  /* R$/kWh do mês: o da conta importada; sem conta, a tarifa informada em Sistema */
+  function tarifaMes(m) {
+    const t = D.todas.filter(f => f.mes === m && f.conta && f.conta.tarifa).map(f => f.conta.tarifa);
+    return t.length ? { v: Math.max(...t), real: true } : { v: tarifa(), real: false };
+  }
+  const economiaMes = m => soma(doMes(m), 'comp') * tarifaMes(m).v;
   const nomeUC = id => (D.ucs.find(u => u.id === id) || {}).nome || id;
   const corUC = id => CORES[Math.max(0, D.ucs.findIndex(u => u.id === id)) % CORES.length];
   const soma = (l, k) => l.reduce((s, f) => s + num(f[k]), 0);
-  const tarifa = () => num(D.sis.tarifa) || 0.8;
+  const tarifa = () => num(D.sis.tarifa) || 0.9;
   const mesesDoPeriodo = () => periodo === 'tudo' ? D.meses : /^\d{4}$/.test(periodo) ? D.meses.filter(m => m.startsWith(periodo)) : D.meses.slice(-Number(periodo));
 
   function render() {
@@ -136,7 +154,7 @@
     GRUPOS = [];
     $('en-tabs').innerHTML = ABAS.filter(a => a[0] !== 'imp' || canWrite()).map(([k, n]) => `<button class="${k === aba ? 'on' : ''}" onclick="abrir('${k}')">${n}</button>`).join('');
     const vazio = `<div class="en-vazio">Ainda não há faturas no portal.<br>${canWrite() ? '<button class="btn-primary" style="width:auto;margin-top:10px" onclick="abrir(\'imp\')">📥 Importar</button>' : ''}</div>`;
-    $('en-conteudo').innerHTML = aba === 'imp' ? verImportar() : aba === 'sistema' ? verSistema() : !D.faturas.length ? vazio : { painel: verPainel, ucs: verUCs, faturas: verFaturas }[aba]();
+    $('en-conteudo').innerHTML = aba === 'imp' ? verImportar() : aba === 'sistema' ? verSistema() : !D.todas.length ? vazio : { painel: verPainel, consumo: verConsumo, retorno: verRetorno, ucs: verUCs, faturas: verFaturas }[aba]();
   }
   function abrir(k) { aba = k; render(); }
 
@@ -182,27 +200,101 @@
 
   /* ---------- painel ---------- */
   const doMes = m => D.faturas.filter(f => f.mes === m);
+  /* consumo por mês em base de 30 dias (contas + histórico impresso na conta) */
+  function serie(u) {
+    const m = new Map();
+    Object.entries(u.hist || {}).forEach(([mes, [kw, dias]]) => m.set(mes, { mes, kwh: kw, dias: dias || 30 }));
+    D.todas.filter(f => f.uc === u.id).forEach(f => m.set(f.mes, { mes: f.mes, kwh: num(f.cons), dias: (f.conta && f.conta.dias) || (m.get(f.mes) || {}).dias || 30 }));
+    return [...m.values()].sort((a, b) => a.mes.localeCompare(b.mes)).map(x => ({ ...x, v: x.kwh * 30 / x.dias }));
+  }
+  const mediana = l => { const o = [...l].sort((a, b) => a - b), n = o.length; return n ? (o[Math.floor((n - 1) / 2)] + o[Math.ceil((n - 1) / 2)]) / 2 : 0; };
+  function padrao(u) {
+    const s = serie(u), at = s[s.length - 1];
+    if (!at) return null;
+    const ant = s.slice(-7, -1), base = mediana(ant.map(x => x.v)), folga = Math.max(50, base * .25);
+    const anoAnt = s.find(x => x.mes === (Number(at.mes.slice(0, 4)) - 1) + at.mes.slice(4));
+    const st = ant.length < 3 ? 'novo' : at.v > base + folga ? 'alto' : at.v < base - folga ? 'baixo' : 'normal';
+    return { u, s, at, base, anoAnt, st, dif: base ? (at.v / base - 1) * 100 : 0 };
+  }
+  const SELO = { alto: ['🔺 Acima do padrão', '#a3341f'], baixo: ['🔻 Abaixo do padrão', '#2f6f95'], normal: ['✅ Dentro do padrão', '#2e6f4e'], novo: ['🕓 Pouco histórico', '#7a6b60'] };
+  /* o sistema dá conta? usa os 3 últimos meses de cada unidade contra a injeção média de 12 meses */
+  function projecao() {
+    const linhas = D.gd.map(u => { const l = serie(u).slice(-3); const media = l.reduce((t, x) => t + x.v, 0) / (l.length || 1); return { u, media, precisa: Math.max(0, media - minUC(u.id)) }; });
+    const meses = D.meses.filter(m => m <= mesFechado()).slice(-12);
+    const inj = meses.reduce((t, m) => t + soma(doMes(m), 'inj'), 0) / (meses.length || 1);
+    const precisa = linhas.reduce((t, x) => t + x.precisa, 0);
+    return { linhas, inj, precisa, cob: precisa ? inj / precisa * 100 : 100 };
+  }
   function alertas() {
-    const out = [], ult = D.meses[D.meses.length - 1], tres = D.meses.slice(-3);
+    const out = [], ult = D.meses[D.meses.length - 1], fech = mesFechado(), tres = D.meses.filter(m => m <= fech).slice(-3);
     const hoje = new Date(), atraso = (hoje.getFullYear() - Number(ult.slice(0, 4))) * 12 + hoje.getMonth() + 1 - Number(ult.slice(5, 7));
     if (atraso >= 2) out.push(['📅', `A última fatura no portal é de <b>${mesBR(ult)}</b>. Importe as mais novas.`]);
-    const c = soma(doMes(ult), 'cons'), i = soma(doMes(ult), 'inj');
-    if (c > i) out.push(['⚠️', `Em ${mesBR(ult)}, as unidades consumiram <b>${kwh(c)}</b> da rede e o sistema injetou <b>${kwh(i)}</b>. Se continuar assim, o saldo de créditos vai baixar.`]);
     D.ucs.forEach(u => {
+      const c = ultimaDe(u.id).conta;
+      if (c && c.aviso) out.push(['🚨', `<b>${esc(u.nome)}</b>: a conta de ${mesBR(ultimaDe(u.id).mes)} avisa de débito de <b>${fmtBRL(c.aviso.valor)}</b> vencido em ${esc(c.aviso.venc)}, com risco de corte. Confirme se foi pago.`]);
+      if (c && c.parc) out.push(['🧾', `<b>${esc(u.nome)}</b> tem parcelamento na conta: ${fmtBRL(c.parc)} neste mês.`]);
+    });
+    const p = projecao();
+    if (p.precisa > p.inj) out.push(['⚠️', `Geração <b>insuficiente</b> para o consumo recente: precisa de cerca de <b>${kwh(p.precisa)}</b> por mês e a média injetada é <b>${kwh(p.inj)}</b>.`]);
+    D.ucs.forEach(u => { const x = padrao(u); if (x && (x.st === 'alto' || x.st === 'baixo')) out.push([x.st === 'alto' ? '🔺' : '🔻', `<b>${esc(u.nome)}</b> em ${mesBR(x.at.mes)}: consumo ${nf(Math.abs(x.dif))}% ${x.st === 'alto' ? 'acima' : 'abaixo'} do habitual.`]); });
+    const dif = D.gd.map(u => ultimaDe(u.id)).filter(f => f.sr && f.conta && f.conta.saldo != null && f.conta.saldo !== num(f.cred));
+    if (dif.length) out.push(['❓', `Saldo de créditos divergente: ${dif.map(f => `${esc(nomeUC(f.uc))} (conta ${kwh(f.conta.saldo)}, relatório ${kwh(f.cred)})`).join('; ')}. Vale pedir conferência à Cosern.`]);
+    D.gd.forEach(u => {
       const l = tres.map(m => D.faturas.find(f => f.uc === u.id && f.mes === m)).filter(Boolean);
-      if (l.length === 3 && l.every(f => f.cons <= 10)) out.push(['💤', `<b>${esc(u.nome)}</b> quase sem consumo há 3 meses e ainda paga o mínimo. Vale avaliar desligar ou realocar os créditos.`]);
-      const pago = D.faturas.filter(f => f.uc === u.id && D.meses.slice(-12).includes(f.mes) && f.fat > 100);
+      if (l.length === 3 && l.every(f => f.cons <= 10)) out.push(['💤', `<b>${esc(u.nome)}</b> quase sem consumo há 3 meses e ainda paga o mínimo.`]);
+      const pago = D.faturas.filter(f => f.uc === u.id && D.meses.slice(-12).includes(f.mes) && f.fat > minUC(u.id) + 50);
       if (pago.length) out.push(['💸', `<b>${esc(u.nome)}</b> pagou energia acima do mínimo em ${pago.map(f => mesBR(f.mes) + ' (' + nf(f.fat) + ' kWh)').join(', ')}.`]);
     });
-    const recentes = D.meses.slice(-3), antes = recentes.map(m => (Number(m.slice(0, 4)) - 1) + m.slice(4));
-    const a = soma(D.faturas.filter(f => recentes.includes(f.mes)), 'inj'), b = soma(D.faturas.filter(f => antes.includes(f.mes)), 'inj');
-    if (b && a < b * .92) out.push(['📉', `A injeção dos últimos 3 meses caiu <b>${nf((1 - a / b) * 100)}%</b> em relação aos mesmos meses do ano anterior. Confira limpeza dos módulos e o aplicativo do inversor (pode ser também mais consumo na própria casa).`]);
     return out;
+  }
+
+  /* ---------- consumo e suficiência ---------- */
+  function verConsumo() {
+    const p = projecao(), ok = p.inj >= p.precisa;
+    const meses = D.meses.filter(m => m <= mesFechado()).slice(-12);
+    const cab = `<div class="en-kpis">
+      ${kpi('A geração é suficiente?', ok ? 'Sim' : 'Não', `cobre ${nf(Math.min(p.cob, 999))}% do consumo recente`, ok ? 'var(--forest)' : '#a3341f')}
+      ${kpi('Precisa por mês', kwh(p.precisa), 'já descontado o mínimo de cada conta')}
+      ${kpi('Injeta por mês', kwh(p.inj), 'média de 12 meses')}
+      ${kpi(ok ? 'Sobra por mês' : 'Falta por mês', kwh(Math.abs(p.inj - p.precisa)), ok ? 'vira crédito' : 'sai do saldo ou é cobrado')}</div>`;
+    const cartoes = D.ucs.map(u => padrao(u)).filter(Boolean).map(x => cartao(`<span style="color:${corUC(x.u.id)}">■</span> ${esc(x.u.nome)}`,
+      `<p style="margin:0 0 8px;font-weight:800;color:${SELO[x.st][1]}">${SELO[x.st][0]}</p>
+      <dl class="en-dl"><dt>${mesBR(x.at.mes)}</dt><dd><b>${kwh(x.at.kwh)}</b> em ${x.at.dias} dias</dd><dt>Habitual (30 dias)</dt><dd>${x.st === 'novo' ? '—' : kwh(x.base)}</dd><dt>Mesmo mês, ano anterior</dt><dd>${x.anoAnt ? kwh(x.anoAnt.kwh) : '—'}</dd></dl>
+      <div class="en-scroll"><table class="en-tab" style="margin-top:8px"><tr>${x.s.slice(-6).map(i => `<th style="text-align:right">${mesBR(i.mes)}</th>`).join('')}</tr><tr>${x.s.slice(-6).map(i => `<td style="text-align:right">${nf(i.kwh)}</td>`).join('')}</tr></table></div>${x.u.gd === false ? '<p class="en-hint">Fora da compensação solar.</p>' : ''}`)).join('');
+    return cab
+      + cartao('Injetado x necessário', grafico(meses, [{ nome: 'Injetado', campo: 'inj', cor: '#d18a1f', filtro: () => true }], { nome: 'Necessário', cor: '#221812', valor: necessario, regs: doMes }) + '<p class="en-hint">Linha acima da barra: o mês gastou crédito ou foi cobrado.</p>', 'en-largo')
+      + `<div class="en-grid">${cartoes}</div><p class="en-hint">"Habitual" é a mediana dos 6 meses anteriores. O alerta aparece quando a diferença passa de 25% e de 50 kWh.</p>`;
+  }
+
+  /* ---------- custo-benefício ---------- */
+  function verRetorno() {
+    const custo = num(D.sis.custo), fech = mesFechado();
+    let ac = 0;
+    const l = D.meses.filter(m => m <= fech).map(m => { const t = tarifaMes(m), comp = soma(doMes(m), 'comp'), eco = comp * t.v; ac += eco; return { m, comp, t, eco, ac, fat: soma(doMes(m), 'fat') }; });
+    if (!l.length) return '<div class="en-vazio">Sem meses para calcular.</div>';
+    const ult12 = l.slice(-12), media = ult12.reduce((s, x) => s + x.eco, 0) / ult12.length;
+    const falta = Math.max(0, custo - ac), nMeses = media ? Math.ceil(falta / media) : 0;
+    const quando = () => { const d = new Date(Number(fech.slice(0, 4)), Number(fech.slice(5, 7)) - 1 + nMeses, 1); return MESES[d.getMonth()] + '/' + d.getFullYear(); };
+    const kpis = `<div class="en-kpis">
+      ${kpi('Investimento', custo ? fmtBRL(custo) : 'Não informado', custo ? 'custo inicial do sistema' : 'informe abaixo')}
+      ${kpi('Economia acumulada', fmtBRL(ac), `${mesBR(l[0].m)} a ${mesBR(fech)}`, 'var(--forest)')}
+      ${kpi('Média mensal', fmtBRL(media), 'últimos 12 meses', 'var(--forest)')}
+      ${kpi(custo && falta === 0 ? 'Já se pagou' : 'Retorno', !custo ? '—' : falta === 0 ? 'Lucro de ' + fmtBRL(ac - custo) : quando(), !custo ? 'depende do investimento' : falta === 0 ? '' : `recuperado ${nf(ac / custo * 100)}% • faltam ${fmtBRL(falta)}`)}</div>`;
+    const form = !canWrite() ? '' : cartao('Custo inicial', `<div class="en-form"><label>Valor total pago (equipamentos + instalação)<input class="en-in" id="r-custo" type="number" step="0.01" value="${custo || ''}"></label><label>Tarifa dos meses sem conta importada (R$/kWh)<input class="en-in" id="r-tar" type="number" step="0.01" value="${tarifa()}"></label></div><button class="btn-primary" style="width:auto;margin-top:10px" onclick="salvarRetorno()">Salvar</button>`, 'en-largo');
+    const anos = [...new Set(l.map(x => x.m.slice(0, 4)))].reverse().map(a => { const r = l.filter(x => x.m.startsWith(a)); return `<tr><td>${a}</td><td>${r.length}</td><td>${nf(r.reduce((s, x) => s + x.comp, 0))}</td><td><b>${fmtBRL(r.reduce((s, x) => s + x.eco, 0))}</b></td></tr>`; }).join('');
+    const passo = window.innerWidth < 700 ? 4 : 2;
+    return kpis + form
+      + cartao('Economia por ano', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Ano</th><th>Meses</th><th>kWh abatidos</th><th>Economia</th></tr></thead><tbody>${anos}</tbody></table></div>`, 'en-largo')
+      + cartao('Economia mês a mês (todo o período)', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Mês</th><th>Abatido (kWh)</th><th>R$/kWh</th><th>Economia</th><th>Acumulado</th></tr></thead><tbody>${[...l].reverse().map(x => `<tr><td>${mesBR(x.m)}</td><td>${nf(x.comp)}</td><td>${nf(x.t.v, 2)}${x.t.real ? '' : ' *'}</td><td><b>${fmtBRL(x.eco)}</b></td><td>${fmtBRL(x.ac)}</td></tr>`).join('')}</tbody></table></div><p class="en-hint">* tarifa estimada. Sem * veio da conta importada. O consumo que a casa usa direto do sol não aparece na fatura, então a economia real é um pouco maior.</p>`);
+  }
+  function salvarRetorno() {
+    const db = loadDB(); db.energiaSistema = { ...(db.energiaSistema || {}), custo: num($('r-custo').value), tarifa: num($('r-tar').value) || 0.9 };
+    if (saveDB(db)) render();
   }
   function verPainel() {
     const meses = mesesDoPeriodo(), l = D.faturas.filter(f => meses.includes(f.mes));
     const ult = D.meses[D.meses.length - 1];
-    const saldo = soma(doMes(ult), 'cred'), inj = soma(l, 'inj'), cons = soma(l, 'cons'), comp = soma(l, 'comp'), fat = soma(l, 'fat');
+    const saldo = saldoAtual(), inj = soma(l, 'inj'), cons = soma(l, 'cons'), comp = soma(l, 'comp'), fat = soma(l, 'fat');
     const anos = [...new Set(D.meses.map(m => m.slice(0, 4)))].reverse();
     const al = alertas();
     const porAno = anos.map(a => { const m = D.meses.filter(x => x.startsWith(a)), r = D.faturas.filter(f => m.includes(f.mes)); return { a, n: m.length, inj: soma(r, 'inj') / m.length, cons: soma(r, 'cons') / m.length, fat: soma(r, 'fat') }; });
@@ -211,12 +303,12 @@
         ${kpi('Saldo de créditos', kwh(saldo), 'posição de ' + mesBR(ult), 'var(--forest)')}
         ${kpi('Injetado na rede', kwh(inj), `média ${kwh(inj / (meses.length || 1))}/mês`)}
         ${kpi('Consumido da rede', kwh(cons), `${kwh(comp)} abatidos por créditos`)}
-        ${kpi('Economia estimada', fmtBRL(comp * tarifa()), `com R$ ${nf(tarifa(), 2)}/kWh • cobrados ${kwh(fat)}`, 'var(--forest)')}
+        ${kpi('Economia estimada', fmtBRL(meses.reduce((t, m) => t + economiaMes(m), 0)), `detalhe na aba Retorno • cobrados ${kwh(fat)}`, 'var(--forest)')}
       </div>
       ${al.length ? cartao('Precisa da sua atenção', al.map(([i, t]) => `<div class="en-alerta"><span>${i}</span><span>${t}</span></div>`).join(''), 'en-largo') : ''}
       ${cartao('Injetado x consumido', grafico(meses, [{ nome: 'Injetado', campo: 'inj', cor: '#d18a1f', filtro: () => true }], { nome: 'Consumido (todas as unidades)', cor: '#221812', valor: m => soma(doMes(m), 'cons'), regs: doMes }) + '<p class="en-hint">Toque numa barra ou ponto para ver as unidades. O que o sistema gera e a própria casa consome na hora não aparece na fatura.</p>', 'en-largo')}
-      ${cartao('Consumo por unidade', grafico(meses, D.ucs.map(u => ({ nome: u.nome, campo: 'cons', cor: corUC(u.id), filtro: f => f.uc === u.id }))), 'en-largo')}
-      <div class="en-grid">${cartao('Saldo de créditos', grafico(meses, [{ nome: 'Saldo', campo: 'cred', cor: '#2e6f4e', filtro: () => true }], null, true))}${cartao('Energia cobrada', grafico(meses, D.ucs.map(u => ({ nome: u.nome, campo: 'fat', cor: corUC(u.id), filtro: f => f.uc === u.id })), null, true))}</div>
+      ${cartao('Consumo por unidade', grafico(meses, D.gd.map(u => ({ nome: u.nome, campo: 'cons', cor: corUC(u.id), filtro: f => f.uc === u.id }))), 'en-largo')}
+      <div class="en-grid">${cartao('Saldo de créditos', grafico(meses, [{ nome: 'Saldo', campo: 'cred', cor: '#2e6f4e', filtro: () => true }], null, true))}${cartao('Energia cobrada', grafico(meses, D.gd.map(u => ({ nome: u.nome, campo: 'fat', cor: corUC(u.id), filtro: f => f.uc === u.id })), null, true))}</div>
       ${cartao('Ano a ano', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Ano</th><th>Meses</th><th>Injetado/mês</th><th>Consumo/mês</th><th>Cobrado no ano</th></tr></thead><tbody>${porAno.map(p => `<tr><td>${p.a}</td><td>${p.n}</td><td>${nf(p.inj)}</td><td>${nf(p.cons)}</td><td>${nf(p.fat)}</td></tr>`).join('')}</tbody></table></div>`)}`;
   }
 
@@ -224,10 +316,10 @@
   function verUCs() {
     const doze = D.meses.slice(-12), ult = D.meses[D.meses.length - 1];
     return `<div class="en-grid">${D.ucs.map(u => {
-      const l = D.faturas.filter(f => f.uc === u.id), r = l.filter(f => doze.includes(f.mes)), at = l.find(f => f.mes === ult) || l[l.length - 1] || {};
+      const l = D.todas.filter(f => f.uc === u.id), r = l.filter(f => doze.includes(f.mes)), at = l[l.length - 1] || {}, c = at.conta;
       return cartao(`<span style="color:${corUC(u.id)}">■</span> ${esc(u.nome)}`, `<p class="en-hint" style="margin:0 0 8px">UC ${esc(u.id)}${u.geradora ? ' • geradora' : ''}${u.prioridade ? ' • prioridade ' + esc(u.prioridade) : ''}</p>
-        <dl class="en-dl"><dt>Consumo médio (12 meses)</dt><dd><b>${kwh(soma(r, 'cons') / (r.length || 1))}</b></dd><dt>Cobrado em 12 meses</dt><dd>${kwh(soma(r, 'fat'))}</dd><dt>Saldo de créditos</dt><dd>${kwh(at.cred)}</dd><dt>Último mês</dt><dd>${mesBR(at.mes)}</dd></dl>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn-top btn-new-toggle" onclick="abrirModal(nomeUC('${esc(u.id)}'), tabela(D.faturas.filter(f => f.uc === '${esc(u.id)}'), false))">Ver histórico</button>${canWrite() ? `<button class="btn-top btn-outline-corten" onclick="formUC('${esc(u.id)}')">✏️ Nome e prioridade</button>` : ''}</div>`);
+        <dl class="en-dl"><dt>Consumo médio (12 meses)</dt><dd><b>${kwh(soma(r, 'cons') / (r.length || 1))}</b></dd><dt>Cobrado em 12 meses</dt><dd>${kwh(soma(r, 'fat'))}</dd><dt>Saldo de créditos</dt><dd>${kwh(at.cred)}</dd><dt>Último mês</dt><dd>${mesBR(at.mes)}</dd>${c ? `<dt>Valor da última conta</dt><dd><b>${fmtBRL(c.valor)}</b></dd><dt>Iluminação pública</dt><dd>${fmtBRL(c.cip)}</dd>` : ''}</dl>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn-top btn-new-toggle" onclick="abrirModal(nomeUC('${esc(u.id)}'), tabela(D.todas.filter(f => f.uc === '${esc(u.id)}'), false))">Ver histórico</button>${canWrite() ? `<button class="btn-top btn-outline-corten" onclick="formUC('${esc(u.id)}')">✏️ Nome e prioridade</button>` : ''}</div>`);
     }).join('')}</div>`;
   }
   function formUC(id) {
@@ -244,12 +336,12 @@
 
   /* ---------- faturas ---------- */
   function verFaturas() {
-    const l = D.faturas.filter(f => ucFiltro === 'ALL' || f.uc === ucFiltro);
+    const l = D.todas.filter(f => ucFiltro === 'ALL' || f.uc === ucFiltro);
     return `<div class="en-filtro"><select onchange="ucFiltro=this.value; render()"><option value="ALL">Todas as unidades</option>${D.ucs.map(u => `<option value="${esc(u.id)}" ${u.id === ucFiltro ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select>${canWrite() ? '<button class="btn-primary" style="width:auto;margin:0" onclick="formFatura()">+ Lançar mês</button>' : ''}</div>${cartao(`${l.length} registro(s)`, tabela(l, ucFiltro === 'ALL'))}`;
   }
   function formFatura(uc, mes) {
     if (!canWrite()) return;
-    const f = D.faturas.find(x => x.uc === uc && x.mes === mes) || { uc: uc || (D.ucs[0] || {}).id, mes: mes || '' };
+    const f = D.todas.find(x => x.uc === uc && x.mes === mes) || { uc: uc || (D.ucs[0] || {}).id, mes: mes || '' };
     const c = (k, r) => `<label>${r}<input class="en-in" id="f-${k}" type="number" step="any" value="${f[k] ?? ''}"></label>`;
     abrirModal(mes ? 'Corrigir ' + mesBR(mes) : 'Lançar mês', `<div class="en-form"><label>Unidade<select class="en-in" id="f-uc">${D.ucs.map(u => `<option value="${esc(u.id)}" ${u.id === f.uc ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></label><label>Mês<input class="en-in" id="f-mes" type="month" value="${f.mes}"></label>
       ${c('cons','Consumo da rede (kWh)')}${c('inj','Injetado (kWh)')}${c('comp','Compensado (kWh)')}${c('fat','Cobrado (kWh)')}${c('cred','Saldo de créditos (kWh)')}</div><button class="btn-primary" id="en-salvar" onclick="salvarFatura('${esc(f.id || '')}')">Salvar</button>${f.id && canDelete() ? `<button class="action-btn del-link" style="margin-top:10px" onclick="excluirFatura('${esc(f.id)}')">Excluir</button>` : ''}`);
@@ -258,7 +350,7 @@
     const uc = $('f-uc').value, mes = $('f-mes').value;
     if (!uc || !mes) return alert('Informe a unidade e o mês.');
     const db = loadDB(); db.energiaFaturas ||= [];
-    const r = { id: uc + '|' + mes, uc, mes, manual: true };
+    const r = { ...db.energiaFaturas.find(x => x.id === idAnt), id: uc + '|' + mes, uc, mes, manual: true };
     ['cons','inj','comp','fat','cred'].forEach(k => r[k] = num($('f-' + k).value));
     db.energiaFaturas = db.energiaFaturas.filter(x => x.id !== idAnt && x.id !== r.id);
     db.energiaFaturas.push(r);
@@ -272,7 +364,7 @@
   }
 
   /* ---------- sistema, documentos e propostas ---------- */
-  const CAMPOS = [['kwp','Potência dos módulos (kWp)'],['modulos','Quantidade de módulos'],['modelo','Modelo dos módulos'],['inversor','Inversor'],['potInversor','Potência do inversor (kW)'],['area','Área dos módulos (m²)'],['distribuidora','Distribuidora'],['classe','Classificação GD'],['parecer','Parecer de acesso'],['aprovacao','Data de aprovação'],['tarifa','Tarifa para estimar economia (R$/kWh)'],['obs','Observações']];
+  const CAMPOS = [['kwp','Potência dos módulos (kWp)'],['modulos','Quantidade de módulos'],['modelo','Modelo dos módulos'],['inversor','Inversor'],['potInversor','Potência do inversor (kW)'],['area','Área dos módulos (m²)'],['distribuidora','Distribuidora'],['classe','Classificação GD'],['parecer','Parecer de acesso'],['aprovacao','Data de aprovação'],['custo','Custo inicial do sistema (R$)'],['tarifa','Tarifa dos meses sem conta (R$/kWh)'],['obs','Observações']];
   function verSistema() {
     const s = D.sis, orc = D.db.energiaOrcamentos || [], docs = D.db.energiaDocs || [];
     return `<div class="en-grid">${cartao('Sistema fotovoltaico', `<dl class="en-dl">${CAMPOS.filter(([k]) => s[k]).map(([k, n]) => `<dt>${n}</dt><dd>${esc(s[k])}</dd>`).join('') || '<dd>Importe o arquivo de energia ou preencha os dados.</dd>'}</dl>${canWrite() ? '<button class="btn-top btn-outline-corten" style="margin-top:12px" onclick="formSistema()">✏️ Editar</button>' : ''}`)}
@@ -285,7 +377,8 @@
   function salvarSistema() {
     const db = loadDB(); db.energiaSistema = { ...(db.energiaSistema || {}) };
     CAMPOS.forEach(([k]) => db.energiaSistema[k] = $('s-' + k).value.trim());
-    db.energiaSistema.tarifa = parseFloat(String(db.energiaSistema.tarifa).replace(',', '.')) || 0.8;
+    db.energiaSistema.tarifa = parseFloat(String(db.energiaSistema.tarifa).replace(',', '.')) || 0.9;
+    db.energiaSistema.custo = parseFloat(String(db.energiaSistema.custo).replace(/\.(?=\d{3})/g, '').replace(',', '.')) || 0;
     if (saveDB(db)) { fecharModal(); render(); }
   }
   async function anexarDocs(input) {
@@ -339,6 +432,42 @@
     out.forEach(r => { const k = r.id; if (k in saldos) { r.cred = saldos[k]; r.sr = 1; } });
     return out;
   }
+  /* conta individual (DANFE) */
+  function lerConta(linhas) {
+    const t = linhas.join('\n'), pega = re => { const m = t.match(re); return m ? nBR(m[1]) : 0; };
+    const uc = t.match(/(?:^|\s)((?:\d\.)?\d{3}\.\d{3}\.\d{3}-\d{2})(?=\s|$)/m);
+    const ref = t.match(/^(\d{2})\/(\d{4}) ([\d.,]+) \d{2}\/\d{2}\/\d{4}$/m);
+    const tusd = t.match(/^Consumo-TUSD kWh ([\d.,]+) ([\d,]+)/m), te = t.match(/^Consumo-TE kWh [\d.,]+ ([\d,]+)/m);
+    if (!uc || !ref || !tusd) return null;
+    const id = uc[1].replace(/\D/g, ''), mes = ref[2] + '-' + ref[1];
+    const comp = [...t.matchAll(/^G\d?Comp\S*-TUSD kWh ([\d.,]+)-/gm)].reduce((s, m) => s + nBR(m[1]), 0);
+    const inj = pega(/Energia injetada no mês = ([\d.,]+)/);
+    const saldo = /Saldo atual total =/.test(t) ? pega(/Saldo atual total = ([\d.,]+)/) : null;
+    const gd = saldo !== null || comp > 0 || inj > 0;
+    const medidor = [...t.matchAll(/Energia Ativa Único .* ([\d.,]+)$/gm)];
+    const fase = (t.match(/(Mono|Bi|Tri)fásico/i) || [, 'mono'])[1].toLowerCase();
+    const hist = {};
+    for (const m of t.matchAll(/(?:^| )(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)(\d{2}) (\d+) (\d+)$/gm)) hist[`20${m[2]}-${MES_ABR[m[1].toLowerCase()]}`] = [Number(m[3]), Number(m[4])];
+    const conta = { valor: pega(/^TOTAL ([\d.,]+)/m), pagar: nBR(ref[3]), cip: pega(/Ilum\. Púb\. Municipal ([\d.,]+)/), dias: pega(/N° DE DIAS (\d+)/), tarifa: Math.round((nBR(tusd[2]) + (te ? nBR(te[1]) : 0)) * 1e4) / 1e4, saldo };
+    const parc = pega(/^Parc\S* \*\d+ ([\d.,]+)/m); if (parc) conta.parc = parc;
+    const av = /SUSPENSÃO DO FORNECIMENTO/.test(t) && t.match(/^(\d{2}\/\d{2}\/\d{2}) \d{2}\/\d{2}\/\d{2} ([\d.,]+)/m); if (av) conta.aviso = { venc: av[1], valor: nBR(av[2]) };
+    const rua = linhas.find(l => /^(RUA|AV|SI|SITIO|TRAV|ROD)\b/.test(l) && !/MERMOZ/.test(l));
+    const nome = rua ? rua.replace(/\s*(https?:|SERRA |chave).*$/, '').toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase()).replace(/^Si /, 'Sítio ') : '';
+    return {
+      fatura: { id: id + '|' + mes, uc: id, mes, ref: mes, cons: medidor.length ? nBR(medidor[0][1]) : nBR(tusd[1]), inj, comp, fat: Math.max(0, nBR(tusd[1]) - comp), cred: saldo || 0, conta },
+      unidade: { id, nome, gd, min: fase === 'tri' ? 100 : fase === 'bi' ? 50 : 30, geradora: inj > 0, hist }
+    };
+  }
+  /* completa o cadastro da unidade sem trocar o nome que você escolheu */
+  function juntarUnidade(db, u) {
+    db.energiaUCs ||= [];
+    const x = db.energiaUCs.find(x => x.id === u.id);
+    if (!x) return db.energiaUCs.push(u);
+    const generico = !x.nome || /^Unidade \d{4}$/.test(x.nome), hist = { ...(x.hist || {}), ...(u.hist || {}) };
+    Object.assign(x, { min: u.min, gd: u.gd, hist, geradora: x.geradora || u.geradora });
+    if (generico && u.nome) x.nome = u.nome;
+    if (u.prioridade && !x.prioridade) x.prioridade = u.prioridade;
+  }
   async function linhasDoPdf(file) {
     if (!window.pdfjsLib) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -360,6 +489,12 @@
     [...novas].sort((x, y) => (x.ref || '').localeCompare(y.ref || '')).forEach(r => {
       const ant = mapa.get(r.id);
       if (!ant) { mapa.set(r.id, r); n++; return; }
+      if (r.conta) {
+        /* a conta traz valores em R$; o saldo oficial do relatório é mantido */
+        const novo = ant.manual ? { ...ant, conta: r.conta } : { ...ant, ...r, cred: ant.sr ? ant.cred : r.cred };
+        if (JSON.stringify(novo.conta) !== JSON.stringify(ant.conta)) a++;
+        mapa.set(r.id, novo); return;
+      }
       if (ant.manual || (ant.ref || '') > (r.ref || '')) return;
       const novo = { ...ant, ...r, inj: r.inj || ant.inj, comp: r.comp || ant.comp };
       if (ant.sr && !r.sr) { novo.cred = ant.cred; novo.sr = 1; }
@@ -384,13 +519,20 @@
           faturas.push(...d.faturas); pacote = true;
           db.energiaSistema = { ...d.sistema, ...(db.energiaSistema || {}) };
           db.energiaUCs ||= [];
-          d.ucs.forEach(u => { const x = db.energiaUCs.find(x => x.id === u.id); if (!x) db.energiaUCs.push(u); else if (/^Unidade \d{4}$/.test(x.nome)) Object.assign(x, u); });
+          d.ucs.forEach(u => juntarUnidade(db, u));
           db.energiaOrcamentos ||= [];
           d.orcamentos.forEach(o => { if (!db.energiaOrcamentos.some(x => x.id === o.id)) db.energiaOrcamentos.push(o); });
         } else {
-          const r = lerDemonstrativo(await linhasDoPdf(f));
-          if (!r.length) throw 0;
-          faturas.push(...r);
+          const linhas = await linhasDoPdf(f);
+          if (linhas.some(l => /DOCUMENTO AUXILIAR DA NOTA FISCAL DE ENERGIA/.test(l)) && !linhas.some(l => /DADOS DOS ÚLTIMOS|Dados dos Últimos/.test(l))) {
+            const c = lerConta(linhas);
+            if (!c) throw 0;
+            faturas.push(c.fatura); juntarUnidade(db, c.unidade);
+          } else {
+            const r = lerDemonstrativo(linhas);
+            if (!r.length) throw 0;
+            faturas.push(...r);
+          }
         }
       } catch { falhas.push(f.name); }
     }
@@ -400,7 +542,7 @@
     if (saveDB(db)) { alert(txt); aba = 'painel'; render(); }
   }
   function verImportar() {
-    return `<label class="en-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Demonstrativos da Cosern (PDF) ou arquivo .json de energia</b><div class="en-hint">Pode selecionar vários. O que já existe não é duplicado.</div><input type="file" data-paste-enhanced="1" multiple class="hidden" onchange="importar(this)"></label><p class="en-hint" id="en-status"></p>`;
+    return `<label class="en-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Contas e demonstrativos da Cosern (PDF) ou arquivo .json de energia</b><div class="en-hint">Pode selecionar vários. O que já existe não é duplicado.</div><input type="file" data-paste-enhanced="1" multiple class="hidden" onchange="importar(this)"></label><p class="en-hint" id="en-status"></p>`;
   }
 
   if (checkAuthSession(true, false)) render();
