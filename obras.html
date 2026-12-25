@@ -415,6 +415,8 @@
     .ft-card textarea { border: none; border-top: 1px solid var(--bg-soft); border-radius: 0; font-size: 0.82rem; resize: vertical; min-height: 62px; }
     .ft-card .ft-pe { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 8px; border-top: 1px solid var(--bg-soft); }
     .ft-card .ft-pe select { width: auto; padding: 4px 6px; font-size: 0.75rem; }
+    .ft-data { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-top: 1px solid var(--bg-soft); font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .ft-data input { padding: 4px 6px; font-size: 0.78rem; border-radius: 7px; }
     .ft-marca { position: absolute; top: 7px; left: 7px; display: flex; align-items: center; gap: 5px; margin: 0; background: rgba(20,14,10,0.78); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
     .ft-marca input { width: auto; margin: 0; }
     .ft-tag { position: absolute; top: 7px; right: 7px; background: var(--teal); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
@@ -1658,12 +1660,12 @@
     </div>
     <div id="ft-destino" class="form-grid hidden">
       <div><label>Etapa</label><select id="ft-etapa"></select></div>
-      <div><label>Data das fotos</label><input type="date" id="ft-data"></div>
+      <div><label>Data (para fotos sem data)</label><input type="date" id="ft-data"></div>
       <div><label>Ligar a um diário (opcional)</label><select id="ft-rdo" onchange="aoEscolherDiarioFotosLote()"></select></div>
     </div>
     <div id="ft-ferramentas" class="hidden" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px 13px; margin-bottom:12px;">
       <label style="font-weight:800; color:var(--primary);">Legendas de uma vez</label>
-      <textarea id="ft-legendas" rows="2" placeholder="Uma linha: a mesma legenda em todas. Várias linhas: uma para cada foto, na ordem."></textarea>
+      <textarea id="ft-legendas" rows="2" placeholder="Uma linha: a mesma legenda em todas. Várias linhas: uma por foto, na ordem. Pode começar com a data: 12/08/2026 - Medidor instalado"></textarea>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center;">
         <button type="button" class="btn-outline-corten" onclick="aplicarLegendasLote()">Aplicar legendas</button>
         <button type="button" class="btn-outline-corten" onclick="marcarTodasFotosLote()">Marcar todas</button>
@@ -1752,6 +1754,45 @@
       return '';
     }
     return compressImageFile(file, 1920, 0.90);
+  }
+
+  /* Data em que a foto foi tirada: primeiro a gravada pela câmera (EXIF), depois a do nome do arquivo (WhatsApp, celular). Sem nenhuma, devolve vazio. */
+  async function lerDataDaFoto(file) {
+    const valida = s => /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) && s <= hojeLocalISO() ? s : '';
+    try {
+      const v = new DataView(await file.slice(0, 262144).arrayBuffer());
+      if (v.byteLength > 12 && v.getUint16(0) === 0xFFD8) {
+        let p = 2;
+        while (p + 4 < v.byteLength && v.getUint8(p) === 0xFF) {
+          const marca = v.getUint16(p), tam = v.getUint16(p + 2);
+          if (marca === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {
+            const t = p + 10, le = v.getUint16(t) === 0x4949;
+            const u16 = o => v.getUint16(o, le), u32 = o => v.getUint32(o, le);
+            const ler = (ifd, tag) => {
+              for (let i = 0, n = u16(t + ifd); i < n; i++) { const e = t + ifd + 2 + i * 12; if (u16(e) === tag) return e; }
+              return 0;
+            };
+            const texto = e => e ? Array.from({ length: 10 }, (_, i) => String.fromCharCode(v.getUint8(t + u32(e + 8) + i))).join('').replace(/:/g, '-') : '';
+            const ifd0 = u32(t + 4), sub = ler(ifd0, 0x8769);
+            const d = valida(sub ? texto(ler(u32(sub + 8), 0x9003)) : '') || valida(texto(ler(ifd0, 0x0132)));
+            if (d) return d;
+          }
+          if (marca === 0xFFDA) break;
+          p += 2 + tam;
+        }
+      }
+    } catch {}
+    if (/screenshot|captura|print|ctrlv_/i.test(file.name)) return '';
+    const m = file.name.match(/(20\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?!\d)/);
+    return m ? valida(`${m[1]}-${m[2]}-${m[3]}`) : '';
+  }
+
+  /* "12/08/2026" ou "12/08/2026 - Instalação do medidor" digitado na legenda vira data + legenda */
+  function separarDataLegenda(txt) {
+    const m = String(txt || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(20\d{2})\s*[-–—•:]?\s*([\s\S]*)$/);
+    if (!m) return { data: '', legenda: String(txt || '').trim() };
+    const data = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    return isNaN(new Date(`${data}T12:00:00`)) ? { data: '', legenda: String(txt).trim() } : { data, legenda: m[4].trim() };
   }
 
   /* "statusPgto" é um segundo campo de status que ficava desatualizado. Agora acompanha o principal. */
@@ -2126,7 +2167,7 @@
       const g = galMap.get(String(gid));
       if (g && g.src) {
         vistosSrc.add(g.src);
-        resultado.push({ galId: g.id, src: g.src, titulo: `${g.etapa || r.frente} • ${formatDate(g.data || r.data)}`, legenda: g.legenda || r.atividades || '' });
+        resultado.push({ galId: g.id, src: g.src, data: g.data || r.data, titulo: `${g.etapa || r.frente} • ${formatDate(g.data || r.data)}`, legenda: g.legenda || r.atividades || '' });
       }
     });
     const fotosArr = Array.isArray(r.fotos) ? r.fotos : [];
@@ -2134,9 +2175,10 @@
     fotosArr.forEach((src, i) => {
       if (!src || vistosSrc.has(src)) return;
       vistosSrc.add(src);
-      resultado.push({ galId: null, src, titulo: `${r.frente} • ${formatDate(r.data)}`, legenda: legendasArr[i] || r.atividades || '' });
+      resultado.push({ galId: null, src, data: r.data, titulo: `${r.frente} • ${formatDate(r.data)}`, legenda: legendasArr[i] || r.atividades || '' });
     });
-    return resultado;
+    /* Em ordem de data, para mostrar a evolução do serviço */
+    return resultado.map((f, i) => ({ f, i })).sort((a, b) => (a.f.data || '').localeCompare(b.f.data || '') || a.i - b.i).map(x => x.f);
   }
 
   function getChronologicalPhotoListForEtapa(db, etapaNome = null) {
@@ -2545,7 +2587,7 @@
     if (!files.length) return;
     for (const f of files) {
       const src = await comprimirFotoObra(f);
-      if (src) rdoFotosBuffer.push({ src, legenda: '' });
+      if (src) rdoFotosBuffer.push({ src, legenda: '', data: await lerDataDaFoto(f) });
     }
     const inp = document.getElementById('rdo-fotos-input');
     if (inp) inp.value = '';
@@ -2562,6 +2604,7 @@
         <button type="button" class="rdo-preview-del" onclick="removerFotoBufferRdo(${i})">✕</button>
         <img src="${esc(f.src)}" alt="Nova foto">
         <input type="text" placeholder="Legenda foto ${i + 1}..." value="${esc(f.legenda || '')}" oninput="rdoFotosBuffer[${i}].legenda = this.value">
+        <input type="date" aria-label="Data da foto ${i + 1}" title="Data da foto (em branco: data do registro)" value="${esc(f.data || '')}" onchange="rdoFotosBuffer[${i}].data = this.value">
       </div>
     `).join('');
   }
@@ -2698,7 +2741,7 @@
     const inputFiles = Array.from(document.getElementById('rdo-fotos-input').files || []);
     for (const f of inputFiles) {
       const src = await comprimirFotoObra(f);
-      if (src) rdoFotosBuffer.push({ src, legenda: '' });
+      if (src) rdoFotosBuffer.push({ src, legenda: '', data: await lerDataDaFoto(f) });
     }
 
     const db = loadDB();
@@ -2760,9 +2803,10 @@
     }
 
     const idsFinaisGaleria = Array.from(rdoGaleriaLinkedIds);
-    [...rdoFotosBuffer].reverse().forEach((itemFoto, idx) => {
+    rdoFotosBuffer.forEach(itemFoto => {
       const novoGalId = novoId();
-      db.galeriaEtapas.unshift({ id: novoGalId, rdoId: rdoRegistroId, etapa: frente, data, legenda: (itemFoto.legenda || '').trim() || atividades, src: itemFoto.src });
+      const sep = separarDataLegenda(itemFoto.legenda);
+      db.galeriaEtapas.unshift({ id: novoGalId, rdoId: rdoRegistroId, etapa: frente, data: sep.data || itemFoto.data || data, legenda: sep.legenda || titulo || atividades, src: itemFoto.src });
       idsFinaisGaleria.push(String(novoGalId));
     });
 
@@ -3466,7 +3510,7 @@
           ${fotosResolvidas.length ? `<div class="rdo-photos" onclick="event.stopPropagation()">${fotosResolvidas.map((f, i) => `
             <div class="rdo-photo-thumb">
               <img src="${esc(f.src)}" alt="${esc(f.legenda || frenteNome)}" onclick="abrirLightboxLista(${esc(JSON.stringify(lightboxLista))}, ${i})">
-              ${f.legenda ? `<small title="${esc(f.legenda)}">${esc(f.legenda)}</small>` : ''}
+              <small title="${esc(f.legenda || '')}">${f.data && f.data !== r.data ? `<strong>${esc(formatDate(f.data).slice(0, 5))}</strong> ` : ''}${esc(f.legenda || '')}</small>
             </div>
           `).join('')}</div>` : ''}
         </div>
@@ -3805,7 +3849,7 @@
             compraFotoId: f.id,
             src: f.src,
             etapa: compraObj.etapa || 'Casa Principal',
-            data: compraObj.data || hojeLocalISO(),
+            data: f.data || compraObj.data || hojeLocalISO(),
             legenda: legFinal
           };
         } else {
@@ -3814,7 +3858,7 @@
             compraId: compraObj.id,
             compraFotoId: f.id,
             etapa: compraObj.etapa || 'Casa Principal',
-            data: compraObj.data || hojeLocalISO(),
+            data: f.data || compraObj.data || hojeLocalISO(),
             legenda: legFinal,
             src: f.src
           });
@@ -4515,7 +4559,7 @@
       const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === alvo);
       if (!lote) return;
       ftLote.servico = lote.itens.every(i => i.tipoItem === 'SERVICO');
-      ftLote.itens = lote.fotosMeta.map(f => ({ id: f.id, compraId: f.compraId, src: f.src, tipo: f.tipo === 'MATERIAL' ? 'MATERIAL' : 'NOTA', legenda: f.legenda || '', nova: false }));
+      ftLote.itens = lote.fotosMeta.map(f => ({ id: f.id, compraId: f.compraId, src: f.src, tipo: f.tipo === 'MATERIAL' ? 'MATERIAL' : 'NOTA', legenda: f.legenda || '', data: f.data || (db.galeriaEtapas || []).find(g => f.id && String(g.compraFotoId || '') === String(f.id))?.data || lote.data, nova: false }));
       titulo = `📷 Fotos • ${lote.forn}`;
       sub = `${formatDate(lote.data)} • ${lote.itens.map(i => i.item).join(', ')}`;
     } else if (modo === 'rdo') {
@@ -4523,7 +4567,7 @@
       if (!r) return;
       const ids = (r.galeriaIds || []).map(String);
       ftLote.itens = (db.galeriaEtapas || []).filter(g => ids.includes(String(g.id))).sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id)))
-        .map(g => ({ id: g.id, src: g.src, tipo: 'MATERIAL', legenda: g.legenda || '', nova: false }));
+        .map(g => ({ id: g.id, src: g.src, tipo: 'MATERIAL', legenda: g.legenda || '', data: g.data || r.data, nova: false }));
       titulo = `📷 Fotos • ${r.titulo || r.frente || r.etapa}`;
       sub = nomeRdo(r);
     } else {
@@ -4572,8 +4616,10 @@
     files.forEach(file => {
       const chave = `${file.name}|${file.size}|${file.lastModified}`;
       if (!/^ctrlv_/.test(file.name) && ftLote.itens.some(f => f.chave === chave)) { repetidas++; return; }
-      ftLote.itens.push({ id: '', chave, file, url: URL.createObjectURL(file), tipo: 'MATERIAL', legenda: '', nova: true });
+      ftLote.itens.push({ id: '', chave, file, url: URL.createObjectURL(file), tipo: 'MATERIAL', legenda: '', data: '', nova: true });
     });
+    const lote = ftLote;
+    Promise.all(lote.itens.filter(f => f.nova && f.lida === undefined).map(async f => { f.lida = await lerDataDaFoto(f.file); if (!f.data) f.data = f.lida; })).then(() => { if (ftLote === lote) renderFotosLote(); });
     document.getElementById('ft-status').innerText = repetidas ? `${repetidas} foto(s) repetida(s) ficaram de fora` : '';
     renderFotosLote();
   }
@@ -4588,6 +4634,7 @@
         <label class="ft-marca"><input type="checkbox" ${f.marcada ? 'checked' : ''} onchange="ftLote.itens[${i}].marcada = this.checked; this.closest('.ft-card').classList.toggle('marcada', this.checked); atualizarBarraFotosLote()"> ${i + 1}</label>
         ${f.nova ? '<span class="ft-tag">Nova</span>' : ''}
         <textarea rows="2" aria-label="Legenda da foto ${i + 1}" placeholder="Legenda da foto ${i + 1}" oninput="ftLote.itens[${i}].legenda = this.value; ftLote.itens[${i}].mudou = true; atualizarBarraFotosLote()">${esc(f.legenda)}</textarea>
+        <div class="ft-data"><span>📅</span><input type="date" aria-label="Data da foto ${i + 1}" value="${esc(f.data || '')}" onchange="ftLote.itens[${i}].data = this.value; ftLote.itens[${i}].mudou = true; atualizarBarraFotosLote()"><span>${f.nova ? (f.lida ? 'lida da foto' : (f.data ? '' : 'sem data')) : ''}</span></div>
         <div class="ft-pe">
           ${nota ? `<select aria-label="Tipo da foto ${i + 1}" onchange="ftLote.itens[${i}].tipo = this.value; ftLote.itens[${i}].mudou = true; atualizarBarraFotosLote()">
             <option value="MATERIAL" ${f.tipo === 'MATERIAL' ? 'selected' : ''}>${ftLote.servico ? '📷 Serviço' : '📦 Material'}</option>
@@ -4627,8 +4674,11 @@
     const alvo = ftLote.itens.some(f => f.marcada) ? ftLote.itens.filter(f => f.marcada) : ftLote.itens;
     if (linhas.length > 1 && linhas.length !== alvo.length && !confirm(`São ${linhas.length} legenda(s) para ${alvo.length} foto(s). Aplicar na ordem até onde der?`)) return;
     alvo.forEach((f, i) => {
-      const leg = linhas.length === 1 ? linhas[0] : linhas[i];
-      if (leg !== undefined && leg !== f.legenda) { f.legenda = leg; f.mudou = true; }
+      const bruta = linhas.length === 1 ? linhas[0] : linhas[i];
+      if (bruta === undefined) return;
+      const sep = separarDataLegenda(bruta);
+      if (sep.data && sep.data !== f.data) { f.data = sep.data; f.mudou = true; }
+      if ((sep.legenda || !sep.data) && sep.legenda !== f.legenda) { f.legenda = sep.legenda; f.mudou = true; }
     });
     renderFotosLote();
   }
@@ -4701,6 +4751,7 @@
   }
 
   function aplicarFotosLote(db, ft) {
+    ft.itens.filter(f => f.nova || f.mudou).forEach(f => { const s = separarDataLegenda(f.legenda); if (s.data) { f.data = s.data; f.legenda = s.legenda; } });
     const novas = ft.itens.filter(f => f.nova && f.src);
     if (ft.modo === 'nota') {
       const lote = agruparComprasEmLotes(db.compras || []).find(l => l.chave === ft.alvo);
@@ -4715,10 +4766,10 @@
         if (fora.length) tirarFotosDaCompraDaGaleria(db, c, fora);
         const lista = atuais.filter(a => !fora.some(f => String(f.id) === String(a.id))).map(a => {
           const m = mudadas.get(String(a.id));
-          return m ? { ...a, tipo: m.tipo, legenda: m.legenda.trim() } : a;
+          return m ? { ...a, tipo: m.tipo, legenda: m.legenda.trim(), data: m.data || '' } : a;
         });
         acrescenta.forEach((f, k) => lista.push({
-          id: `cf_${c.id}_${Date.now()}_${k}`, src: f.src, tipo: f.tipo,
+          id: `cf_${c.id}_${Date.now()}_${k}`, src: f.src, tipo: f.tipo, data: f.data || '',
           legenda: f.legenda.trim() || (f.tipo === 'NOTA' ? `Nota / Recibo • ${lote.forn}` : `${c.item} • ${lote.forn}`)
         }));
         aplicarFotosMetaNaCompra(db, c, lista);
@@ -4741,14 +4792,15 @@
       ft.itens.filter(f => !f.nova && f.mudou).forEach(f => {
         const g = db.galeriaEtapas.find(x => String(x.id) === String(f.id));
         if (!g) return;
-        g.legenda = f.legenda.trim() || r.atividades || '';
+        g.legenda = f.legenda.trim() || r.titulo || r.atividades || '';
+        if (f.data) g.data = f.data;
         atualizarLegendaNosDiarios(db, g);
       });
     }
     const etapa = r ? (r.frente || r.etapa) : document.getElementById('ft-etapa').value;
     const data = r ? r.data : (document.getElementById('ft-data').value || hojeLocalISO());
     if (r) ['galeriaIds', 'fotos', 'fotosLegendas'].forEach(k => { r[k] = Array.isArray(r[k]) ? r[k] : []; });
-    const criadas = novas.map(f => ({ id: novoId(), etapa, data, legenda: f.legenda.trim() || r?.titulo || etapa, src: f.src, ...(r ? { rdoId: r.id } : {}) }));
+    const criadas = novas.map(f => ({ id: novoId(), etapa, data: f.data || data, legenda: f.legenda.trim() || r?.titulo || etapa, src: f.src, ...(r ? { rdoId: r.id } : {}) }));
     criadas.forEach(g => { if (r) { r.galeriaIds.push(String(g.id)); r.fotos.push(g.src); r.fotosLegendas.push(g.legenda); } });
     db.galeriaEtapas.unshift(...criadas);
     return '';
@@ -4759,7 +4811,7 @@
       const k = (r.fotos || []).indexOf(g.src);
       if (k > -1) { r.fotosLegendas = Array.isArray(r.fotosLegendas) ? r.fotosLegendas : []; r.fotosLegendas[k] = g.legenda; }
     });
-    (db.compras || []).forEach(c => (c.fotosDetalhadas || []).forEach(f => { if (g.compraFotoId && String(f.id) === String(g.compraFotoId)) f.legenda = g.legenda; }));
+    (db.compras || []).forEach(c => (c.fotosDetalhadas || []).forEach(f => { if (g.compraFotoId && String(f.id) === String(g.compraFotoId)) { f.legenda = g.legenda; f.data = g.data; } }));
   }
 
   /* Arrastar e soltar, e colar com a nota aberta */
@@ -6853,6 +6905,8 @@
   /* ===== IMPORTAR DIA: DIÁRIO + COMPRAS + PAGAMENTOS + PENDÊNCIAS + AJUSTES + FOTOS =====
      Primeiro mostra tudo na tela; só grava depois do clique em "Gravar no portal". */
   const TIPO_IMPORT_DIARIO = 'MIRANTE_AMAY_DIARIO';
+  /* Arquivos com organização de fotos já salvas usam o tipo _V2, que versões antigas da página recusam */
+  const TIPOS_IMPORT_ACEITOS = [TIPO_IMPORT_DIARIO, 'MIRANTE_AMAY_DIARIO_V2'];
   const TABELAS_AJUSTE = { compras: 'Compra', pagamentosTrab: 'Pagamento da equipe', rdo: 'Diário', galeriaEtapas: 'Foto', pendenciasObra: 'Pendência', orcamentosPropostas: 'Orçamento', etapas: 'Etapa' };
   let impDia = null;
 
@@ -6896,7 +6950,7 @@
       const cerca = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
       payload = JSON.parse(cerca ? cerca[1] : raw);
     } catch { previa.innerHTML = '<div class="imp-bloco erro">Não consegui ler o arquivo. Ele precisa ser o .json do dia, sem alterações.</div>'; return; }
-    if (payload?.tipo !== TIPO_IMPORT_DIARIO) {
+    if (!TIPOS_IMPORT_ACEITOS.includes(payload?.tipo)) {
       previa.innerHTML = `<div class="imp-bloco erro">Este arquivo não é de diário${payload?.tipo === 'MIRANTE_AMAY_ADD_COMPRAS' ? '. Ele é de compras: use Compras &amp; Notas, botão JSON' : ''}.</div>`;
       return;
     }
@@ -6927,7 +6981,10 @@
       const idsCompras = new Set((db.compras || []).map(c => String(c.id)));
       const semCompra = (d.compraIds || []).filter(id => !idsCompras.has(String(id)));
       const erro = d.rdoId && !alvo ? 'O diário indicado não existe mais' : (!alvo && (!d.data || !d.atividades) ? 'Falta data ou descrição' : (!alvo && !etapaExiste(d.etapa) ? `Etapa "${d.etapa || ''}" não existe` : ''));
-      return { d, alvo, dup, equipe, foraCadastro, semCompra, erro, incluir: !erro && !dup };
+      const galeria = (Array.isArray(d.galeria) ? d.galeria : []).map(f => ({ ...f, reg: (db.galeriaEtapas || []).find(g => String(g.id) === String(f.id)) || null }));
+      const nadaNovo = alvo && !(d.fotos || []).length && (d.compraIds || []).every(id => semCompra.includes(id) || (alvo.compraIds || []).map(String).includes(String(id)))
+        && galeria.every(f => !f.reg || ((alvo.galeriaIds || []).map(String).includes(String(f.id)) && f.reg.legenda === f.legenda && f.reg.data === f.data));
+      return { d, alvo, dup, equipe, foraCadastro, semCompra, galeria, nadaNovo, erro, incluir: !erro && !dup && !nadaNovo };
     });
 
     const pagamentos = arr('pagamentosEquipe').map(p => {
@@ -6950,7 +7007,7 @@
       return { p, dup, incluir: !dup };
     });
 
-    const fotos = diarios.flatMap((x, di) => (x.d.fotos || []).map(f => ({ di, arquivo: f.arquivo || '', legenda: f.legenda || '', file: null, url: '' })));
+    const fotos = diarios.flatMap((x, di) => (x.d.fotos || []).map(f => ({ di, arquivo: f.arquivo || '', legenda: f.legenda || '', data: f.data || '', file: null, url: '' })));
     impDia = { payload, ajustes, compras, diarios, pagamentos, vinculosPgto, pendencias, fotos, gravando: false };
     document.getElementById('imp-diario-passo-fotos').classList.toggle('hidden', !fotos.length);
     renderFotosImportDiario();
@@ -6980,7 +7037,8 @@
           ${d.etapa && !x.alvo ? `<div style="font-weight:700; color:var(--muted);">${esc(d.etapa)}</div>` : ''}${info ? `<div>${esc(info)}</div>` : ''}
           ${d.atividades ? `<div style="margin-top:4px;">${esc(d.atividades)}</div>` : ''}${d.materiaisTexto ? `<div>Materiais: ${esc(d.materiaisTexto)}</div>` : ''}${d.problemas ? `<div>Problemas: ${esc(d.problemas)}</div>` : ''}${d.proximo ? `<div>Próximo passo: ${esc(d.proximo)}</div>` : ''}
           ${ligadas.length ? `<div style="margin-top:4px;">Liga a: ${ligadas.map(c => esc(`${c.forn} • ${c.item} • ${fmtBRL(c.valor)}`)).join('; ')}</div>` : ''}
-          ${(d.fotos || []).length ? `<div>${d.fotos.length} foto(s)</div>` : ''}
+          ${(d.fotos || []).length ? `<div>${d.fotos.length} foto(s) nova(s)</div>` : ''}${x.nadaNovo ? '<div style="color:var(--forest); font-weight:700;">Já está assim no portal.</div>' : ''}
+          ${x.galeria.length ? `<div style="margin-top:6px; font-weight:700;">Fotos que já estão no portal: confira data e legenda</div>${x.galeria.map((f, k) => f.reg ? `<div class="imp-foto"><img src="${esc(f.reg.src)}" alt="${esc(f.legenda)}" onclick="abrirFotoModal('${escJs(f.reg.src)}', 'Foto', '${escJs(f.legenda)}')"><div><div style="display:flex; gap:6px; flex-wrap:wrap;"><input type="date" style="width:145px;" aria-label="Data da foto" value="${esc(f.data || '')}" onchange="impDia.diarios[${i}].galeria[${k}].data = this.value"><input type="text" style="flex:1; min-width:180px;" aria-label="Legenda da foto" value="${esc(f.legenda || '')}" oninput="impDia.diarios[${i}].galeria[${k}].legenda = this.value"></div>${k > 0 ? `<button type="button" class="action-btn" onclick="trocarTextoGaleriaImport(${i}, ${k})">▲ Trocar data e legenda com a de cima</button>` : ''}</div></div>` : '<div style="color:var(--amber); font-weight:700;">Uma foto indicada não está mais na galeria</div>').join('')}` : ''}
           ${x.erro ? `<div style="color:var(--danger); font-weight:700;">${esc(x.erro)}</div>` : ''}${x.dup ? '<div style="color:var(--amber); font-weight:700;">Já existe diário desta etapa neste dia. Marque só se for outro serviço.</div>' : ''}
           ${x.foraCadastro.length ? `<div style="color:var(--amber); font-weight:700;">Fora do cadastro da equipe: ${esc(x.foraCadastro.join(', '))}</div>` : ''}${x.semCompra.length ? `<div style="color:var(--amber); font-weight:700;">${x.semCompra.length} compra(s) indicada(s) não existem mais</div>` : ''}</div>`;
       }).join('')) +
@@ -7002,6 +7060,14 @@
 
   function contarMarcadosImportDiario() {
     return impDia ? ['ajustes', 'diarios', 'compras', 'pagamentos', 'vinculosPgto', 'pendencias'].reduce((s, k) => s + impDia[k].filter(x => x.incluir).length, 0) : 0;
+  }
+
+  function trocarTextoGaleriaImport(i, k) {
+    const g = impDia?.diarios[i]?.galeria;
+    if (!g || !g[k - 1]) return;
+    [g[k].data, g[k - 1].data] = [g[k - 1].data, g[k].data];
+    [g[k].legenda, g[k - 1].legenda] = [g[k - 1].legenda, g[k].legenda];
+    renderPreviaImportDiario();
   }
 
   function atualizarBotaoImportDiario() {
@@ -7060,6 +7126,7 @@
       for (let i = 0; i < enviar.length; i++) {
         status.innerText = `Enviando foto ${i + 1} de ${enviar.length}...`;
         if (!enviar[i].src) enviar[i].src = await comprimirFotoObra(enviar[i].file);
+        if (!enviar[i].data) enviar[i].data = await lerDataDaFoto(enviar[i].file);
       }
       const soLocal = enviar.filter(f => String(f.src || '').startsWith('data:')).length;
       if (soLocal && !confirm(`${soLocal} foto(s) não subiram para a nuvem (sem internet ou sessão expirada). Gravar assim deixa a foto dentro do banco e pesa o portal. Continuar?`)) {
@@ -7104,6 +7171,7 @@
         delete depois.id;
         if (a.tabela === 'etapas' && depois.nome && depois.nome !== reg.nome) renomearEtapaEmTudo(db, reg.nome, depois.nome);
         Object.assign(reg, JSON.parse(JSON.stringify(depois)));
+        if (a.tabela === 'galeriaEtapas') atualizarLegendaNosDiarios(db, reg);
         if (a.tabela === 'compras' && ('valorPago' in depois || 'status' in depois || 'valor' in depois)) {
           reg.status = getCompraStatusLabel(reg);
           reg.pago = reg.status === 'Pago';
@@ -7183,8 +7251,17 @@
       r.compraIds = Array.from(new Set([...(r.compraIds || []).map(String), ...compraIds]));
       r.orcamentoIds = Array.from(new Set([...(r.orcamentoIds || []).map(String), ...orcamentoIds]));
       ['galeriaIds', 'fotos', 'fotosLegendas'].forEach(k => { r[k] = Array.isArray(r[k]) ? r[k] : []; });
+      (x.galeria || []).forEach(f => {
+        const g = (db.galeriaEtapas || []).find(y => String(y.id) === String(f.id));
+        if (!g) return;
+        (db.rdo || []).forEach(y => { if ((y.galeriaIds || []).map(String).includes(String(g.id))) tirarFotoDoRdo(y, g); });
+        Object.assign(g, { rdoId: r.id, etapa: g.compraId ? g.etapa : (r.frente || r.etapa), data: f.data || g.data, legenda: String(f.legenda || '').trim() || g.legenda });
+        r.galeriaIds.push(String(g.id)); r.fotos.push(g.src); r.fotosLegendas.push(g.legenda);
+        atualizarLegendaNosDiarios(db, g);
+        res.fotos++;
+      });
       plano.fotos.filter(f => f.di === di && f.src).forEach(f => {
-        const g = { id: novoId(), rdoId: r.id, etapa: r.frente || r.etapa, data: r.data, legenda: f.legenda.trim() || r.atividades || '', src: f.src };
+        const g = { id: novoId(), rdoId: r.id, etapa: r.frente || r.etapa, data: f.data || r.data, legenda: f.legenda.trim() || r.titulo || r.atividades || '', src: f.src };
         db.galeriaEtapas.unshift(g);
         r.galeriaIds.push(String(g.id)); r.fotos.push(g.src); r.fotosLegendas.push(g.legenda);
         res.fotos++;
