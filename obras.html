@@ -508,7 +508,7 @@
         <div class="mod-banner mod-rdo">
           <div>
             <h2>📋 Diário, Marcos &amp; História da Obra</h2>
-            <small>Em "História completa", diário, compras, pagamentos, orçamentos, pendências e fotos aparecem juntos, por data. Clique em qualquer linha para abrir</small>
+            <small>Em "História completa", diário, compras, pagamentos, orçamentos, pendências e fotos aparecem juntos, por data. O gasto ligado a um serviço fica dentro do cartão dele. Clique para abrir</small>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <div class="view-switch-pill" id="rdo-view-pills">
@@ -1702,7 +1702,7 @@
 <script src="app.js?v=44"></script>
 <script>
   /* Aparece no topo da página: serve para saber se a publicação já entrou no ar */
-  const VERSAO_OBRAS = '25/12/2026 - 5';
+  const VERSAO_OBRAS = '25/12/2026 - 6';
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null, activeChaveNotaModal = '';
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
@@ -3109,12 +3109,27 @@
           extra: `<details class="hist-dias" onclick="event.stopPropagation()"><summary>Ver os ${compras.length} lançamento(s)</summary>${porData.map(c => `<button type="button" onclick="abrirModalNotaDetalhe('${escJs(chaveLoteDaCompra(c))}')"><span>${esc(formatDate(c.data))} • ${c.unidade === 'Diária' ? `${esc(numParaInput(c.qtdNum))} diária(s) de ${fmtBRL(c.unit)}` : esc(c.item)}</span><strong>${fmtBRL(c.valor)}</strong></button>`).join('')}</details>` });
         return;
       }
+      /* Item ligado a um único diário aparece dentro do cartão dele, e não em um segundo cartão */
+      const meus = compras.filter(c => daEtapa(c.etapa) && !dentroDeGrupo.has(String(c.id)) && rdosDaCompra(db, c.id).length === 1);
+      meus.forEach(c => dentroDeGrupo.add(String(c.id)));
+      const notas = agruparComprasEmLotes(meus);
+      const soma = l => +l.reduce((s, c) => s + (Number(c.valor) || 0), 0).toFixed(2);
+      const meusIds = new Set(meus.map(c => String(c.id)));
+      const fora = soma(compras.filter(c => !meusIds.has(String(c.id))));
+      const saldo = meus.reduce((s, c) => s + getCompraSaldo(c), 0);
+      const fotos = [...resolverFotosDeUmRdo(db, r)];
+      const vistas = new Set(fotos.map(f => f.src));
+      notas.forEach(l => (l.fotosMeta || []).forEach(f => { if (f.src && !vistas.has(f.src)) { vistas.add(f.src); fotos.push({ src: f.src, titulo: l.forn, legenda: f.legenda }); } }));
       ev.push({ data: r.data, periodo: periodoRdo(r), ordem: 1, tipo: marco ? 'marco' : 'rdo', icone: marco ? '🏆' : '👷', titulo: r.titulo || r.frente || r.etapa, etapa: r.frente || r.etapa,
-        texto: [r.equipe, r.atividades].filter(Boolean).join(' • '), fotos: resolverFotosDeUmRdo(db, r),
-        nota: compras.length ? { v: compras.reduce((s, c) => s + (Number(c.valor) || 0), 0), t: 'custo ligado' } : null,
+        texto: [r.equipe, r.atividades].filter(Boolean).join(' • '), busca: compras.map(c => `${c.forn} ${c.item}`).join(' '), fotos,
+        valor: soma(meus), sub: [saldo > 0 ? `falta ${fmtBRL(saldo)}` : 'pago', fora ? `+ ${fmtBRL(fora)} em outro cartão` : ''].filter(Boolean).join(' • '),
+        notas: notas.map(l => ({ v: soma(l.itens), t: `${l.forn} ${l.itens.map(i => i.item).join(' ')}` })),
+        nota: fora ? { v: fora, t: 'em outro cartão' } : null,
         acao: `editarRDO('${escJs(r.id)}')`, chips: chipsCompras(compras) + chipsOrcamentos(orcamentosDoRdo(db, r)) });
     });
+    const totalDaNota = new Map(agruparComprasEmLotes((db.compras || []).filter(c => daEtapa(c.etapa))).map(l => [l.chave, l.total]));
     agruparComprasEmLotes((db.compras || []).filter(c => daEtapa(c.etapa) && !dentroDeGrupo.has(String(c.id)))).forEach(l => {
+      const inteira = totalDaNota.get(l.chave) || 0;
       const servico = l.itens.every(i => i.tipoItem === 'SERVICO');
       const rdos = new Map();
       l.itens.forEach(i => rdosDaCompra(db, i.id).forEach(r => rdos.set(String(r.id), r)));
@@ -3122,7 +3137,7 @@
       ev.push({ data: l.data, ordem: 2, tipo: 'compra', icone: servico ? '🛠️' : '🧱', titulo: l.forn, etapa: Array.from(new Set(l.itens.map(i => i.etapa))).join(' / '),
         texto: l.itens.map(i => i.item).join(', '), valor: l.total, sub: l.aPagar > 0 ? `falta ${fmtBRL(l.aPagar)}` : 'pago', fotos: l.fotosMeta.map(f => ({ src: f.src, titulo: l.forn, legenda: f.legenda })),
         acao: `abrirModalNotaDetalhe('${escJs(l.chave)}')`,
-        chips: Array.from(rdos.values()).map(r => `<button type="button" class="vinc-chip" onclick="event.stopPropagation(); editarRDO('${escJs(r.id)}')">📋 ${esc(nomeRdo(r))}</button>`).join('') + chipsOrcamentos(orcs) + (servico ? `<button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirJuntarDias('${escJs(l.forn)}', 'c_${escJs(l.itens[0].id)}')">🧩 Juntar dias</button>` : '') });
+        chips: (inteira - l.total > 0.009 ? `<span class="vinc-chip">🧾 Parte de uma nota de ${fmtBRL(inteira)}</span>` : '') + Array.from(rdos.values()).map(r => `<button type="button" class="vinc-chip" onclick="event.stopPropagation(); editarRDO('${escJs(r.id)}')">📋 ${esc(nomeRdo(r))}</button>`).join('') + chipsOrcamentos(orcs) + (servico ? `<button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirJuntarDias('${escJs(l.forn)}', 'c_${escJs(l.itens[0].id)}')">🧩 Juntar dias</button>` : '') });
     });
     if (!etapa) pagamentosSemVinculo(db).forEach(p => ev.push({ data: p.data, ordem: 3, tipo: 'pgto', icone: '👷', titulo: p.trabalhador || p.nome, etapa: 'Pagamento da equipe sem etapa',
       texto: [p.servico, p.obs].filter(Boolean).join(' • '), valor: Number(p.valor) || 0, sub: 'sem vínculo', fotos: [], acao: `abrirVinculoPagamento('${escJs(p.id)}')`, chips: `<span class="vinc-chip">🔗 Escolher etapa</span><button type="button" class="vinc-chip perm-create" onclick="event.stopPropagation(); abrirJuntarDias('${escJs(p.trabalhador || p.nome)}', 'p_${escJs(p.id)}')">🧩 Juntar dias</button>` }));
@@ -3146,6 +3161,14 @@
     const busca = _normInc(q);
     const sinal = historiaMaisAntigaPrimeiro ? 1 : -1;
     const lista = eventos.filter(e => !busca || _normInc(`${e.titulo} ${e.etapa} ${e.texto} ${e.busca || ''} ${e.data} ${e.periodo || formatDate(e.data)}`).includes(busca))
+      .map(e => {
+        /* Filtro por fornecedor: soma só o que é dele, não o serviço inteiro */
+        if (!busca || !e.notas?.length || _normInc(`${e.titulo} ${e.etapa} ${e.data} ${e.periodo}`).includes(busca)) return e;
+        const dele = e.notas.filter(n => _normInc(n.t).includes(busca));
+        if (dele.length === e.notas.length) return e;
+        if (!dele.length) return { ...e, valor: 0, nota: { v: e.valor, t: 'custo do serviço' } };
+        return { ...e, valor: +dele.reduce((s, n) => s + n.v, 0).toFixed(2), sub: `de ${fmtBRL(e.valor)} no serviço` };
+      })
       .sort((a, b) => sinal * (a.data || '').localeCompare(b.data || '') || a.ordem - b.ordem);
     if (!lista.length) return '<div class="empty-state">Nada encontrado.</div>';
     const gasto = lista.reduce((s, e) => s + (e.valor || 0), 0);
