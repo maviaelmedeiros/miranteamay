@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Energia • Mirante Amay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="theme-color" content="#221812">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="guest-mode">
+
+<header>
+  <a class="brand-bar" href="index.html">
+    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
+    <div class="brand-text">
+      <h1>MIRANTE AMAY</h1>
+      <span>Refúgio • Serra João do Vale • RN</span>
+    </div>
+  </a>
+
+  <nav class="header-nav auth-only">
+    <a class="header-link" href="index.html">Início</a>
+    <a class="header-link" href="obras.html">Obras</a>
+    <a class="header-link" href="pomar.html">Pomar</a>
+    <a class="header-link" href="agua.html">Água</a>
+    <a class="header-link" href="equipe.html">Equipe</a>
+    <a class="header-link" href="imoveis.html">Imóveis</a>
+    <a class="header-link" href="frota.html">Frota</a>
+    <a class="header-link" href="saude.html">Saúde</a>
+    <a class="header-link" href="financeiro.html">Financeiro</a>
+  </nav>
+
+  <div class="header-actions">
+    <span id="session-badge" class="user-pill hidden"></span>
+    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
+    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
+    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <style>
+    .en-tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; padding-bottom:4px; }
+    .en-tabs button { flex:0 0 auto; border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:9px 14px; font:inherit; font-size:.82rem; font-weight:700; color:var(--muted); cursor:pointer; }
+    .en-tabs button.on { background:var(--corten); border-color:var(--corten); color:#fff; }
+    .en-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+    .en-kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); min-width:0; }
+    .en-kpi span { display:block; font-size:.71rem; font-weight:800; text-transform:uppercase; color:var(--muted); }
+    .en-kpi strong { display:block; font-size:1.3rem; margin-top:5px; color:var(--primary); overflow-wrap:anywhere; }
+    .en-kpi small { display:block; font-size:.74rem; color:var(--muted); margin-top:4px; }
+    .en-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+    .en-grid > .card { margin:0; min-width:0; } .en-largo { margin-bottom:14px; }
+    .en-svg { width:100%; height:auto; display:block; } .en-svg text { font-size:11px; fill:#7a6b60; }
+    .en-svg [data-k] { cursor:pointer; } .en-svg [data-k]:hover { opacity:.7; }
+    .en-leg { display:flex; gap:12px; flex-wrap:wrap; font-size:.76rem; margin-top:8px; }
+    .en-hint { font-size:.75rem; color:var(--muted); margin:8px 0 0; }
+    .en-alerta { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--border); background:#fff; border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:.85rem; }
+    .en-tab { width:100%; border-collapse:collapse; font-size:.82rem; }
+    .en-tab th, .en-tab td { padding:8px 7px; border-bottom:1px solid var(--bg-soft); text-align:right; white-space:nowrap; }
+    .en-tab th:first-child, .en-tab td:first-child { text-align:left; }
+    .en-tab th { font-size:.68rem; text-transform:uppercase; color:var(--muted); }
+    .en-scroll { overflow-x:auto; }
+    .en-filtro { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .en-filtro select, .en-in { padding:9px 11px; border:1px solid var(--border); border-radius:10px; background:#fff; font:inherit; font-size:.86rem; color:var(--text); box-sizing:border-box; }
+    .en-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .en-form label { display:block; font-size:.75rem; font-weight:700; color:var(--muted); }
+    .en-form .en-in { width:100%; }
+    .en-dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:.86rem; margin:0; } .en-dl dt { color:var(--muted); } .en-dl dd { margin:0; }
+    .en-vazio { text-align:center; padding:26px 14px; border:1px dashed var(--border); border-radius:14px; color:var(--muted); }
+    .en-drop { display:block; border:2px dashed var(--corten); background:var(--corten-soft); border-radius:16px; padding:24px 14px; text-align:center; cursor:pointer; }
+    @media (max-width:800px) { .en-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .en-grid { grid-template-columns:minmax(0,1fr); } .en-kpi strong { font-size:1.05rem; } }
+    @media (max-width:700px) { header { position:static; flex-wrap:wrap; height:auto; gap:8px; } header .header-actions { width:100%; flex-wrap:wrap; justify-content:flex-start; } .container { padding-bottom:120px; } }
+  </style>
+
+  <h2 style="margin:0 0 12px;color:var(--primary)">⚡ Gestão de Energia</h2>
+  <div class="en-tabs" id="en-tabs"></div>
+  <div id="en-conteudo"></div>
+
+  <div class="modal-backdrop hidden" id="en-modal" onclick="if(event.target===this && !document.getElementById('en-salvar')) fecharModal()">
+    <div class="modal-card" style="max-width:760px; max-height:90vh; overflow:auto;">
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:12px"><strong id="en-modal-titulo" style="color:var(--primary)"></strong><button class="action-btn" onclick="fecharModal()">✕ Fechar</button></div>
+      <div id="en-modal-corpo"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Barra Inferior Mobile -->
+<nav class="bottom-nav auth-only">
+  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
+  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
+  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
+  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
+  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
+  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
+  <a class="b-nav-item active" href="frota.html">🚙<span>Frota</span></a>
+  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
+  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const num = v => Number(v) || 0;
+  const nf = (v, d = 0) => num(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const kwh = v => nf(v) + ' kWh';
+  const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const mesBR = m => m ? MESES[Number(m.slice(5, 7)) - 1] + '/' + m.slice(2, 4) : '—';
+  const CORES = ['#b85d3b', '#2f6f95', '#6a8f3a', '#7a5c8e', '#d18a1f', '#5b4a3f'];
+  /* numeração nova da distribuidora para as unidades antigas */
+  const UC_NOVA = { '7020897850': '107185403250', '7010147063': '162846703267', '7018906290': '106615703281' };
+  const ABAS = [['painel','📊 Painel'],['ucs','🏠 Unidades'],['faturas','🧾 Faturas'],['sistema','☀️ Sistema'],['imp','📥 Importar']];
+  let aba = 'painel', periodo = '12', ucFiltro = 'ALL', GRUPOS = [], D = null;
+
+  function carregar() {
+    const db = loadDB();
+    const faturas = [...(db.energiaFaturas || [])].sort((a, b) => a.mes.localeCompare(b.mes));
+    const meses = [...new Set(faturas.map(f => f.mes))];
+    const ids = [...new Set([...(db.energiaUCs || []).map(u => u.id), ...faturas.map(f => f.uc)])];
+    const ucs = ids.map(id => (db.energiaUCs || []).find(u => u.id === id) || { id, nome: 'Unidade ' + id.slice(-4) })
+      .sort((a, b) => (b.geradora ? 1 : 0) - (a.geradora ? 1 : 0) || num(a.prioridade || 99) - num(b.prioridade || 99));
+    D = { db, faturas, meses, ucs, sis: db.energiaSistema || {} };
+  }
+  const nomeUC = id => (D.ucs.find(u => u.id === id) || {}).nome || id;
+  const corUC = id => CORES[Math.max(0, D.ucs.findIndex(u => u.id === id)) % CORES.length];
+  const soma = (l, k) => l.reduce((s, f) => s + num(f[k]), 0);
+  const tarifa = () => num(D.sis.tarifa) || 0.8;
+  const mesesDoPeriodo = () => periodo === 'tudo' ? D.meses : /^\d{4}$/.test(periodo) ? D.meses.filter(m => m.startsWith(periodo)) : D.meses.slice(-Number(periodo));
+
+  function render() {
+    carregar();
+    GRUPOS = [];
+    $('en-tabs').innerHTML = ABAS.filter(a => a[0] !== 'imp' || canWrite()).map(([k, n]) => `<button class="${k === aba ? 'on' : ''}" onclick="abrir('${k}')">${n}</button>`).join('');
+    const vazio = `<div class="en-vazio">Ainda não há faturas no portal.<br>${canWrite() ? '<button class="btn-primary" style="width:auto;margin-top:10px" onclick="abrir(\'imp\')">📥 Importar</button>' : ''}</div>`;
+    $('en-conteudo').innerHTML = aba === 'imp' ? verImportar() : aba === 'sistema' ? verSistema() : !D.faturas.length ? vazio : { painel: verPainel, ucs: verUCs, faturas: verFaturas }[aba]();
+  }
+  function abrir(k) { aba = k; render(); }
+
+  /* ---------- modal e detalhes ---------- */
+  function abrirModal(t, h) { $('en-modal-titulo').textContent = t; $('en-modal-corpo').innerHTML = h; $('en-modal').classList.remove('hidden'); }
+  function fecharModal() { $('en-modal').classList.add('hidden'); $('en-modal-corpo').innerHTML = ''; }
+  const guardar = (titulo, regs) => GRUPOS.push({ titulo, regs }) - 1;
+  function detalhar(k) { const g = GRUPOS[k]; if (g) abrirModal(g.titulo, tabela(g.regs, true)); }
+  function tabela(regs, comUC) {
+    const l = [...regs].sort((a, b) => b.mes.localeCompare(a.mes) || nomeUC(a.uc).localeCompare(nomeUC(b.uc)));
+    return `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Mês</th>${comUC ? '<th>Unidade</th>' : ''}<th>Consumo</th><th>Injetado</th><th>Compensado</th><th>Cobrado</th><th>Saldo</th></tr></thead><tbody>${l.map(f =>
+      `<tr ${canWrite() ? `style="cursor:pointer" onclick="formFatura('${esc(f.uc)}','${f.mes}')"` : ''}><td>${mesBR(f.mes)}</td>${comUC ? `<td>${esc(nomeUC(f.uc))}</td>` : ''}<td>${nf(f.cons)}</td><td>${f.inj ? nf(f.inj) : '—'}</td><td>${nf(f.comp)}</td><td><b>${nf(f.fat)}</b></td><td>${nf(f.cred)}</td></tr>`).join('')}</tbody></table></div><p class="en-hint">Valores em kWh.${canWrite() ? ' Toque numa linha para corrigir.' : ''}</p>`;
+  }
+
+  /* ---------- gráficos ---------- */
+  function grafico(meses, series, linha, meia) {
+    if (!meses.length) return '<p class="en-hint">Sem dados neste período.</p>';
+    const fino = window.innerWidth < 700 || meia, W = fino ? 440 : 900, H = 250, L = 46, B = 22, T = 14, alt = H - B - T;
+    const cols = meses.map(m => series.map(s => ({ s, regs: D.faturas.filter(f => f.mes === m && s.filtro(f)) })).map(x => ({ ...x, v: soma(x.regs, x.s.campo) })));
+    const max = Math.max(1, ...cols.map(c => c.reduce((a, x) => a + x.v, 0)), ...(linha ? meses.map(m => linha.valor(m)) : []));
+    const gw = (W - L) / meses.length, bw = Math.min(40, gw * .66);
+    let s = `<svg class="en-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, .5, 1].forEach(p => { const y = H - B - p * alt; s += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe3d9"/><text x="${L - 5}" y="${y + 4}" text-anchor="end">${nf(max * p)}</text>`; });
+    meses.forEach((m, i) => {
+      let y = H - B;
+      const x = L + i * gw + (gw - bw) / 2;
+      cols[i].forEach(c => {
+        if (!c.v) return;
+        const h = c.v / max * alt; y -= h;
+        s += `<rect data-k x="${x}" y="${y}" width="${bw}" height="${Math.max(1, h)}" fill="${c.s.cor}" onclick="detalhar(${guardar(c.s.nome + ' • ' + mesBR(m), c.regs)})"><title>${c.s.nome} ${mesBR(m)}: ${kwh(c.v)}</title></rect>`;
+      });
+      if (i % Math.ceil(meses.length / (fino ? 6 : 14)) === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${mesBR(m)}</text>`;
+    });
+    if (linha) {
+      const p = meses.map((m, i) => [L + i * gw + gw / 2, H - B - linha.valor(m) / max * alt]);
+      s += `<polyline fill="none" stroke="${linha.cor}" stroke-width="2.5" points="${p.join(' ')}"/>`;
+      p.forEach(([x, y], i) => s += `<circle data-k cx="${x}" cy="${y}" r="${fino ? 3 : 4}" fill="${linha.cor}" onclick="detalhar(${guardar(linha.nome + ' • ' + mesBR(meses[i]), linha.regs(meses[i]))})"><title>${linha.nome} ${mesBR(meses[i])}: ${kwh(linha.valor(meses[i]))}</title></circle>`);
+    }
+    return s + `</svg><div class="en-leg">${series.map(x => `<span><span style="color:${x.cor}">■</span> ${esc(x.nome)}</span>`).join('')}${linha ? `<span><span style="color:${linha.cor}">●</span> ${linha.nome}</span>` : ''}</div>`;
+  }
+  const cartao = (t, c, cls = '') => `<div class="card ${cls}"><div class="card-header"><h2>${t}</h2></div>${c}</div>`;
+  const kpi = (r, v, s, cor) => `<div class="en-kpi"><span>${r}</span><strong style="color:${cor || 'var(--primary)'}">${v}</strong><small>${s || '&nbsp;'}</small></div>`;
+
+  /* ---------- painel ---------- */
+  const doMes = m => D.faturas.filter(f => f.mes === m);
+  function alertas() {
+    const out = [], ult = D.meses[D.meses.length - 1], tres = D.meses.slice(-3);
+    const hoje = new Date(), atraso = (hoje.getFullYear() - Number(ult.slice(0, 4))) * 12 + hoje.getMonth() + 1 - Number(ult.slice(5, 7));
+    if (atraso >= 2) out.push(['📅', `A última fatura no portal é de <b>${mesBR(ult)}</b>. Importe as mais novas.`]);
+    const c = soma(doMes(ult), 'cons'), i = soma(doMes(ult), 'inj');
+    if (c > i) out.push(['⚠️', `Em ${mesBR(ult)}, as unidades consumiram <b>${kwh(c)}</b> da rede e o sistema injetou <b>${kwh(i)}</b>. Se continuar assim, o saldo de créditos vai baixar.`]);
+    D.ucs.forEach(u => {
+      const l = tres.map(m => D.faturas.find(f => f.uc === u.id && f.mes === m)).filter(Boolean);
+      if (l.length === 3 && l.every(f => f.cons <= 10)) out.push(['💤', `<b>${esc(u.nome)}</b> quase sem consumo há 3 meses e ainda paga o mínimo. Vale avaliar desligar ou realocar os créditos.`]);
+      const pago = D.faturas.filter(f => f.uc === u.id && D.meses.slice(-12).includes(f.mes) && f.fat > 100);
+      if (pago.length) out.push(['💸', `<b>${esc(u.nome)}</b> pagou energia acima do mínimo em ${pago.map(f => mesBR(f.mes) + ' (' + nf(f.fat) + ' kWh)').join(', ')}.`]);
+    });
+    const recentes = D.meses.slice(-3), antes = recentes.map(m => (Number(m.slice(0, 4)) - 1) + m.slice(4));
+    const a = soma(D.faturas.filter(f => recentes.includes(f.mes)), 'inj'), b = soma(D.faturas.filter(f => antes.includes(f.mes)), 'inj');
+    if (b && a < b * .92) out.push(['📉', `A injeção dos últimos 3 meses caiu <b>${nf((1 - a / b) * 100)}%</b> em relação aos mesmos meses do ano anterior. Confira limpeza dos módulos e o aplicativo do inversor (pode ser também mais consumo na própria casa).`]);
+    return out;
+  }
+  function verPainel() {
+    const meses = mesesDoPeriodo(), l = D.faturas.filter(f => meses.includes(f.mes));
+    const ult = D.meses[D.meses.length - 1];
+    const saldo = soma(doMes(ult), 'cred'), inj = soma(l, 'inj'), cons = soma(l, 'cons'), comp = soma(l, 'comp'), fat = soma(l, 'fat');
+    const anos = [...new Set(D.meses.map(m => m.slice(0, 4)))].reverse();
+    const al = alertas();
+    const porAno = anos.map(a => { const m = D.meses.filter(x => x.startsWith(a)), r = D.faturas.filter(f => m.includes(f.mes)); return { a, n: m.length, inj: soma(r, 'inj') / m.length, cons: soma(r, 'cons') / m.length, fat: soma(r, 'fat') }; });
+    return `<div class="en-filtro"><select onchange="periodo=this.value; render()">${[['12','Últimos 12 meses'],['24','Últimos 24 meses'],...anos.map(a => [a, 'Ano ' + a]),['tudo','Todo o histórico']].map(([v, n]) => `<option value="${v}" ${v === periodo ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="en-kpis">
+        ${kpi('Saldo de créditos', kwh(saldo), 'posição de ' + mesBR(ult), 'var(--forest)')}
+        ${kpi('Injetado na rede', kwh(inj), `média ${kwh(inj / (meses.length || 1))}/mês`)}
+        ${kpi('Consumido da rede', kwh(cons), `${kwh(comp)} abatidos por créditos`)}
+        ${kpi('Economia estimada', fmtBRL(comp * tarifa()), `com R$ ${nf(tarifa(), 2)}/kWh • cobrados ${kwh(fat)}`, 'var(--forest)')}
+      </div>
+      ${al.length ? cartao('Precisa da sua atenção', al.map(([i, t]) => `<div class="en-alerta"><span>${i}</span><span>${t}</span></div>`).join(''), 'en-largo') : ''}
+      ${cartao('Injetado x consumido', grafico(meses, [{ nome: 'Injetado', campo: 'inj', cor: '#d18a1f', filtro: () => true }], { nome: 'Consumido (todas as unidades)', cor: '#221812', valor: m => soma(doMes(m), 'cons'), regs: doMes }) + '<p class="en-hint">Toque numa barra ou ponto para ver as unidades. O que o sistema gera e a própria casa consome na hora não aparece na fatura.</p>', 'en-largo')}
+      ${cartao('Consumo por unidade', grafico(meses, D.ucs.map(u => ({ nome: u.nome, campo: 'cons', cor: corUC(u.id), filtro: f => f.uc === u.id }))), 'en-largo')}
+      <div class="en-grid">${cartao('Saldo de créditos', grafico(meses, [{ nome: 'Saldo', campo: 'cred', cor: '#2e6f4e', filtro: () => true }], null, true))}${cartao('Energia cobrada', grafico(meses, D.ucs.map(u => ({ nome: u.nome, campo: 'fat', cor: corUC(u.id), filtro: f => f.uc === u.id })), null, true))}</div>
+      ${cartao('Ano a ano', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Ano</th><th>Meses</th><th>Injetado/mês</th><th>Consumo/mês</th><th>Cobrado no ano</th></tr></thead><tbody>${porAno.map(p => `<tr><td>${p.a}</td><td>${p.n}</td><td>${nf(p.inj)}</td><td>${nf(p.cons)}</td><td>${nf(p.fat)}</td></tr>`).join('')}</tbody></table></div>`)}`;
+  }
+
+  /* ---------- unidades ---------- */
+  function verUCs() {
+    const doze = D.meses.slice(-12), ult = D.meses[D.meses.length - 1];
+    return `<div class="en-grid">${D.ucs.map(u => {
+      const l = D.faturas.filter(f => f.uc === u.id), r = l.filter(f => doze.includes(f.mes)), at = l.find(f => f.mes === ult) || l[l.length - 1] || {};
+      return cartao(`<span style="color:${corUC(u.id)}">■</span> ${esc(u.nome)}`, `<p class="en-hint" style="margin:0 0 8px">UC ${esc(u.id)}${u.geradora ? ' • geradora' : ''}${u.prioridade ? ' • prioridade ' + esc(u.prioridade) : ''}</p>
+        <dl class="en-dl"><dt>Consumo médio (12 meses)</dt><dd><b>${kwh(soma(r, 'cons') / (r.length || 1))}</b></dd><dt>Cobrado em 12 meses</dt><dd>${kwh(soma(r, 'fat'))}</dd><dt>Saldo de créditos</dt><dd>${kwh(at.cred)}</dd><dt>Último mês</dt><dd>${mesBR(at.mes)}</dd></dl>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn-top btn-new-toggle" onclick="abrirModal(nomeUC('${esc(u.id)}'), tabela(D.faturas.filter(f => f.uc === '${esc(u.id)}'), false))">Ver histórico</button>${canWrite() ? `<button class="btn-top btn-outline-corten" onclick="formUC('${esc(u.id)}')">✏️ Nome e prioridade</button>` : ''}</div>`);
+    }).join('')}</div>`;
+  }
+  function formUC(id) {
+    const u = D.ucs.find(x => x.id === id);
+    abrirModal('Unidade ' + id, `<div class="en-form"><label>Nome<input class="en-in" id="u-nome" value="${esc(u.nome)}"></label><label>Prioridade dos créditos<input class="en-in" id="u-pri" type="number" value="${esc(u.prioridade || '')}"></label><label>É a geradora?<select class="en-in" id="u-ger"><option value="0">Não</option><option value="1" ${u.geradora ? 'selected' : ''}>Sim</option></select></label></div><button class="btn-primary" id="en-salvar" onclick="salvarUC('${esc(id)}')">Salvar</button>`);
+  }
+  function salvarUC(id) {
+    const db = loadDB(); db.energiaUCs ||= [];
+    const d = { id, nome: $('u-nome').value.trim() || 'Unidade ' + id.slice(-4), prioridade: num($('u-pri').value), geradora: $('u-ger').value === '1' };
+    const i = db.energiaUCs.findIndex(x => x.id === id);
+    if (i > -1) db.energiaUCs[i] = { ...db.energiaUCs[i], ...d }; else db.energiaUCs.push(d);
+    if (saveDB(db)) { fecharModal(); render(); }
+  }
+
+  /* ---------- faturas ---------- */
+  function verFaturas() {
+    const l = D.faturas.filter(f => ucFiltro === 'ALL' || f.uc === ucFiltro);
+    return `<div class="en-filtro"><select onchange="ucFiltro=this.value; render()"><option value="ALL">Todas as unidades</option>${D.ucs.map(u => `<option value="${esc(u.id)}" ${u.id === ucFiltro ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select>${canWrite() ? '<button class="btn-primary" style="width:auto;margin:0" onclick="formFatura()">+ Lançar mês</button>' : ''}</div>${cartao(`${l.length} registro(s)`, tabela(l, ucFiltro === 'ALL'))}`;
+  }
+  function formFatura(uc, mes) {
+    if (!canWrite()) return;
+    const f = D.faturas.find(x => x.uc === uc && x.mes === mes) || { uc: uc || (D.ucs[0] || {}).id, mes: mes || '' };
+    const c = (k, r) => `<label>${r}<input class="en-in" id="f-${k}" type="number" step="any" value="${f[k] ?? ''}"></label>`;
+    abrirModal(mes ? 'Corrigir ' + mesBR(mes) : 'Lançar mês', `<div class="en-form"><label>Unidade<select class="en-in" id="f-uc">${D.ucs.map(u => `<option value="${esc(u.id)}" ${u.id === f.uc ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></label><label>Mês<input class="en-in" id="f-mes" type="month" value="${f.mes}"></label>
+      ${c('cons','Consumo da rede (kWh)')}${c('inj','Injetado (kWh)')}${c('comp','Compensado (kWh)')}${c('fat','Cobrado (kWh)')}${c('cred','Saldo de créditos (kWh)')}</div><button class="btn-primary" id="en-salvar" onclick="salvarFatura('${esc(f.id || '')}')">Salvar</button>${f.id && canDelete() ? `<button class="action-btn del-link" style="margin-top:10px" onclick="excluirFatura('${esc(f.id)}')">Excluir</button>` : ''}`);
+  }
+  function salvarFatura(idAnt) {
+    const uc = $('f-uc').value, mes = $('f-mes').value;
+    if (!uc || !mes) return alert('Informe a unidade e o mês.');
+    const db = loadDB(); db.energiaFaturas ||= [];
+    const r = { id: uc + '|' + mes, uc, mes, manual: true };
+    ['cons','inj','comp','fat','cred'].forEach(k => r[k] = num($('f-' + k).value));
+    db.energiaFaturas = db.energiaFaturas.filter(x => x.id !== idAnt && x.id !== r.id);
+    db.energiaFaturas.push(r);
+    if (saveDB(db)) { fecharModal(); render(); }
+  }
+  function excluirFatura(id) {
+    if (!confirm('Excluir este registro?')) return;
+    const db = loadDB();
+    db.energiaFaturas = db.energiaFaturas.filter(x => x.id !== id);
+    if (saveDB(db)) { fecharModal(); render(); }
+  }
+
+  /* ---------- sistema, documentos e propostas ---------- */
+  const CAMPOS = [['kwp','Potência dos módulos (kWp)'],['modulos','Quantidade de módulos'],['modelo','Modelo dos módulos'],['inversor','Inversor'],['potInversor','Potência do inversor (kW)'],['area','Área dos módulos (m²)'],['distribuidora','Distribuidora'],['classe','Classificação GD'],['parecer','Parecer de acesso'],['aprovacao','Data de aprovação'],['tarifa','Tarifa para estimar economia (R$/kWh)'],['obs','Observações']];
+  function verSistema() {
+    const s = D.sis, orc = D.db.energiaOrcamentos || [], docs = D.db.energiaDocs || [];
+    return `<div class="en-grid">${cartao('Sistema fotovoltaico', `<dl class="en-dl">${CAMPOS.filter(([k]) => s[k]).map(([k, n]) => `<dt>${n}</dt><dd>${esc(s[k])}</dd>`).join('') || '<dd>Importe o arquivo de energia ou preencha os dados.</dd>'}</dl>${canWrite() ? '<button class="btn-top btn-outline-corten" style="margin-top:12px" onclick="formSistema()">✏️ Editar</button>' : ''}`)}
+      ${cartao('Documentos', `${docs.map(d => `<div class="en-alerta"><span>📄</span><span><a href="${String(d.url).startsWith('/api/file/') ? esc(d.url) : '#'}" target="_blank" rel="noopener">${esc(d.nome)}</a></span></div>`).join('') || '<p class="en-hint">Nenhum documento anexado.</p>'}${canWrite() ? '<label class="btn-top btn-outline-corten" style="display:inline-block;margin-top:8px;cursor:pointer">📎 Anexar documentos<input type="file" data-paste-enhanced="1" accept="application/pdf,image/*" multiple class="hidden" onchange="anexarDocs(this)"></label>' : ''}<p class="en-hint">Não anexe procurações ou documentos pessoais se outras pessoas usam o portal.</p>`)}</div>
+      ${orc.length ? cartao('Propostas de ampliação', orc.map(o => `<dl class="en-dl" style="margin-bottom:10px"><dt>Empresa</dt><dd><b>${esc(o.empresa)}</b> • proposta ${esc(o.numero)}</dd><dt>Potência</dt><dd>${esc(o.kwp)} kWp • ${esc(o.equipamentos)}</dd><dt>Valor</dt><dd><b>${fmtBRL(o.valor)}</b> (${fmtBRL(o.valor / o.kwp)} por kWp)</dd><dt>Observação</dt><dd>${esc(o.obs)}</dd></dl>`).join('')) : ''}`;
+  }
+  function formSistema() {
+    abrirModal('Dados do sistema', `<div class="en-form">${CAMPOS.map(([k, n]) => `<label>${n}<input class="en-in" id="s-${k}" value="${esc(D.sis[k] ?? '')}"></label>`).join('')}</div><button class="btn-primary" id="en-salvar" onclick="salvarSistema()">Salvar</button>`);
+  }
+  function salvarSistema() {
+    const db = loadDB(); db.energiaSistema = { ...(db.energiaSistema || {}) };
+    CAMPOS.forEach(([k]) => db.energiaSistema[k] = $('s-' + k).value.trim());
+    db.energiaSistema.tarifa = parseFloat(String(db.energiaSistema.tarifa).replace(',', '.')) || 0.8;
+    if (saveDB(db)) { fecharModal(); render(); }
+  }
+  async function anexarDocs(input) {
+    const files = [...input.files]; input.value = '';
+    const novos = [];
+    for (const f of files) {
+      try {
+        const fd = new FormData(); fd.append('file', f);
+        const d = await (await fetch('/api/upload', { method: 'POST', body: fd })).json();
+        if (!d.ok) throw 0;
+        novos.push({ id: 'doc_' + Date.now() + '_' + novos.length, nome: f.name, url: d.url });
+      } catch { alert('Não foi possível enviar ' + f.name + '.'); }
+    }
+    if (!novos.length) return;
+    const db = loadDB(); db.energiaDocs = [...(db.energiaDocs || []), ...novos];
+    if (saveDB(db)) render();
+  }
+
+  /* ---------- importação: .json ou PDF da Cosern ---------- */
+  const MES_ABR = Object.fromEntries(MESES.map((m, i) => [m, String(i + 1).padStart(2, '0')]));
+  const MES_EXT = { janeiro:'01', fevereiro:'02', 'março':'03', abril:'04', maio:'05', junho:'06', julho:'07', agosto:'08', setembro:'09', outubro:'10', novembro:'11', dezembro:'12' };
+  const nBR = s => parseFloat(String(s).replace(/\./g, '').replace(',', '.')) || 0;
+
+  /* mesma leitura para os formatos antigo e novo do demonstrativo */
+  function lerDemonstrativo(linhas) {
+    const out = [], saldos = {}; let fmt = '', uc = '', ref = '';
+    for (const l of linhas) {
+      let m = l.match(/Per[ií]odo:?\s+([a-zç]+) de (\d{4})/i);
+      if (m && MES_EXT[m[1].toLowerCase()]) { ref = `${m[2]}-${MES_EXT[m[1].toLowerCase()]}`; fmt = ''; }
+      m = l.match(/Per[ií]odo:?\s+([a-z]{3})\/(\d{4})/i);
+      if (m) { ref = `${m[2]}-${MES_ABR[m[1].toLowerCase()]}`; fmt = ''; }
+      if (/DADOS DOS ÚLTIMOS/.test(l)) fmt = 'A';
+      if (/Dados dos Últimos/.test(l)) fmt = '?';
+      if (/Saldo/.test(l) && /Rec\. de|Crédito Rec/.test(l)) fmt = 'D';
+      if (fmt === '?' && /Energ Exc/.test(l)) fmt = 'C';
+      m = l.match(/(?:Código do cliente|Número da Unidade Consumidora)\s+(\d{10,})/i);
+      if (m) uc = UC_NOVA[m[1]] || m[1];
+      if (/Resumo do Saldo de Crédito por/i.test(l)) fmt = 'R';
+      // quadro "Resumo do saldo por unidade": é o saldo oficial do mês da fatura
+      m = fmt === 'R' && l.trim().match(/^(\d{10,})\s+\d+\s*%?\s+([\d.,]+)/);
+      if (m) saldos[(UC_NOVA[m[1]] || m[1]) + '|' + ref] = nBR(m[2]);
+      m = l.trim().match(/^([a-z]{3})\/(\d{4})\s+(.*)$/);
+      if (!m || !MES_ABR[m[1]]) continue;
+      const v = m[3].split(/\s+/), mes = `${m[2]}-${MES_ABR[m[1]]}`;
+      let r = null;
+      if (fmt === 'A' && v.length === 6 && v[0].length >= 10) r = { uc: UC_NOVA[v[0]] || v[0], cons: nBR(v[1]), inj: nBR(v[2]), fat: nBR(v[3]), comp: nBR(v[4]), cred: nBR(v[5]) };
+      else if (fmt === 'C' && v[0] === 'TT' && v.length >= 7) r = { uc, cons: nBR(v[1]), inj: nBR(v[2]), comp: nBR(v[4]), fat: nBR(v[5]), cred: nBR(v[6]) };
+      else if ((fmt === 'D' || fmt === '?') && v[0] === 'TT' && v.length >= 10) r = { uc, inj: nBR(v[3]), cons: nBR(v[4]), comp: nBR(v[6]), fat: nBR(v[7]), cred: nBR(v[9]) };
+      if (r && r.uc) out.push({ id: r.uc + '|' + mes, mes, ref, ...r });
+    }
+    out.forEach(r => { const k = r.id; if (k in saldos) { r.cred = saldos[k]; r.sr = 1; } });
+    return out;
+  }
+  async function linhasDoPdf(file) {
+    if (!window.pdfjsLib) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, linhas = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const itens = (await (await doc.getPage(p)).getTextContent()).items.filter(i => i.str.trim()).sort((a, b) => b.transform[5] - a.transform[5]);
+      let grupo = [], y = null;
+      const fechar = () => { if (grupo.length) linhas.push(grupo.sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str.trim()).join(' ')); grupo = []; };
+      itens.forEach(i => { if (y !== null && Math.abs(i.transform[5] - y) > 3) fechar(); if (!grupo.length) y = i.transform[5]; grupo.push(i); });
+      fechar();
+    }
+    return linhas;
+  }
+  /* junta sem perder: fatura mais nova corrige a antiga, lançamento manual é preservado, injeção não vira zero */
+  function juntarFaturas(db, novas) {
+    db.energiaFaturas ||= []; db.energiaUCs ||= [];
+    const mapa = new Map(db.energiaFaturas.map(f => [f.id, f]));
+    let n = 0, a = 0;
+    [...novas].sort((x, y) => (x.ref || '').localeCompare(y.ref || '')).forEach(r => {
+      const ant = mapa.get(r.id);
+      if (!ant) { mapa.set(r.id, r); n++; return; }
+      if (ant.manual || (ant.ref || '') > (r.ref || '')) return;
+      const novo = { ...ant, ...r, inj: r.inj || ant.inj, comp: r.comp || ant.comp };
+      if (ant.sr && !r.sr) { novo.cred = ant.cred; novo.sr = 1; }
+      if (['cons','inj','comp','fat','cred'].some(k => num(novo[k]) !== num(ant[k]))) a++;
+      mapa.set(r.id, novo);
+    });
+    db.energiaFaturas = [...mapa.values()];
+    [...new Set(db.energiaFaturas.map(f => f.uc))].forEach(id => { if (!db.energiaUCs.some(u => u.id === id)) db.energiaUCs.push({ id, nome: 'Unidade ' + id.slice(-4), geradora: db.energiaFaturas.some(f => f.uc === id && f.inj > 0) }); });
+    return { n, a };
+  }
+  async function importar(input) {
+    const files = [...input.files]; input.value = '';
+    if (!files.length) return;
+    $('en-status').textContent = 'Lendo…';
+    const db = loadDB(), faturas = [], falhas = [];
+    let pacote = false;
+    for (const f of files) {
+      try {
+        if (/\.json$/i.test(f.name)) {
+          const d = JSON.parse((await f.text()).replace(/^\uFEFF/, ''));
+          if (d.tipo !== 'MIRANTE_AMAY_ADD_ENERGIA') throw 0;
+          faturas.push(...d.faturas); pacote = true;
+          db.energiaSistema = { ...d.sistema, ...(db.energiaSistema || {}) };
+          db.energiaUCs ||= [];
+          d.ucs.forEach(u => { const x = db.energiaUCs.find(x => x.id === u.id); if (!x) db.energiaUCs.push(u); else if (/^Unidade \d{4}$/.test(x.nome)) Object.assign(x, u); });
+          db.energiaOrcamentos ||= [];
+          d.orcamentos.forEach(o => { if (!db.energiaOrcamentos.some(x => x.id === o.id)) db.energiaOrcamentos.push(o); });
+        } else {
+          const r = lerDemonstrativo(await linhasDoPdf(f));
+          if (!r.length) throw 0;
+          faturas.push(...r);
+        }
+      } catch { falhas.push(f.name); }
+    }
+    const { n, a } = juntarFaturas(db, faturas);
+    const txt = `${n} registro(s) novo(s), ${a} atualizado(s).${falhas.length ? '\nNão reconhecidos: ' + falhas.join(', ') : ''}`;
+    if (!faturas.length && !pacote) { $('en-status').textContent = 'Nada lido. ' + txt; return; }
+    if (saveDB(db)) { alert(txt); aba = 'painel'; render(); }
+  }
+  function verImportar() {
+    return `<label class="en-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Demonstrativos da Cosern (PDF) ou arquivo .json de energia</b><div class="en-hint">Pode selecionar vários. O que já existe não é duplicado.</div><input type="file" data-paste-enhanced="1" multiple class="hidden" onchange="importar(this)"></label><p class="en-hint" id="en-status"></p>`;
+  }
+
+  if (checkAuthSession(true, false)) render();
+</script>
+</body>
+</html>
