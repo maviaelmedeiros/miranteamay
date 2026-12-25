@@ -30,9 +30,16 @@
     }
     .ideia-card.descartada { opacity: 0.62; }
     .ideia-media {
-      position: relative; background: #2c1e16; height: 210px; overflow: hidden; border: 0; padding: 0;
-      width: 100%; cursor: pointer; display: block; color: #fff;
+      position: relative; background: #2c1e16; height: 240px; overflow: hidden; color: #fff;
     }
+    .ideia-abrir { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 0; }
+    .ideia-abrir:focus-visible { outline: 3px solid var(--corten); outline-offset: -3px; }
+    /* Capa do reel: a janela do Instagram tem 500 px de largura, com 54 px de cabeçalho e o vídeo centrado logo abaixo */
+    .ideia-capa-ig {
+      position: absolute; left: 50%; top: 50%; width: 500px; height: 720px; margin: -366px 0 0 -250px;
+      transform-origin: 250px 366px; border: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+    }
+    .ideia-capa-ig.pronta { opacity: 1; }
     .ideia-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ideia-semfoto {
       height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -330,30 +337,79 @@
     if (ordem === 'titulo') filtradas.sort((a, b) => String(a.titulo).localeCompare(String(b.titulo), 'pt-BR'));
     else filtradas.sort((a, b) => dataOrdem(b).localeCompare(dataOrdem(a)) * (ordem === 'antigas' ? -1 : 1));
 
-    $('ideias-grid').innerHTML = filtradas.length
-      ? filtradas.map(cartaoIdeia).join('')
-      : `<div class="empty-state" style="grid-column:1/-1;">${lista.length ? 'Nenhuma ideia com esse filtro.' : 'Nenhuma ideia cadastrada ainda.'}</div>`;
+    desenharCartoes(lista, filtradas);
   }
+
+  // Os cartões continuam na página e o filtro só esconde: assim as capas dos vídeos não recarregam a cada clique
+  const cartoes = new Map(); // id -> { html, el }
+  function desenharCartoes(lista, visiveis) {
+    const grid = $('ideias-grid');
+    const ordem = new Map(visiveis.map((i, n) => [String(i.id), n]));
+    const ids = new Set(lista.map(i => String(i.id)));
+    cartoes.forEach((c, id) => { if (!ids.has(id)) { c.el.remove(); cartoes.delete(id); } });
+    lista.forEach(item => {
+      const id = String(item.id), html = cartaoIdeia(item).trim();
+      let c = cartoes.get(id);
+      if (!c || c.html !== html) {
+        const molde = document.createElement('template');
+        molde.innerHTML = html;
+        const el = molde.content.firstElementChild;
+        if (c) c.el.replaceWith(el); else grid.appendChild(el);
+        c = { html, el };
+        cartoes.set(id, c);
+        el.querySelectorAll('[data-capa-ig]').forEach(m => vigiaCapas.observe(m));
+      }
+      c.el.classList.toggle('hidden', !ordem.has(id));
+      c.el.style.order = ordem.get(id) ?? 0;
+    });
+    let vazio = $('ideias-vazio');
+    if (!vazio) {
+      vazio = document.createElement('div');
+      vazio.id = 'ideias-vazio'; vazio.className = 'empty-state'; vazio.style.gridColumn = '1 / -1';
+      grid.appendChild(vazio);
+    }
+    vazio.innerText = lista.length ? 'Nenhuma ideia com esse filtro.' : 'Nenhuma ideia cadastrada ainda.';
+    vazio.classList.toggle('hidden', !!visiveis.length);
+  }
+
+  // Capa dos reels sem foto: carrega a janela oficial do Instagram só quando o cartão se aproxima da tela
+  const vigiaCapas = new IntersectionObserver(entradas => entradas.forEach(e => {
+    if (!e.isIntersecting) return;
+    vigiaCapas.unobserve(e.target);
+    const quadro = document.createElement('iframe');
+    quadro.className = 'ideia-capa-ig';
+    quadro.title = 'Capa do vídeo'; quadro.tabIndex = -1; quadro.scrolling = 'no';
+    quadro.setAttribute('aria-hidden', 'true');
+    quadro.onload = () => quadro.classList.add('pronta');
+    ajustarCapa(e.target, quadro);
+    quadro.src = e.target.dataset.capaIg;
+    e.target.prepend(quadro);
+  }), { rootMargin: '300px 0px' });
+  // O vídeo em pé ocupa 352 dos 500 px da janela: a escala faz ele preencher o cartão
+  function ajustarCapa(caixa, quadro) { if (caixa.clientWidth) quadro.style.transform = `scale(${(caixa.clientWidth / 350).toFixed(3)})`; }
+  window.addEventListener('resize', () => document.querySelectorAll('.ideia-capa-ig').forEach(q => ajustarCapa(q.parentElement, q)));
 
   function capaHtml(item) {
     const fotos = fotosDe(item), video = videoDe(item);
     const capa = fotos[0] || (video && video.capa);
     const play = video ? '<span class="ideia-play">▶</span>' : '';
     if (capa) return `<img src="${esc(capa)}" alt="" loading="lazy">${play}`;
-    if (video) return `<span class="ideia-semfoto">${play}Ver no Instagram</span>`;
+    if (video) return `<span class="ideia-semfoto">${play}Carregando a capa...</span>`;
     return `<span class="ideia-semfoto">${linkSeguro(item.link) ? '🔗 Abrir detalhes e link' : 'Sem foto'}</span>`;
   }
 
   function cartaoIdeia(item) {
-    const sit = situacaoDe(item), qtd = fotosDe(item).length, link = linkSeguro(item.link) || linkSeguro(item.video);
+    const sit = situacaoDe(item), qtd = fotosDe(item).length, link = linkSeguro(item.link) || linkSeguro(item.video), video = videoDe(item);
+    const capaIg = !qtd && video && video.tipo === 'instagram' ? video.embed : '';
     return `
       <article class="ideia-card ${sit.nome === 'Descartada' ? 'descartada' : ''}">
-        <button type="button" class="ideia-media" data-acao="detalhes" data-id="${esc(item.id)}" aria-label="Abrir ${esc(item.titulo)}">
+        <div class="ideia-media"${capaIg ? ` data-capa-ig="${esc(capaIg)}"` : ''}>
           ${capaHtml(item)}
           <span class="ideia-tag">${esc(item.categoria || 'Geral')}</span>
           ${sit.nome !== 'Ideia' ? `<span class="ideia-selo ${sit.classe}">${sit.icone} ${esc(sit.nome)}</span>` : ''}
           ${qtd > 1 ? `<span class="ideia-qtd">📷 ${qtd} fotos</span>` : ''}
-        </button>
+          <button type="button" class="ideia-abrir" data-acao="detalhes" data-id="${esc(item.id)}" aria-label="Abrir ${esc(item.titulo)}"></button>
+        </div>
         <div class="ideia-body">
           <h3>${esc(item.titulo)}</h3>
           ${item.desc ? `<p>${esc(item.desc)}</p>` : ''}
