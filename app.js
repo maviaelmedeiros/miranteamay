@@ -668,10 +668,14 @@ function renderUnifiedChrome() {
   const allowed = currentUser
     ? (isAdmin() ? PORTAL_MODULES.map(m => m.file) : (Array.isArray(currentUser.allowedPages) ? currentUser.allowedPages : []))
     : [];
-  const modsVisiveis = PORTAL_MODULES.filter(m => allowed.includes(m.file) && m.file !== "cadastros.html");
+  const modsVisiveis = PORTAL_MODULES.filter(m => allowed.includes(m.file) && m.file !== "cadastros.html" && m.file !== "equipe.html");
+  // Equipe e o Painel ficam dentro do menu Gestão
+  const temPainel = allowed.includes("financeiro.html"), temEquipe = allowed.includes("equipe.html");
+  const linksGestao = (temPainel ? '<a href="financeiro.html#painel">📊 Painel de Gestão</a>' : "") + (temEquipe ? '<a href="equipe.html">👷 Equipe</a>' : "");
+  const soAdmin = currentUser && isAdmin();
   const headerEl = document.querySelector("header");
   if (headerEl) {
-    headerEl.innerHTML = `<a class="brand-bar" href="${allowed.includes("index.html") ? "index.html" : (allowed[0] || "index.html")}"><div class="brand-mark"><img src="${icone}" alt="${titulo}"></div><div class="brand-text"><h1>${titulo}</h1><span>${subtitulo}</span></div></a><nav class="header-nav auth-only">${modsVisiveis.map(m => `<a class="header-link ${currentFile === m.file ? "active" : ""}" href="${m.file}">${m.label}</a>`).join("")}</nav><div class="header-actions"><span id="session-badge" class="user-pill hidden"></span><div id="extra-header-slot" style="display:inline-flex; gap:6px;"></div><div class="admin-dropdown auth-only admin-only"><button type="button" class="btn-top" onclick="toggleUnifiedAdminMenu(event)">Gestão</button><div id="unified-admin-menu" class="admin-dropdown-menu hidden"><a href="cadastros.html">Cadastros &amp; Produtos</a><a href="cadastros.html#tab-usuarios">Usuários &amp; Poderes</a><a href="cadastros.html#tab-auditoria">Tabela de Auditoria</a><a href="cadastros.html#tab-identidade">Fotos do Carrossel</a><button type="button" onclick="exportBackup()">Exportar Backup</button><button type="button" onclick="triggerGlobalRestore()">Restaurar Backup</button></div></div><button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">Entrar</button><button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button></div>`;
+    headerEl.innerHTML = `<a class="brand-bar" href="${allowed.includes("index.html") ? "index.html" : (allowed[0] || "index.html")}"><div class="brand-mark"><img src="${icone}" alt="${titulo}"></div><div class="brand-text"><h1>${titulo}</h1><span>${subtitulo}</span></div></a><nav class="header-nav auth-only">${modsVisiveis.map(m => `<a class="header-link ${currentFile === m.file ? "active" : ""}" href="${m.file}">${m.label}</a>`).join("")}</nav><div class="header-actions"><span id="session-badge" class="user-pill hidden"></span><div id="extra-header-slot" style="display:inline-flex; gap:6px;"></div>${currentUser && (soAdmin || canWrite() || linksGestao) ? `<div class="admin-dropdown auth-only"><button type="button" class="btn-top ${currentFile === "equipe.html" ? "active" : ""}" onclick="toggleUnifiedAdminMenu(event)">Gestão ▾</button><div id="unified-admin-menu" class="admin-dropdown-menu hidden">${linksGestao}<a class="admin-only" href="cadastros.html">Cadastros &amp; Produtos</a><a class="admin-only" href="cadastros.html#tab-usuarios">Usuários &amp; Poderes</a><a class="admin-only" href="cadastros.html#tab-auditoria">Tabela de Auditoria</a><a class="admin-only" href="cadastros.html#tab-identidade">Fotos do Carrossel</a><button class="admin-only" type="button" onclick="exportBackup()">Exportar Backup</button><button class="admin-only" type="button" onclick="triggerGlobalRestore()">Restaurar Backup</button></div></div>` : ""}<button id="btn-header-login" class="btn-top btn-login-accent" onclick="abrirModalLogin()">Entrar</button><button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button></div>`;
   }
   const bottomEl = document.querySelector("nav.bottom-nav");
   if (bottomEl) {
@@ -905,37 +909,52 @@ function getRateioSummary(db) {
   return resumo;
 }
 
-function getConsolidatedFinancials(db) {
+/* Livro-caixa único: totais, extrato e painel usam a mesma lista, sem contar o mesmo dinheiro duas vezes.
+   "espelho" = repetição de um lançamento que já conta em outra área. */
+function montarLancamentos(db) {
+  const l = [];
+  const num = v => Number(v) || 0;
+  const add = o => { if (o.valor > 0) l.push(o); };
+  const chave = (data, valor) => `${data}|${num(valor).toFixed(2)}`;
+  const contar = lista => lista.reduce((m, [d, v]) => m.set(chave(d, v), (m.get(chave(d, v)) || 0) + 1), new Map());
+  const usar = (mapa, d, v) => { const k = chave(d, v), n = mapa.get(k) || 0; if (n) mapa.set(k, n - 1); return n > 0; };
+
+  (db.compras || []).forEach(c => add({ id: c.id, origem: "OBRAS", area: "Obras", categoria: c.etapa || "Sem etapa", data: c.data, tipo: "Despesa", desc: c.item, obs: c.forn, forn: c.forn, valor: num(c.valor) }));
+
   const idsCompras = new Set((db.compras || []).map(c => String(c.id)));
-  const receitas = (db.financas || []).filter(f => f.tipo === "Receita").reduce((s, f) => s + (Number(f.valor) || 0), 0);
-  const despDiretas = (db.financas || []).filter(f => f.tipo === "Despesa" && !f.origemEspelho).reduce((s, f) => s + (Number(f.valor) || 0), 0);
-  const despObra = (db.compras || []).reduce((s, c) => s + (Number(c.valor) || 0), 0);
-  const despPomar = (db.plantas || []).reduce((s, p) => s + (p.historico || []).reduce((a, h) => a + (Number(h.custo) || 0), 0), 0)
-    + (db.pomarCompras || []).reduce((s, p) => s + (Number(p.valor) || 0), 0);
-  const despAgua = (db.agua || []).reduce((s, a) => s + (Number(a.valor) || 0), 0);
-  const despEquipe = (db.pagamentosTrab || [])
-    .filter(p => !(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))))
-    .reduce((s, p) => s + (Number(p.valor) || 0), 0);
-  const despCasa = (db.casa || []).reduce((s, c) => s + (Number(c.valor) || 0), 0);
-  // foraFin: compra/venda e histórico antigo importado. Manutenção com mesmo id de um lançamento é a mesma despesa.
-  const idsAbast = new Set((db.abastecimentos || []).map(a => String(a.id)));
-  const despVeic = (db.abastecimentos || []).filter(a => !a.foraFin).reduce((s, a) => s + (Number(a.total) || 0), 0)
-    + (db.frotaManutencoes || []).filter(m => !idsAbast.has(String(m.id))).reduce((s, m) => s + (Number(m.valor) || 0), 0);
-  const totalSaidas = despDiretas + despObra + despPomar + despAgua + despEquipe + despCasa + despVeic;
-  return {
-    receitas,
-    totalSaidas,
-    saldo: receitas - totalSaidas,
-    porArea: {
-      "Obras": despObra,
-      "Pomar": despPomar,
-      "Água": despAgua,
-      "Equipe": despEquipe,
-      "Imóveis": despCasa,
-      "Frota": despVeic,
-      "Direto": despDiretas
-    }
-  };
+  (db.pagamentosTrab || []).forEach(p => add({ id: p.id, origem: "EQUIPE", area: "Equipe", categoria: p.trabalhador, data: p.data, tipo: "Despesa", desc: p.servico || "Mão de obra", obs: p.obs, forn: p.trabalhador, valor: num(p.valor),
+    espelho: !!(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))) }));
+
+  (db.agua || []).forEach(x => add({ id: x.id, origem: "AGUA", area: "Água", categoria: x.origem || "Água", data: x.data, tipo: "Despesa", desc: x.litros ? `${x.litros} L` : "Abastecimento", obs: x.obs, forn: x.origem, valor: num(x.valor) }));
+  (db.casa || []).forEach(x => add({ id: x.id, origem: "IMOVEIS", area: "Imóveis", categoria: x.tipo || "Casa", data: x.data, tipo: "Despesa", desc: x.descricao || x.item || "Imóvel", obs: x.obs, valor: num(x.valor) }));
+
+  // Pomar: a mesma compra costuma estar em "compras do pomar", no financeiro direto e no histórico da planta
+  const noDireto = contar((db.financas || []).filter(f => f.tipo === "Despesa" && !f.origemEspelho && /pomar/i.test(f.categoria || "")).map(f => [f.data, f.valor]));
+  (db.pomarCompras || []).forEach(x => add({ id: x.id, origem: "POMAR", area: "Pomar", categoria: x.categoria || "Pomar", data: x.data, tipo: "Despesa", desc: x.item, obs: x.fornecedor, forn: x.fornecedor, valor: num(x.valor),
+    espelho: usar(noDireto, x.data, x.valor) }));
+  const jaNoPomar = contar([...(db.pomarCompras || []).map(x => [x.data, x.valor])]);
+  (db.plantas || []).forEach(p => (p.historico || []).forEach(h => add({ id: p.id, origem: "POMAR", area: "Pomar", categoria: p.nome, data: h.data || p.data, tipo: "Despesa", desc: h.tipo, obs: h.desc, valor: num(h.custo),
+    espelho: usar(jaNoPomar, h.data || p.data, h.custo) })));
+
+  const idsAbast = new Set((db.abastecimentos || []).map(x => String(x.id)));
+  (db.abastecimentos || []).filter(v => !v.foraFin).forEach(v => add({ id: v.id, origem: "FROTA", area: "Frota", categoria: v.categoria || "Frota", data: v.data, tipo: "Despesa", desc: v.local || v.subtipo || "Frota", obs: v.obs, forn: v.local, veiculoId: v.veiculoId, valor: num(v.total) }));
+  (db.frotaManutencoes || []).filter(m => !idsAbast.has(String(m.id))).forEach(m => add({ id: m.id, origem: "FROTA", area: "Frota", categoria: "Manutenção", data: m.data, tipo: "Despesa", desc: m.descricao || m.servico || "Manutenção", obs: m.obs, veiculoId: m.veiculoId, valor: num(m.valor) }));
+
+  (db.financas || []).forEach(f => add({ id: f.id, canDelete: true, origem: "DIRETO", area: "Direto", categoria: f.categoria || "Sem categoria", data: f.data, tipo: f.tipo, desc: f.descricao, obs: f.obs, valor: num(f.valor),
+    espelho: !!f.origemEspelho }));
+  return l;
+}
+
+function getConsolidatedFinancials(db) {
+  const porArea = { "Obras": 0, "Pomar": 0, "Água": 0, "Equipe": 0, "Imóveis": 0, "Frota": 0, "Direto": 0 };
+  let receitas = 0;
+  montarLancamentos(db).forEach(x => {
+    if (x.espelho) return;
+    if (x.tipo === "Receita") receitas += x.valor;
+    else porArea[x.area] += x.valor;
+  });
+  const totalSaidas = Object.values(porArea).reduce((s, v) => s + v, 0);
+  return { receitas, totalSaidas, saldo: receitas - totalSaidas, porArea };
 }
 
 function ensureQuickAddModal() {
