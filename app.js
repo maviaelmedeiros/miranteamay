@@ -133,6 +133,7 @@ const PORTAL_MODULES = [
   { file: "equipe.html", icon: "👷", label: "Equipe", target: "equipe" },
   { file: "imoveis.html", icon: "🏠", label: "Imóveis", target: "imoveis" },
   { file: "frota.html", icon: "🚙", label: "Frota", target: "veiculos" },
+  { file: "energia.html", icon: "⚡", label: "Energia", target: "energia" },
   { file: "saude.html", icon: "🩺", label: "Saúde", target: "saude" },
   { file: "financeiro.html", icon: "💰", label: "Financeiro", target: "financas" },
   { file: "cadastros.html", icon: "⚙️", label: "Cadastros", target: "cadastros" }
@@ -170,7 +171,7 @@ const CAT_MAP_SAUDE = {
 const TABELAS_RASTREADAS = [
   "compras", "rdo", "etapas", "galeriaEtapas", "cronologiaPosts", "fornecedores",
   "contatosCadastro", "plantas", "agua", "trabalhadores", "pagamentosTrab", "casa",
-  "carros", "abastecimentos", "frotaManutencoes", "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais", "pomarCompras", "saudeRegistros",
+  "carros", "abastecimentos", "frotaManutencoes", "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais", "energiaFaturas", "energiaUCs", "energiaOrcamentos", "energiaDocs", "pomarCompras", "saudeRegistros",
   "saudeExames", "saudeConsultas", "ideias", "produtos", "orcamentosItens",
   "orcamentosPropostas", "usuarios", "pendenciasObra", "listaComprasObra", "sobrasObra"
 ];
@@ -514,7 +515,8 @@ function normalizeDBStructure(db) {
     "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "financas", "ideias",
     "orcamentosItens", "orcamentosPropostas", "pendenciasObra", "listaComprasObra",
     "sobrasObra", "contatosCadastro", "equipeRdoCatalogo", "equipRdoCatalogo", "auditLog",
-    "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais"
+    "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais",
+    "energiaFaturas", "energiaUCs", "energiaOrcamentos", "energiaDocs"
   ];
   arrays.forEach(k => {
     if (!Array.isArray(out[k])) out[k] = Array.isArray(SEED_BACKUP_DB[k]) ? [...SEED_BACKUP_DB[k]] : [];
