@@ -1702,7 +1702,7 @@
 <script src="app.js?v=44"></script>
 <script>
   /* Aparece no topo da página: serve para saber se a publicação já entrou no ar */
-  const VERSAO_OBRAS = '25/12/2026 - 8';
+  const VERSAO_OBRAS = '25/12/2026 - 9';
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null, activeChaveNotaModal = '';
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
@@ -6756,6 +6756,8 @@
           saldoParcialLote = Math.max(0, +(saldoParcialLote - vPago).toFixed(2));
         }
         const pagoBool = valor > 0 ? vPago >= valor - 0.009 : stItem === 'Pago';
+        const listaBaixas = Array.isArray(it.pagamentos) ? it.pagamentos.filter(b => b?.data && Number(b.valor) > 0) : [];
+        const baixas = listaBaixas.length && Math.abs(listaBaixas.reduce((s, b) => s + Number(b.valor), 0) - vPago) < 0.01 ? listaBaixas : null;
         const id = novoId();
         const nova = sincronizarStatusCompra({
           id, loteId, tipoItem: it.tipoItem || 'PRODUTO',
@@ -6763,7 +6765,7 @@
           forn: fornFinal, fornecedorId: fornObj ? fornObj.id : '',
           item: String(it.item || 'Material').trim(), qtd: String(qtdNum), qtdNum, unit,
           valorBruto: subBruto, frete, desconto,
-          valor, valorPago: vPago, pagamentos: vPago > 0 ? [{ id: `pg_${id}`, data: dataPgto, valor: vPago, obs: lote.formaPagamento || it.formaPagamento || 'Importado via JSON' }] : [],
+          valor, valorPago: vPago, pagamentos: baixas ? baixas.map((b, bi) => ({ id: `pg_${id}_${bi + 1}`, data: b.data, valor: Number(b.valor), obs: b.obs || lote.formaPagamento || 'Importado via JSON' })) : (vPago > 0 ? [{ id: `pg_${id}`, data: dataPgto, valor: vPago, obs: lote.formaPagamento || it.formaPagamento || 'Importado via JSON' }] : []),
           status: pagoBool ? 'Pago' : (vPago > 0 ? 'Parcial' : 'A Pagar'), pago: pagoBool, marca: it.marca || it.obs || '', notaFotos: []
         });
         if (it.unidade) nova.unidade = String(it.unidade);
@@ -6959,7 +6961,7 @@
      Primeiro mostra tudo na tela; só grava depois do clique em "Gravar no portal". */
   const TIPO_IMPORT_DIARIO = 'MIRANTE_AMAY_DIARIO';
   /* _V2: organiza fotos já salvas. _V3: etapa nova, gasto no Financeiro e fotos dentro do arquivo. Versões antigas da página recusam os tipos que não conhecem. */
-  const TIPOS_IMPORT_ACEITOS = [TIPO_IMPORT_DIARIO, 'MIRANTE_AMAY_DIARIO_V2', 'MIRANTE_AMAY_DIARIO_V3'];
+  const TIPOS_IMPORT_ACEITOS = [TIPO_IMPORT_DIARIO, 'MIRANTE_AMAY_DIARIO_V2', 'MIRANTE_AMAY_DIARIO_V3', 'MIRANTE_AMAY_DIARIO_V4'];
   const TABELAS_AJUSTE = { compras: 'Compra', pagamentosTrab: 'Pagamento da equipe', rdo: 'Diário', galeriaEtapas: 'Foto', pendenciasObra: 'Pendência', orcamentosPropostas: 'Orçamento', etapas: 'Etapa' };
   const NOME_CAMPO_AJUSTE = { statusPgto: 'Situação do pagamento', status: 'Situação', pagamentos: 'Baixas', data: 'Data', dataInicio: 'Começou em', desc: 'Descrição', atividades: 'Descrição do serviço', titulo: 'Título', valor: 'Valor', qtdNum: 'Quantidade', etapa: 'Etapa', legenda: 'Legenda', trabalhador: 'Trabalhador', obs: 'Observação', prazo: 'Prazo', resp: 'Responsável', pct: 'Avanço (%)' };
   let impDia = null;
@@ -7012,6 +7014,13 @@
     return typeof v === 'number' ? numParaInput(v) : (/^\d{4}-\d{2}-\d{2}$/.test(v) ? formatDate(v) : String(v));
   }
 
+  /* Só troca o campo do diário que ainda está com o texto antigo: o que foi editado à mão fica como está */
+  const NOME_CAMPO_DIARIO = { titulo: 'título', data: 'data', dataInicio: 'data de início', atividades: 'descrição', problemas: 'problemas', proximo: 'próximo passo' };
+  function trocasDoDiario(alvo, d) {
+    if (!alvo || !d.antes) return [];
+    return Object.keys(NOME_CAMPO_DIARIO).filter(k => k in d.antes && d[k] !== undefined && (alvo[k] || '') === (d.antes[k] || '') && (alvo[k] || '') !== d[k]).map(k => [k, d[k]]);
+  }
+
   /* Foto que já veio dentro do arquivo: vira um arquivo de imagem comum, sem precisar escolher */
   function fotoDoArquivoImport(f) {
     const m = String(f.dataUrl || '').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
@@ -7062,18 +7071,25 @@
     compras.forEach(c => { if (!c.etapaOk || !c.itens.length || c.itens.some(i => i.existente?.tipo === 'parecida')) c.incluir = false; });
 
     const diarios = arr('diarios').map(d => {
-      const alvo = d.rdoId ? (db.rdo || []).find(r => String(r.id) === String(d.rdoId)) : null;
-      const dup = !alvo ? (db.rdo || []).find(r => r.data === d.data && (r.frente || r.etapa) === d.etapa && _normInc(r.titulo) === _normInc(d.titulo)) : null;
+      const mesmoDiario = k => (db.rdo || []).find(r => r.data === k.data && (r.frente || r.etapa) === (k.etapa || d.etapa) && _normInc(r.titulo) === _normInc(k.titulo)) || null;
+      const alvo = d.rdoId ? (db.rdo || []).find(r => String(r.id) === String(d.rdoId)) : (d.completar ? (mesmoDiario(d) || (d.antes?.titulo ? mesmoDiario({ data: d.data, ...d.antes }) : null)) : null);
+      const dup = !alvo ? mesmoDiario(d) : null;
+      const trocas = trocasDoDiario(alvo, d);
+      const legendasDoAlvo = new Set(alvo ? (db.galeriaEtapas || []).filter(g => (alvo.galeriaIds || []).map(String).includes(String(g.id))).map(g => _normInc(g.legenda)) : []);
+      const fotosNovas = (d.fotos || []).filter(f => !f.legenda || !legendasDoAlvo.has(_normInc(f.legenda)));
+      const jaLigada = id => (alvo?.compraIds || []).map(String).includes(String(id));
+      const ligaNova = !!d.ref && (compras.some(c => c.incluir && c.lote.diarioRef === d.ref && c.itens.some(t => t.existente?.tipo !== 'igual' || !jaLigada(t.existente.compra.id)))
+        || arr('vincularPagamentos').some(v => v.diarioRef === d.ref && pagamentosSemVinculo(db).some(p => String(p.id) === String(v.pagamentoId))));
       const equipe = Array.isArray(d.equipe) ? d.equipe : String(d.equipe || '').split(/[,;]+/).map(s => s.trim()).filter(Boolean);
       const foraCadastro = equipe.filter(n => !(db.trabalhadores || []).some(t => normalizarChaveCadastro(t.nome) === normalizarChaveCadastro(n)));
       const idsCompras = new Set((db.compras || []).map(c => String(c.id)));
       const semCompra = (d.compraIds || []).filter(id => !idsCompras.has(String(id)));
       const erro = d.rdoId && !alvo ? 'O diário indicado não existe mais' : (!alvo && (!d.data || !d.atividades) ? 'Falta data ou descrição' : (!alvo && !etapaExiste(d.etapa) ? `Etapa "${d.etapa || ''}" não existe` : ''));
       const galeria = (Array.isArray(d.galeria) ? d.galeria : []).map(f => ({ ...f, reg: (db.galeriaEtapas || []).find(g => String(g.id) === String(f.id)) || null }));
-      const nadaNovo = alvo && !(d.fotos || []).length && !(d.financaIds || []).length && !arr('gastosFinanceiro').some(g => g.diarioRef && g.diarioRef === d.ref) && (d.compraIds || []).every(id => semCompra.includes(id) || (alvo.compraIds || []).map(String).includes(String(id)))
+      const nadaNovo = alvo && !trocas.length && !ligaNova && !fotosNovas.length && !(d.financaIds || []).length && !arr('gastosFinanceiro').some(g => g.diarioRef && g.diarioRef === d.ref) && (d.compraIds || []).every(id => semCompra.includes(id) || (alvo.compraIds || []).map(String).includes(String(id)))
         && galeria.every(f => !f.reg || ((alvo.galeriaIds || []).map(String).includes(String(f.id)) && f.reg.legenda === f.legenda && f.reg.data === f.data));
       const financas = (d.financaIds || []).map(id => (db.financas || []).find(f => String(f.id) === String(id))).filter(Boolean);
-      return { d, alvo, dup, equipe, foraCadastro, semCompra, galeria, financas, nadaNovo, erro, incluir: !erro && !dup && !nadaNovo };
+      return { d, alvo, dup, trocas, fotosNovas, equipe, foraCadastro, semCompra, galeria, financas, nadaNovo, erro, incluir: !erro && !dup && !nadaNovo };
     });
 
     const pagamentos = arr('pagamentosEquipe').map(p => {
@@ -7096,7 +7112,7 @@
       return { p, dup, incluir: !dup };
     });
 
-    const fotos = diarios.flatMap((x, di) => (x.d.fotos || []).map(f => ({ di, arquivo: f.arquivo || '', legenda: f.legenda || '', data: f.data || '', ...fotoDoArquivoImport(f) })));
+    const fotos = diarios.flatMap((x, di) => x.fotosNovas.map(f => ({ di, arquivo: f.arquivo || '', legenda: f.legenda || '', data: f.data || '', ...fotoDoArquivoImport(f) })));
     arr('diarios').forEach(d => (d.fotos || []).forEach(f => { delete f.dataUrl; }));
     impDia = { payload, etapasNovas, financeiro, ajustes, compras, diarios, pagamentos, vinculosPgto, pendencias, fotos, gravando: false };
     document.getElementById('imp-diario-passo-fotos').classList.toggle('hidden', !fotos.length);
@@ -7129,7 +7145,7 @@
           ${d.atividades ? `<div style="margin-top:4px;">${esc(d.atividades)}</div>` : ''}${d.materiaisTexto ? `<div>Materiais: ${esc(d.materiaisTexto)}</div>` : ''}${d.problemas ? `<div>Problemas: ${esc(d.problemas)}</div>` : ''}${d.proximo ? `<div>Próximo passo: ${esc(d.proximo)}</div>` : ''}
           ${ligadas.length ? `<div style="margin-top:4px;">Liga a: ${ligadas.map(c => esc(`${c.forn} • ${c.item} • ${fmtBRL(c.valor)}`)).join('; ')}</div>` : ''}
           ${x.financas.length ? `<div style="margin-top:4px;">Liga ao Financeiro (já lançado, não soma de novo): ${x.financas.map(f => esc(`${f.descricao} • ${fmtBRL(f.valor)}`)).join('; ')}</div>` : ''}
-          ${(d.fotos || []).length ? `<div>${d.fotos.length} foto(s) nova(s)</div>` : ''}${x.nadaNovo ? '<div style="color:var(--forest); font-weight:700;">Já está assim no portal.</div>' : ''}
+          ${x.trocas.length ? `<div style="margin-top:4px; color:var(--water); font-weight:700;">Atualiza no diário: ${x.trocas.map(([k]) => NOME_CAMPO_DIARIO[k]).join(', ')}</div>` : ''}${x.fotosNovas.length ? `<div>${x.fotosNovas.length} foto(s) nova(s)</div>` : ''}${x.nadaNovo ? '<div style="color:var(--forest); font-weight:700;">Já está assim no portal.</div>' : ''}
           ${x.galeria.length ? `<div style="margin-top:6px; font-weight:700;">Fotos que já estão no portal: confira data e legenda</div>${x.galeria.map((f, k) => f.reg ? `<div class="imp-foto"><img src="${esc(f.reg.src)}" alt="${esc(f.legenda)}" onclick="abrirFotoModal('${escJs(f.reg.src)}', 'Foto', '${escJs(f.legenda)}')"><div><div style="display:flex; gap:6px; flex-wrap:wrap;"><input type="date" style="width:145px;" aria-label="Data da foto" value="${esc(f.data || '')}" onchange="impDia.diarios[${i}].galeria[${k}].data = this.value"><input type="text" style="flex:1; min-width:180px;" aria-label="Legenda da foto" value="${esc(f.legenda || '')}" oninput="impDia.diarios[${i}].galeria[${k}].legenda = this.value"></div>${k > 0 ? `<button type="button" class="action-btn" onclick="trocarTextoGaleriaImport(${i}, ${k})">▲ Trocar data e legenda com a de cima</button>` : ''}</div></div>` : '<div style="color:var(--amber); font-weight:700;">Uma foto indicada não está mais na galeria</div>').join('')}` : ''}
           ${x.erro ? `<div style="color:var(--danger); font-weight:700;">${esc(x.erro)}</div>` : ''}${x.dup ? '<div style="color:var(--amber); font-weight:700;">Já existe diário desta etapa neste dia. Marque só se for outro serviço.</div>' : ''}
           ${x.foraCadastro.length ? `<div style="color:var(--amber); font-weight:700;">Fora do cadastro da equipe: ${esc(x.foraCadastro.join(', '))}</div>` : ''}${x.semCompra.length ? `<div style="color:var(--amber); font-weight:700;">${x.semCompra.length} compra(s) indicada(s) não existem mais</div>` : ''}</div>`;
@@ -7370,7 +7386,7 @@
         };
         if (d.pctAtual !== undefined && d.pctAtual !== null && d.pctAtual !== '') aplicarAvancoDoDiario(db, r, Math.min(100, Math.max(0, Math.round(Number(d.pctAtual) || 0))));
         db.rdo.unshift(r);
-      }
+      } else x.trocas.forEach(([k, v]) => { r[k] = v; if (k === 'problemas') r.ocorrencias = v; });
       r.compraIds = Array.from(new Set([...(r.compraIds || []).map(String), ...compraIds]));
       r.orcamentoIds = Array.from(new Set([...(r.orcamentoIds || []).map(String), ...orcamentoIds]));
       const financaIds = [...x.financas.map(f => String(f.id)), ...(finPorRef.get(d.ref) || [])];
