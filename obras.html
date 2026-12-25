@@ -1702,7 +1702,7 @@
 <script src="app.js?v=44"></script>
 <script>
   /* Aparece no topo da página: serve para saber se a publicação já entrou no ar */
-  const VERSAO_OBRAS = '25/12/2026 - 7';
+  const VERSAO_OBRAS = '25/12/2026 - 8';
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null, activeChaveNotaModal = '';
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
@@ -3218,7 +3218,7 @@
               <strong style="font-size:0.88rem; color:var(--primary);">${e.icone} ${esc(e.titulo)}</strong>
               <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">${esc(e.etapa || '')}</div>
               <div style="font-size:0.81rem; margin-top:3px;">${esc(String(e.texto || '').length > 260 ? String(e.texto).slice(0, 260) + '…' : e.texto)}</div>
-              ${fotos.length ? `<div class="hist-fotos" onclick="event.stopPropagation()">${fotos.slice(0, 8).map((f, i) => `<img src="${esc(f.src)}" alt="${esc(f.legenda || e.titulo)}" loading="lazy" onclick="abrirLightboxLista(${esc(JSON.stringify(fotos))}, ${i})">`).join('')}</div>` : ''}
+              ${fotos.length ? `<div class="hist-fotos" onclick="event.stopPropagation()">${fotos.slice(0, 8).map((f, i) => `<img src="${esc(f.src)}" alt="${esc(f.legenda || e.titulo)}" loading="lazy" onclick="abrirLightboxLista(${esc(JSON.stringify(fotos))}, ${i})">`).join('')}${fotos.length > 8 ? `<button type="button" class="vinc-chip" onclick="abrirLightboxLista(${esc(JSON.stringify(fotos))}, 8)">+ ${fotos.length - 8} foto(s)</button>` : ''}</div>` : ''}
               ${e.extra || ''}
               ${e.chips ? `<div class="vinc-row">${e.chips}</div>` : ''}
             </div>
@@ -6961,6 +6961,7 @@
   /* _V2: organiza fotos já salvas. _V3: etapa nova, gasto no Financeiro e fotos dentro do arquivo. Versões antigas da página recusam os tipos que não conhecem. */
   const TIPOS_IMPORT_ACEITOS = [TIPO_IMPORT_DIARIO, 'MIRANTE_AMAY_DIARIO_V2', 'MIRANTE_AMAY_DIARIO_V3'];
   const TABELAS_AJUSTE = { compras: 'Compra', pagamentosTrab: 'Pagamento da equipe', rdo: 'Diário', galeriaEtapas: 'Foto', pendenciasObra: 'Pendência', orcamentosPropostas: 'Orçamento', etapas: 'Etapa' };
+  const NOME_CAMPO_AJUSTE = { statusPgto: 'Situação do pagamento', status: 'Situação', pagamentos: 'Baixas', data: 'Data', dataInicio: 'Começou em', desc: 'Descrição', atividades: 'Descrição do serviço', titulo: 'Título', valor: 'Valor', qtdNum: 'Quantidade', etapa: 'Etapa', legenda: 'Legenda', trabalhador: 'Trabalhador', obs: 'Observação', prazo: 'Prazo', resp: 'Responsável', pct: 'Avanço (%)' };
   let impDia = null;
 
   function abrirModalImportarDiario() {
@@ -7007,7 +7008,7 @@
 
   function textoValorAjuste(v) {
     if (v === undefined || v === null || v === '') return 'vazio';
-    if (Array.isArray(v)) return v.length ? v.join(', ') : 'vazio';
+    if (Array.isArray(v)) return v.length ? v.map(x => x && typeof x === 'object' ? [x.data ? formatDate(x.data) : '', x.valor !== undefined ? fmtBRL(x.valor) : (x.nome || x.legenda || '')].filter(Boolean).join(' ') : x).join(', ') : 'vazio';
     return typeof v === 'number' ? numParaInput(v) : (/^\d{4}-\d{2}-\d{2}$/.test(v) ? formatDate(v) : String(v));
   }
 
@@ -7115,7 +7116,7 @@
       sec('✏️ Ajustes em registros que já existem', impDia.ajustes.map((x, i) => {
         const { a, reg } = x;
         if (!reg) return `<div class="imp-bloco erro">${esc(TABELAS_AJUSTE[a.tabela] || 'Tabela não permitida')}: registro não encontrado. ${esc(a.motivo || '')}</div>`;
-        const linhas = a.excluir ? '<div class="imp-de">Será excluído</div>' : Object.entries(a.depois || {}).filter(([k]) => k !== 'id').map(([k, v]) => `<div>${esc(k)}: <span class="imp-de">${esc(textoValorAjuste(reg[k]))}</span> → <span class="imp-para">${esc(textoValorAjuste(v))}</span></div>`).join('');
+        const linhas = a.excluir ? '<div class="imp-de">Será excluído</div>' : Object.entries(a.depois || {}).filter(([k]) => k !== 'id').map(([k, v]) => `<div>${esc(NOME_CAMPO_AJUSTE[k] || k)}: <span class="imp-de">${esc(textoValorAjuste(reg[k]))}</span> → <span class="imp-para">${esc(textoValorAjuste(v))}</span></div>`).join('');
         const aviso = x.jaFeito ? '<div style="color:var(--forest); font-weight:700;">Já está assim no portal.</div>' : (x.mudou.length ? `<div style="color:var(--amber); font-weight:700;">Este registro mudou no portal depois do backup (${esc(x.mudou.join(', '))}). Confira antes de marcar.</div>` : '');
         return `<div class="imp-bloco ${x.mudou.length || a.excluir ? 'dup' : ''}">${chk('ajustes', i, x, `${esc(TABELAS_AJUSTE[a.tabela])}: ${nomeReg(a.tabela, reg)}`, x.jaFeito)}${linhas}${aviso}${a.motivo ? `<small style="color:var(--muted);">Motivo: ${esc(a.motivo)}</small>` : ''}</div>`;
       }).join('')) +
@@ -7190,6 +7191,15 @@
     renderFotosImportDiario();
   }
 
+  function tirarFotoImportDiario(i) {
+    const f = impDia?.fotos[i];
+    if (!f || impDia.gravando) return;
+    if (f.url) URL.revokeObjectURL(f.url);
+    impDia.fotos.splice(i, 1);
+    document.getElementById('imp-diario-passo-fotos').classList.toggle('hidden', !impDia.fotos.length);
+    renderFotosImportDiario();
+  }
+
   function renderFotosImportDiario(sobraram = 0) {
     if (!impDia) return;
     const com = impDia.fotos.filter(f => f.file).length;
@@ -7203,6 +7213,7 @@
           <small style="color:var(--muted); font-weight:700;">${esc(f.arquivo || `Foto ${i + 1}`)}${impDia.diarios.length > 1 ? ` • ${esc(impDia.diarios[f.di].d.titulo || impDia.diarios[f.di].d.etapa || '')}` : ''}</small>
           <input type="text" aria-label="Legenda da foto ${i + 1}" value="${esc(f.legenda)}" oninput="impDia.fotos[${i}].legenda = this.value">
           ${impDia.fotos.length > 1 ? `<button type="button" class="action-btn" ${i === 0 ? 'disabled' : ''} onclick="trocarFotoImportDiario(${i}, -1)">▲ Trocar imagem com a de cima</button>` : ''}
+          <button type="button" class="action-btn del-link" onclick="tirarFotoImportDiario(${i})">✕ Não importar esta foto</button>
         </div>
       </div>`).join('');
   }
