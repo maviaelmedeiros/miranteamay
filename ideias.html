@@ -561,7 +561,7 @@
   async function lerPacote(file) {
     let p;
     try { p = JSON.parse(await file.text()); } catch { return alert('Não consegui ler o arquivo. Confira se é o .json do pacote de ideias.'); }
-    if (!p || p.tipo !== TIPO_PACOTE) return alert('Este arquivo não é um pacote de ideias. Para backup, use Gestão > Restaurar Backup.');
+    if (!p || p.tipo !== TIPO_PACOTE) return alert(`O arquivo "${file.name}" não é o pacote de ideias. Escolha o arquivo ideias_para_importar.json. Nada foi alterado.`);
     pacoteImportar = { ideias: Array.isArray(p.ideias) ? p.ideias.filter(i => i && i.id && i.titulo) : [], ajustes: Array.isArray(p.ajustes) ? p.ajustes : [] };
     renderConferencia();
   }
