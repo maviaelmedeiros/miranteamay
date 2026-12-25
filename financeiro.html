@@ -68,6 +68,39 @@
       body.nf-imprimindo #modal-nf { position: static; background: none; padding: 0; }
       body.nf-imprimindo #modal-nf .modal-card { max-height: none; overflow: visible; border: 0; box-shadow: none; }
     }
+    #fin-kpis.hidden { display:none; }
+    .pg-barra { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+    .pg-barra button { border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:8px 14px; font:inherit; font-size:.8rem; font-weight:700; color:var(--muted); cursor:pointer; }
+    .pg-barra button.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .pg-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+    .pg-kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); text-align:left; font:inherit; cursor:pointer; min-width:0; }
+    .pg-kpi span { display:block; font-size:.71rem; font-weight:800; text-transform:uppercase; color:var(--muted); }
+    .pg-kpi strong { display:block; font-size:1.3rem; margin-top:5px; color:var(--primary); overflow-wrap:anywhere; }
+    .pg-kpi small { display:block; font-size:.74rem; color:var(--muted); margin-top:4px; }
+    .pg-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+    .pg-grid > .card, .pg-largo { margin:0; min-width:0; }
+    .pg-largo { margin-bottom:14px; }
+    .pg-svg { width:100%; height:auto; display:block; }
+    .pg-svg text { font-size:11px; fill:#7a6b60; }
+    .pg-svg [data-k] { cursor:pointer; } .pg-svg [data-k]:hover { opacity:.7; }
+    .pg-leg { display:flex; gap:12px; flex-wrap:wrap; font-size:.76rem; margin-top:8px; }
+    .pg-row { display:block; width:100%; border:0; background:none; padding:6px 0; text-align:left; font:inherit; color:var(--text); cursor:pointer; }
+    .pg-row > span { display:flex; justify-content:space-between; gap:8px; font-size:.82rem; }
+    .pg-row i { display:block; height:7px; border-radius:9px; margin-top:4px; }
+    .pg-row div { background:var(--bg-soft); border-radius:9px; }
+    .pg-donut-wrap { display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
+    .pg-donut { width:150px; height:150px; border-radius:50%; flex:none; position:relative; }
+    .pg-donut::after { content:''; position:absolute; inset:30px; border-radius:50%; background:var(--surface); }
+    .pg-donut-wrap > div:last-child { flex:1; min-width:180px; }
+    .pg-alerta { display:flex; gap:10px; align-items:center; width:100%; border:1px solid var(--border); background:#fff; border-radius:12px; padding:10px 12px; margin-bottom:8px; font:inherit; font-size:.84rem; text-align:left; cursor:pointer; color:var(--text); }
+    .pg-alerta b { margin-left:auto; white-space:nowrap; }
+    .pg-hint { font-size:.74rem; color:var(--muted); margin:8px 0 0; }
+    @media (max-width:800px) { .pg-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .pg-grid { grid-template-columns:minmax(0,1fr); } .pg-kpi strong { font-size:1.05rem; } }
+    @media (max-width:700px) {
+      header { position:static; flex-wrap:wrap; height:auto; gap:8px; }
+      header .header-actions { width:100%; flex-wrap:wrap; justify-content:flex-start; }
+      .container { padding-bottom:120px; }
+    }
   </style>
 </head>
 <body class="guest-mode">
@@ -124,16 +157,30 @@
     </div>
   </section>
 
-  <div class="kpi-grid" id="fin-kpis"></div>
+  <div class="kpi-grid hidden" id="fin-kpis"></div>
 
   <div class="sub-tabs">
-    <button class="sub-tab-btn active" onclick="switchFinTab('extrato', this)">💰 Fluxo Consolidado &amp; Lançamentos</button>
+    <button class="sub-tab-btn active" id="btn-tab-painel" onclick="switchFinTab('painel', this)">📊 Painel de Gestão</button>
+    <button class="sub-tab-btn" onclick="switchFinTab('extrato', this)">💰 Fluxo Consolidado &amp; Lançamentos</button>
     <button class="sub-tab-btn" onclick="switchFinTab('rateios', this)">⚖️ Prestação de Contas / Rateio por Pessoa</button>
     <button class="sub-tab-btn" onclick="switchFinTab('notas', this)">🧾 Notas Fiscais</button>
   </div>
 
   <!-- ABA 1: EXTRATO CONSOLIDADO -->
-  <div id="tab-extrato" class="fin-tab-panel">
+    <!-- PAINEL DE GESTÃO -->
+  <div id="tab-painel" class="fin-tab-panel">
+    <div class="pg-barra" id="pg-periodos"></div>
+    <div id="pg-conteudo"></div>
+  </div>
+
+  <div id="modal-pg" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:720px; max-height:90vh; overflow:auto;">
+      <div class="card-header"><h2 id="pg-modal-titulo"></h2><button class="action-btn" onclick="document.getElementById('modal-pg').classList.add('hidden')">Fechar ✕</button></div>
+      <div id="pg-modal-corpo"></div>
+    </div>
+  </div>
+
+  <div id="tab-extrato" class="fin-tab-panel hidden">
     <div class="row">
       <div class="card">
         <div class="card-header"><h2>Saídas Consolidadas por Módulo / Área</h2></div>
@@ -330,6 +377,7 @@
     document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.remove('hidden');
     if (btn) btn.classList.add('active');
+    document.getElementById('fin-kpis').classList.toggle('hidden', tabName === 'painel');
   }
 
   function populateFinSelects(db) {
@@ -356,7 +404,7 @@
       <div class="kpi-box"><span>Total de Receitas / Rateios</span><strong style="color:var(--forest)">${fmtBRL(fin.receitas)}</strong><small>${db.financas.filter(f => f.tipo === 'Receita').length} entrada(s)</small></div>
       <div class="kpi-box"><span>Total de Saídas Consolidadas</span><strong style="color:var(--danger)">${fmtBRL(fin.totalSaidas)}</strong><small>Todas as áreas somadas</small></div>
       <div class="kpi-box"><span>Resultado Líquido</span><strong style="color:${fin.saldo >= 0 ? 'var(--forest)' : 'var(--primary)'}">${fmtBRL(fin.saldo)}</strong><small>Receitas menos saídas</small></div>
-      <div class="kpi-box"><span>Obras + Equipe Operacional</span><strong style="color:var(--corten)">${fmtBRL(fin.porArea['Engenharia & Obras'] + fin.porArea['Equipe Operacional'])}</strong><small>Execução física no refúgio</small></div>
+      <div class="kpi-box"><span>Obras + Equipe Operacional</span><strong style="color:var(--corten)">${fmtBRL(fin.porArea['Obras'] + fin.porArea['Equipe'])}</strong><small>Execução física no refúgio</small></div>
     `;
 
     renderBars('chart-fin-areas', fin.porArea, fmtBRL, 'var(--corten)', 'Nenhuma saída registrada.');
@@ -423,39 +471,11 @@
     const origemFiltro = document.getElementById('filtro-origem-fin')?.value || 'ALL';
     const q = (document.getElementById('busca-fin')?.value || '').toLowerCase();
 
-    const unified = [];
-    db.financas.forEach(f => unified.push({
-      id: f.id, canDelete: true, origem: 'DIRETO', origemLabel: f.categoria,
-      data: f.data, tipo: f.tipo, desc: f.descricao, obs: f.obs, valor: Number(f.valor) || 0
-    }));
-    db.compras.forEach(c => unified.push({
-      id: c.id, canDelete: false, origem: 'OBRAS', origemLabel: `Obras • ${c.etapa}`,
-      data: c.data, tipo: 'Despesa', desc: c.item, obs: c.forn, valor: Number(c.valor) || 0
-    }));
-    // Pagamento de equipe ligado a uma compra da obra é o mesmo dinheiro: só aparece de novo no filtro "Equipe"
-    const idsCompras = new Set(db.compras.map(c => String(c.id)));
-    db.pagamentosTrab
-      .filter(p => origemFiltro === 'EQUIPE' || !(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))))
-      .forEach(p => unified.push({
-        id: p.id, canDelete: false, origem: 'EQUIPE', origemLabel: `Equipe • ${p.trabalhador}`,
-        data: p.data, tipo: 'Despesa', desc: p.servico || 'Mão de obra', obs: p.obs, valor: Number(p.valor) || 0
-      }));
-    db.agua.forEach(a => unified.push({
-      id: a.id, canDelete: false, origem: 'AGUA', origemLabel: `Água • ${a.origem}`,
-      data: a.data, tipo: 'Despesa', desc: a.litros ? `${a.litros} L` : 'Abastecimento', obs: a.obs, valor: Number(a.valor) || 0
-    }));
-    db.plantas.forEach(p => (p.historico || []).forEach(h => {
-      if ((Number(h.custo) || 0) > 0) {
-        unified.push({
-          id: p.id, canDelete: false, origem: 'POMAR', origemLabel: `Pomar • ${p.nome}`,
-          data: h.data || p.data, tipo: 'Despesa', desc: h.tipo, obs: h.desc, valor: Number(h.custo) || 0
-        });
-      }
-    }));
-    db.abastecimentos.filter(v => !v.foraFin && Number(v.total) > 0).forEach(v => unified.push({
-      id: v.id, canDelete: false, origem: 'FROTA', origemLabel: `Frota • ${v.categoria}`,
-      data: v.data, tipo: 'Despesa', desc: v.local || 'Frota', obs: v.obs, valor: Number(v.total) || 0
-    }));
+    // Repetições (espelho) só aparecem quando se filtra a própria área
+    const rotulo = { OBRAS: 'Obras', EQUIPE: 'Equipe', AGUA: 'Água', POMAR: 'Pomar', FROTA: 'Frota', IMOVEIS: 'Imóveis' };
+    const unified = montarLancamentos(db)
+      .filter(u => !u.espelho || origemFiltro === u.origem)
+      .map(u => ({ ...u, origemLabel: u.origem === 'DIRETO' ? u.categoria : `${rotulo[u.origem]} • ${u.categoria}` }));
 
     const filtered = unified
       .filter(u => (origemFiltro === 'ALL' || u.origem === origemFiltro) &&
@@ -1490,7 +1510,158 @@
     verNota(n);
   }
 
+  /* ===================== PAINEL DE GESTÃO ===================== */
+  const PG_CORES = { 'Obras': '#b85d3b', 'Equipe': '#2e6f4e', 'Frota': '#d18a1f', 'Água': '#2f6f95', 'Pomar': '#6a8f3a', 'Imóveis': '#7a5c8e', 'Direto': '#5b4a3f' };
+  const PG_NOMES = { 'Direto': 'Lançamentos diretos (terreno, documentos, saúde)' };
+  let pgPeriodo = 'ano', pgGrupos = [];
+  const pgEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const pgSoma = l => l.reduce((s, x) => s + x.valor, 0);
+  const pgHoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const pgMes = m => ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][Number(m.slice(5, 7)) - 1] + '/' + m.slice(2, 4);
+  const pgCurto = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: v >= 10000 ? 0 : 1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR');
+
+  function pgIntervalo(p = pgPeriodo) {
+    const h = pgHoje(), a = Number(h.slice(0, 4)), m = Number(h.slice(5, 7));
+    const d = (y, mm, dd) => new Date(Date.UTC(y, mm - 1, dd)).toISOString().slice(0, 10);
+    return { mes: [d(a, m, 1), d(a, m + 1, 0)], mesant: [d(a, m - 1, 1), d(a, m, 0)], '12m': [d(a, m - 11, 1), d(a, m + 1, 0)], ano: [d(a, 1, 1), d(a, 12, 31)], anoant: [d(a - 1, 1, 1), d(a - 1, 12, 31)], tudo: ['0000', '9999'] }[p];
+  }
+  function pgTrocar(p) { pgPeriodo = p; renderPainel(); }
+
+  function pgGuardar(titulo, itens) { pgGrupos.push({ titulo, itens }); return pgGrupos.length - 1; }
+  function pgAbrir(k) {
+    const g = pgGrupos[k];
+    if (!g) return;
+    const l = [...g.itens].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    document.getElementById('pg-modal-titulo').textContent = g.titulo;
+    document.getElementById('pg-modal-corpo').innerHTML = `<p class="pg-hint" style="margin:0 0 10px">${l.length} lançamento(s) • ${fmtBRL(pgSoma(l))}</p><div class="table-wrap"><table><tbody>${l.slice(0, 300).map(x => `<tr><td style="white-space:nowrap">${x.data ? formatDate(x.data) : '—'}</td><td>${pgEsc(x.desc)}<div class="pg-hint" style="margin:0">${pgEsc([x.area, x.categoria, x.forn].filter(Boolean).join(' • '))}</div></td><td style="text-align:right;white-space:nowrap"><b>${fmtBRL(x.valor)}</b></td></tr>`).join('')}</tbody></table></div>${l.length > 300 ? '<p class="pg-hint">Mostrando os 300 mais recentes.</p>' : ''}`;
+    document.getElementById('modal-pg').classList.remove('hidden');
+  }
+
+  function pgRanking(lista, chave, cor, max = 7) {
+    const m = {};
+    lista.forEach(x => { const k = chave(x); if (k) (m[k] ||= []).push(x); });
+    const e = Object.entries(m).map(([k, l]) => [k, l, pgSoma(l)]).sort((a, b) => b[2] - a[2]);
+    if (!e.length) return '<p class="pg-hint">Sem gastos neste período.</p>';
+    const linha = ([k, l, t]) => `<button class="pg-row" onclick="pgAbrir(${pgGuardar(k, l)})"><span><span>${pgEsc(k)} <small style="color:var(--muted)">(${l.length})</small></span><b>${fmtBRL(t)}</b></span><div><i style="width:${(t / e[0][2] * 100).toFixed(1)}%;background:${cor}"></i></div></button>`;
+    return e.slice(0, max).map(linha).join('') + (e.length > max ? `<details><summary class="pg-hint">ver mais ${e.length - max}</summary>${e.slice(max).map(linha).join('')}</details>` : '');
+  }
+
+  /* barras empilhadas por mês, uma cor por área */
+  function pgEmpilhado(lista, meses) {
+    const areas = Object.keys(PG_CORES).filter(a => lista.some(x => x.area === a));
+    const cols = meses.map(m => areas.map(a => lista.filter(x => x.area === a && x.data.startsWith(m))));
+    const max = Math.max(0, ...cols.map(c => pgSoma(c.flat())));
+    if (!max) return '<p class="pg-hint">Sem gastos neste período.</p>';
+    const fino = window.innerWidth < 700, W = fino ? 420 : 900, H = 260, L = 50, B = 24, T = 16, gw = (W - L) / meses.length, bw = Math.min(46, gw * .66), alt = H - B - T;
+    let s = `<svg class="pg-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, .5, 1].forEach(p => { const y = H - B - p * alt; s += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe3d9"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${pgCurto(max * p)}</text>`; });
+    meses.forEach((m, i) => {
+      let y = H - B;
+      const x = L + i * gw + (gw - bw) / 2, total = pgSoma(cols[i].flat());
+      cols[i].forEach((l, j) => {
+        if (!l.length) return;
+        const h = pgSoma(l) / max * alt;
+        y -= h;
+        s += `<rect data-k x="${x}" y="${y}" width="${bw}" height="${Math.max(h, 1)}" fill="${PG_CORES[areas[j]]}" onclick="pgAbrir(${pgGuardar(areas[j] + ' • ' + pgMes(m), l)})"><title>${areas[j]} ${pgMes(m)}: ${fmtBRL(pgSoma(l))}</title></rect>`;
+      });
+      if (total && meses.length <= 13 && !fino) s += `<text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle">${pgCurto(total)}</text>`;
+      if (i % Math.ceil(meses.length / (fino ? 6 : 12)) === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${pgMes(m)}</text>`;
+    });
+    return s + `</svg><div class="pg-leg">${areas.map(a => `<span><span style="color:${PG_CORES[a]}">■</span> ${PG_NOMES[a] || a}</span>`).join('')}</div><p class="pg-hint">Toque num bloco para ver os lançamentos.</p>`;
+  }
+
+  /* linha do gasto acumulado */
+  function pgAcumulado(lista, meses) {
+    let ac = 0;
+    const v = meses.map(m => (ac += pgSoma(lista.filter(x => x.data.startsWith(m)))));
+    if (!ac || meses.length < 2) return '<p class="pg-hint">São necessários pelo menos dois meses com gastos.</p>';
+    const W = 440, H = 190, L = 50, B = 22, alt = H - B - 14, px = i => L + i * (W - L - 10) / (meses.length - 1), py = n => H - B - n / ac * alt;
+    let s = `<svg class="pg-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, .5, 1].forEach(p => s += `<line x1="${L}" x2="${W}" y1="${py(ac * p)}" y2="${py(ac * p)}" stroke="#ebe3d9"/><text x="${L - 6}" y="${py(ac * p) + 4}" text-anchor="end">${pgCurto(ac * p)}</text>`);
+    s += `<polygon fill="#b85d3b22" points="${L},${H - B} ${v.map((n, i) => px(i) + ',' + py(n)).join(' ')} ${px(v.length - 1)},${H - B}"/><polyline fill="none" stroke="#b85d3b" stroke-width="2.5" points="${v.map((n, i) => px(i) + ',' + py(n)).join(' ')}"/>`;
+    v.forEach((n, i) => s += `<circle data-k cx="${px(i)}" cy="${py(n)}" r="4" fill="#b85d3b" onclick="pgAbrir(${pgGuardar(pgMes(meses[i]), lista.filter(x => x.data.startsWith(meses[i])))})"><title>até ${pgMes(meses[i])}: ${fmtBRL(n)}</title></circle>`);
+    return s + `<text x="${L}" y="${H - 5}">${pgMes(meses[0])}</text><text x="${W}" y="${H - 5}" text-anchor="end">${pgMes(meses[meses.length - 1])}</text></svg>`;
+  }
+
+  /* o que precisa de atenção, independente do período */
+  function pgPendencias(db) {
+    const hoje = pgHoje(), out = [];
+    const aPagar = (db.compras || []).filter(c => c.status && c.status !== 'Pago')
+      .map(c => ({ data: c.data, desc: c.item, area: 'Obras', categoria: c.etapa, forn: c.forn, valor: Math.max(0, (Number(c.valor) || 0) - (Number(c.valorPago) || 0)) })).filter(x => x.valor > 0);
+    if (aPagar.length) out.push({ ico: '💳', txt: `${aPagar.length} compra(s) da obra a pagar`, val: fmtBRL(pgSoma(aPagar)), fn: `pgAbrir(${pgGuardar('A pagar', aPagar)})` });
+    const semValor = (db.compras || []).filter(c => !(Number(c.valor) > 0));
+    if (semValor.length) out.push({ ico: '❓', txt: `${semValor.length} compra(s) sem valor: ${semValor.slice(0, 3).map(c => c.item).join(', ')}`, val: 'corrigir', fn: "location.href='obras.html'" });
+    const abertas = (db.pendenciasObra || []).filter(p => p.status !== 'Resolvida');
+    const vencidas = abertas.filter(p => p.prazo && p.prazo < hoje);
+    if (abertas.length) out.push({ ico: vencidas.length ? '⚠️' : '📌', txt: `${abertas.length} pendência(s) da obra em aberto`, val: vencidas.length ? `${vencidas.length} vencida(s)` : 'em dia', fn: "location.href='obras.html'" });
+    const lemb = (db.frotaLembretes || []).filter(x => !x.feito && x.dataAlvo && x.dataAlvo <= hoje);
+    if (lemb.length) out.push({ ico: '🚙', txt: `${lemb.length} lembrete(s) da frota vencido(s)`, val: 'ver', fn: "location.href='frota.html'" });
+    return out;
+  }
+
+  function renderPainel() {
+    const el = document.getElementById('pg-conteudo');
+    if (!el) return;
+    const db = loadDB();
+    pgGrupos = [];
+    document.getElementById('pg-periodos').innerHTML = [['mes','Este mês'],['mesant','Mês passado'],['12m','12 meses'],['ano','Este ano'],['anoant','Ano passado'],['tudo','Tudo']]
+      .map(([k, n]) => `<button class="${k === pgPeriodo ? 'on' : ''}" onclick="pgTrocar('${k}')">${n}</button>`).join('');
+
+    const todos = montarLancamentos(db).filter(x => !x.espelho && x.data);
+    const no = ([de, ate]) => todos.filter(x => x.data >= de && x.data <= ate);
+    const lista = no(pgIntervalo());
+    const desp = lista.filter(x => x.tipo === 'Despesa'), rec = lista.filter(x => x.tipo === 'Receita');
+    const mesAtual = no(pgIntervalo('mes')).filter(x => x.tipo === 'Despesa'), mesAnt = no(pgIntervalo('mesant')).filter(x => x.tipo === 'Despesa');
+    const varia = pgSoma(mesAnt) ? (pgSoma(mesAtual) / pgSoma(mesAnt) - 1) * 100 : null;
+
+    // meses do gráfico: do primeiro ao último com gasto (no máximo 36 colunas)
+    const datas = desp.map(x => x.data.slice(0, 7)).sort();
+    const meses = [];
+    if (datas.length) {
+      let [a, m] = datas[0].split('-').map(Number);
+      const fim = datas[datas.length - 1];
+      for (let i = 0; i < 240; i++) { const k = `${a}-${String(m).padStart(2, '0')}`; meses.push(k); if (k >= fim) break; if (++m > 12) { m = 1; a++; } }
+    }
+    const limite = window.innerWidth < 700 ? 12 : 36, visiveis = meses.slice(-limite), doGrafico = desp.filter(x => x.data.slice(0, 7) >= (visiveis[0] || ''));
+
+    const kpi = (rot, val, sub, itens, cor) => `<button class="pg-kpi" onclick="pgAbrir(${pgGuardar(rot, itens)})"><span>${rot}</span><strong style="color:${cor || 'var(--primary)'}">${val}</strong><small>${sub}</small></button>`;
+    const obra = desp.filter(x => x.origem === 'OBRAS');
+    // equipe: conta todos os pagamentos, inclusive os que também estão na obra
+    const [de, ate] = pgIntervalo();
+    const pagEquipe = montarLancamentos(db).filter(x => x.origem === 'EQUIPE' && x.data >= de && x.data <= ate);
+
+    const areas = Object.keys(PG_CORES).map(a => ({ a, l: desp.filter(x => x.area === a) })).filter(x => x.l.length).sort((x, y) => pgSoma(y.l) - pgSoma(x.l));
+    const total = pgSoma(desp);
+    let ac = 0;
+    const grad = areas.map(x => { const i = ac; ac += pgSoma(x.l) / total * 100; return `${PG_CORES[x.a]} ${i}% ${ac}%`; }).join(',');
+    const donut = total ? `<div class="pg-donut-wrap"><div class="pg-donut" style="background:conic-gradient(${grad})"></div><div>${areas.map(x => `<button class="pg-row" onclick="pgAbrir(${pgGuardar(PG_NOMES[x.a] || x.a, x.l)})"><span><span><span style="color:${PG_CORES[x.a]}">■</span> ${PG_NOMES[x.a] || x.a}</span><span><b>${fmtBRL(pgSoma(x.l))}</b> <small>${(pgSoma(x.l) / total * 100).toFixed(0)}%</small></span></span></button>`).join('')}</div></div>` : '<p class="pg-hint">Sem gastos neste período.</p>';
+
+    const etapas = (db.etapas || []).map(e => ({ e, l: todos.filter(x => x.origem === 'OBRAS' && x.categoria === e.nome) })).filter(x => x.l.length || Number(x.e.pct) > 0).sort((x, y) => pgSoma(y.l) - pgSoma(x.l));
+    const andamento = etapas.map(({ e, l }) => `<button class="pg-row" onclick="pgAbrir(${pgGuardar(e.nome, l)})"><span><span>${pgEsc(e.nome)}</span><span><b>${Number(e.pct) || 0}%</b> <small>${fmtBRL(pgSoma(l))}${Number(e.orcamento) ? ' de ' + fmtBRL(e.orcamento) : ''}</small></span></span><div><i style="width:${Math.min(100, Number(e.pct) || 0)}%;background:#2e6f4e"></i></div></button>`).join('') || '<p class="pg-hint">Nenhuma etapa.</p>';
+
+    const nomeCarro = id => (db.carros.find(c => c.id === id) || {}).nome || 'Sem veículo';
+    const pend = pgPendencias(db);
+    const cartao = (t, c, cls = '') => `<div class="card ${cls}"><div class="card-header"><h2>${t}</h2></div>${c}</div>`;
+
+    el.innerHTML = `
+      <div class="pg-kpis">
+        ${kpi('Gasto no período', fmtBRL(total), `${desp.length} lançamento(s)`, desp, 'var(--danger)')}
+        ${kpi('Gasto deste mês', fmtBRL(pgSoma(mesAtual)), varia === null ? 'sem mês anterior para comparar' : `${varia >= 0 ? '▲' : '▼'} ${Math.abs(varia).toFixed(0)}% sobre o mês passado`, mesAtual)}
+        ${kpi('Mão de obra paga', fmtBRL(pgSoma(pagEquipe)), `${new Set(pagEquipe.map(x => x.forn)).size} pessoa(s), incluindo o lançado em Obras`, pagEquipe, '#2e6f4e')}
+        ${kpi('Receitas / reembolsos', fmtBRL(pgSoma(rec)), `resultado ${fmtBRL(pgSoma(rec) - total)}`, rec, 'var(--forest)')}
+      </div>
+      ${pend.length ? cartao('Precisa da sua atenção', pend.map(p => `<button class="pg-alerta" onclick="${p.fn}"><span>${p.ico}</span><span>${pgEsc(p.txt)}</span><b>${p.val}</b></button>`).join(''), 'pg-largo') : ''}
+      ${cartao('Gasto por mês e por área', pgEmpilhado(doGrafico, visiveis) + (meses.length > limite ? `<p class="pg-hint">Mostrando os últimos ${limite} meses.</p>` : ''), 'pg-largo')}
+      <div class="pg-grid">${cartao('Para onde vai o dinheiro', donut)}${cartao('Gasto acumulado', pgAcumulado(doGrafico, visiveis))}</div>
+      <div class="pg-grid">${cartao('Andamento da obra <small style="font-weight:400">(todo o período)</small>', andamento)}${cartao('Obra: gasto por etapa', pgRanking(obra, x => x.categoria, PG_CORES['Obras']))}</div>
+      <div class="pg-grid">${cartao('Equipe: quanto cada um recebeu', pgRanking(pagEquipe, x => x.forn, PG_CORES['Equipe']) + '<p class="pg-hint"><a href="equipe.html">Abrir a Equipe ›</a></p>')}${cartao('Maiores fornecedores da obra', pgRanking(obra, x => x.forn, '#221812'))}</div>
+      <div class="pg-grid">${cartao('Frota: gasto por veículo', pgRanking(desp.filter(x => x.origem === 'FROTA'), x => nomeCarro(x.veiculoId), PG_CORES['Frota']))}${cartao('Outros gastos por categoria', pgRanking(desp.filter(x => x.origem === 'DIRETO'), x => x.categoria, PG_CORES['Direto']))}</div>`;
+  }
+
+  /* abre direto no Painel; #extrato ou #notas levam à aba correspondente */
+  window.addEventListener('hashchange', () => { if (location.hash === '#painel') { const b = document.getElementById('btn-tab-painel'); if (b) switchFinTab('painel', b); } });
   function renderAllFinanceiro() {
+    renderPainel();
     const db = loadDB();
     populateFinSelects(db);
     renderFinKPIs(db);
