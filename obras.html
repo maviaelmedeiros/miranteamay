@@ -165,6 +165,7 @@
     .obras-nav-btn.active[data-tab="rdo"] { background: var(--water); color: #fff; }
     .obras-nav-btn.active[data-tab="etapas"] { background: var(--forest); color: #fff; }
     .obras-nav-btn.active[data-tab="compras"] { background: var(--corten); color: #fff; }
+    .obras-nav-btn.active[data-tab="custos"] { background: var(--primary); color: #fff; }
     .obras-nav-btn.active[data-tab="galeria"] { background: var(--teal); color: #fff; }
     .obras-nav-btn.active[data-tab="arquitetura"] { background: var(--indigo); color: #fff; }
     .obras-nav-btn.active[data-tab="cotacoes"] { background: var(--purple); color: #fff; }
@@ -381,8 +382,43 @@
     .hist-valor small { display: block; font-weight: 700; font-size: 0.7rem; color: var(--muted); }
     .hist-fotos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
     .hist-fotos img { width: 66px; height: 50px; object-fit: cover; border-radius: 7px; border: 1px solid var(--border); cursor: zoom-in; }
-    .bar-row.bar-clic { cursor: pointer; padding: 5px 7px; margin: 0 -7px 5px; border-radius: 9px; }
-    .bar-row.bar-clic:hover { background: var(--corten-soft); }
+    /* CUSTOS POR ETAPA E POR PRODUTO */
+    .mod-custos { border-left-color: var(--primary); background: linear-gradient(90deg, var(--bg-soft) 0%, #fff 45%); }
+    .custo-legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.77rem; font-weight: 700; color: var(--text); }
+    .custo-legenda span, .custo-num { display: inline-flex; align-items: center; gap: 6px; }
+    .custo-cor { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+    .c-mat { background: #b85d3b; } .c-mao { background: #2a78a6; } .c-maq { background: #c8921a; }
+    .custo-cab, .custo-linha > summary { display: grid; gap: 12px; align-items: center; padding: 10px 12px; }
+    .custo-cab { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .custo-etapas .custo-cab, .custo-etapas .custo-linha > summary { grid-template-columns: minmax(150px, 1.5fr) minmax(80px, 1fr) 94px 104px 90px 100px 14px; }
+    .custo-itens .custo-cab, .custo-itens .custo-linha > summary { grid-template-columns: minmax(150px, 1.25fr) 112px 96px minmax(150px, 1.5fr) 104px 14px; }
+    .custo-cab > :not(.esq), .custo-dir { text-align: right; justify-content: flex-end; }
+    .custo-linha { border-bottom: 1px solid var(--bg-soft); }
+    .custo-linha > summary { cursor: pointer; list-style: none; font-size: 0.83rem; }
+    .custo-linha > summary::-webkit-details-marker { display: none; }
+    .custo-linha > summary:hover { background: #fdf6f2; }
+    .custo-linha[open] > summary { background: var(--bg); }
+    .custo-linha > summary::after { content: "▾"; color: var(--muted); font-size: 0.8rem; }
+    .custo-linha[open] > summary::after { content: "▴"; }
+    .custo-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .custo-num .custo-cor, .custo-so-cel { display: none; }
+    .custo-num.zero { color: var(--muted); }
+    .custo-nome small, .custo-sub { display: block; font-size: 0.73rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .custo-barra { display: flex; gap: 2px; height: 12px; }
+    .custo-barra i { display: block; height: 100%; min-width: 2px; }
+    .custo-barra i:last-child { border-radius: 0 4px 4px 0; }
+    .custo-onde { display: flex; gap: 5px; flex-wrap: wrap; }
+    .custo-onde span { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bg-soft); color: var(--primary); }
+    .custo-corpo { padding: 6px 12px 16px; background: var(--bg); }
+    .custo-corpo h4 { margin: 12px 0 6px; font-size: 0.8rem; color: var(--primary); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .custo-corpo td.n, .custo-corpo th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #tab-custos, #custos-lista { min-width: 0; } .obras-main { min-width: 0; }
+    .drawer-table.fixa { table-layout: fixed; } .drawer-table.fixa th:first-child { width: 42%; }
+    .custo-link { border: none; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--corten); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+    .custo-rodape { display: flex; justify-content: space-between; gap: 10px; padding: 12px; font-weight: 800; font-size: 0.88rem; }
+    .custo-fora { font-size: 0.79rem; color: var(--text); background: var(--bg); border-radius: 10px; padding: 10px 12px; line-height: 1.5; }
+    .custo-estoque { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.81rem; }
+    .custo-estoque input { width: 96px; padding: 6px 8px; }
     .imp-bloco { background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--water); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.83rem; }
     .imp-bloco.dup { border-left-color: var(--amber); background: #fffdf5; }
     .imp-bloco.erro { border-left-color: var(--danger); background: #fff9f8; }
@@ -447,6 +483,19 @@
       .hist-item { grid-template-columns: 1fr auto; }
       .hist-item > .hist-corpo { grid-column: 1 / -1; order: 3; }
       .view-switch-pill { flex-wrap: wrap; }
+      .custo-cab { display: none; }
+      .custo-etapas .custo-linha > summary { grid-template-columns: minmax(0, 1fr) auto 12px; gap: 6px 10px; }
+      .custo-etapas .custo-nome { order: 1; } .custo-etapas .custo-total { order: 2; } .custo-etapas .custo-linha > summary::after { order: 3; }
+      .custo-etapas .custo-barra { order: 4; grid-column: 1 / -1; }
+      .custo-etapas .custo-parte { order: 5; grid-column: 1 / -1; justify-content: flex-start; }
+      .custo-etapas .custo-parte.zero { display: none; }
+      .custo-etapas .custo-parte::before { content: attr(data-rot); order: 1; } .custo-parte .custo-cor { display: inline-block !important; order: 0; } .custo-parte b { order: 2; margin-left: auto; font-weight: 700; }
+      .custo-itens .custo-linha > summary { grid-template-columns: minmax(0, 1fr) auto 12px; gap: 5px 10px; }
+      .custo-itens .custo-nome { order: 1; } .custo-itens .custo-total { order: 2; } .custo-itens .custo-linha > summary::after { order: 3; }
+      .custo-itens .custo-qtd { order: 4; justify-content: flex-start; font-weight: 700; } .custo-itens .custo-medio { order: 5; grid-column: 2 / -1; }
+      .custo-itens .custo-onde { order: 6; grid-column: 1 / -1; }
+      .custo-esconde, .custo-legenda { display: none; } .custo-so-cel { display: inline; }
+      #custos-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } #custos-resumo strong { font-size: 0.98rem; }
     }
   </style>
 </head>
@@ -482,6 +531,10 @@
       <button type="button" role="tab" data-tab="compras" aria-selected="false" class="obras-nav-btn" onclick="switchObraTab('compras', this)">
         <span class="obras-nav-label"><span class="obras-nav-dot" style="background:var(--corten);"></span>🧱 Compras &amp; Notas</span>
         <span class="nav-count" id="cnt-tab-compras">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="custos" aria-selected="false" class="obras-nav-btn" onclick="switchObraTab('custos', this)">
+        <span class="obras-nav-label"><span class="obras-nav-dot" style="background:var(--primary);"></span>💰 Custos &amp; Produtos</span>
+        <span class="nav-count" id="cnt-tab-custos">0</span>
       </button>
       <button type="button" role="tab" data-tab="galeria" aria-selected="false" class="obras-nav-btn" onclick="switchObraTab('galeria', this)">
         <span class="obras-nav-label"><span class="obras-nav-dot" style="background:var(--teal);"></span>📷 Galeria &amp; GPS</span>
@@ -582,10 +635,30 @@
           </div>
           <div id="grid-resumo-lotes-compra" class="nota-resumo-grid"></div>
         </div>
+      </div>
 
+      <!-- 3B. CUSTOS POR ETAPA, PRODUTO E SERVIÇO -->
+      <div id="tab-custos" class="obra-tab-panel hidden">
+        <div class="mod-banner mod-custos">
+          <div>
+            <h2>💰 Para onde foi o dinheiro</h2>
+            <small>Clique em uma linha para ver o que tem dentro dela. Tudo sai das compras já lançadas</small>
+          </div>
+          <div class="view-switch-pill" id="custos-view-pills">
+            <button type="button" data-visao="ETAPA" onclick="setVisaoCustos('ETAPA')">🏗️ Por etapa</button>
+            <button type="button" data-visao="MATERIAL" onclick="setVisaoCustos('MATERIAL')">🧱 Por produto</button>
+            <button type="button" data-visao="SERVICO" onclick="setVisaoCustos('SERVICO')">👷 Mão de obra e máquina</button>
+          </div>
+        </div>
+        <div class="fin-status-strip" id="custos-resumo"></div>
         <div class="card">
-          <div class="card-header"><h2>Investimento Consolidado por Etapa</h2></div>
-          <div id="chart-compras-etapa"></div>
+          <div class="card-header" id="custos-filtros">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
+              <select id="custos-etapa" aria-label="Filtrar por etapa" style="max-width:260px;" onchange="renderCustos(loadDB())"></select>
+              <input type="text" id="custos-busca" aria-label="Buscar produto, serviço ou fornecedor" placeholder="Buscar cimento, tijolo, fornecedor..." style="max-width:260px;" oninput="renderCustos(loadDB())">
+            </div>
+          </div>
+          <div id="custos-lista"></div>
         </div>
       </div>
 
@@ -1702,7 +1775,7 @@
 <script src="app.js?v=44"></script>
 <script>
   /* Aparece no topo da página: serve para saber se a publicação já entrou no ar */
-  const VERSAO_OBRAS = '25/12/2026 - 10';
+  const VERSAO_OBRAS = '26/12/2026 - 11';
   let activeFVSEtapaIdx = null, activeEtapaDetalheIdx = null, activeChaveNotaModal = '';
   let lightboxItems = [], lightboxIndex = 0, arqBatchItems = [];
   let modoVisaoOrcamento = 'fornecedor';
@@ -5376,25 +5449,230 @@
         `;
       }).join('');
     }
-
-    const mapEtapa = {};
-    todas.forEach(c => { mapEtapa[c.etapa] = (mapEtapa[c.etapa] || 0) + (Number(c.valor) || 0); });
-    renderBars('chart-compras-etapa', mapEtapa, fmtBRL, 'var(--corten)', 'Nenhuma despesa registrada.');
-    ligarCliqueBarrasEtapa(db);
   }
 
-  /* O gráfico vem do app.js; aqui cada barra ganha o clique que abre a etapa */
-  function ligarCliqueBarrasEtapa(db) {
-    document.querySelectorAll('#chart-compras-etapa .bar-row').forEach(row => {
-      const nome = row.querySelector('.bar-label span')?.textContent || '';
-      const idx = (db.etapas || []).findIndex(e => e.nome === nome);
-      if (idx < 0) return;
-      row.classList.add('bar-clic');
-      row.setAttribute('role', 'button');
-      row.tabIndex = 0;
-      row.title = `Abrir ${nome}`;
-      row.onclick = () => abrirModalEtapaDetalhe(idx);
+  /* ===== CUSTOS: POR ETAPA, POR PRODUTO E POR SERVIÇO ===== */
+  /* O mesmo material chega com nomes diferentes ("Cimento", "Cimento CP II (Saco 50kg)"). Aqui eles somam juntos. */
+  const GRUPOS_MATERIAL = [
+    [/^cimento/, 'Cimento', 'saco'], [/^argamassa/, 'Argamassa', 'saco'], [/^cal( |$)/, 'Cal', 'saco'], [/^areia/, 'Areia', 'carrada'], [/^brita/, 'Brita', 'carrada'],
+    [/^tijolos?( |$)/, 'Tijolo', 'un'], [/^telhas?( |$)/, 'Telha', 'un'], [/^lajotas?( |$)/, 'Lajota', 'un'], [/^(nervura|vigota)/, 'Nervura (vigota)', 'un'],
+    [/^(ferro|vergalhao)/, 'Ferro em barra', 'barra'], [/^colunas? armada/, 'Coluna armada', 'un'], [/^sapatas? armada/, 'Sapata armada', 'un'], [/^arame recozido/, 'Arame recozido', 'kg'],
+    [/^estacas? de concreto/, 'Estaca de concreto', 'un'], [/^caibros?( |$)/, 'Caibro', 'un'], [/^barrotes?( |$)/, 'Barrote', 'un'], [/^tabuas?( |$)/, 'Tábua', 'un'], [/^madeirite/, 'Madeirite', 'un'],
+    [/^(canos?|tubos?) /, 'Canos e tubos PVC', ''], [/^caixas? d.?agua/, "Caixa d'água", 'un'], [/^pregos?( |$)/, 'Prego', 'kg'], [/^tintas?( |$)/, 'Tinta', 'un']
+  ];
+  const UNIDADES_CUSTO = { un: 'un', unidade: 'un', unidades: 'un', chapa: 'un', saco: 'saco', carrada: 'carrada', kg: 'kg', hora: 'hora', horas: 'hora', h: 'hora', diaria: 'diária', diarias: 'diária', servico: 'serviço', lote: 'lote', rolo: 'rolo', balde: 'balde', vara: 'vara', metro: 'm', m: 'm', bobina: 'bobina', 'barra 12m': 'barra', barra: 'barra' };
+  const PLURAL_CUSTO = { saco: 'sacos', carrada: 'carradas', barra: 'barras', hora: 'horas', 'diária': 'diárias', 'serviço': 'serviços', lote: 'lotes', rolo: 'rolos', balde: 'baldes', vara: 'varas', bobina: 'bobinas' };
+  const TIPOS_CUSTO = [['mat', 'Material'], ['mao', 'Mão de obra e serviços'], ['maq', 'Máquina']];
+  let visaoCustos = 'ETAPA', custosListaCompleta = false;
+  const custosAbertos = new Set();
+
+  const fmtQtdCusto = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  const comUnidade = (n, un) => `${fmtQtdCusto(n)} ${n > 1 ? (PLURAL_CUSTO[un] || un) : un}`;
+
+  function classificarCusto(db, c, produtos) {
+    const nome = String(c.item || '').trim() || 'Sem descrição';
+    const n = _normInc(nome);
+    const valor = Number(c.valor) || 0;
+    const qtd = Number(c.qtdNum) || Number(String(c.qtd || '').replace(',', '.')) || 1;
+    const prod = produtos.get(String(c.produtoId));
+    const unLida = UNIDADES_CUSTO[_normInc(c.unidade || prod?.un)] || '';
+    const base = { c, nome, valor, qtd, etapa: c.etapa || 'Sem etapa' };
+    if (c.tipoItem === 'SERVICO') {
+      if (/hora maquina|retro|escavadeira|trator|cacamba/.test(n)) return { ...base, tipo: 'maq', grupo: /retro|escavadeira/.test(n) ? 'Retroescavadeira' : nome, un: 'hora' };
+      return { ...base, tipo: 'mao', grupo: String(c.forn || '').trim() || nome, un: /diaria/.test(`${_normInc(c.unidade)} ${n}`) ? 'diária' : '' };
+    }
+    const regra = GRUPOS_MATERIAL.find(([re]) => re.test(n));
+    if (regra) return { ...base, tipo: 'mat', grupo: regra[1], un: regra[2] && (!unLida || unLida === 'un') ? regra[2] : (regra[2] ? unLida : '') };
+    return { ...base, tipo: 'mat', grupo: nome, un: unLida || 'un' };
+  }
+
+  function lerCustos(db) {
+    const produtos = new Map((db.produtos || []).map(p => [String(p.id), p]));
+    return (db.compras || []).map(c => classificarCusto(db, c, produtos));
+  }
+
+  /* Quantidade só é somada quando todas as compras do grupo usam a mesma unidade */
+  function agruparCustos(lista) {
+    const mapa = new Map();
+    lista.forEach(x => {
+      const k = `${x.tipo}|${_normInc(x.grupo)}`;
+      if (!mapa.has(k)) mapa.set(k, { chave: k, tipo: x.tipo, nome: x.grupo, itens: [], total: 0, unidades: new Set() });
+      const g = mapa.get(k);
+      g.itens.push(x); g.total += x.valor; g.unidades.add(x.un);
     });
+    return Array.from(mapa.values()).map(g => {
+      const un = g.unidades.size === 1 ? [...g.unidades][0] : '';
+      const comPreco = g.itens.filter(x => x.valor > 0);
+      const qtdPaga = comPreco.reduce((s, x) => s + x.qtd, 0);
+      const etapas = new Map();
+      g.itens.forEach(x => { const e = etapas.get(x.etapa) || { qtd: 0, valor: 0 }; e.qtd += x.qtd; e.valor += x.valor; etapas.set(x.etapa, e); });
+      return { ...g, un, total: +g.total.toFixed(2), qtd: un ? +g.itens.reduce((s, x) => s + x.qtd, 0).toFixed(3) : null, medio: un && qtdPaga ? g.total / qtdPaga : null, semPreco: g.itens.length - comPreco.length, etapas: [...etapas].sort((a, b) => b[1].valor - a[1].valor) };
+    }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
+  const somaPorTipo = lista => lista.reduce((o, x) => { o[x.tipo] += x.valor; o.total += x.valor; return o; }, { mat: 0, mao: 0, maq: 0, total: 0 });
+  const qtdDoGrupo = g => g.un ? comUnidade(g.qtd, g.un) : `${g.itens.length} ${g.tipo === 'mat' ? (g.itens.length > 1 ? 'compras' : 'compra') : (g.itens.length > 1 ? 'lançamentos' : 'lançamento')}`;
+
+  /* Contagem do que ainda está no terreno: fica em Sobras, e o usado sai por diferença */
+  function lerQtdSobra(s) {
+    const m = String(s?.qtd || '').match(/\d[\d.]*(?:,\d+)?/);
+    if (!m) return null;
+    const t = m[0];
+    return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t));
+  }
+  function usoDoGrupo(db, g) {
+    const s = (db.sobrasObra || []).find(x => x.grupoCusto === g.chave);
+    const resta = s ? lerQtdSobra(s) : null;
+    if (resta === null || !g.un) return null;
+    const ate = g.itens.filter(x => !s.data || (x.c.data || '') <= s.data).reduce((t, x) => t + x.qtd, 0);
+    return { resta, data: s.data || '', usado: +(ate - resta).toFixed(3), depois: +(g.qtd - ate).toFixed(3) };
+  }
+
+  function setVisaoCustos(v) { visaoCustos = v; renderCustos(loadDB()); }
+  function lembrarCustoAberto(el) { el.open ? custosAbertos.add(el.dataset.chave) : custosAbertos.delete(el.dataset.chave); }
+  function verGrupoCusto(tipo, chave) {
+    document.getElementById('custos-etapa').value = 'ALL';
+    document.getElementById('custos-busca').value = '';
+    custosAbertos.add(chave);
+    setVisaoCustos(tipo === 'mat' ? 'MATERIAL' : 'SERVICO');
+    Array.from(document.querySelectorAll('#custos-lista .custo-linha')).find(e => e.dataset.chave === chave)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function salvarContagemCusto(chave) {
+    const db = loadDB();
+    const g = agruparCustos(lerCustos(db)).find(x => x.chave === chave);
+    const inp = Array.from(document.querySelectorAll('#custos-lista .custo-estoque input')).find(e => e.dataset.chave === chave);
+    if (!g || !g.un || !inp) return;
+    const txt = inp.value.trim();
+    const n = lerQtdSobra({ qtd: txt });
+    if (n === null || !/^[\d.,]+$/.test(txt)) return alert('Digite só o número do que ainda tem no terreno. Se acabou, digite 0.');
+    if (n > g.qtd) return alert(`Só foram comprados ${comUnidade(g.qtd, g.un)}. Confira a quantidade.`);
+    db.sobrasObra = db.sobrasObra || [];
+    const dados = { item: g.nome, qtd: `${numParaInput(n)} ${n > 1 ? (PLURAL_CUSTO[g.un] || g.un) : g.un}`, data: hojeLocalISO(), grupoCusto: g.chave };
+    const atual = db.sobrasObra.find(x => x.grupoCusto === g.chave);
+    if (atual) Object.assign(atual, dados);
+    else db.sobrasObra.unshift({ id: criarGeradorId(db)(), ...dados, obs: 'Contagem do que tem no terreno' });
+    if (saveDB(db)) { renderSobras(db); renderCustos(db); }
+  }
+
+  function linhasGrupoNaEtapa(grupos) {
+    return `<div class="table-wrap"><table class="drawer-table fixa"><thead><tr><th>Item</th><th class="n">Quantidade</th><th class="n custo-esconde">Preço médio</th><th class="n">Total</th></tr></thead><tbody>
+      ${grupos.map(g => `<tr><td><button type="button" class="custo-link" onclick="verGrupoCusto('${g.tipo}', '${escJs(g.chave)}')">${esc(g.nome)}</button></td><td class="n">${esc(qtdDoGrupo(g))}</td><td class="n custo-esconde">${g.medio ? fmtBRL(g.medio) : '—'}</td><td class="n"><strong>${g.total > 0 ? fmtBRL(g.total) : 'sem preço'}</strong></td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+
+  function htmlCustosPorEtapa(db, todos) {
+    const nomes = [...(db.etapas || []).map(e => e.nome)];
+    todos.forEach(x => { if (!nomes.includes(x.etapa)) nomes.push(x.etapa); });
+    const linhas = nomes.map(nome => {
+      const itens = todos.filter(x => x.etapa === nome);
+      return { nome, idx: (db.etapas || []).findIndex(e => e.nome === nome), itens, soma: somaPorTipo(itens) };
+    }).filter(l => l.itens.length).sort((a, b) => b.soma.total - a.soma.total);
+    const max = linhas[0]?.soma.total || 1;
+    const geral = somaPorTipo(todos);
+    const parte = (l, [t, rot]) => `<span class="custo-num custo-dir custo-parte ${l.soma[t] > 0 ? '' : 'zero'}" data-rot="${rot}"><i class="custo-cor c-${t}"></i><b style="font-weight:500;">${l.soma[t] > 0 ? fmtBRL(l.soma[t]) : '—'}</b></span>`;
+    return `
+      <div class="custo-legenda" style="padding:0 12px 10px;">${TIPOS_CUSTO.map(([t, rot]) => `<span><i class="custo-cor c-${t}"></i>${rot}</span>`).join('')}</div>
+      <div class="custo-etapas">
+        <div class="custo-cab"><span class="esq">Etapa</span><span class="esq"></span><span>Material</span><span>Mão de obra</span><span>Máquina</span><span>Total</span><span></span></div>
+        ${linhas.map(l => {
+          const ch = `etapa|${l.nome}`;
+          const mat = agruparCustos(l.itens.filter(x => x.tipo === 'mat')), serv = agruparCustos(l.itens.filter(x => x.tipo !== 'mat'));
+          return `<details class="custo-linha" data-chave="${esc(ch)}" ${custosAbertos.has(ch) ? 'open' : ''} ontoggle="lembrarCustoAberto(this)">
+            <summary>
+              <span class="custo-nome"><strong>${esc(l.nome)}</strong><small>${(l.soma.total / geral.total * 100).toFixed(1).replace('.', ',')}% do gasto</small></span>
+              <span class="custo-barra">${TIPOS_CUSTO.filter(([t]) => l.soma[t] > 0).map(([t, rot]) => `<i class="c-${t}" style="width:${(l.soma[t] / max * 100).toFixed(2)}%" title="${rot}: ${fmtBRL(l.soma[t])}"></i>`).join('')}</span>
+              ${TIPOS_CUSTO.map(t => parte(l, t)).join('')}
+              <strong class="custo-num custo-dir custo-total">${fmtBRL(l.soma.total)}</strong>
+            </summary>
+            <div class="custo-corpo">
+              ${mat.length ? `<h4><span>🧱 Material</span><span>${fmtBRL(l.soma.mat)}</span></h4>${linhasGrupoNaEtapa(mat)}` : ''}
+              ${serv.length ? `<h4><span>👷 Mão de obra, serviços e máquina</span><span>${fmtBRL(l.soma.mao + l.soma.maq)}</span></h4>${linhasGrupoNaEtapa(serv)}` : ''}
+              ${l.idx > -1 ? `<button type="button" class="btn-outline-corten" style="margin-top:12px;" onclick="abrirModalEtapaDetalhe(${l.idx})">Abrir a etapa: fotos, história e pagamentos</button>` : ''}
+            </div>
+          </details>`;
+        }).join('')}
+        <div class="custo-rodape"><span>Total das ${linhas.length} etapas com gasto</span><span class="custo-num">${fmtBRL(geral.total)}</span></div>
+      </div>
+      ${htmlCustosFora(db)}`;
+  }
+
+  /* Gastos da obra que moram em outra tela: aparecem aqui só como aviso, sem somar */
+  function htmlCustosFora(db) {
+    const linhas = (db.etapas || []).map(e => [e.nome, somaValores(financasDaEtapa(db, e.nome))]).filter(([, v]) => v > 0)
+      .map(([n, v]) => `${esc(n)}: <strong>${fmtBRL(v)}</strong>, lançado no Financeiro`);
+    const arq = somaValores(db.projetoArquitetonico?.pagamentos || []);
+    if (arq > 0) linhas.push(`Projeto do arquiteto: <strong>${fmtBRL(arq)}</strong> pagos, lançado só em Projeto Arquitetônico`);
+    return linhas.length ? `<div class="custo-fora"><strong>Fora deste total:</strong><br>${linhas.join('<br>')}</div>` : '';
+  }
+
+  function htmlCustosPorItem(db, todos, servico) {
+    const etapa = document.getElementById('custos-etapa').value || 'ALL';
+    const q = _normInc(document.getElementById('custos-busca').value);
+    const doTipo = todos.filter(x => servico ? x.tipo !== 'mat' : x.tipo === 'mat');
+    const lista = doTipo.filter(x => (etapa === 'ALL' || x.etapa === etapa) && (!q || _normInc(`${x.grupo} ${x.nome} ${x.c.forn || ''} ${x.c.marca || ''}`).includes(q)));
+    const grupos = agruparCustos(lista);
+    if (!grupos.length) return '<div class="empty-state">Nada encontrado com esse filtro.</div>';
+    const filtrado = etapa !== 'ALL' || !!q;
+    const visiveis = filtrado || custosListaCompleta || grupos.length <= 20 ? grupos : grupos.filter((g, i) => i < 15 || custosAbertos.has(g.chave));
+    const resto = grupos.length - visiveis.length;
+    const completos = new Map(agruparCustos(doTipo).map(g => [g.chave, g]));
+    return `<div class="custo-itens">
+      <div class="custo-cab"><span class="esq">${servico ? 'Quem fez' : 'Produto'}</span><span>${servico ? 'Quantidade' : 'Comprado'}</span><span>Preço médio</span><span class="esq">Onde foi</span><span>Total</span><span></span></div>
+      ${visiveis.map(g => {
+        const uso = servico ? null : usoDoGrupo(db, completos.get(g.chave));
+        const cheio = completos.get(g.chave);
+        return `<details class="custo-linha" data-chave="${esc(g.chave)}" ${custosAbertos.has(g.chave) ? 'open' : ''} ontoggle="lembrarCustoAberto(this)">
+          <summary>
+            <span class="custo-nome"><strong>${esc(g.nome)}</strong>${uso ? `<small>Usado: ${esc(comUnidade(uso.usado, g.un))} • No terreno: ${esc(comUnidade(uso.resta, g.un))}</small>` : ''}${g.semPreco ? `<small style="color:var(--danger);">${g.semPreco} compra(s) sem preço</small>` : ''}</span>
+            <span class="custo-num custo-dir custo-qtd">${esc(qtdDoGrupo(g))}</span>
+            <span class="custo-num custo-dir custo-medio">${g.medio && g.itens.some(x => x.qtd !== 1) ? `${fmtBRL(g.medio)}<span class="custo-so-cel"> por ${esc(g.un)}</span>` : ''}</span>
+            <span class="custo-onde">${g.etapas.map(([n, e]) => `<span>${esc(n)}${g.etapas.length > 1 ? `: ${g.un ? esc(fmtQtdCusto(e.qtd)) : fmtBRL(e.valor)}` : ''}</span>`).join('')}</span>
+            <strong class="custo-num custo-dir custo-total">${g.total > 0 ? fmtBRL(g.total) : 'sem preço'}</strong>
+          </summary>
+          <div class="custo-corpo">
+            <h4><span>${servico ? 'Lançamentos' : 'Compras'} (${g.itens.length}) • clique para editar</span></h4>
+            <div class="table-wrap"><table class="drawer-table"><thead><tr><th>Data</th><th>Item</th><th>${servico ? 'Quem fez' : 'Fornecedor'}</th><th class="custo-esconde">Etapa</th><th class="n">Qtd</th><th class="n">Total</th></tr></thead><tbody>
+              ${[...g.itens].sort((a, b) => (b.c.data || '').localeCompare(a.c.data || '')).map(x => `<tr class="click-edit-row" onclick="editarCompra('${escJs(x.c.id)}')"><td style="white-space:nowrap;">${esc(formatDate(x.c.data))}</td><td><strong>${esc(x.nome)}</strong></td><td>${esc(x.c.forn || '—')}</td><td class="custo-esconde">${esc(x.etapa)}</td><td class="n">${esc(fmtQtdCusto(x.qtd))}</td><td class="n"><strong>${x.valor > 0 ? fmtBRL(x.valor) : 'sem preço'}</strong></td></tr>`).join('')}
+            </tbody></table></div>
+            ${!servico && cheio.un ? `<div class="custo-estoque" style="margin-top:12px;">
+              <span>${uso ? `Na contagem${uso.data ? ` de ${esc(formatDate(uso.data))}` : ''} havia <strong>${esc(comUnidade(uso.resta, g.un))}</strong> no terreno. Foram usados <strong>${esc(comUnidade(uso.usado, g.un))}</strong>.${uso.depois > 0 ? ` Depois disso chegaram mais ${esc(comUnidade(uso.depois, g.un))}: conte de novo.` : ''}` : `Comprados até hoje: <strong>${esc(comUnidade(cheio.qtd, cheio.un))}</strong>. Para saber quanto foi usado, conte o que sobrou.`}</span>
+              <span class="perm-create" style="display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap;"><label>Tem no terreno hoje: <input type="text" inputmode="decimal" data-chave="${esc(g.chave)}" placeholder="${esc(PLURAL_CUSTO[cheio.un] || cheio.un)}"></label>
+              <button type="button" class="btn-outline-corten" onclick="salvarContagemCusto('${escJs(g.chave)}')">Salvar contagem</button></span>
+            </div>` : ''}
+          </div>
+        </details>`;
+      }).join('')}
+      ${resto ? `<div style="padding:12px; text-align:center;"><button type="button" class="btn-outline-corten" onclick="custosListaCompleta = true; renderCustos(loadDB())">Mostrar os outros ${resto} (${fmtBRL(somaValores(grupos.filter(g => !visiveis.includes(g)).map(g => ({ valor: g.total }))))})</button></div>` : ''}
+      <div class="custo-rodape"><span>${filtrado ? 'Total do filtro' : (servico ? 'Total de mão de obra, serviços e máquina' : 'Total de material')}</span><span class="custo-num">${fmtBRL(lista.reduce((s, x) => s + x.valor, 0))}</span></div>
+    </div>`;
+  }
+
+  function renderCustos(db) {
+    const alvo = document.getElementById('custos-lista');
+    if (!alvo) return;
+    const todos = lerCustos(db);
+    const s = somaPorTipo(todos);
+    const pct = v => s.total ? `${(v / s.total * 100).toFixed(1).replace('.', ',')}% do gasto` : '';
+    const cartao = (v, cor, rot, valor, sub) => `<div class="fin-pill-card click-edit-card" role="button" tabindex="0" style="border-left-color:${cor};" onclick="setVisaoCustos('${v}')"><span>${rot}</span><strong>${fmtBRL(valor)}</strong><small>${sub}</small></div>`;
+    document.getElementById('custos-resumo').innerHTML =
+      cartao('ETAPA', 'var(--primary)', 'Gasto na obra', s.total, `${todos.length} lançamentos`) +
+      cartao('MATERIAL', '#b85d3b', 'Material', s.mat, pct(s.mat)) +
+      cartao('SERVICO', '#2a78a6', 'Mão de obra e serviços', s.mao, pct(s.mao)) +
+      cartao('SERVICO', '#c8921a', 'Máquina', s.maq, pct(s.maq));
+
+    document.querySelectorAll('#custos-view-pills button').forEach(b => b.classList.toggle('active', b.dataset.visao === visaoCustos));
+    document.getElementById('custos-filtros').classList.toggle('hidden', visaoCustos === 'ETAPA');
+    const sel = document.getElementById('custos-etapa');
+    const atual = sel.value || 'ALL';
+    const usadas = ordenarAlfabetico(Array.from(new Set(todos.map(x => x.etapa))));
+    sel.innerHTML = '<option value="ALL">Todas as etapas</option>' + usadas.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.value = usadas.includes(atual) ? atual : 'ALL';
+
+    alvo.innerHTML = !todos.length ? '<div class="empty-state">Nenhuma compra lançada.</div>'
+      : (visaoCustos === 'ETAPA' ? htmlCustosPorEtapa(db, todos) : htmlCustosPorItem(db, todos, visaoCustos === 'SERVICO'));
+    const cnt = document.getElementById('cnt-tab-custos');
+    if (cnt) cnt.innerText = agruparCustos(todos.filter(x => x.tipo === 'mat')).length;
   }
 
   /* Enter ou espaço abre cartões e barras focados pelo teclado */
@@ -6499,6 +6777,7 @@
     if (saveDB(db)) {
       document.getElementById('modal-form-sobra').classList.add('hidden');
       renderSobras(db);
+      renderCustos(db);
     }
   }
 
@@ -6529,7 +6808,7 @@
     if (!confirm('Remover esta sobra do estoque?')) return;
     const db = loadDB();
     db.sobrasObra = (db.sobrasObra || []).filter(s => String(s.id) !== String(id));
-    if (saveDB(db)) renderSobras(db);
+    if (saveDB(db)) { renderSobras(db); renderCustos(db); }
   }
 
   /* ===== SELECTS, ATALHOS E RENDERIZAÇÃO GLOBAL ===== */
@@ -6640,6 +6919,7 @@
     renderRDO();
     renderEtapas(db);
     renderCompras(db);
+    renderCustos(db);
     renderGaleria(db);
     renderGPS(db);
     renderProjetoArquitetonico(db);
