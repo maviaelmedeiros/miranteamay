@@ -2,210 +2,42 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestão de Frota • Mirante Amay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Frota • Mirante Amay</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
-  <style>
-    .fr-top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
-    .fr-top h2 { margin:0; color:var(--primary); font-size:1.35rem; }
-    .fr-filtros { display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:12px; }
-    .fr-datas { display:flex; gap:10px; margin-bottom:12px; }
-    .fr-datas input { flex:1; min-width:0; }
-    select, textarea, .fr-in { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); font-size:.9rem; box-sizing:border-box; }
-    .fr-tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:16px; padding-bottom:4px; }
-    .fr-tabs button { flex:0 0 auto; padding:9px 13px; border-radius:999px; font-size:.82rem; font-weight:700; cursor:pointer; }
-    .fr-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
-    .fr-kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); text-align:left; cursor:pointer; font:inherit; color:inherit; min-width:0; }
-    .fr-kpi span { display:block; font-size:.72rem; text-transform:uppercase; color:var(--muted); font-weight:700; }
-    .fr-kpi strong { display:block; font-size:1.25rem; margin-top:4px; overflow-wrap:anywhere; }
-    .fr-kpi small { display:block; font-size:.74rem; color:var(--muted); margin-top:5px; }
-    .fr-grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
-    .fr-grid2 > .card { margin:0; min-width:0; }
-    .fr-mes { font-size:.75rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin:18px 0 6px; display:flex; justify-content:space-between; }
-    .fr-item { display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px 12px; margin-bottom:7px; cursor:pointer; font:inherit; color:var(--text); }
-    .fr-item:hover { border-color:var(--corten); }
-    .fr-ico { width:36px; height:36px; border-radius:50%; flex:0 0 36px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
-    .fr-mid { flex:1; min-width:0; }
-    .fr-mid b { display:block; font-size:.9rem; color:var(--primary); }
-    .fr-mid span { display:block; font-size:.76rem; color:var(--muted); overflow-wrap:anywhere; }
-    .fr-val { text-align:right; font-weight:800; font-size:.9rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .fr-val small { display:block; font-weight:500; font-size:.72rem; color:var(--muted); }
-    .fr-donut-wrap { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
-    .fr-donut { width:130px; height:130px; border-radius:50%; position:relative; flex:none; }
-    .fr-donut::after { content:''; position:absolute; inset:25px; border-radius:50%; background:#fff; }
-    .fr-leg { flex:1; min-width:180px; }
-    .fr-row { display:block; width:100%; border:0; background:none; padding:6px 0; cursor:pointer; font:inherit; color:var(--text); text-align:left; }
-    .fr-row:hover .fr-row-t { color:var(--corten); }
-    .fr-row-t { display:flex; justify-content:space-between; gap:8px; font-size:.83rem; }
-    .fr-bar { height:7px; background:var(--bg-soft); border-radius:99px; overflow:hidden; margin-top:4px; }
-    .fr-bar i { display:block; height:100%; }
-    .fr-svg { width:100%; height:auto; display:block; }
-    .fr-svg [data-k] { cursor:pointer; }
-    .fr-svg [data-k]:hover { opacity:.7; }
-    .fr-svg text { font-size:11px; fill:#7a6b60; }
-    .fr-hint { font-size:.74rem; color:var(--muted); margin:8px 0 0; }
-    .fr-fab { position:fixed; right:18px; bottom:76px; width:56px; height:56px; border-radius:50%; border:0; background:var(--corten); color:#fff; font-size:1.9rem; line-height:1; box-shadow:var(--shadow-lg); cursor:pointer; z-index:450; }
-    @media (min-width:1141px) { .fr-fab { bottom:24px; } }
-    .fr-tipos { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-    .fr-tipos button { padding:14px; border:1px solid var(--border); background:#fff; border-radius:14px; font:inherit; font-weight:700; color:var(--primary); cursor:pointer; }
-    .fr-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .fr-form label { font-size:.75rem; font-weight:700; color:var(--muted); display:block; }
-    .fr-form .full { grid-column:1/-1; }
-    .fr-acoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-    .fr-acoes button { flex:1; min-width:120px; }
-    .fr-dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:.86rem; margin:0; }
-    .fr-dl dt { color:var(--muted); } .fr-dl dd { margin:0; overflow-wrap:anywhere; white-space:pre-line; }
-    .fr-veics { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
-    .fr-veic { background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
-    .fr-veic-corpo { padding:12px 14px 14px; }
-    .fr-veic h3 { margin:0; font-size:.98rem; color:var(--primary); }
-    .fr-veic p { margin:3px 0 10px; font-size:.76rem; color:var(--muted); }
-    .fr-veic .n { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:.7rem; color:var(--muted); }
-    .fr-veic .n b { display:block; font-size:.85rem; color:var(--text); }
-    .fr-tag { display:inline-block; font-size:.66rem; font-weight:800; border-radius:99px; padding:2px 8px; background:var(--forest-soft); color:var(--forest); margin-left:6px; vertical-align:middle; }
-    .fr-tag.off { background:var(--bg-soft); color:var(--muted); }
-    .fr-tag.warn { background:var(--danger-soft); color:var(--danger); }
-    .fr-drop { border:2px dashed var(--corten); background:var(--corten-soft); border-radius:16px; padding:24px 16px; text-align:center; cursor:pointer; display:block; }
-    .fr-table { width:100%; border-collapse:collapse; font-size:.8rem; }
-    .fr-table th,.fr-table td { padding:7px 6px; border-bottom:1px solid var(--bg-soft); text-align:left; }
-    .fr-empty { text-align:center; padding:24px 14px; color:var(--muted); font-size:.85rem; border:1px dashed var(--border); border-radius:14px; background:var(--bg); }
-    @media (max-width:800px) {
-      .fr-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .fr-grid2 { grid-template-columns:minmax(0,1fr); }
-      .fr-kpi strong { font-size:1.05rem; }
-    }
-    @media (max-width:520px) { .fr-filtros { grid-template-columns:1fr; } }
-    #f-capital { width:auto; margin:0; }
-    @media (max-width:700px) {
-      header { position:static; flex-wrap:wrap; height:auto; gap:8px; }
-      header .header-actions { width:100%; flex-wrap:wrap; justify-content:flex-start; }
-      .container { padding-bottom:150px; }
-    }
-    .fr-capa { position:relative; aspect-ratio:16/10; background:linear-gradient(160deg,var(--bg-soft),var(--corten-soft)); display:flex; align-items:center; justify-content:center; }
-    .fr-capa > span { font-size:3.6rem; opacity:.6; }
-    .fr-capa > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:zoom-in; }
-    .fr-capa .fr-tag { position:absolute; top:10px; left:10px; margin:0; font-style:normal; }
-    .fr-cam { position:absolute; right:10px; bottom:10px; background:rgba(34,24,18,.78); color:#fff; border-radius:99px; padding:7px 12px; font-size:.76rem; font-weight:700; cursor:pointer; }
-    .fr-faixa { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
-    .fr-faixa b { display:block; color:var(--primary); } .fr-faixa div span { font-size:.78rem; color:var(--muted); }
-    .fr-faixa-img { width:104px; height:68px; border-radius:12px; overflow:hidden; border:0; padding:0; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; font-size:1.7rem; flex:none; }
-    .fr-faixa-img img { width:100%; height:100%; object-fit:cover; }
-    .fr-mini { position:relative; width:46px; height:46px; flex:none; }
-    .fr-mini img { width:100%; height:100%; object-fit:cover; border-radius:10px; }
-    .fr-mini small { position:absolute; right:-4px; bottom:-4px; background:var(--primary); color:#fff; border-radius:99px; font-size:.65rem; padding:0 5px; }
-    .fr-fotos { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
-    .fr-fotos > button, .fr-fotos > span { position:relative; width:86px; height:86px; border:0; padding:0; background:none; cursor:pointer; }
-    .fr-fotos img { width:100%; height:100%; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
-    .fr-fotos span button { position:absolute; top:3px; right:3px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(34,24,18,.8); color:#fff; cursor:pointer; }
-    .fr-fotos span button.capa { right:auto; left:3px; }
-    .fr-foto-btn { display:inline-block; cursor:pointer; }
-    .fr-checks { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-    .fr-checks label { display:flex; gap:6px; align-items:center; border:1px solid var(--border); border-radius:99px; padding:6px 10px; font-weight:600; color:var(--text); }
-    .fr-checks input { width:auto; margin:0; }
-    #fr-viewer { position:fixed; inset:0; z-index:900; background:rgba(12,8,5,.95); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px; }
-    #fr-viewer img { max-width:100%; max-height:82vh; object-fit:contain; border-radius:8px; }
-    #fr-viewer div { display:flex; gap:12px; align-items:center; color:#fff; }
-    #fr-viewer button { background:rgba(255,255,255,.15); color:#fff; border:0; border-radius:10px; padding:10px 18px; font-size:1rem; cursor:pointer; }
-    #fr-aviso { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--primary); color:#fff; padding:10px 18px; border-radius:99px; z-index:950; display:none; font-size:.85rem; }
-    .fr-mid b .fr-tag { display:inline-block; }
-    .fr-veic { cursor:pointer; } .fr-veic:hover { border-color:var(--corten); }
-    .fr-herois { display:grid; grid-template-columns:minmax(0,340px) 1fr; gap:16px; align-items:center; margin:8px 0 14px; }
-    .fr-herois > img, .fr-herois > span { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:18px; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; font-size:3.4rem; }
-    .fr-herois > img { cursor:zoom-in; }
-    .fr-herois h3 { margin:0; color:var(--primary); font-size:1.35rem; } .fr-herois p { margin:4px 0 0; color:var(--muted); font-size:.86rem; }
-    .fr-acoes-veic { display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:8px; margin-bottom:14px; }
-    .fr-acoes-veic button { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px 4px; font:inherit; font-size:.76rem; font-weight:700; color:var(--primary); cursor:pointer; }
-    .fr-acoes-veic button span { display:block; font-size:1.4rem; margin-bottom:3px; }
-    .fr-acoes-veic button:hover { border-color:var(--corten); }
-    .fr-album { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
-    .fr-album button { position:relative; border:1px solid var(--border); background:var(--surface); border-radius:12px; padding:0; overflow:hidden; cursor:pointer; text-align:left; font:inherit; }
-    .fr-album img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; }
-    .fr-album span { display:block; font-size:.74rem; color:var(--text); padding:5px 8px; min-height:1.6em; overflow-wrap:anywhere; }
-    .fr-album em, .fr-fotos em { position:absolute; left:4px; bottom:4px; font-style:normal; font-size:.62rem; font-weight:800; background:rgba(34,24,18,.82); color:#fff; border-radius:99px; padding:2px 7px; }
-    .fr-album em { top:6px; bottom:auto; }
-    .fr-comp { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
-    .fr-comp button { border:0; padding:0; background:none; cursor:pointer; position:relative; }
-    .fr-comp img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; display:block; }
-    .fr-comp em { position:absolute; left:6px; bottom:6px; font-style:normal; font-size:.7rem; font-weight:800; background:rgba(34,24,18,.82); color:#fff; border-radius:99px; padding:3px 9px; }
-    .fr-sec { border:1px solid var(--border); border-radius:14px; padding:12px; background:var(--bg); }
-    .fr-sec > b { display:block; font-size:.82rem; color:var(--primary); margin-bottom:8px; }
-    .fr-linha-item { display:grid; grid-template-columns:minmax(0,1fr) 110px 34px; gap:6px; margin-bottom:6px; }
-    .fr-linha-nota { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; border:1px solid var(--border); background:var(--surface); border-radius:12px; padding:8px; margin-bottom:8px; }
-    .fr-linha-nota > div { grid-column:1/-1; display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:.8rem; }
-    .fr-x { border:1px solid var(--border); background:#fff; border-radius:10px; cursor:pointer; min-width:34px; }
-    textarea.fr-in { min-height:70px; resize:vertical; font-family:inherit; }
-    #fr-viewer p { color:#fff; margin:0; text-align:center; font-size:.86rem; max-width:640px; }
-    #fr-viewer div { flex-wrap:wrap; justify-content:center; }
-    #fr-editor { position:fixed; inset:0; z-index:920; background:#140f0b; display:none; flex-direction:column; color:#fff; overflow-y:auto; }
-    #fr-editor .topo { display:flex; justify-content:space-between; gap:8px; padding:10px 12px; align-items:center; }
-    #fr-editor button { background:rgba(255,255,255,.14); color:#fff; border:0; border-radius:10px; padding:9px 13px; font:inherit; font-size:.84rem; font-weight:700; cursor:pointer; }
-    #fr-editor button.on, #fr-editor button.ok { background:var(--corten); }
-    #fr-editor .tela { display:flex; justify-content:center; padding:4px 12px; }
-    #fr-editor canvas { touch-action:none; max-width:100%; border-radius:6px; }
-    #fr-editor .barra { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; padding:8px 12px; }
-    #fr-editor .campos { padding:4px 12px 24px; width:100%; max-width:640px; margin:0 auto; box-sizing:border-box; }
-    #fr-editor textarea { width:100%; box-sizing:border-box; min-height:64px; }
-    @media (max-width:700px) { .fr-herois { grid-template-columns:1fr; gap:8px; } .fr-acoes-veic { grid-template-columns:repeat(4,1fr); } .fr-album { grid-template-columns:repeat(2,1fr); } }
-    .fr-veic .fr-lixo { flex:0 0 auto; min-width:0; }
-  </style>
 </head>
 <body class="guest-mode">
 
-<header>
-  <a class="brand-bar" href="index.html">
-    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
-    <div class="brand-text">
-      <h1>MIRANTE AMAY</h1>
-      <span>Refúgio • Serra João do Vale • RN</span>
+<header></header>
+
+<main class="container">
+  <div class="page-top-bar">
+    <div>
+      <h2>🚙 Frota</h2>
+      <p>Abastecimento, manutenção e custo de cada veículo</p>
     </div>
-  </a>
-
-  <nav class="header-nav auth-only">
-    <a class="header-link" href="index.html">Início</a>
-    <a class="header-link" href="obras.html">Obras</a>
-    <a class="header-link" href="pomar.html">Pomar</a>
-    <a class="header-link" href="agua.html">Água</a>
-    <a class="header-link" href="equipe.html">Equipe</a>
-    <a class="header-link" href="imoveis.html">Imóveis</a>
-    <a class="header-link active" href="frota.html">Frota</a>
-    <a class="header-link" href="saude.html">Saúde</a>
-    <a class="header-link" href="financeiro.html">Financeiro</a>
-  </nav>
-
-  <div class="header-actions">
-    <span id="session-badge" class="user-pill hidden"></span>
-    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
-    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
-    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
-    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
+    <div class="acoes perm-create">
+      <button type="button" class="btn" onclick="abrirImportar()">Importar</button>
+      <button type="button" class="btn btn-pri" onclick="abrirNovo()">+ Novo lançamento</button>
+    </div>
   </div>
-</header>
 
-<div class="container">
-  <nav class="quick-pills auth-only">
-    <a class="nav-pill" href="index.html">🏡 Início</a>
-    <a class="nav-pill" href="obras.html">🏗️ Engenharia &amp; Obras</a>
-    <a class="nav-pill" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
-    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
-    <a class="nav-pill active" href="frota.html">🚙 Gestão de Frota</a>
-    <a class="nav-pill" href="saude.html">🩺 Saúde da Família</a>
-    <a class="nav-pill" href="financeiro.html">💰 Gestão Financeira</a>
-    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
-  </nav>
-
-  <div class="fr-top">
-    <h2>🚙 Gestão de Frota</h2>
-    <label style="font-size:.78rem; color:var(--muted); display:flex; gap:6px; align-items:center;">
-      <input type="checkbox" id="f-capital" onchange="renderAllFrota()"> incluir compra, venda e financiamento
-    </label>
+  <div class="abas" id="fr-abas" role="tablist">
+    <button type="button" class="aba" role="tab" data-aba="veic" aria-selected="true">Veículos</button>
+    <button type="button" class="aba" role="tab" data-aba="hist">Lançamentos</button>
+    <button type="button" class="aba" role="tab" data-aba="analise">Análises</button>
+    <button type="button" class="aba" role="tab" data-aba="lemb">Lembretes</button>
+    <button type="button" class="aba" role="tab" data-aba="locais">Locais</button>
   </div>
-  <div class="fr-filtros">
-    <select id="f-veic" onchange="mudarFiltro()" aria-label="Veículo"></select>
-    <select id="f-per" onchange="mudarFiltro()" aria-label="Período">
+
+  <div class="filtros" style="margin-bottom:18px; align-items:center;">
+    <input type="search" id="busca-frota" placeholder="Buscar posto, serviço, oficina, observação" aria-label="Buscar" class="hidden">
+    <select id="f-veic" aria-label="Veículo"></select>
+    <select id="f-per" aria-label="Período">
       <option value="tudo">Todo o histórico</option>
       <option value="mes">Este mês</option>
       <option value="mesant">Mês passado</option>
@@ -215,39 +47,18 @@
       <option value="anoant">Ano passado</option>
       <option value="custom">Escolher datas</option>
     </select>
+    <input type="date" id="f-de" aria-label="De" class="hidden">
+    <input type="date" id="f-ate" aria-label="Até" class="hidden">
+    <label class="marcar"><input type="checkbox" id="f-capital"> Incluir compra, venda e financiamento</label>
   </div>
-  <div class="fr-datas hidden" id="f-datas">
-    <input class="fr-in" type="date" id="f-de" onchange="mudarFiltro()" aria-label="De">
-    <input class="fr-in" type="date" id="f-ate" onchange="mudarFiltro()" aria-label="Até">
+
+  <div class="pilha">
+    <div class="pilulas hidden" id="fr-analises"></div>
+    <div class="pilha" id="fr-conteudo"></div>
   </div>
-  <div class="fr-tabs" id="fr-tabs"></div>
-  <div id="fr-conteudo"></div>
+</main>
 
-  <button class="fr-fab admin-only auth-only" title="Novo lançamento" onclick="abrirNovo()">+</button>
-
-  <div class="modal-backdrop hidden" id="fr-modal" onclick="if(event.target===this && !this.querySelector('#btn-salvar')) fecharModal()">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:12px;">
-        <strong id="fr-modal-titulo" style="color:var(--primary); font-size:1.02rem;"></strong>
-        <button class="action-btn" onclick="fecharModal()">✕ Fechar</button>
-      </div>
-      <div id="fr-modal-corpo"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Barra Inferior Mobile -->
-<nav class="bottom-nav auth-only">
-  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
-  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
-  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
-  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
-  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
-  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
-  <a class="b-nav-item active" href="frota.html">🚙<span>Frota</span></a>
-  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
-  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
-</nav>
+<nav class="bottom-nav auth-only"></nav>
 
 <script src="app.js"></script>
 <script>
@@ -259,15 +70,15 @@
     rec:   { nome: 'Receita',       ico: '💰', cor: '#2e7d32' },
     perc:  { nome: 'Percurso',      ico: '🛣️', cor: '#607d8b' }
   };
-  const ABAS = [['veic','🚙 Veículos'],['hist','📋 Histórico'],['geral','📊 Geral'],['abast','⛽ Abastecimento'],['serv','🔧 Serviço'],['desp','💸 Despesa'],['rec','💰 Receita'],['perc','🛣️ Percurso'],['lemb','⏰ Lembrete'],['locais','📍 Locais'],['imp','📥 Importar']];
-  let aba = 'veic', limite = 80, DADOS = null, importacao = null;
+  const ANALISES = { geral: ['Geral', () => verGeral()], abast: ['Abastecimento', () => verAbast()], serv: ['Serviços', () => verTipo('serv')], desp: ['Despesas', () => verTipo('desp')], rec: ['Receitas', () => verTipo('rec')], perc: ['Percursos', () => verPercursos()] };
+  let aba = 'veic', analise = 'geral', limite = 80, DADOS = null, importacao = null;
   let fichaSec = 'resumo', filtroEtapa = '';
 
   const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const esc = UI.esc;
   const num = v => Number(v) || 0;
   const nf = (v, d = 0) => num(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const hoje = UI.hoje;
   const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '—';
   const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   const mesBR = m => MESES[Number(m.slice(5, 7)) - 1] + '/' + m.slice(0, 4);
@@ -367,25 +178,28 @@
       (ativos.length ? `<optgroup label="Em uso">${ativos.map(opt).join('')}</optgroup>` : '') +
       (outros.length ? `<optgroup label="Vendidos / inativos">${outros.map(opt).join('')}</optgroup>` : '');
     sel.value = [...sel.options].some(o => o.value === atual) ? atual : 'ALL';
-    $('f-datas').classList.toggle('hidden', $('f-per').value !== 'custom');
+    const emAnalise = aba === 'analise', custom = $('f-per').value === 'custom';
+    $('f-de').classList.toggle('hidden', !custom); $('f-ate').classList.toggle('hidden', !custom);
+    $('busca-frota').classList.toggle('hidden', aba !== 'hist');
+    $('fr-analises').classList.toggle('hidden', !emAnalise);
+    if (emAnalise) UI.pilulas('fr-analises', Object.entries(ANALISES).map(([k, [n]]) => [k, n]), analise, k => { analise = k; renderAllFrota(); });
 
     const [de, ate] = intervalo(), v = sel.value, cap = $('f-capital').checked;
     DADOS.lista = DADOS.todos.filter(r => (v === 'ALL' || r.veiculoId === v) && r.data >= de && r.data <= ate && (cap || !r.capital));
     const vencidos = lembretes().filter(x => x.situacao !== 'ok').length;
-    $('fr-tabs').innerHTML = ABAS.filter(a => a[0] !== 'imp' || canWrite()).map(([k, n]) =>
-      `<button class="sub-tab-btn ${k === aba ? 'active' : ''}" onclick="abrirAba('${k}')">${n}${k === 'lemb' && vencidos ? ` (${vencidos})` : ''}</button>`).join('');
-
-    const fn = { hist: verHistorico, geral: verGeral, abast: verAbast, serv: () => verTipo('serv'), desp: () => verTipo('desp'), rec: () => verTipo('rec'), perc: verPercursos, lemb: verLembretes, veic: verVeiculos, locais: verLocais, imp: verImportar, ficha: () => '' }[aba];
+    document.querySelector('#fr-abas [data-aba="lemb"]').textContent = 'Lembretes' + (vencidos ? ` (${vencidos})` : '');
     if (aba === 'ficha' && sel.value === 'ALL') aba = 'veic';
-    document.querySelectorAll('#fr-tabs button')[0]?.classList.toggle('active', aba === 'veic' || aba === 'ficha');
+    document.querySelectorAll('#fr-abas .aba').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === (aba === 'ficha' ? 'veic' : aba))));
+
+    const fn = { hist: verHistorico, analise: ANALISES[analise][1], lemb: verLembretes, veic: verVeiculos, locais: verLocais }[aba];
     $('fr-conteudo').innerHTML = aba === 'ficha' ? verFicha(sel.value) : (aba !== 'veic' && sel.value !== 'ALL' ? faixaVeiculo(sel.value) : '') + fn();
   }
-  function abrirAba(k) { aba = k; limite = 80; renderAllFrota(); }
+  function abrirAba(k) { irAba(k); }
   function mudarFiltro() { limite = 80; renderAllFrota(); }
 
-  const vazio = t => `<div class="fr-empty">${t || 'Nenhum registro neste filtro.'}${DADOS.todos.length < 50 && canWrite() ? '<br><button class="btn-primary" style="width:auto; margin-top:10px;" onclick="abrirAba(\'imp\')">📥 Importar histórico do Drivvo</button>' : ''}</div>`;
-  const card = (titulo, corpo) => `<div class="card"><div class="card-header"><h2>${titulo}</h2></div>${corpo}</div>`;
-  const kpi = (rot, val, sub, filtro, cor) => `<button class="fr-kpi" ${filtro ? `onclick="detalharFiltro('${filtro}')"` : 'style="cursor:default"'}><span>${rot}</span><strong style="color:${cor || 'var(--primary)'}">${val}</strong><small>${sub || '&nbsp;'}</small></button>`;
+  const vazio = t => `<div class="empty-state">${t || 'Nenhum registro neste filtro.'}${DADOS.todos.length < 50 && canWrite() ? '<br><button type="button" class="btn" style="margin-top:10px;" onclick="abrirImportar()">Importar histórico do Drivvo</button>' : ''}</div>`;
+  const card = (titulo, corpo) => `<section class="card"><div class="card-header"><h2>${titulo}</h2></div>${corpo}</section>`;
+  const kpi = (rot, val, sub, filtro, cor) => { const t = filtro ? 'button' : 'div'; return `<${t} class="kpi-box" ${filtro ? `type="button" onclick="detalharFiltro('${filtro}')"` : ''}><span>${rot}</span><strong style="color:${cor || 'var(--primary)'}">${val}</strong><small>${sub || ''}</small></${t}>`; };
 
   function linha(r, comVeic = true) {
     const t = TIPOS[r.tipo], e = r.tipo === 'abast' && ehEletrico(r);
@@ -396,37 +210,36 @@
       r.local || ''
     ].filter(Boolean).join(' • ');
     const val = r.tipo === 'perc' ? nf(r.km - r.km0) + ' km' : fmtBRL(r.valor);
-    return `<button class="fr-item" onclick="detalhar('${r.lista}','${r.id}')">
-      <span class="fr-ico" style="background:${t.cor}22">${e ? '⚡' : t.ico}</span>
-      <span class="fr-mid"><b>${esc(r.sub)}${r.notas?.length ? ' 🧾' : ''}</b><span>${esc(info)}</span>${det ? `<span>${esc(det)}</span>` : ''}</span>${r.fotos?.length ? `<span class="fr-mini"><img src="${esc(fUrl(r.fotos[0]))}" alt="" loading="lazy">${r.fotos.length > 1 ? `<small>${r.fotos.length}</small>` : ''}</span>` : ''}
-      <span class="fr-val" style="color:${r.tipo === 'rec' ? 'var(--forest)' : 'var(--primary)'}">${r.tipo === 'rec' ? '+ ' : ''}${val}${r.capital ? '<small>compra/venda</small>' : ''}</span></button>`;
+    return `<button type="button" class="linha" onclick="detalhar('${r.lista}','${r.id}')">
+      <span class="linha-ico" style="background:${t.cor}22">${e ? '⚡' : t.ico}</span>
+      <span class="linha-txt"><b>${esc(r.sub)}${r.notas?.length ? ' 🧾' : ''}</b><span>${esc(info)}</span>${det ? `<span>${esc(det)}</span>` : ''}</span>${r.fotos?.length ? `<span class="linha-foto"><img src="${esc(fUrl(r.fotos[0]))}" alt="" loading="lazy">${r.fotos.length > 1 ? `<small>${r.fotos.length}</small>` : ''}</span>` : ''}
+      <span class="linha-val" style="color:${r.tipo === 'rec' ? 'var(--forest)' : 'var(--primary)'}">${r.tipo === 'rec' ? '+ ' : ''}${val}${r.capital ? '<small>compra/venda</small>' : ''}</span></button>`;
   }
 
   function verHistorico() {
-    const l = DADOS.lista;
-    if (!l.length) return vazio();
-    let h = '<input class="fr-in" id="busca-frota" placeholder="🔎 Buscar posto, serviço, oficina, observação..." oninput="buscar()"><div id="fr-hist">' + blocoHistorico(l) + '</div>';
-    return h;
+    return `<section class="card" id="fr-hist">${blocoHistorico(filtrarBusca())}</section>`;
   }
   function blocoHistorico(l) {
-    if (!l.length) return '<div class="fr-empty" style="margin-top:12px">Nada encontrado.</div>';
+    if (!l.length) return vazio();
     const porMes = {};
     l.forEach(r => (porMes[r.data.slice(0, 7)] ||= []).push(r));
-    let h = '', n = 0;
+    const geral = resumo(l);
+    let h = `<div class="total-lista"><span>${nf(l.length)} lançamento(s)</span><span>${[geral.custo ? 'Custo ' + fmtBRL(geral.custo) : '', geral.receita ? 'Receita ' + fmtBRL(geral.receita) : ''].filter(Boolean).join(' • ')}</span></div>`, n = 0;
     for (const [m, regs] of Object.entries(porMes)) {
       if (n >= limite) break;
       const { custo, receita } = resumo(regs);
-      h += `<div class="fr-mes"><span>${mesBR(m)}</span><span>${custo ? '− ' + fmtBRL(custo) : ''}${receita ? '  + ' + fmtBRL(receita) : ''}</span></div>`;
+      h += `<div class="grupo"><span>${mesBR(m)}</span><span>${custo ? '− ' + fmtBRL(custo) : ''}${receita ? '  + ' + fmtBRL(receita) : ''}</span></div>`;
       regs.slice(0, limite - n).forEach(r => h += linha(r));
       n += regs.length;
     }
-    if (l.length > limite) h += `<button class="btn-primary" onclick="limite+=150; buscar()">Mostrar mais (${nf(l.length - limite)} restantes)</button>`;
+    if (l.length > limite) h += `<div style="text-align:center; margin-top:12px;"><button type="button" class="btn" onclick="limite+=150; buscar()">Mostrar mais (${nf(l.length - limite)})</button></div>`;
     return h;
   }
-  function buscar() {
-    const q = semAcento($('busca-frota').value);
-    $('fr-hist').innerHTML = blocoHistorico(q ? DADOS.lista.filter(r => semAcento([r.sub, r.local, r.obs, r.categoria, nomeVeic(r.veiculoId), dataBR(r.data), ...(r.notas || []).map(n => n.numero + ' ' + n.fornecedor), ...(r.itens || []).map(i => i.desc), ...(r.fotos || []).map(f => f.legenda)].join(' ')).includes(q)) : DADOS.lista);
+  function filtrarBusca() {
+    const q = aba === 'hist' ? semAcento($('busca-frota').value) : '';
+    return !q ? DADOS.lista : DADOS.lista.filter(r => semAcento([r.sub, r.local, r.obs, r.categoria, nomeVeic(r.veiculoId), dataBR(r.data), ...(r.notas || []).map(n => n.numero + ' ' + n.fornecedor), ...(r.itens || []).map(i => i.desc), ...(r.fotos || []).map(f => f.legenda)].join(' ')).includes(q));
   }
+  function buscar() { $('fr-hist').innerHTML = blocoHistorico(filtrarBusca()); }
 
   /* ---------- gráficos (todos abrem detalhes) ---------- */
   let GRUPOS = {};
@@ -436,9 +249,9 @@
     const m = {};
     lista.forEach(r => { const k = chave(r); if (k) (m[k] ||= []).push(r); });
     const e = Object.entries(m).map(([k, regs]) => [k, regs, regs.reduce((s, r) => s + r.valor, 0)]).sort((a, b) => b[2] - a[2]);
-    if (!e.length) return '<p class="fr-hint">Sem dados neste filtro.</p>';
-    const linhaR = ([k, regs, t]) => `<button class="fr-row" onclick="abrirGrupoReg('${guardar(k, regs)}')"><span class="fr-row-t"><span>${esc(k)} <small style="color:var(--muted)">(${regs.length})</small></span><b>${fmtBRL(t)}</b></span><span class="fr-bar" style="display:block"><i style="width:${(e[0][2] ? t / e[0][2] * 100 : 0).toFixed(1)}%; background:${cor}"></i></span></button>`;
-    return e.slice(0, max).map(linhaR).join('') + (e.length > max ? `<details><summary class="fr-hint">ver mais ${e.length - max}</summary>${e.slice(max).map(linhaR).join('')}</details>` : '');
+    if (!e.length) return '<p class="dica">Sem dados neste filtro.</p>';
+    const linhaR = ([k, regs, t]) => `<button type="button" class="bar-row" onclick="abrirGrupoReg('${guardar(k, regs)}')"><span class="bar-label"><span>${esc(k)} <small>(${regs.length})</small></span><b>${fmtBRL(t)}</b></span><span class="bar-track"><span class="bar-fill" style="width:${(e[0][2] ? t / e[0][2] * 100 : 0).toFixed(1)}%; background:${cor}"></span></span></button>`;
+    return e.slice(0, max).map(linhaR).join('') + (e.length > max ? `<details><summary class="dica">ver mais ${e.length - max}</summary>${e.slice(max).map(linhaR).join('')}</details>` : '');
   }
 
   /* barras por mês (ou por ano, se o período for longo). series = [[nome, cor, filtro]] */
@@ -448,10 +261,10 @@
     const ks = [...new Set(lista.map(chave))].sort();
     const d = ks.map(k => series.map(([nome, , f]) => { const regs = lista.filter(r => chave(r) === k && f(r)); return { regs, v: regs.reduce((s, r) => s + r.valor, 0), nome }; }));
     const max = Math.max(0, ...d.flat().map(x => x.v));
-    if (!max) return '<p class="fr-hint">Sem valores neste filtro.</p>';
+    if (!max) return '<p class="dica">Sem valores neste filtro.</p>';
     const W = 520, H = 210, L = 46, B = 22, gw = (W - L) / ks.length, bw = Math.min(28, (gw - 4) / series.length);
     const curto = v => v >= 1000 ? nf(v / 1000, v >= 10000 ? 0 : 1) + ' mil' : nf(v);
-    let s = `<svg class="fr-svg" viewBox="0 0 ${W} ${H}">`;
+    let s = `<svg class="grafico" viewBox="0 0 ${W} ${H}">`;
     [0, .5, 1].forEach(p => { const y = H - B - p * (H - B - 12); s += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe3d9"/><text x="${L - 5}" y="${y + 4}" text-anchor="end">${curto(max * p)}</text>`; });
     ks.forEach((k, i) => {
       const x0 = L + i * gw + (gw - bw * series.length) / 2, rot = porAno ? k : mesBR(k).replace('/20', '/');
@@ -462,21 +275,21 @@
       });
       if (ks.length <= 9 || i % Math.ceil(ks.length / 9) === 0) s += `<text x="${L + i * gw + gw / 2}" y="${H - 6}" text-anchor="middle">${rot}</text>`;
     });
-    return s + '</svg>' + (series.length > 1 ? `<p class="fr-hint">${series.map(([n, c]) => `<span style="color:${c}">■</span> ${n}`).join('  ')}</p>` : '') + '<p class="fr-hint">Toque numa barra para ver os lançamentos.</p>';
+    return s + '</svg>' + (series.length > 1 ? `<div class="legenda">${series.map(([n, c]) => `<span><span style="color:${c}">■</span> ${n}</span>`).join('')}</div>` : '') + '<p class="dica">Toque numa barra para ver os lançamentos.</p>';
   }
 
   function linhaGrafico(regs, valorDe, fmt, cor) {
     const p = regs.filter(r => valorDe(r) > 0).sort((a, b) => a.data.localeCompare(b.data) || num(a.km) - num(b.km));
-    if (p.length < 2) return '<p class="fr-hint">São necessários pelo menos 2 registros.</p>';
+    if (p.length < 2) return '<p class="dica">São necessários pelo menos 2 registros.</p>';
     const W = 520, H = 190, L = 56, B = 22, vs = p.map(valorDe), min = Math.min(...vs), max = Math.max(...vs), faixa = (max - min) || 1;
     const t0 = +new Date(p[0].data), t1 = +new Date(p[p.length - 1].data) || t0 + 1;
     const x = r => L + (t1 === t0 ? .5 : (new Date(r.data) - t0) / (t1 - t0)) * (W - L - 8), y = r => 10 + (1 - (valorDe(r) - min) / faixa) * (H - B - 16);
-    let s = `<svg class="fr-svg" viewBox="0 0 ${W} ${H}">`;
+    let s = `<svg class="grafico" viewBox="0 0 ${W} ${H}">`;
     [min, (min + max) / 2, max].forEach(v => { const yy = 10 + (1 - (v - min) / faixa) * (H - B - 16); s += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#ebe3d9"/><text x="${L - 5}" y="${yy + 4}" text-anchor="end">${fmt(v)}</text>`; });
     s += `<polyline fill="none" stroke="${cor}" stroke-width="2" points="${p.map(r => x(r).toFixed(1) + ',' + y(r).toFixed(1)).join(' ')}"/>`;
     p.forEach(r => s += `<circle data-k cx="${x(r)}" cy="${y(r)}" r="${p.length > 80 ? 3 : 4.5}" fill="${cor}" onclick="detalhar('${r.lista}','${r.id}')"><title>${dataBR(r.data)}: ${fmt(valorDe(r))}</title></circle>`);
     s += `<text x="${L}" y="${H - 6}">${dataBR(p[0].data)}</text><text x="${W}" y="${H - 6}" text-anchor="end">${dataBR(p[p.length - 1].data)}</text></svg>`;
-    return s + '<p class="fr-hint">Toque num ponto para abrir o lançamento.</p>';
+    return s + '<p class="dica">Toque num ponto para abrir o lançamento.</p>';
   }
 
   function detalharFiltro(f) {
@@ -484,14 +297,14 @@
     const [titulo, fn] = map[f];
     if (f === 'km') {
       const ids = [...new Set(DADOS.lista.map(r => r.veiculoId))];
-      return abrirModal(titulo, ids.map(id => [nomeVeic(id), distancia(DADOS.lista.filter(r => r.veiculoId === id))]).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<div class="fr-row-t" style="padding:7px 0;border-bottom:1px solid var(--bg-soft)"><span>${esc(n)}</span><b>${nf(k)} km</b></div>`).join(''));
+      return abrirModal(titulo, ids.map(id => [nomeVeic(id), distancia(DADOS.lista.filter(r => r.veiculoId === id))]).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<div class="ponto"><span>${esc(n)}</span><b>${nf(k)} km</b></div>`).join(''));
     }
     mostrarRegistros(titulo, DADOS.lista.filter(fn));
   }
   function abrirGrupoReg(k) { const g = GRUPOS[k]; if (g) mostrarRegistros(g.titulo, g.regs); }
   function mostrarRegistros(titulo, regs) {
     const total = regs.reduce((s, r) => s + (r.tipo === 'rec' ? r.valor : r.valor), 0);
-    abrirModal(titulo, `<p class="fr-hint" style="margin:0 0 10px">${regs.length} lançamento(s) • ${fmtBRL(total)}</p>` + (regs.slice(0, 200).map(r => linha(r)).join('') || vazio()) + (regs.length > 200 ? '<p class="fr-hint">Mostrando os 200 mais recentes. Filtre um período menor para ver o resto.</p>' : ''));
+    abrirModal(titulo, `<p class="dica" style="margin:0 0 10px">${regs.length} lançamento(s) • ${fmtBRL(total)}</p>` + (regs.slice(0, 200).map(r => linha(r)).join('') || vazio()) + (regs.length > 200 ? '<p class="dica">Mostrando os 200 mais recentes. Filtre um período menor para ver o resto.</p>' : ''));
   }
 
   function verGeral() {
@@ -501,7 +314,7 @@
     const r = resumo(l);
     const porDia = v => r.dias ? fmtBRL(v / r.dias) + '/dia' : '';
     const porKm = v => r.km ? ' • ' + fmtBRL(v / r.km) + '/km' : '';
-    const kpis = `<div class="fr-kpis">
+    const kpis = `<div class="kpi-grid">
       ${kpi('Saldo', fmtBRL(r.saldo), porDia(r.saldo), 'saldo', r.saldo < 0 ? 'var(--danger)' : 'var(--forest)')}
       ${kpi('Custo', fmtBRL(r.custo), porDia(r.custo) + porKm(r.custo), 'custo', '#c4451c')}
       ${kpi('Receita', fmtBRL(r.receita), porDia(r.receita), 'receita', 'var(--forest)')}
@@ -509,12 +322,12 @@
     const partes = ['abast','serv','desp'].map(t => { const regs = l.filter(x => x.tipo === t); return { t, regs, v: regs.reduce((s, x) => s + x.valor, 0) }; });
     let ac = 0;
     const grad = partes.map(p => { const ini = ac; ac += r.custo ? p.v / r.custo * 100 : 0; return `${TIPOS[p.t].cor} ${ini}% ${ac}%`; }).join(',');
-    const donut = `<div class="fr-donut-wrap"><div class="fr-donut" style="background:conic-gradient(${r.custo ? grad : '#ebe3d9 0 100%'})"></div><div class="fr-leg">${partes.map(p =>
-      `<button class="fr-row" onclick="abrirGrupoReg('${guardar(TIPOS[p.t].nome, p.regs)}')"><span class="fr-row-t"><span><span style="color:${TIPOS[p.t].cor}">■</span> ${TIPOS[p.t].nome}</span><span><b>${fmtBRL(p.v)}</b> <small>${r.custo ? nf(p.v / r.custo * 100, 1) : 0}%</small></span></span></button>`).join('')}</div></div>`;
+    const donut = `<div class="rosca-caixa"><div class="rosca" style="background:conic-gradient(${r.custo ? grad : '#ebe3d9 0 100%'})"></div><div>${partes.map(p =>
+      `<button type="button" class="bar-row" onclick="abrirGrupoReg('${guardar(TIPOS[p.t].nome, p.regs)}')"><span class="bar-label"><span><span style="color:${TIPOS[p.t].cor}">■</span> ${TIPOS[p.t].nome}</span><span><b>${fmtBRL(p.v)}</b> <small>${r.custo ? nf(p.v / r.custo * 100, 1) : 0}%</small></span></span></button>`).join('')}</div></div>`;
     const custos = x => ['abast','serv','desp'].includes(x.tipo);
     const um = $('f-veic').value !== 'ALL';
-    return kpis + `<div class="fr-grid2">${card('Divisão de custos', donut)}${card('Custos e receitas', barras(l.filter(x => x.tipo !== 'perc'), [['Custo', '#c4451c', custos], ['Receita', '#2e7d32', x => x.tipo === 'rec']]))}</div>
-      <div class="fr-grid2">${um ? card('Odômetro', linhaGrafico(l, x => num(x.km), v => nf(v), '#607d8b')) : card('Custo por veículo', ranking(l.filter(custos), x => nomeVeic(x.veiculoId), '#b85d3b'))}${card('Onde mais gastou', ranking(l.filter(custos), x => x.local, '#221812'))}</div>`;
+    return kpis + `<div class="grade2">${card('Divisão de custos', donut)}${card('Custos e receitas', barras(l.filter(x => x.tipo !== 'perc'), [['Custo', '#c4451c', custos], ['Receita', '#2e7d32', x => x.tipo === 'rec']]))}</div>
+      <div class="grade2">${um ? card('Odômetro', linhaGrafico(l, x => num(x.km), v => nf(v), '#607d8b')) : card('Custo por veículo', ranking(l.filter(custos), x => nomeVeic(x.veiculoId), '#b85d3b'))}${card('Onde mais gastou', ranking(l.filter(custos), x => x.local, '#221812'))}</div>`;
   }
 
   function verAbast() {
@@ -527,14 +340,14 @@
       const pagos = regs.filter(r => r.valor > 0 && num(r.vol) > 0), vp = pagos.reduce((s, r) => s + num(r.vol), 0);
       const gratis = vol - vp;
       const um = $('f-veic').value !== 'ALL';
-      return `<h3 style="margin:4px 0 10px;color:var(--primary)">${ele ? '⚡ Recarga elétrica' : '⛽ Combustível'}</h3><div class="fr-kpis">
+      return `<div class="grupo" style="margin:0"><span>${ele ? 'Recarga elétrica' : 'Combustível'}</span></div><div class="kpi-grid">
         ${kpi('Gasto', fmtBRL(total), regs.length + (ele ? ' recargas' : ' abastecimentos'))}
         ${kpi('Volume', nf(vol, 1) + ' ' + u, ele && gratis > 0 ? nf(gratis, 0) + ' kWh sem custo' : '')}
         ${kpi('Consumo médio', vt ? nf(km / vt, 2) + ' km/' + u : '—', vt && ele ? nf(vt / km * 100, 1) + ' kWh/100 km' : (vt ? nf(km) + ' km medidos' : 'precisa de 2 tanques cheios'))}
         ${kpi('Preço médio pago', vp ? fmtBRL(pagos.reduce((s, r) => s + r.valor, 0) / vp) + '/' + u : '—', km && total ? fmtBRL(total / distancia(regs)) + ' por km' : '')}</div>
-        <div class="fr-grid2">${um ? card('Consumo (km/' + u + ')', linhaGrafico(regs, r => num(r.media), v => nf(v, 1), '#2e7d32')) : card('Gasto por veículo', ranking(regs, r => nomeVeic(r.veiculoId), '#e08a1e'))}
+        <div class="grade2">${um ? card('Consumo (km/' + u + ')', linhaGrafico(regs, r => num(r.media), v => nf(v, 1), '#2e7d32')) : card('Gasto por veículo', ranking(regs, r => nomeVeic(r.veiculoId), '#e08a1e'))}
         ${card('Preço por ' + u, linhaGrafico(pagos, r => num(r.unit), v => nf(v, 2), '#e08a1e'))}</div>
-        <div class="fr-grid2">${card(ele ? 'Onde carregou' : 'Postos', ranking(regs, r => r.local, '#221812'))}${card('Gasto no tempo', barras(regs, [['Gasto', '#e08a1e', () => true]]))}</div>`;
+        <div class="grade2">${card(ele ? 'Onde carregou' : 'Postos', ranking(regs, r => r.local, '#221812'))}${card('Gasto no tempo', barras(regs, [['Gasto', '#e08a1e', () => true]]))}</div>`;
     };
     const e = l.filter(ehEletrico), c = l.filter(r => !ehEletrico(r));
     return (e.length ? bloco(e, true) : '') + (c.length ? bloco(c, false) : '') + `<details class="card"><summary><b>Ver todos os ${l.length} lançamentos</b></summary>${l.slice(0, 200).map(r => linha(r)).join('')}</details>`;
@@ -545,16 +358,16 @@
     const l = DADOS.lista.filter(r => r.tipo === t);
     if (!l.length) return vazio();
     const total = l.reduce((s, r) => s + r.valor, 0), maior = l.reduce((a, b) => b.valor > a.valor ? b : a);
-    return `<div class="fr-kpis">${kpi('Total', fmtBRL(total), '', '', TIPOS[t].cor)}${kpi('Lançamentos', nf(l.length))}${kpi('Média', fmtBRL(total / l.length))}${kpi('Maior', fmtBRL(maior.valor), esc(maior.sub))}</div>
-      <div class="fr-grid2">${card('Por tipo', ranking(l, r => r.sub, TIPOS[t].cor))}${card('No tempo', barras(l, [[TIPOS[t].nome, TIPOS[t].cor, () => true]]))}</div>
-      <div class="fr-grid2">${card(t === 'rec' ? 'Por veículo' : 'Por local', ranking(l, r => t === 'rec' ? nomeVeic(r.veiculoId) : r.local, '#221812'))}${$('f-veic').value === 'ALL' && t !== 'rec' ? card('Por veículo', ranking(l, r => nomeVeic(r.veiculoId), '#b85d3b')) : card('Últimos', l.slice(0, 5).map(r => linha(r, false)).join(''))}</div>`;
+    return `<div class="kpi-grid">${kpi('Total', fmtBRL(total), '', '', TIPOS[t].cor)}${kpi('Lançamentos', nf(l.length))}${kpi('Média', fmtBRL(total / l.length))}${kpi('Maior', fmtBRL(maior.valor), esc(maior.sub))}</div>
+      <div class="grade2">${card('Por tipo', ranking(l, r => r.sub, TIPOS[t].cor))}${card('No tempo', barras(l, [[TIPOS[t].nome, TIPOS[t].cor, () => true]]))}</div>
+      <div class="grade2">${card(t === 'rec' ? 'Por veículo' : 'Por local', ranking(l, r => t === 'rec' ? nomeVeic(r.veiculoId) : r.local, '#221812'))}${$('f-veic').value === 'ALL' && t !== 'rec' ? card('Por veículo', ranking(l, r => nomeVeic(r.veiculoId), '#b85d3b')) : card('Últimos', l.slice(0, 5).map(r => linha(r, false)).join(''))}</div>`;
   }
 
   function verPercursos() {
     const l = DADOS.lista.filter(r => r.tipo === 'perc');
-    if (!l.length) return vazio('Nenhum percurso neste filtro. Use o botão + para registrar.');
+    if (!l.length) return vazio('Nenhum percurso neste filtro. Use + Novo lançamento para registrar.');
     const km = l.reduce((s, r) => s + (r.km - r.km0), 0);
-    return `<div class="fr-kpis">${kpi('Percursos', nf(l.length))}${kpi('Distância', nf(km) + ' km')}${kpi('Média', nf(km / l.length, 1) + ' km')}</div>` + l.map(r => linha(r)).join('');
+    return `<div class="kpi-grid">${kpi('Percursos', nf(l.length))}${kpi('Distância', nf(km) + ' km')}${kpi('Média', nf(km / l.length, 1) + ' km')}</div>` + card('Percursos', l.map(r => linha(r)).join(''));
   }
 
   /* ---------- lembretes ---------- */
@@ -570,12 +383,13 @@
   }
   function verLembretes() {
     const l = lembretes();
-    return `<button class="btn-primary admin-only" style="width:auto;margin-bottom:12px" onclick="formulario('lemb')">+ Novo lembrete</button>` +
-      (l.length ? l.map(x => `<div class="fr-item" style="cursor:default"><span class="fr-ico" style="background:var(--bg-soft)">⏰</span>
-        <span class="fr-mid"><b>${esc(x.titulo)} <span class="fr-tag ${x.situacao === 'vencido' ? 'warn' : x.situacao === 'perto' ? 'warn' : 'off'}">${x.situacao === 'vencido' ? 'VENCIDO' : x.situacao === 'perto' ? 'PERTO' : 'EM DIA'}</span></b>
+    const SIT = { vencido: ['Vencido', 'perigo'], perto: ['Perto', 'atencao'], ok: ['Em dia', 'ok'] };
+    return `<section class="card"><div class="card-header"><h2>Lembretes</h2><button type="button" class="btn perm-create" onclick="formulario('lemb')">+ Novo lembrete</button></div>` +
+      (l.length ? l.map(x => `<div class="linha"><span class="linha-ico">⏰</span>
+        <span class="linha-txt"><b>${esc(x.titulo)} <span class="selo ${SIT[x.situacao][1]}">${SIT[x.situacao][0]}</span></b>
         <span>${esc(nomeVeic(x.veiculoId))}</span><span>${[x.dataAlvo ? dataBR(x.dataAlvo) + (x.dias < 0 ? ` (há ${-x.dias} dias)` : ` (em ${x.dias} dias)`) : '', x.kmAlvo ? nf(x.kmAlvo) + ' km' + (x.falta > 0 ? ` (faltam ${nf(x.falta)})` : ` (passou ${nf(-x.falta)})`) : ''].filter(Boolean).join(' • ')}</span></span>
-        <span class="admin-only" style="display:flex;gap:6px;flex-direction:column"><button class="action-btn edit-link" onclick="concluirLembrete('${x.id}')">✓ Feito</button><button class="action-btn" onclick="formulario('lemb','${x.id}')">✏️</button></span></div>`).join('')
-        : '<div class="fr-empty">Nenhum lembrete. Ex.: troca de óleo a cada 10.000 km, licenciamento, seguro, revisão.</div>');
+        <span class="acoes perm-edit"><button type="button" class="btn" onclick="concluirLembrete('${x.id}')">Feito</button><button type="button" class="btn btn-txt" onclick="formulario('lemb','${x.id}')">Editar</button></span></div>`).join('')
+        : '<div class="empty-state">Nenhum lembrete. Ex.: troca de óleo a cada 10.000 km, licenciamento, seguro, revisão.</div>') + '</section>';
   }
   function concluirLembrete(id) {
     const db = loadDB(), x = (db.frotaLembretes || []).find(a => String(a.id) === String(id));
@@ -600,8 +414,8 @@
     const c = DADOS.db.carros.find(x => x.id === id);
     if (!c) return '';
     const f = fotosDe(c);
-    return `<div class="fr-faixa">${f.length ? `<button class="fr-faixa-img" onclick="abrirFotosDe('carros','${esc(c.id)}')"><img src="${esc(f[0].url)}" alt=""></button>` : `<span class="fr-faixa-img">${ehMoto(c) ? '🏍️' : '🚙'}</span>`}
-      <div><b>${esc(c.nome)}</b><span>${esc([c.placa, kmAtual(c.id) ? nf(kmAtual(c.id)) + ' km' : ''].filter(Boolean).join(' • '))}</span></div></div>`;
+    return `<button type="button" class="card linha" style="padding:12px 16px" onclick="abrirFicha('${esc(c.id)}')">${f.length ? `<span class="linha-foto"><img src="${esc(f[0].url)}" alt=""></span>` : `<span class="linha-ico">${ehMoto(c) ? '🏍️' : '🚙'}</span>`}
+      <span class="linha-txt"><b>${esc(c.nome)}</b><span>${esc([c.placa, kmAtual(c.id) ? nf(kmAtual(c.id)) + ' km' : ''].filter(Boolean).join(' • '))}</span></span><span class="linha-val" style="color:var(--water)">Abrir ficha</span></button>`;
   }
 
   function verVeiculos() {
@@ -615,29 +429,29 @@
       const km = regs.reduce((s, x) => s + num(x.kmTrecho), 0), vt = regs.reduce((s, x) => s + num(x.volTrecho), 0);
       const ele = regs.some(x => x.tipo === 'abast' && ehEletrico(x));
       const f = fotosDe(c), id = esc(c.id);
-      return `<div class="fr-veic" role="button" tabindex="0" onclick="if(!event.target.closest('.fr-cam,button')) abrirFicha('${id}')" onkeydown="if(event.key==='Enter'&&event.target===this) abrirFicha('${id}')">
-        <div class="fr-capa">${f.length ? `<img src="${esc(f[0].url)}" alt="${esc(c.nome)}" loading="lazy">` : `<span>${ehMoto(c) ? '🏍️' : '🚙'}</span>`}
-          <em class="fr-tag ${c.ativo === false ? 'off' : ''}">${c.ativo === false ? 'inativo' : 'em uso'}</em>
-          <label class="fr-cam admin-only" title="Enviar foto">📷 ${f.length ? f.length : 'Adicionar foto'}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('carros','${id}', this.files)"></label></div>
-        <div class="fr-veic-corpo"><h3>${esc(c.nome)}</h3>
+      return `<article class="cartao" tabindex="0" aria-label="Abrir ${esc(c.nome)}" onclick="if(!event.target.closest('label')) abrirFicha('${id}')" onkeydown="if(event.key==='Enter'&&event.target===this) abrirFicha('${id}')">
+        <div class="cartao-capa">${f.length ? `<img src="${esc(f[0].url)}" alt="" loading="lazy">` : ehMoto(c) ? '🏍️' : '🚙'}
+          <span class="selo ${c.ativo === false ? '' : 'ok'}">${c.ativo === false ? 'Inativo' : 'Em uso'}</span>
+          <label class="selo baixo perm-edit" title="Enviar foto">📷 ${f.length || 'Adicionar'}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('carros','${id}', this.files)"></label></div>
+        <div class="cartao-corpo"><h3>${esc(c.nome)}</h3>
           <p>${esc([c.placa, c.ano, ult ? 'último registro ' + dataBR(ult) : 'sem registros'].filter(Boolean).join(' • '))}</p>
-          <div class="n"><div>Odômetro<b>${kmAtual(c.id) ? nf(kmAtual(c.id)) + ' km' : '—'}</b></div><div>Custo<b>${fmtBRL(r.custo)}</b></div><div>Consumo<b>${vt ? nf(km / vt, 1) + (ele ? ' km/kWh' : ' km/L') : '—'}</b></div></div>
-          <div class="fr-acoes"><button class="btn-new-toggle btn-top" onclick="abrirFicha('${id}')">Abrir ficha ›</button><button class="btn-top action-btn del-link admin-only fr-lixo" title="Excluir ${esc(c.nome)}" onclick="removerVeiculo('${id}')">🗑️ Excluir</button></div></div></div>`;
+          <div class="cartao-num"><div>Odômetro<b>${kmAtual(c.id) ? nf(kmAtual(c.id)) + ' km' : '—'}</b></div><div>Custo<b>${fmtBRL(r.custo)}</b></div><div>Consumo<b>${vt ? nf(km / vt, 1) + (ele ? ' km/kWh' : ' km/L') : '—'}</b></div></div></div></article>`;
     };
     const v = $('f-veic').value;
     const lista = v === 'ALL' ? cartoes : cartoes.filter(x => x.c.id === v);
     const ativos = lista.filter(x => x.c.ativo !== false), outros = lista.filter(x => x.c.ativo === false);
-    return `<button class="btn-primary admin-only" style="width:auto;margin-bottom:12px" onclick="formulario('veic')">+ Novo veículo</button>
-      ${ativos.length ? `<div class="fr-veics">${ativos.map(cartao).join('')}</div>` : ''}
-      ${outros.length ? `<div class="fr-mes"><span>Vendidos / inativos (${outros.length})</span></div><div class="fr-veics">${outros.map(cartao).join('')}</div>` : ''}
-      ${v === 'ALL' && DADOS.db.carros.some(c => c.oculto) ? `<div class="fr-mes"><span>Ocultos da Frota</span></div>${DADOS.db.carros.filter(c => c.oculto).map(c => `<p class="fr-hint">${esc(c.nome)} <button class="action-btn edit-link admin-only" onclick="reexibirVeiculo('${esc(c.id)}')">Mostrar de volta</button></p>`).join('')}` : ''}`;
+    return `<section class="card"><div class="card-header"><h2>Veículos</h2><button type="button" class="btn perm-create" onclick="formulario('veic')">+ Novo veículo</button></div>
+      ${ativos.length ? `<div class="cartoes">${ativos.map(cartao).join('')}</div>` : ''}
+      ${outros.length ? `<div class="grupo"><span>Vendidos ou inativos (${outros.length})</span></div><div class="cartoes">${outros.map(cartao).join('')}</div>` : ''}
+      ${lista.length ? '' : vazio('Nenhum veículo cadastrado.')}
+      ${v === 'ALL' && DADOS.db.carros.some(c => c.oculto) ? `<div class="grupo"><span>Ocultos da Frota</span></div>${DADOS.db.carros.filter(c => c.oculto).map(c => `<div class="ponto"><span>${esc(c.nome)}</span><b><button type="button" class="btn btn-txt perm-edit" onclick="reexibirVeiculo('${esc(c.id)}')">Mostrar de volta</button></b></div>`).join('')}` : ''}</section>`;
   }
 
   /* ===================== FICHA DO VEÍCULO ===================== */
   const CAMPOS_FICHA = [['marca','Marca'],['modelo','Modelo'],['anoModelo','Ano do modelo'],['cor','Cor'],['tanque','Tanque (L)'],['bateria','Bateria (kWh)'],['oleo','Óleo (tipo e litros)'],['pneus','Pneus (medida e calibragem)'],['seguradora','Seguradora / apólice'],['seguroVence','Seguro vence em','date'],['licencVence','Licenciamento vence em','date'],['anotacoes','Anotações']];
   function abrirFicha(id, sec = 'resumo') { $('f-veic').value = id; aba = 'ficha'; fichaSec = sec; limite = 80; filtroEtapa = ''; renderAllFrota(); window.scrollTo(0, 0); }
   function secaoFicha(s) { fichaSec = s; limite = 80; renderAllFrota(); }
-  function voltarVeiculos() { $('f-veic').value = 'ALL'; abrirAba('veic'); }
+  function voltarVeiculos() { $('f-veic').value = 'ALL'; irAba('veic'); }
   function novoAbast(comb) { formulario('abast', undefined, { comb }); }
 
   function verFicha(id) {
@@ -651,14 +465,14 @@
     const ultComb = (doVeic.find(x => x.tipo === 'abast' && !ehEletrico(x)) || {}).comb || 'Gas. Comum';
     const km = l.reduce((s, x) => s + num(x.kmTrecho), 0), vt = l.reduce((s, x) => s + num(x.volTrecho), 0);
     const album = fotosDoVeiculo(id);
-    const acao = (ico, nome, fn) => `<button onclick="${fn}"><span>${ico}</span>${nome}</button>`;
+    const acao = (ico, nome, fn) => `<button type="button" onclick="${fn}"><span>${ico}</span>${nome}</button>`;
     let corpo = '';
     if (fichaSec === 'resumo') {
       const lem = lembretes();
-      corpo = `<div class="fr-kpis">${kpi('Custo', fmtBRL(r.custo), r.km ? fmtBRL(r.custo / r.km) + '/km' : '', 'custo', '#c4451c')}${kpi('Distância', nf(r.km) + ' km', 'no período', 'km')}${kpi('Consumo médio', vt ? nf(km / vt, 2) + (ele && !comb ? ' km/kWh' : ' km/L') : '—')}${kpi('Fotos', nf(album.length), 'no álbum')}</div>
-        ${lem.length ? `<div class="card" style="cursor:pointer" onclick="abrirAba('lemb')"><b>⏰ ${lem.length} lembrete(s)</b><p class="fr-hint">${lem.slice(0, 3).map(x => esc(x.titulo) + (x.situacao !== 'ok' ? ' (' + (x.situacao === 'vencido' ? 'vencido' : 'perto') + ')' : '')).join(' • ')}</p></div>` : ''}
-        ${album.length ? `<div class="fr-mes"><span>Últimas fotos</span></div><div class="fr-fotos">${album.slice(0, 6).map((a, i) => `<button onclick="verAlbum('${eid}',${i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
-        <div class="fr-mes"><span>Últimos lançamentos</span></div>${l.slice(0, 6).map(x => linha(x, false)).join('') || vazio()}`;
+      corpo = `<div class="kpi-grid">${kpi('Custo', fmtBRL(r.custo), r.km ? fmtBRL(r.custo / r.km) + '/km' : '', 'custo', '#c4451c')}${kpi('Distância', nf(r.km) + ' km', 'no período', 'km')}${kpi('Consumo médio', vt ? nf(km / vt, 2) + (ele && !comb ? ' km/kWh' : ' km/L') : '—')}${kpi('Fotos', nf(album.length), 'no álbum')}</div>
+        ${lem.length ? card('Lembretes', lem.slice(0, 3).map(x => `<button type="button" class="ponto" onclick="abrirAba('lemb')"><span>${esc(x.titulo)}</span><b>${x.situacao === 'ok' ? 'em dia' : x.situacao}</b></button>`).join('')) : ''}
+        ${album.length ? card('Últimas fotos', `<div class="fotos">${album.slice(0, 6).map((a, i) => `<button type="button" class="foto" onclick="verAlbum('${eid}',${i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy"></button>`).join('')}</div>`) : ''}
+        ${card('Últimos lançamentos', l.slice(0, 6).map(x => linha(x, false)).join('') || vazio())}`;
     } else if (fichaSec === 'hist') {
       corpo = verHistorico();
     } else if (fichaSec === 'fotos') {
@@ -666,23 +480,22 @@
       const vis = album.map((a, i) => ({ ...a, i })).filter(a => !filtroEtapa || a.foto.etapa === filtroEtapa);
       const grupos = {};
       vis.forEach(a => (grupos[a.lista + '|' + a.id] ||= []).push(a));
-      corpo = `<div class="fr-acoes" style="margin:0 0 10px"><label class="btn-top btn-new-toggle admin-only fr-foto-btn">📷 Adicionar fotos do veículo<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('carros','${eid}', this.files)"></label><button class="btn-top btn-outline-corten admin-only" onclick="colarDaAreaDeTransferencia()">📋 Colar imagem</button></div>
-        <p class="fr-hint">Também dá para colar com Ctrl+V nesta tela.</p>
-        ${etapas.length ? `<div class="fr-tabs">${['', ...etapas].map(e => `<button class="sub-tab-btn ${filtroEtapa === e ? 'active' : ''}" onclick="filtroEtapa='${e}'; renderAllFrota()">${e || 'Todas'}</button>`).join('')}</div>` : ''}
-        ${Object.values(grupos).map(g => `<div class="fr-mes"><span>${esc(g[0].titulo)}</span>${g[0].lista !== 'carros' ? `<button class="action-btn" onclick="detalhar('${g[0].lista}','${g[0].id}')">abrir lançamento ›</button>` : ''}</div>
-          <div class="fr-album">${g.map(a => `<button onclick="verAlbum('${eid}',${a.i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy">${a.foto.etapa ? `<em>${esc(a.foto.etapa)}</em>` : ''}<span>${esc(a.foto.legenda || '')}</span></button>`).join('')}</div>`).join('') || '<div class="fr-empty">Nenhuma foto ainda. Adicione aqui ou dentro de um abastecimento, serviço ou despesa.</div>'}`;
+      corpo = `<section class="card"><div class="card-header"><h2>Fotos</h2><div class="acoes perm-edit"><button type="button" class="btn" onclick="colarDaAreaDeTransferencia()">Colar imagem</button><label class="btn btn-pri" style="margin:0">+ Adicionar fotos<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('carros','${eid}', this.files)"></label></div></div>
+        ${etapas.length ? `<div class="pilulas">${['', ...etapas].map(e => `<button type="button" class="pilula" aria-pressed="${filtroEtapa === e}" onclick="filtroEtapa='${esc(e)}'; renderAllFrota()">${esc(e) || 'Todas'}</button>`).join('')}</div>` : ''}
+        ${Object.values(grupos).map(g => `<div class="grupo"><span>${esc(g[0].titulo)}</span>${g[0].lista !== 'carros' ? `<button type="button" class="btn btn-txt" onclick="detalhar('${g[0].lista}','${g[0].id}')">Abrir lançamento</button>` : ''}</div>
+          <div class="album">${g.map(a => `<button onclick="verAlbum('${eid}',${a.i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy">${a.foto.etapa ? `<em>${esc(a.foto.etapa)}</em>` : ''}<span>${esc(a.foto.legenda || '')}</span></button>`).join('')}</div>`).join('') || '<div class="empty-state">Nenhuma foto ainda. Adicione aqui ou dentro de um abastecimento, serviço ou despesa.</div>'}</section>`;
     } else {
       const vals = CAMPOS_FICHA.filter(([k]) => c[k]);
-      corpo = `<div class="card"><dl class="fr-dl">${[['Nome', c.nome], ['Placa', c.placa], ['Ano', c.ano], ['Motorização', c.tipo], ['Situação', c.ativo === false ? 'Vendido / inativo' : 'Em uso'], ['Detalhes', c.specs], ...vals.map(([k, n, t]) => [n, t === 'date' ? dataBR(c[k]) : c[k]])].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
-        <div class="fr-acoes admin-only"><button class="btn-primary" onclick="formulario('veic','${eid}')">✏️ Editar dados</button><button class="btn-top action-btn del-link" onclick="removerVeiculo('${eid}')">🗑️ Excluir veículo</button></div></div>`;
+      corpo = `<div class="card"><dl class="dados">${[['Nome', c.nome], ['Placa', c.placa], ['Ano', c.ano], ['Motorização', c.tipo], ['Situação', c.ativo === false ? 'Vendido / inativo' : 'Em uso'], ['Detalhes', c.specs], ...vals.map(([k, n, t]) => [n, t === 'date' ? dataBR(c[k]) : c[k]])].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+        <div class="modal-acoes"><button type="button" class="btn btn-perigo perm-delete" onclick="removerVeiculo('${eid}')">Excluir veículo</button><button type="button" class="btn btn-pri perm-edit" onclick="formulario('veic','${eid}')">Editar dados</button></div></div>`;
     }
-    return `<button class="action-btn" onclick="voltarVeiculos()">‹ Todos os veículos</button>
-      <div class="fr-herois">${f.length ? `<img src="${esc(f[0].url)}" alt="${esc(c.nome)}" onclick="abrirFotosDe('carros','${eid}')">` : `<span>${ehMoto(c) ? '🏍️' : '🚙'}</span>`}
-        <div><h3>${esc(c.nome)}</h3><p>${esc([c.placa, kmAtual(id) ? nf(kmAtual(id)) + ' km' : '', c.ativo === false ? 'inativo' : 'em uso'].filter(Boolean).join(' • '))}</p></div></div>
-      <div class="fr-acoes-veic admin-only">
-        ${comb ? acao('⛽', 'Abastecer', `novoAbast('${ultComb}')`) : ''}${ele ? acao('⚡', 'Recarregar', "novoAbast('Elétrico')") : ''}
-        ${acao('🔧', 'Manutenção', "formulario('serv')")}${acao('💸', 'Despesa', "formulario('desp')")}${acao('💰', 'Receita', "formulario('rec')")}${acao('🛣️', 'Percurso', "formulario('perc')")}${acao('⏰', 'Lembrete', "formulario('lemb')")}${acao('✏️', 'Dados', `formulario('veic','${eid}')`)}</div>
-      <div class="fr-tabs">${[['resumo','Resumo'],['hist','Histórico'],['fotos',`Fotos (${album.length})`],['dados','Ficha técnica']].map(([k, n]) => `<button class="sub-tab-btn ${fichaSec === k ? 'active' : ''}" onclick="secaoFicha('${k}')">${n}</button>`).join('')}</div>${corpo}`;
+    return `<section class="card"><button type="button" class="btn btn-txt" style="margin:0 0 10px -10px" onclick="voltarVeiculos()">‹ Todos os veículos</button>
+      <div class="ficha-topo"><div class="cartao-capa" style="border-radius:12px;${f.length ? 'cursor:zoom-in' : ''}" ${f.length ? `onclick="abrirFotosDe('carros','${eid}')"` : ''}>${f.length ? `<img src="${esc(f[0].url)}" alt="${esc(c.nome)}">` : ehMoto(c) ? '🏍️' : '🚙'}</div>
+        <div><h3>${esc(c.nome)}</h3><p>${esc([c.placa, kmAtual(id) ? nf(kmAtual(id)) + ' km' : '', c.ativo === false ? 'inativo' : 'em uso'].filter(Boolean).join(' • '))}</p>
+      <div class="atalhos perm-create" style="margin-top:14px">
+        ${comb ? acao('⛽', 'Abastecer', `novoAbast('${esc(ultComb)}')`) : ''}${ele ? acao('⚡', 'Recarregar', "novoAbast('Elétrico')") : ''}
+        ${acao('🔧', 'Serviço', "formulario('serv')")}${acao('💸', 'Despesa', "formulario('desp')")}${acao('💰', 'Receita', "formulario('rec')")}${acao('🛣️', 'Percurso', "formulario('perc')")}${acao('⏰', 'Lembrete', "formulario('lemb')")}</div></div></div></section>
+      <div class="pilulas">${[['resumo','Resumo'],['hist','Lançamentos'],['fotos',`Fotos (${album.length})`],['dados','Ficha técnica']].map(([k, n]) => `<button type="button" class="pilula" aria-pressed="${fichaSec === k}" onclick="secaoFicha('${k}')">${n}</button>`).join('')}</div>${corpo}`;
   }
 
   /* ---------- excluir / ocultar veículo ---------- */
@@ -697,13 +510,13 @@
     const gasto = (db.abastecimentos || []).filter(r => r.veiculoId === id).reduce((s, r) => s + num(r.total), 0);
     const outros = db.carros.filter(x => x.id !== id && !x.oculto);
     abrirModal('Excluir ' + c.nome, `<p style="margin-top:0">Este veículo tem <b>${n} lançamento(s)</b>${gasto ? ', com ' + fmtBRL(gasto) + ' em gastos' : ''}. O que você quer fazer?</p>
-      <div class="fr-sec"><b>Não é meu / cadastrado por engano</b><p class="fr-hint" style="margin:0 0 8px">Apaga o veículo e tudo dele, inclusive no Financeiro.</p>
-        <button class="btn-top action-btn del-link" onclick="apagarVeiculo('${eid}')">🗑️ Excluir veículo e lançamentos</button></div>
-      <div class="fr-sec" style="margin-top:10px"><b>Não é um carro (gerador, equipamento), mas o gasto é meu</b><p class="fr-hint" style="margin:0 0 8px">Sai da Frota. Os gastos continuam no Financeiro. Dá para mostrar de volta.</p>
-        <button class="btn-top btn-outline-corten" onclick="ocultarVeiculo('${eid}')">🙈 Ocultar da Frota</button></div>
-      ${n && outros.length ? `<div class="fr-sec" style="margin-top:10px"><b>Está duplicado</b><p class="fr-hint" style="margin:0 0 8px">Passa os lançamentos e as fotos para outro e exclui este.</p>
+      <div class="quadro"><b>Não é meu ou foi cadastrado por engano</b><p class="dica" style="margin:0 0 8px">Apaga o veículo e tudo dele, inclusive no Financeiro.</p>
+        <button type="button" class="btn btn-perigo" onclick="apagarVeiculo('${eid}')">Excluir veículo e lançamentos</button></div>
+      <div class="quadro"><b>Não é um carro (gerador, equipamento), mas o gasto é meu</b><p class="dica" style="margin:0 0 8px">Sai da Frota. Os gastos continuam no Financeiro. Dá para mostrar de volta.</p>
+        <button type="button" class="btn" onclick="ocultarVeiculo('${eid}')">Ocultar da Frota</button></div>
+      ${n && outros.length ? `<div class="quadro"><b>Está duplicado</b><p class="dica" style="margin:0 0 8px">Passa os lançamentos e as fotos para outro e exclui este.</p>
         <select id="mv-destino">${outros.map(x => `<option value="${esc(x.id)}">${esc(x.nome)}${x.placa ? ' • ' + esc(x.placa) : ''}</option>`).join('')}</select>
-        <div class="fr-acoes"><button class="btn-top btn-outline-corten" onclick="moverVeiculo('${eid}')">↪️ Passar e excluir</button></div></div>` : ''}`);
+        <button type="button" class="btn" style="margin-top:8px" onclick="moverVeiculo('${eid}')">Passar e excluir</button></div>` : ''}`);
   }
   function retirarCadastro(db, c) {
     db.carros = db.carros.filter(x => x.id !== c.id);
@@ -746,8 +559,8 @@
   }
 
   /* ===================== DETALHE E FORMULÁRIOS ===================== */
-  function abrirModal(titulo, html) { detalheAtual = null; $('fr-modal-titulo').textContent = titulo; $('fr-modal-corpo').innerHTML = html; $('fr-modal').classList.remove('hidden'); }
-  function fecharModal() { $('fr-modal').classList.add('hidden'); }
+  function abrirModal(titulo, html) { detalheAtual = null; UI.janela(titulo, html); }
+  const fecharModal = () => UI.fecharJanela();
 
   function detalhar(lista, id) {
     const r = DADOS.todos.find(x => x.lista === lista && String(x.id) === String(id));
@@ -760,10 +573,10 @@
       ['Bateria', r.bat1 ? `${r.bat0}% → ${r.bat1}%` : ''], ['Duração', r.dur ? r.dur + ' min' : ''], ['Local', r.local], ['Trajeto', r.tipo === 'perc' ? r.sub : ''], ['Distância', r.tipo === 'perc' ? nf(r.km - r.km0) + ' km' : ''],
       ['Motorista', r.motorista], ['Observação', r.obs]
     ].filter(c => c[1]);
-    abrirModal(`${TIPOS[r.tipo].ico} ${r.sub}`, `<dl class="fr-dl">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+    abrirModal(`${TIPOS[r.tipo].ico} ${r.sub}`, `<dl class="dados">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
       ${blocoItens(r)}${blocoNotas(r)}${blocoFotos(r, lista)}
-      <div class="fr-acoes admin-only">${(r.tipo === 'serv' ? ['Antes','Durante','Depois','Geral'] : ['Geral','Comprovante']).map(e => `<label class="btn-top btn-outline-corten fr-foto-btn">📷 ${e === 'Geral' ? 'Foto' : e}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('${lista}','${r.id}', this.files, '${e}')"></label>`).join('')}<button class="btn-top btn-outline-corten" onclick="colarDaAreaDeTransferencia()">📋 Colar</button></div>
-      <div class="fr-acoes admin-only"><button class="btn-top btn-outline-corten" onclick="formulario('${r.tipo}','${r.id}')">✏️ Editar</button><button class="btn-top action-btn del-link" onclick="excluir('${lista}','${r.id}')">🗑️ Excluir</button></div>`);
+      <div class="acoes perm-edit" style="margin-top:14px">${(r.tipo === 'serv' ? ['Antes','Durante','Depois','Geral'] : ['Geral','Comprovante']).map(e => `<label class="btn" style="margin:0">+ ${e === 'Geral' ? 'Foto' : e}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('${lista}','${r.id}', this.files, '${e}')"></label>`).join('')}<button type="button" class="btn" onclick="colarDaAreaDeTransferencia()">Colar</button></div>
+      <div class="modal-acoes"><button type="button" class="btn btn-perigo perm-delete" onclick="excluir('${lista}','${r.id}')">Excluir</button><button type="button" class="btn btn-pri perm-edit" onclick="formulario('${r.tipo}','${r.id}')">Editar</button></div>`);
     detalheAtual = { lista, id: r.id };
   }
   function excluir(lista, id) {
@@ -775,10 +588,10 @@
   }
 
   function abrirNovo() {
-    abrirModal('O que você quer lançar?', `<div class="fr-tipos">${Object.entries(TIPOS).map(([k, t]) => `<button onclick="formulario('${k}')">${t.ico} ${t.nome}</button>`).join('')}<button onclick="formulario('lemb')">⏰ Lembrete</button></div>`);
+    abrirModal('O que você quer lançar?', `<div class="atalhos">${Object.entries(TIPOS).map(([k, t]) => `<button type="button" onclick="formulario('${k}')"><span>${t.ico}</span>${t.nome}</button>`).join('')}<button type="button" onclick="formulario('lemb')"><span>⏰</span>Lembrete</button></div>`);
   }
 
-  const campo = (id, rot, tipo = 'text', val = '', extra = '') => `<label class="${extra.includes('full') ? 'full' : ''}">${rot}<input class="fr-in" id="c-${id}" type="${tipo}" value="${esc(val)}" ${tipo === 'number' ? 'step="any" inputmode="decimal"' : ''} ${extra.replace('full', '')}></label>`;
+  const campo = (id, rot, tipo = 'text', val = '', extra = '') => `<label class="${extra.includes('full') ? 'campo-largo' : ''}">${rot}<input id="c-${id}" type="${tipo}" value="${esc(val)}" ${tipo === 'number' ? 'step="any" inputmode="decimal"' : ''} ${extra.replace('full', '')}></label>`;
   const selecao = (id, rot, ops, val) => `<label>${rot}<select id="c-${id}">${ops.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
   const sugestoes = (id, lista) => `<datalist id="${id}">${[...new Set(lista.filter(Boolean))].sort().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
 
@@ -799,7 +612,7 @@
         selecao('vtipo', 'Motorização', db.veicTipos.map(t => [t, t]), r.tipo) + selecao('ativo', 'Situação', [['1', 'Em uso'], ['0', 'Vendido / inativo']], r.ativo === false ? '0' : '1') + campo('specs', 'Detalhes', 'text', r.specs, 'full')
         + CAMPOS_FICHA.map(([k, n, t]) => k === 'anotacoes' ? area(k, n, r[k]) : campo(k, n, t || 'text', r[k])).join('');
     } else {
-      if (!carros.length) return abrirModal('Cadastre um veículo', '<button class="btn-primary" onclick="formulario(\'veic\')">+ Novo veículo</button>');
+      if (!carros.length) return abrirModal('Cadastre um veículo', '<button type="button" class="btn btn-pri" onclick="formulario(\'veic\')">+ Novo veículo</button>');
       h = selecao('veic', 'Veículo', carros, veic);
       const comum = campo('data', 'Data', 'date', r.data || hoje()) + campo('km', 'Odômetro (km)', 'number', r.km || '', `placeholder="último: ${nf(kmAtual(veic))}"`);
       const obs = area('obs', tipo === 'serv' ? 'O que foi feito / observações' : 'Observação', r.obs);
@@ -827,7 +640,7 @@
     if (['abast','serv','desp','rec'].includes(tipo)) h += campoNotas(db);
     if (tipo !== 'lemb') h += campoFotos(tipo === 'veic' ? 'Fotos do veículo (a primeira é a capa)' : 'Fotos', tipo === 'serv' ? ['Antes','Durante','Depois','Geral'] : tipo === 'veic' ? ['Geral'] : ['Geral','Comprovante']);
     abrirModal((id ? 'Editar ' : (tipo === 'desp' || tipo === 'rec' ? 'Nova ' : 'Novo ')) + (TIPOS[tipo]?.nome || (tipo === 'lemb' ? 'lembrete' : 'veículo')).toLowerCase(),
-      `<div class="fr-form">${h}</div><div class="fr-acoes"><button class="btn-primary" id="btn-salvar" onclick="salvar('${tipo}','${id || ''}')">Salvar</button>${id && (tipo === 'lemb') ? `<button class="btn-top action-btn del-link" onclick="excluir('frotaLembretes','${id}')">Excluir</button>` : ''}</div>`);
+      `<form onsubmit="salvar('${tipo}','${id || ''}'); return false"><div class="form-grid">${h}</div><div class="modal-acoes">${id && (tipo === 'lemb') ? `<button type="button" class="btn btn-perigo perm-delete" onclick="excluir('frotaLembretes','${id}')">Excluir</button>` : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="btn-salvar">Salvar</button></div></form>`);
   }
   function calc(origem) {
     const v = num($('c-vol').value), u = num($('c-unit').value), t = num($('c-total').value);
@@ -1024,34 +837,39 @@
       if (igual) { casados.add(igual.id); r.existe = true; r.casaCom = igual.id; }
     });
     importacao = { veiculos, registros, nArquivos, ignorados, pulados, reincluir, bruto };
-    renderAllFrota();
+    abrirImportar();
   }
 
   function verImportar() {
     const temDrivvo = DADOS.todos.filter(r => r.origem === 'drivvo').length;
-    let h = `<label class="fr-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Selecione os arquivos CSV do Drivvo</b>
-      <div class="fr-hint">Pode selecionar todos de uma vez (Ctrl+A). Arquivos repetidos são ignorados.</div>
-      <input type="file" accept=".csv,text/csv" multiple class="hidden" onchange="processarArquivos(this.files)"></label>
-      <label class="btn-primary" style="display:block;text-align:center;margin-top:10px;cursor:pointer;box-sizing:border-box">📂 Incluir arquivo .json da frota<input type="file" data-paste-enhanced="1" class="hidden" onchange="processarArquivos(this.files); this.value=''"></label>`;
+    let h = `<label class="soltar"><b>Selecione os arquivos CSV do Drivvo ou o .json da frota</b>
+      Pode selecionar todos de uma vez (Ctrl+A). Arquivos repetidos são ignorados.
+      <input type="file" data-paste-enhanced="1" accept=".csv,text/csv,.json,application/json" multiple class="hidden" onchange="processarArquivos(this.files); this.value=''"></label>`;
     if (importacao) {
       const { veiculos, registros, nArquivos, ignorados, pulados, reincluir } = importacao;
       const novos = registros.filter(r => !r.existe).length;
-      h += `<div class="card" style="margin-top:14px"><div class="card-header"><h2>${nArquivos} arquivo(s) • ${Object.keys(veiculos).length} veículo(s) • ${nf(novos)} lançamento(s) novo(s)</h2></div>
-        <div style="overflow-x:auto"><table class="fr-table"><thead><tr><th>Veículo</th><th>Período</th><th>Novos</th><th>Já existem</th></tr></thead><tbody>${Object.values(veiculos).map(v => {
+      h += `<div class="grupo"><span>${nArquivos} arquivo(s) • ${Object.keys(veiculos).length} veículo(s) • ${nf(novos)} lançamento(s) novo(s)</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Veículo</th><th>Período</th><th>Novos</th><th>Já existem</th></tr></thead><tbody>${Object.values(veiculos).map(v => {
         const rs = registros.filter(r => r.kv === v.chave), ds = rs.map(r => r.x.data).sort();
         return `<tr><td><b>${esc(v.destino ? v.destino.nome : nomeBonito(v.csv))}</b><br><small>${esc([v.csv.placa, v.destino ? 'junta com o cadastro atual' : 'novo cadastro', v.arquivos > 1 ? v.arquivos + ' arquivos iguais/juntos' : ''].filter(Boolean).join(' • '))}</small></td><td>${ds.length ? dataBR(ds[0]) + ' a ' + dataBR(ds[ds.length - 1]) : '—'}</td><td>${rs.filter(r => !r.existe).length}</td><td>${rs.filter(r => r.existe).length}</td></tr>`;
       }).join('')}</tbody></table></div>
         ${!novos && (reincluir || !pulados.length) ? '<p><b>✅ Não falta nada: tudo destes arquivos já está no portal.</b></p>' : ''}
-        ${Object.values(veiculos).some(v => v.destino?.oculto) ? `<p class="fr-hint">Ocultos da Frota (já estão no portal): ${esc(Object.values(veiculos).filter(v => v.destino?.oculto).map(v => v.destino.nome).join(', '))}. Para ver, abra Veículos e toque em "Mostrar de volta".</p>` : ''}
-        ${pulados.length ? `<p class="fr-hint">Você excluiu antes: <b>${esc(pulados.join(', '))}</b></p><label class="fr-hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" ${reincluir ? 'checked' : ''} onchange="trazerExcluidos(this.checked)"> trazer de volta estes veículos</label>` : ''}
-        ${ignorados.length ? `<p class="fr-hint">Não reconhecidos: ${esc(ignorados.join(', '))}</p>` : ''}
-        <label style="display:block;margin-top:14px;font-size:.82rem"><b>Somar no Financeiro os gastos a partir de:</b>
-          <input class="fr-in" type="date" id="imp-fin" value="2026-01-01" style="max-width:200px;margin-top:4px"></label>
-        <p class="fr-hint">O que for anterior a essa data, e toda compra, venda e financiamento de veículo, fica só na Frota. Assim o Financeiro não é inflado por anos antigos.</p>
-        <button class="btn-primary" style="margin-top:8px" onclick="confirmarImportacao()">✅ Gravar no portal</button></div>`;
+        ${Object.values(veiculos).some(v => v.destino?.oculto) ? `<p class="dica">Ocultos da Frota (já estão no portal): ${esc(Object.values(veiculos).filter(v => v.destino?.oculto).map(v => v.destino.nome).join(', '))}. Para ver, abra Veículos e toque em "Mostrar de volta".</p>` : ''}
+        ${pulados.length ? `<p class="dica">Você excluiu antes: <b>${esc(pulados.join(', '))}</b></p><label class="marcar"><input type="checkbox" ${reincluir ? 'checked' : ''} onchange="trazerExcluidos(this.checked)"> Trazer de volta estes veículos</label>` : ''}
+        ${ignorados.length ? `<p class="dica">Não reconhecidos: ${esc(ignorados.join(', '))}</p>` : ''}
+        <label style="margin-top:14px">Somar no Financeiro os gastos a partir de
+          <input type="date" id="imp-fin" value="2026-01-01" style="max-width:200px"></label>
+        <p class="dica">O que for anterior a essa data, e toda compra, venda e financiamento de veículo, fica só na Frota. Assim o Financeiro não é inflado por anos antigos.</p>
+        <div class="modal-acoes"><button type="button" class="btn btn-pri" onclick="confirmarImportacao()">Gravar no portal</button></div>`;
     }
-    if (temDrivvo) h += `<p class="fr-hint" style="margin-top:16px">${nf(temDrivvo)} lançamentos vieram do Drivvo. <button class="action-btn del-link" onclick="desfazerImportacao()">Desfazer a importação</button></p>`;
+    if (temDrivvo) h += `<p class="dica" style="margin-top:16px">${nf(temDrivvo)} lançamentos vieram do Drivvo. <button type="button" class="btn btn-txt perm-delete" onclick="desfazerImportacao()">Desfazer a importação</button></p>`;
     return h;
+  }
+
+  function abrirImportar() {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    detalheAtual = null;
+    UI.janela('Importar lançamentos', verImportar(), { larga: true });
   }
 
   function trazerExcluidos(sim) {
@@ -1091,7 +909,7 @@
       if (r.lista === 'abastecimentos') x.foraFin = !!x.capital || x.data < finDesde;
       db[r.lista].push(x); novos++;
     });
-    if (saveDB(db)) { importacao = null; aba = 'geral'; renderAllFrota(); alert(`${nf(novos)} lançamento(s) gravados.`); }
+    if (saveDB(db)) { importacao = null; fecharModal(); analise = 'geral'; irAba('analise'); alert(`${nf(novos)} lançamento(s) gravados.`); }
   }
 
   function desfazerImportacao() {
@@ -1105,7 +923,7 @@
     const comRegistro = new Set([...db.abastecimentos, ...db.frotaReceitas, ...db.frotaPercursos].map(r => r.veiculoId));
     db.carros = db.carros.filter(c => c.origem !== 'drivvo' || comRegistro.has(c.id));
     db.carros.forEach(c => delete c.drivvoChave);
-    if (saveDB(db)) renderAllFrota();
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
   }
 
 
@@ -1158,10 +976,10 @@
       if (novas.length === 1) editarSalva(lista, id, novas[0].url);
     }
   }
-  const reabrirDetalhe = (lista, id) => { if (lista !== 'carros' && lista !== 'frotaLocais' && !$('fr-modal').classList.contains('hidden')) detalhar(lista, id); };
+  const reabrirDetalhe = (lista, id) => { if (lista !== 'carros' && lista !== 'frotaLocais' && UI.janelaAberta()) detalhar(lista, id); };
   function aviso(t) {
     let a = $('fr-aviso');
-    if (!a) { a = document.createElement('div'); a.id = 'fr-aviso'; document.body.appendChild(a); }
+    if (!a) { a = document.createElement('div'); a.id = 'fr-aviso'; a.className = 'recado'; document.body.appendChild(a); }
     a.textContent = t; a.style.display = t ? 'block' : 'none';
   }
 
@@ -1180,9 +998,9 @@
     if (f) abrirEditor(f, nova => gravarFoto(lista, id, url, nova), lista === 'carros');
   }
 
-  const campoFotos = (rot, etapas) => `<div class="full fr-sec"><b>📷 ${rot}</b><div class="fr-acoes" style="margin:0 0 6px">${etapas.map(e => `<label class="btn-top btn-outline-corten fr-foto-btn">+ ${e === 'Geral' ? 'Foto' : e}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" data-etapa="${e}" onchange="fotosForm(this)"></label>`).join('')}<button type="button" class="btn-top btn-outline-corten" onclick="colarDaAreaDeTransferencia()">📋 Colar</button></div>
-    <div id="c-fotos" class="fr-fotos">${miniaturas()}</div><p class="fr-hint">Cole com Ctrl+V ou pelo botão Colar. Toque na foto para recortar, girar e escrever uma legenda.</p></div>`;
-  const miniaturas = () => formFotos.map((f, i) => `<span><img src="${esc(f.url)}" alt="" onclick="editarForm(${i})">${f.etapa ? `<em>${esc(f.etapa)}</em>` : ''}<button type="button" title="Remover" onclick="tirarFoto(${i})">✕</button>${i ? `<button type="button" class="capa" title="Usar como capa" onclick="capaFoto(${i})">★</button>` : ''}</span>`).join('');
+  const campoFotos = (rot, etapas = ['Geral']) => `<div class="campo-largo quadro"><b>${rot}</b><div class="acoes">${etapas.map(e => `<label class="btn" style="margin:0">+ ${e === 'Geral' ? 'Foto' : e}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" data-etapa="${e}" onchange="fotosForm(this)"></label>`).join('')}<button type="button" class="btn" onclick="colarDaAreaDeTransferencia()">Colar</button></div>
+    <div id="c-fotos" class="fotos">${miniaturas()}</div><p class="dica">Cole com Ctrl+V ou pelo botão Colar. Toque na foto para recortar, girar e escrever uma legenda.</p></div>`;
+  const miniaturas = () => formFotos.map((f, i) => `<span class="foto"><img src="${esc(f.url)}" alt="" onclick="editarForm(${i})">${f.etapa ? `<em>${esc(f.etapa)}</em>` : ''}<button type="button" title="Remover" onclick="tirarFoto(${i})">✕</button>${i ? `<button type="button" class="capa" title="Usar como capa" onclick="capaFoto(${i})">★</button>` : ''}</span>`).join('');
   const pintarFotos = () => { const el = $('c-fotos'); if (el) el.innerHTML = miniaturas(); };
   function ocupado(delta) {
     enviando += delta;
@@ -1213,8 +1031,8 @@
     const fs = fotosDe(r);
     if (!fs.length) return '';
     const antes = fs.findIndex(f => f.etapa === 'Antes'), depois = fs.findIndex(f => f.etapa === 'Depois');
-    const b = (i, extra = '') => `<button onclick="abrirFotosDe('${lista}','${r.id}',${i})"><img src="${esc(fs[i].url)}" alt="${esc(fs[i].legenda || 'Foto ' + (i + 1))}" loading="lazy">${fs[i].etapa ? `<em>${esc(fs[i].etapa)}</em>` : ''}${extra}</button>`;
-    return (antes > -1 && depois > -1 ? `<div class="fr-comp">${b(antes)}${b(depois)}</div>` : '') + `<div class="fr-fotos">${fs.map((f, i) => b(i)).join('')}</div>`;
+    const b = (i, classe = '') => `<button type="button" class="${classe}" onclick="abrirFotosDe('${lista}','${r.id}',${i})"><img src="${esc(fs[i].url)}" alt="${esc(fs[i].legenda || 'Foto ' + (i + 1))}" loading="lazy">${fs[i].etapa ? `<em>${esc(fs[i].etapa)}</em>` : ''}</button>`;
+    return (antes > -1 && depois > -1 ? `<div class="compara">${b(antes)}${b(depois)}</div>` : '') + `<div class="fotos">${fs.map((f, i) => b(i, 'foto')).join('')}</div>`;
   }
 
   /* visualizador */
@@ -1228,11 +1046,11 @@
   function mostrarFoto(passo = 0) {
     gi = (gi + passo + galeria.length) % galeria.length;
     let v = $('fr-viewer');
-    if (!v) { v = document.createElement('div'); v.id = 'fr-viewer'; v.onclick = e => { if (e.target === v) fecharFoto(); }; document.body.appendChild(v); }
+    if (!v) { v = document.createElement('div'); v.id = 'fr-viewer'; v.className = 'visor'; v.onclick = e => { if (e.target === v) fecharFoto(); }; document.body.appendChild(v); }
     const a = galeria[gi], f = a.foto;
-    v.innerHTML = `<img src="${esc(f.url)}" alt="" style="max-height:68vh"><p>${f.etapa ? '<b>' + esc(f.etapa) + '</b> • ' : ''}${esc(f.legenda || 'sem legenda')}${a.titulo ? '<br><small>' + esc(a.titulo) + '</small>' : ''}</p>
+    v.innerHTML = `<img src="${esc(f.url)}" alt=""><p>${f.etapa ? '<b>' + esc(f.etapa) + '</b> • ' : ''}${esc(f.legenda || 'sem legenda')}${a.titulo ? '<br><small>' + esc(a.titulo) + '</small>' : ''}</p>
       <div>${galeria.length > 1 ? '<button onclick="mostrarFoto(-1)">‹</button>' : ''}<span>${gi + 1} / ${galeria.length}</span>${galeria.length > 1 ? '<button onclick="mostrarFoto(1)">›</button>' : ''}</div>
-      <div>${canWrite() && a.lista !== 'frotaLocais' ? '<button onclick="editarDoViewer()">✏️ Editar</button><button onclick="excluirDoViewer()">🗑️ Excluir</button>' : ''}${a.titulo && a.lista !== 'carros' ? '<button onclick="abrirDoViewer()">Ver lançamento</button>' : ''}<button onclick="fecharFoto()">Fechar</button></div>`;
+      <div>${canWrite() && a.lista !== 'frotaLocais' ? '<button onclick="editarDoViewer()">Editar</button><button onclick="excluirDoViewer()">Excluir</button>' : ''}${a.titulo && a.lista !== 'carros' ? '<button onclick="abrirDoViewer()">Ver lançamento</button>' : ''}<button onclick="fecharFoto()">Fechar</button></div>`;
     v.style.display = 'flex';
   }
   function fecharFoto() { const v = $('fr-viewer'); if (v) v.style.display = 'none'; }
@@ -1249,7 +1067,7 @@
   /* decide para onde vai a imagem colada: formulário, lançamento aberto ou veículo */
   function receberColadas(files, naNota) {
     if (!files.length || !canWrite() || aberto('fr-editor') || aberto('fr-viewer')) return false;
-    const modal = !$('fr-modal').classList.contains('hidden');
+    const modal = UI.janelaAberta();
     if (modal && $('c-fotos')) {
       if (naNota && $('c-notas')) notasForm({ files, value: '' });
       else fotosForm({ files, value: '', dataset: { etapa: 'Geral' } });
@@ -1281,14 +1099,14 @@
   const PROPORCOES = [['Livre', 0], ['Capa 16:10', 1.6], ['4:3', 4 / 3], ['Quadrada', 1], ['Em pé 3:4', .75]];
   function abrirEditor(foto, aoSalvar, ehCapa = false) {
     let el = $('fr-editor');
-    if (!el) { el = document.createElement('div'); el.id = 'fr-editor'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'fr-editor'; el.className = 'editor'; document.body.appendChild(el); }
     ED = { foto: { ...foto }, url: foto.url, aoSalvar, rot: 0, prop: 0, crop: null, base: document.createElement('canvas'), img: new Image() };
     el.innerHTML = `<div class="topo"><button onclick="fecharEditor()">Cancelar</button><b>Editar foto</b><button class="ok" id="ed-ok" onclick="salvarEditor()">Salvar</button></div>
       <div class="tela"><canvas id="ed-tela"></canvas></div>
       <div class="barra"><button onclick="girarEditor()">↻ Girar</button>${PROPORCOES.map(([n, p], i) => `<button data-p="${i}" class="${i ? '' : 'on'}" onclick="proporcaoEditor(${i})">${n}</button>`).join('')}<button onclick="inteiraEditor()">Foto inteira</button>${foto.orig ? '<button onclick="originalEditor()">↺ Voltar à original</button>' : ''}</div>
-      <p class="fr-hint" style="text-align:center">Arraste os cantos para recortar.</p>
+      <p class="dica" style="text-align:center">Arraste os cantos para recortar.</p>
       <div class="campos"><div class="barra" id="ed-etapas">${ETAPAS.map(e => `<button data-e="${e}" class="${(foto.etapa || 'Geral') === e ? 'on' : ''}" onclick="etapaEditor('${e}')">${e}</button>`).join('')}</div>
-        <textarea class="fr-in" id="ed-legenda" placeholder="Observação sobre a foto (ex.: coxim rachado antes da troca)">${esc(foto.legenda || '')}</textarea></div>`;
+        <textarea id="ed-legenda" placeholder="Observação sobre a foto (ex.: coxim rachado antes da troca)">${esc(foto.legenda || '')}</textarea></div>`;
     el.style.display = 'flex';
     carregarEditor(foto.url);
     const tela = $('ed-tela');
@@ -1382,16 +1200,16 @@
   }
 
   /* ===================== PEÇAS / MÃO DE OBRA ===================== */
-  const area = (id, rot, val) => `<label class="full">${rot}<textarea class="fr-in" id="c-${id}">${esc(val || '')}</textarea></label>`;
-  const campoItens = () => `<div class="full fr-sec"><b>🧩 Peças e mão de obra (opcional)</b><div id="c-itens">${linhasItens()}</div><button type="button" class="btn-top btn-outline-corten" onclick="novoItem()">+ Item</button></div>`;
-  const linhasItens = () => formItens.map((x, i) => `<div class="fr-linha-item"><input class="fr-in" placeholder="Peça ou serviço" value="${esc(x.desc)}" oninput="formItens[${i}].desc=this.value"><input class="fr-in" type="number" step="any" inputmode="decimal" placeholder="R$" value="${x.valor || ''}" oninput="formItens[${i}].valor=Number(this.value); somarItens()"><button type="button" class="fr-x" onclick="tirarItem(${i})">✕</button></div>`).join('');
+  const area = (id, rot, val) => `<label class="campo-largo">${rot}<textarea id="c-${id}">${esc(val || '')}</textarea></label>`;
+  const campoItens = () => `<div class="campo-largo quadro"><b>Peças e mão de obra (opcional)</b><div id="c-itens">${linhasItens()}</div><button type="button" class="btn" onclick="novoItem()">+ Item</button></div>`;
+  const linhasItens = () => formItens.map((x, i) => `<div class="linha-form"><input placeholder="Peça ou serviço" value="${esc(x.desc)}" oninput="formItens[${i}].desc=this.value"><input type="number" step="any" inputmode="decimal" placeholder="R$" value="${x.valor || ''}" oninput="formItens[${i}].valor=Number(this.value); somarItens()"><button type="button" class="btn-x" onclick="tirarItem(${i})">✕</button></div>`).join('');
   const pintarItens = () => { $('c-itens').innerHTML = linhasItens(); };
   function somarItens() { const s = formItens.reduce((a, x) => a + num(x.valor), 0); if (s > 0 && $('c-total')) $('c-total').value = s.toFixed(2); }
   function novoItem() { formItens.push({ desc: '', valor: 0 }); pintarItens(); }
   function tirarItem(i) { formItens.splice(i, 1); pintarItens(); somarItens(); }
   function blocoItens(r) {
     if (!r.itens?.length) return '';
-    return `<div class="fr-mes"><span>Peças e mão de obra</span></div><table class="fr-table">${r.itens.map(x => `<tr><td>${esc(x.desc)}</td><td style="text-align:right">${x.valor ? fmtBRL(x.valor) : ''}</td></tr>`).join('')}</table>`;
+    return `<div class="grupo"><span>Peças e mão de obra</span></div><table>${r.itens.map(x => `<tr><td>${esc(x.desc)}</td><td style="text-align:right; font-weight:700">${x.valor ? fmtBRL(x.valor) : ''}</td></tr>`).join('')}</table>`;
   }
 
   /* ===================== NOTAS FISCAIS ===================== */
@@ -1400,14 +1218,14 @@
   const notasDoPortal = db => [...(db.notasFiscais || [])].sort((a, b) => dataISO(b.emissao || b.data).localeCompare(dataISO(a.emissao || a.data)));
 
   function campoNotas(db) {
-    return `<div class="full fr-sec"><b>🧾 Nota fiscal e comprovantes</b><div id="c-notas">${linhasNotas()}</div>
-      <div class="fr-acoes" style="margin:0 0 8px"><label class="btn-top btn-outline-corten fr-foto-btn">📎 Anexar PDF ou foto da nota<input type="file" data-paste-enhanced="1" accept="image/*,application/pdf" multiple class="hidden" onchange="notasForm(this)"></label><button type="button" class="btn-top btn-outline-corten" onclick="notaManual()">+ Só anotar o valor</button></div>
+    return `<div class="campo-largo quadro"><b>Nota fiscal e comprovantes</b><div id="c-notas">${linhasNotas()}</div>
+      <div class="acoes" style="margin-bottom:8px"><label class="btn" style="margin:0">Anexar PDF ou foto<input type="file" data-paste-enhanced="1" accept="image/*,application/pdf" multiple class="hidden" onchange="notasForm(this)"></label><button type="button" class="btn" onclick="notaManual()">+ Só anotar o valor</button></div>
       <label>Ou ligar a uma nota já lançada no Financeiro<select id="c-notaportal" onchange="ligarNota(this)"><option value="">Escolher nota…</option>${notasDoPortal(db).map(n => `<option value="${esc(n.id)}">${esc([dataBR(dataISO(n.emissao || n.data)), n.fantasia || n.empresa || 'sem nome', n.total ? fmtBRL(n.total) : ''].filter(Boolean).join(' • '))}</option>`).join('')}</select></label></div>`;
   }
   const linhasNotas = () => formNotas.map((n, i) => {
-    const c = (k, ph, t = 'text') => `<input class="fr-in" type="${t}" ${t === 'number' ? 'step="any" inputmode="decimal"' : ''} placeholder="${ph}" aria-label="${ph}" value="${esc(n[k] || '')}" oninput="formNotas[${i}].${k}=${t === 'number' ? 'Number(this.value)' : 'this.value'}">`;
-    return `<div class="fr-linha-nota"><div><span>${n.portal ? '🔗 Nota do Financeiro' : n.url ? '📎 ' + esc(n.nome || 'Arquivo') : '✍️ Anotação'}</span><button type="button" class="fr-x" onclick="tirarNota(${i})">✕</button></div>
-      ${c('fornecedor', 'Fornecedor')}${c('numero', 'Nº da nota')}${c('valor', 'Valor R$', 'number')}${c('data', 'Data', 'date')}</div>`;
+    const c = (k, ph, t = 'text') => `<input type="${t}" ${t === 'number' ? 'step="any" inputmode="decimal"' : ''} placeholder="${ph}" aria-label="${ph}" value="${esc(n[k] || '')}" oninput="formNotas[${i}].${k}=${t === 'number' ? 'Number(this.value)' : 'this.value'}">`;
+    return `<div class="quadro" style="background:var(--surface); margin:0 0 8px"><div class="ponto" style="padding:0 0 8px; border:0"><span>${n.portal ? '🔗 Nota do Financeiro' : n.url ? '📎 ' + esc(n.nome || 'Arquivo') : '✍️ Anotação'}</span><button type="button" class="btn-x" style="margin-left:auto" onclick="tirarNota(${i})">✕</button></div>
+      <div class="form-grid" style="gap:6px">${c('fornecedor', 'Fornecedor')}${c('numero', 'Nº da nota')}${c('valor', 'Valor R$', 'number')}${c('data', 'Data', 'date')}</div></div>`;
   }).join('');
   const pintarNotas = () => { const el = $('c-notas'); if (el) el.innerHTML = linhasNotas(); };
   function usarNotas() {                             // preenche o valor do lançamento, se ainda vazio
@@ -1456,10 +1274,10 @@
   function blocoNotas(r) {
     if (!r.notas?.length) return '';
     const existe = id => (DADOS.db.notasFiscais || []).some(n => n.id === id);
-    return `<div class="fr-mes"><span>Notas e comprovantes</span><span>${fmtBRL(r.notas.reduce((a, n) => a + num(n.valor), 0))}</span></div>` + r.notas.map(n => `<div class="fr-item" style="cursor:default"><span class="fr-ico" style="background:var(--bg-soft)">🧾</span>
-      <span class="fr-mid"><b>${esc(n.fornecedor || n.nome || 'Nota')}</b><span>${esc([n.numero ? 'nº ' + n.numero : '', n.data ? dataBR(n.data) : ''].filter(Boolean).join(' • '))}</span>
+    return `<div class="grupo"><span>Notas e comprovantes</span><span>${fmtBRL(r.notas.reduce((a, n) => a + num(n.valor), 0))}</span></div>` + r.notas.map(n => `<div class="linha"><span class="linha-ico">🧾</span>
+      <span class="linha-txt"><b>${esc(n.fornecedor || n.nome || 'Nota')}</b><span>${esc([n.numero ? 'nº ' + n.numero : '', n.data ? dataBR(n.data) : ''].filter(Boolean).join(' • '))}</span>
       <span>${linkSeguro(n.url) ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir arquivo</a>` : ''} ${n.portal ? (existe(n.portal) ? `<a href="financeiro.html#nota=${encodeURIComponent(n.portal)}">Ver no Financeiro</a>` : 'nota removida do Financeiro') : ''}</span></span>
-      <span class="fr-val">${n.valor ? fmtBRL(n.valor) : ''}</span></div>`).join('');
+      <span class="linha-val">${n.valor ? fmtBRL(n.valor) : ''}</span></div>`).join('');
   }
 
   /* ===================== LOCAIS ===================== */
@@ -1506,19 +1324,18 @@
   let LOCAIS = [];
   function verLocais() {
     LOCAIS = todosLocais();
-    return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <button class="btn-primary admin-only" style="width:auto;margin:0" onclick="formLocal()">+ Novo local</button></div>
-      <div class="fr-datas"><input class="fr-in" id="loc-busca" placeholder="🔎 Buscar local" oninput="pintarLocais()">
-        <select id="loc-tipo" onchange="pintarLocais()"><option value="">Todos os tipos</option>${TIPOS_LOCAL.map(t => `<option>${t}</option>`).join('')}</select></div>
-      <div id="loc-lista">${blocoLocais(LOCAIS)}</div>`;
+    return `<section class="card"><div class="card-header"><h2>Locais</h2><button type="button" class="btn perm-create" onclick="formLocal()">+ Novo local</button></div>
+      <div class="filtros"><input type="search" id="loc-busca" placeholder="Buscar local" aria-label="Buscar local" oninput="pintarLocais()">
+        <select id="loc-tipo" aria-label="Tipo de local" onchange="pintarLocais()"><option value="">Todos os tipos</option>${TIPOS_LOCAL.map(t => `<option>${t}</option>`).join('')}</select></div>
+      <div id="loc-lista">${blocoLocais(LOCAIS)}</div></section>`;
   }
   function blocoLocais(l) {
-    if (!l.length) return '<div class="fr-empty">Nenhum local encontrado.</div>';
-    return `<p class="fr-hint" style="margin:0 0 8px">${l.filter(x => x.cad).length} cadastrado(s) • ${l.filter(x => !x.cad).length} só no histórico. Toque para ver e completar o cadastro.</p>` +
-      l.slice(0, 80).map(x => `<button class="fr-item" onclick="detalharLocal(${LOCAIS.indexOf(x)})">
-        ${fotosDe(x).length ? `<span class="fr-mini"><img src="${esc(fotosDe(x)[0].url)}" alt=""></span>` : '<span class="fr-ico" style="background:var(--bg-soft)">📍</span>'}
-        <span class="fr-mid"><b>${esc(x.nome)}${x.cad ? '' : ' <span class="fr-tag off">histórico</span>'}</b><span>${esc((x.tipos || []).join(', '))}${x.endereco ? ' • ' + esc(x.endereco) : ''}</span><span>${x.regs.length} visita(s)${x.ult ? ' • última ' + dataBR(x.ult) : ''}</span></span>
-        <span class="fr-val">${fmtBRL(x.total)}</span></button>`).join('') + (l.length > 80 ? `<p class="fr-hint">Mostrando 80 de ${l.length}. Use a busca.</p>` : '');
+    if (!l.length) return '<div class="empty-state">Nenhum local encontrado.</div>';
+    return `<p class="dica" style="margin:0 0 8px">${l.filter(x => x.cad).length} cadastrado(s) • ${l.filter(x => !x.cad).length} só no histórico. Toque para ver e completar o cadastro.</p>` +
+      l.slice(0, 80).map(x => `<button type="button" class="linha" onclick="detalharLocal(${LOCAIS.indexOf(x)})">
+        ${fotosDe(x).length ? `<span class="linha-foto"><img src="${esc(fotosDe(x)[0].url)}" alt=""></span>` : '<span class="linha-ico">📍</span>'}
+        <span class="linha-txt"><b>${esc(x.nome)}${x.cad ? '' : ' <span class="selo">só no histórico</span>'}</b><span>${esc((x.tipos || []).join(', '))}${x.endereco ? ' • ' + esc(x.endereco) : ''}</span><span>${x.regs.length} visita(s)${x.ult ? ' • última ' + dataBR(x.ult) : ''}</span></span>
+        <span class="linha-val">${fmtBRL(x.total)}</span></button>`).join('') + (l.length > 80 ? `<p class="dica">Mostrando 80 de ${l.length}. Use a busca.</p>` : '');
   }
   function pintarLocais() {
     const q = semAcento($('loc-busca').value), t = $('loc-tipo').value;
@@ -1529,11 +1346,11 @@
     const precos = l.regs.filter(r => r.tipo === 'abast' && num(r.unit) > 0);
     const campos = [['Tipo', (l.tipos || []).join(', ')], ['Endereço', l.endereco], ['Telefone', l.telefone], ['Observação', l.obs], ['Total gasto', fmtBRL(l.total)],
       ['Último preço', precos.length ? `${fmtBRL(precos[0].unit)}/${ehEletrico(precos[0]) ? 'kWh' : 'L'} em ${dataBR(precos[0].data)}` : '']].filter(c => c[1]);
-    abrirModal('📍 ' + l.nome, `<dl class="fr-dl">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
-      ${fotosDe(l).length ? `<div class="fr-fotos">${fotosDe(l).map((u, j) => `<button onclick="abrirFotosDe('frotaLocais','${esc(l.id)}',${j})"><img src="${esc(u.url)}" alt=""></button>`).join('')}</div>` : ''}
-      <div class="fr-acoes">${/^https:\/\//i.test(l.mapsUrl || '') ? `<a class="btn-top btn-outline-corten" href="${esc(l.mapsUrl)}" target="_blank" rel="noopener">🗺️ Abrir no mapa</a>` : ''}
-        <button class="btn-top btn-new-toggle admin-only" onclick="formLocal(${i})">✏️ ${l.cad ? 'Editar' : 'Cadastrar'}</button></div>
-      <div class="fr-mes"><span>Lançamentos neste local</span></div>${l.regs.slice(0, 50).map(r => linha(r)).join('') || '<p class="fr-hint">Nenhum ainda.</p>'}`);
+    abrirModal('📍 ' + l.nome, `<dl class="dados">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      ${fotosDe(l).length ? `<div class="fotos">${fotosDe(l).map((u, j) => `<button type="button" class="foto" onclick="abrirFotosDe('frotaLocais','${esc(l.id)}',${j})"><img src="${esc(u.url)}" alt=""></button>`).join('')}</div>` : ''}
+      <div class="acoes" style="margin-top:14px">${/^https:\/\//i.test(l.mapsUrl || '') ? `<a class="btn" href="${esc(l.mapsUrl)}" target="_blank" rel="noopener">Abrir no mapa</a>` : ''}
+        <button type="button" class="btn btn-pri perm-edit" onclick="formLocal(${i})">${l.cad ? 'Editar' : 'Cadastrar'}</button></div>
+      <div class="grupo"><span>Lançamentos neste local</span></div>${l.regs.slice(0, 50).map(r => linha(r)).join('') || '<p class="dica">Nenhum ainda.</p>'}`);
   }
   let localEmEdicao = null;
   function formLocal(i) {
@@ -1542,14 +1359,14 @@
     localEmEdicao = l;
     formFotos = fotosDe(l);
     const outros = (i === undefined ? [] : todosLocais().filter(x => chaveLocal(x.nome) !== chaveLocal(l.nome)).map(x => x.nome).sort((a, b) => a.localeCompare(b)));
-    abrirModal(l.cad ? 'Editar local' : 'Cadastrar local', `<div class="fr-form">
+    abrirModal(l.cad ? 'Editar local' : 'Cadastrar local', `<form onsubmit="salvarLocal(); return false"><div class="form-grid">
       ${campo('nome', 'Nome', 'text', l.nome, 'full')}
-      <div class="full"><label>O que se faz aqui</label><div class="fr-checks">${TIPOS_LOCAL.map(t => `<label><input type="checkbox" name="loc-t" value="${t}" ${(l.tipos || []).includes(t) ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
+      <div class="campo-largo"><label>O que se faz aqui</label><div class="marcas">${TIPOS_LOCAL.map(t => `<label class="marcar"><input type="checkbox" name="loc-t" value="${t}" ${(l.tipos || []).includes(t) ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
       ${campo('endereco', 'Endereço / cidade', 'text', l.endereco, 'full')}${campo('telefone', 'Telefone', 'tel', l.telefone)}${campo('mapsUrl', 'Link do mapa', 'url', l.mapsUrl)}
-      <div class="full"><button type="button" class="btn-top btn-outline-corten" onclick="usarGPS()">📍 Estou aqui: usar minha localização</button></div>
+      <div class="campo-largo"><button type="button" class="btn" onclick="usarGPS()">Estou aqui: usar minha localização</button></div>
       ${campo('obs', 'Observação', 'text', l.obs, 'full')}${campoFotos('Fotos do local')}
-      ${outros.length ? `<label class="full">É o mesmo que outro nome? Juntar neste:<select id="c-juntar"><option value="">Não juntar</option>${outros.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label>` : ''}</div>
-      <div class="fr-acoes"><button class="btn-primary" id="btn-salvar" onclick="salvarLocal()">Salvar</button>${l.cad ? `<button class="btn-top action-btn del-link" onclick="excluirLocal('${esc(l.id)}')">Excluir cadastro</button>` : ''}</div>`);
+      ${outros.length ? `<label class="campo-largo">É o mesmo que outro nome? Juntar neste:<select id="c-juntar"><option value="">Não juntar</option>${outros.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label>` : ''}</div>
+      <div class="modal-acoes">${l.cad ? `<button type="button" class="btn btn-perigo perm-delete" onclick="excluirLocal('${esc(l.id)}')">Excluir cadastro</button>` : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="btn-salvar">Salvar</button></div></form>`);
   }
   function usarGPS() {
     if (!navigator.geolocation) return alert('Este aparelho não informa a localização.');
@@ -1595,7 +1412,7 @@
   /* campo de local nos lançamentos */
   function campoLocal(valor, rot) {
     const nomes = todosLocais().map(l => l.nome);
-    return `<label class="full">${rot}<input class="fr-in" id="c-local" list="l-todos" value="${esc(valor || '')}" placeholder="Escolha ou digite um novo" onchange="escolheuLocal()"><datalist id="l-todos">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>`;
+    return `<label class="campo-largo">${rot}<input id="c-local" list="l-todos" value="${esc(valor || '')}" placeholder="Escolha ou digite um novo" onchange="escolheuLocal()"><datalist id="l-todos">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>`;
   }
   function escolheuLocal() {                       // sugere o último preço pago naquele local
     const u = $('c-unit'), comb = $('c-comb')?.value;
@@ -1605,7 +1422,10 @@
     if (ult) { u.value = ult.unit; calc('unit'); }
   }
 
-  if (checkAuthSession(true, false)) renderAllFrota();
+  ['f-veic', 'f-per', 'f-de', 'f-ate', 'f-capital'].forEach(id => $(id).onchange = mudarFiltro);
+  $('busca-frota').oninput = buscar;
+  let irAba = k => { aba = k; };
+  if (checkAuthSession(true, false)) irAba = UI.abas('fr-abas', k => { aba = k; limite = 80; renderAllFrota(); });
 </script>
 </body>
 </html>
