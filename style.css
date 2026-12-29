@@ -3,7 +3,7 @@
    1. Cores e medidas      5. Formulários e tabelas     9. Capa e cartões do Início
    2. Base e acesso        6. Números de resumo        10. Barra inferior
    3. Cabeçalho            7. Popups, busca e nuvem    11. PEÇAS PADRÃO (páginas já padronizadas)
-   4. Estrutura e abas     8. Clima e avisos           12. Painéis, cartões e fichas  13. Fotos  14. Nota fiscal
+   4. Estrutura e abas     8. Clima e avisos           12. Painéis, cartões e fichas  13. Fotos  14. Nota fiscal  15. Saúde
    Cor de ação: terracota. Navegação: marrom. Verde = certo, vermelho = atenção, azul = água.
    ===================================================================== */
 
@@ -676,4 +676,103 @@ details > summary { cursor: pointer; }
   .galeria .cartao-corpo p:not(.sempre) { display: none; }
   .galeria .cartao-pe { padding: 8px 10px; }
   .galeria .cartao-pe select { width: 100%; }
+}
+
+/* =====================================================================
+   15. SAÚDE: pessoa escolhida, semana, barras, desenhos dos exercícios e leitor de documentos
+   ===================================================================== */
+.barra-pessoa { display: grid; grid-template-columns: minmax(210px, 290px) minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-bottom: 18px; padding: 14px 18px; }
+.barra-pessoa .chips { margin: 0; }
+.barra-pessoa .selo { white-space: normal; }
+.secoes { margin-bottom: 14px; }
+.texto { margin: 0; font-size: 0.87rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.selos { display: flex; flex-wrap: wrap; gap: 5px; }
+.detalhes > summary { cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+.linha-txt small { display: block; }
+.grupo .btn { text-transform: none; letter-spacing: 0; }
+.linha[data-abre] { cursor: pointer; }
+.linha[data-abre]:hover { background: var(--bg); }
+.linha > .acoes { flex: none; flex-wrap: nowrap; gap: 4px; }
+.quadro > .linha:last-child { border-bottom: 0; }
+.numero { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
+.numero small { font-size: 0.86rem; font-weight: 500; color: var(--muted); }
+
+/* Muitos números pequenos, com a diferença para a medição anterior */
+.kpi-grid.miudo { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.kpi-grid.miudo > .kpi-box { padding: 10px 12px; border-radius: var(--radius-ctl); box-shadow: none; }
+.kpi-grid.miudo > .kpi-box:last-child:nth-child(odd) { grid-column: auto; }
+.kpi-grid.miudo span { font-size: 0.72rem; text-transform: none; letter-spacing: 0; }
+.bom { color: var(--forest) !important; font-weight: 700; }
+.ruim { color: var(--danger) !important; font-weight: 700; }
+
+/* Linha de formulário com vários campos (remédio, preço, marcador, documento) */
+.linha-campos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-ctl); }
+.linha-campos > :is(input, select) { flex: 1 1 105px; width: auto; min-width: 0; }
+.linha-campos > .maior { flex: 3 1 200px; }
+.linha-campos > label:not(.btn) { flex: 1 1 82px; min-width: 0; margin: 0; font-size: 0.7rem; }
+.linha-campos > details, .linha-campos > .form-grid { flex: 1 1 100%; }
+
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0; text-align: center; }
+.semana div { min-width: 0; padding: 6px 0; border: 1px solid var(--border); border-radius: var(--radius-ctl); font-size: 0.72rem; color: var(--muted); }
+.semana b { display: block; font-size: 1.05rem; line-height: 1.5; }
+.semana .feito { background: var(--forest-soft); color: var(--forest); }
+.semana .hoje { outline: 2px solid var(--corten); outline-offset: -1px; }
+
+/* Barras de uma série só; tocar mostra o valor */
+.barras { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 120px; margin-top: 6px; border-bottom: 1px solid var(--border); }
+.barras button { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0; background: none; border: 0; cursor: pointer; }
+.barras i { display: block; width: 100%; max-width: 24px; background: var(--water); border-radius: 4px 4px 0 0; }
+.barras button:is(:hover, .sel) i { background: var(--primary); }
+.barras-meta { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--muted); pointer-events: none; }
+.barras-eixo { display: flex; gap: 2px; margin-top: 3px; font-size: 0.66rem; color: var(--muted); }
+.barras-eixo span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.barras-legenda { display: block; text-align: right; font-size: 0.72rem; color: var(--muted); }
+
+button.card { display: block; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.card:hover { border-color: var(--corten); }
+.grade-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.rolagem { overflow-x: auto; }
+.rolagem > .grafico { width: auto; max-width: none; }
+
+.sugestoes { display: flex; flex-direction: column; gap: 4px; max-height: 230px; margin-top: 6px; overflow: auto; }
+.sugestoes button { padding: 9px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-ctl); font: inherit; font-size: 0.84rem; color: var(--text); text-align: left; cursor: pointer; }
+.sugestoes button:hover { background: var(--bg); }
+.sugestoes small { color: var(--muted); }
+
+/* Desenhos dos exercícios: uma imagem só, com 6 colunas e 10 linhas, embutida em saude.html */
+.exd { aspect-ratio: 340 / 196; background-color: #fff; background-size: 600% 1000%; background-repeat: no-repeat; }
+.exd-mini { flex: none; width: 104px; height: 60px; border-radius: 8px; object-fit: cover; }
+span.exd-mini { display: grid; place-items: center; font-size: 1.3rem; background: var(--bg); }
+.exd-grande { width: 100%; max-width: 520px; margin: 0 auto; }
+.lista-exercicios { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 18px; margin-top: 8px; }
+.midia { margin-bottom: 12px; }
+.midia :is(img, video, iframe) { display: block; width: 100%; max-height: 60vh; border: 0; border-radius: 12px; background: #000; }
+.midia img { object-fit: contain; background: #fff; }
+.midia iframe { aspect-ratio: 16 / 9; max-height: none; }
+.midia .acoes { justify-content: flex-end; }
+
+.modal-card.leitor { display: flex; flex-direction: column; max-width: 1020px; height: 90dvh; padding: 14px; }
+.leitor .card-header { margin-bottom: 10px; }
+.leitor h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.leitor-paginas { flex: 1; min-height: 0; overflow: auto; padding: 8px; border-radius: var(--radius-ctl); background: #3b322c; color: #fff; text-align: center; }
+.leitor-paginas > :is(canvas, img) { display: block; width: 100%; max-width: 820px; margin: 0 auto 8px; background: #fff; }
+.leitor-paginas > img { width: auto; max-width: 100%; }
+.leitor-pe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; font-size: 0.8rem; }
+.leitor-pe select { flex: 1 1 100%; }
+.envio { position: fixed; left: 12px; right: 12px; bottom: 76px; z-index: 1000; max-width: 720px; margin: 0 auto; padding: 12px 14px; border-radius: var(--radius-ctl); background: var(--primary); color: #fff; font-size: 0.85rem; box-shadow: var(--shadow-lg); }
+
+@media (max-width: 860px) { .barra-pessoa { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+@media (max-width: 720px) {
+  .barra-pessoa { padding: 12px 14px; }
+  .barra-pessoa .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .barra-pessoa .selo { flex: none; white-space: nowrap; }
+  /* No celular os números ficam só no Início, para a lista aparecer logo */
+  .container[data-aberta]:not([data-aberta="inicio"]) #saude-kpis { display: none; }
+  .linha > .selos { max-width: 42%; justify-content: flex-end; }
+  .barra-pessoa .acoes .btn { flex: 1; }
+  .kpi-grid.miudo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .linha > .acoes { flex-wrap: wrap; justify-content: flex-end; max-width: 45%; }
+  .lista-exercicios { grid-template-columns: minmax(0, 1fr); }
+  .grade-mini { gap: 14px; }
+  .leitor.modal-card { height: 94dvh; padding: 10px; }
 }
