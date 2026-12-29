@@ -414,6 +414,9 @@
   const ehMoto = c => /moto/i.test(c.specs || '') || /yamaha|honda (cg|biz|bros)|lander|neo|fluo/i.test(c.nome || '');
   const fObj = f => typeof f === 'string' ? { url: f } : f;
   const fUrl = f => fObj(f)?.url || '';
+  const ehVideo = f => fObj(f)?.tipo === 'video';
+  /* miniatura: o vídeo mostra a capa dele com um ▶ */
+  const mini = f => ehVideo(f) ? `${f.capa ? `<img src="${esc(f.capa)}" alt="" loading="lazy">` : ''}<i class="toca">▶</i>` : `<img src="${esc(fUrl(f))}" alt="${esc(f.legenda || '')}" loading="lazy">`;
   const fotosDe = o => (o?.fotos?.length ? o.fotos : (o?.foto ? [o.foto] : [])).map(f => ({ ...fObj(f) }));
 
   function faixaVeiculo(id) {
@@ -477,7 +480,7 @@
       const lem = lembretes();
       corpo = `<div class="kpi-grid">${kpi('Custo', fmtBRL(r.custo), r.km ? fmtBRL(r.custo / r.km) + '/km' : '', 'custo', '#c4451c')}${kpi('Distância', nf(r.km) + ' km', 'no período', 'km')}${kpi('Consumo médio', vt ? nf(km / vt, 2) + (ele && !comb ? ' km/kWh' : ' km/L') : '—')}${kpi('Fotos', nf(album.length), 'no álbum')}</div>
         ${lem.length ? card('Lembretes', lem.slice(0, 3).map(x => `<button type="button" class="ponto" onclick="abrirAba('lemb')"><span>${esc(x.titulo)}</span><b>${x.situacao === 'ok' ? 'em dia' : x.situacao}</b></button>`).join('')) : ''}
-        ${album.length ? card('Últimas fotos', `<div class="fotos">${album.slice(0, 6).map((a, i) => `<button type="button" class="foto" onclick="verAlbum('${eid}',${i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy"></button>`).join('')}</div>`) : ''}
+        ${album.length ? card('Últimas fotos', `<div class="fotos">${album.slice(0, 6).map((a, i) => `<button type="button" class="foto" onclick="verAlbum('${eid}',${i})">${mini(a.foto)}</button>`).join('')}</div>`) : ''}
         ${card('Últimos lançamentos', l.slice(0, 6).map(x => linha(x, false)).join('') || vazio())}`;
     } else if (fichaSec === 'hist') {
       corpo = verHistorico();
@@ -494,7 +497,7 @@
       corpo = `<section class="card"><div class="card-header"><h2>Fotos</h2><div class="acoes perm-edit"><button type="button" class="btn" onclick="colarDaAreaDeTransferencia()">Colar imagem</button><label class="btn btn-pri" style="margin:0">+ Adicionar fotos<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" onchange="anexar('carros','${eid}', this.files)"></label></div></div>
         ${etapas.length ? `<div class="pilulas">${['', ...etapas].map(e => `<button type="button" class="pilula" aria-pressed="${filtroEtapa === e}" onclick="filtroEtapa='${esc(e)}'; renderAllFrota()">${esc(e) || 'Todas'}</button>`).join('')}</div>` : ''}
         ${Object.values(grupos).map(g => `<div class="grupo"><span>${esc(g[0].titulo)}</span>${g[0].lista !== 'carros' ? `<button type="button" class="btn btn-txt" onclick="detalhar('${g[0].lista}','${g[0].id}')">Abrir lançamento</button>` : ''}</div>
-          <div class="album">${g.map(a => `<button onclick="verAlbum('${eid}',${a.i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy">${a.foto.etapa ? `<em>${esc(a.foto.etapa)}</em>` : ''}<span>${esc(a.foto.legenda || '')}</span></button>`).join('')}</div>`).join('') || '<div class="empty-state">Nenhuma foto ainda. Adicione aqui ou dentro de um abastecimento, serviço ou despesa.</div>'}</section>`;
+          <div class="album">${g.map(a => `<button onclick="verAlbum('${eid}',${a.i})">${mini(a.foto)}${a.foto.etapa ? `<em>${esc(a.foto.etapa)}</em>` : ''}<span>${esc(a.foto.legenda || '')}</span></button>`).join('')}</div>`).join('') || '<div class="empty-state">Nenhuma foto ainda. Adicione aqui ou dentro de um abastecimento, serviço ou despesa.</div>'}</section>`;
     } else {
       const vals = CAMPOS_FICHA.filter(([k]) => c[k]);
       corpo = `<div class="card"><dl class="dados">${[['Nome', c.nome], ['Placa', c.placa], ['Ano', c.ano], ['Motorização', c.tipo], ['Situação', c.ativo === false ? 'Vendido / inativo' : 'Em uso'], ['Detalhes', c.specs], ...vals.map(([k, n, t]) => [n, t === 'date' ? dataBR(c[k]) : c[k]])].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
@@ -770,8 +773,8 @@
   const chaveVeic = v => (v.placa || '').replace(/[^A-Z0-9]/gi, '').toUpperCase() || semAcento(v['nome do veiculo']);
 
   async function processarArquivos(files) {
-    const pacote = [...files].find(f => /\.json$/i.test(f.name));
-    if (pacote) return processarPacote(pacote);
+    const preparado = [...files].find(f => /\.(json|pacote)$/i.test(f.name));
+    if (preparado) return processarPacote(preparado);
     const arquivos = [...files].filter(f => /\.csv$/i.test(f.name));
     if (!arquivos.length) return alert('Selecione os arquivos .csv exportados pelo Drivvo, ou o arquivo .json da frota.');
     const veiculos = {}, registros = [], ignorados = [];
@@ -824,6 +827,11 @@
   /* arquivo .json já preparado com os veículos e lançamentos do Drivvo */
   async function processarPacote(f) {
     let d;
+    if (await f.slice(0, 8).text() === 'MAMAYPK1') {
+      try { const n = Number(await f.slice(8, 18).text()); d = JSON.parse(await f.slice(18, 18 + n).text()); d.corpo = f.slice(18 + n); }
+      catch { return alert('Este arquivo está incompleto. Baixe de novo e repita.'); }
+      return prepararPacote(d);
+    }
     try { d = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch { return alert('Este arquivo .json está incompleto ou corrompido.'); }
     if (d.tipo === 'MIRANTE_AMAY_PACOTE_FROTA') return prepararPacote(d);
     if (d.tipo !== 'MIRANTE_AMAY_ADD_FROTA') return alert('Este não é um arquivo de inclusão da frota.');
@@ -862,9 +870,9 @@
 
   function verImportar() {
     const temDrivvo = DADOS.todos.filter(r => r.origem === 'drivvo').length;
-    let h = `<label class="soltar"><b>Selecione os arquivos CSV do Drivvo ou um arquivo .json preparado</b>
+    let h = `<label class="soltar"><b>Selecione os arquivos CSV do Drivvo ou um arquivo preparado (.json ou .pacote)</b>
       Pode selecionar todos de uma vez (Ctrl+A). Arquivos repetidos são ignorados.
-      <input type="file" data-paste-enhanced="1" accept=".csv,text/csv,.json,application/json" multiple class="hidden" onchange="processarArquivos(this.files); this.value=''"></label>`;
+      <input type="file" data-paste-enhanced="1" accept=".csv,.json,.pacote,text/csv,application/json,application/octet-stream" multiple class="hidden" onchange="processarArquivos(this.files); this.value=''"></label>`;
     if (importacao) {
       const { veiculos, registros, nArquivos, ignorados, pulados, reincluir } = importacao;
       const novos = registros.filter(r => !r.existe).length;
@@ -971,13 +979,38 @@
     const out = [], falhas = [];
     for (const f of [...files]) {
       try {
+        if (/^video\//.test(f.type)) { out.push({ ...await enviarVideo(f), etapa: etapa === 'Geral' ? '' : etapa, legenda: '', data: hoje() }); continue; }
         const u = await uploadDataUrlToR2(await reduzir(f));
         if (u.startsWith('data:')) falhas.push(f.name + ' (sem conexão ou sessão expirada)');
         else out.push({ url: u, etapa: etapa === 'Geral' ? '' : etapa, legenda: '', data: hoje() });
-      } catch { falhas.push(f.name + ' (formato não suportado; use JPG ou PNG)'); }
+      } catch (e) { falhas.push(f.name + (e?.message === 'grande' ? ' (vídeo acima de 60 MB)' : ' (formato não suportado; use JPG ou PNG)')); }
     }
     if (falhas.length) alert('Não foi possível enviar:\n' + falhas.join('\n'));
     return out;
+  }
+  /* vídeo vai como está; a capa é um quadro do começo */
+  async function enviarVideo(f) {
+    if (f.size > 60 * 1048576) throw new Error('grande');
+    const url = await enviarArquivo(f, f.name);
+    if (!url) throw new Error('envio');
+    const capa = await new Promise(ok => {
+      const v = document.createElement('video'), u = URL.createObjectURL(f), fim = x => { clearTimeout(t); URL.revokeObjectURL(u); ok(x); }, t = setTimeout(() => fim(''), 8000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+      v.onseeked = () => { const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * k; c.height = v.videoHeight * k; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); fim(c.toDataURL('image/jpeg', 0.8)); };
+      v.onerror = () => fim('');
+      v.src = u;
+    });
+    const cUrl = capa ? await uploadDataUrlToR2(capa) : '';
+    return { url, tipo: 'video', capa: cUrl.startsWith('data:') ? '' : cUrl };
+  }
+  /* envia um arquivo inteiro para a nuvem e devolve o endereço ('' se não deu) */
+  async function enviarArquivo(blob, nome) {
+    try {
+      const fd = new FormData(); fd.append('file', blob, nome);
+      const d = await (await fetch('/api/upload', { method: 'POST', body: fd })).json();
+      return d.ok ? d.url : '';
+    } catch { return ''; }
   }
   async function anexar(lista, id, files, etapa) {
     if (!canWrite()) return alert('Sem permissão para editar.');
@@ -1018,9 +1051,9 @@
     if (f) abrirEditor(f, nova => gravarFoto(lista, id, url, nova), lista === 'carros');
   }
 
-  const campoFotos = (rot, etapas = ['Geral']) => `<div class="campo-largo quadro"><b>${rot}</b><div class="acoes">${etapas.map(e => `<label class="btn" style="margin:0">+ ${e === 'Geral' ? 'Foto' : e}<input type="file" data-paste-enhanced="1" accept="image/*" multiple class="hidden" data-etapa="${e}" onchange="fotosForm(this)"></label>`).join('')}<button type="button" class="btn" onclick="colarDaAreaDeTransferencia()">Colar</button></div>
+  const campoFotos = (rot, etapas = ['Geral'], tipos = 'image/*') => `<div class="campo-largo quadro"><b>${rot}</b><div class="acoes">${etapas.map(e => `<label class="btn" style="margin:0">+ ${e === 'Geral' ? 'Foto' : e}<input type="file" data-paste-enhanced="1" accept="${tipos}" multiple class="hidden" data-etapa="${e}" onchange="fotosForm(this)"></label>`).join('')}<button type="button" class="btn" onclick="colarDaAreaDeTransferencia()">Colar</button></div>
     <div id="c-fotos" class="fotos">${miniaturas()}</div><p class="dica">Cole com Ctrl+V ou pelo botão Colar. Toque na foto para recortar, girar e escrever uma legenda.</p></div>`;
-  const miniaturas = () => formFotos.map((f, i) => `<span class="foto"><img src="${esc(f.url)}" alt="" onclick="editarForm(${i})">${f.etapa ? `<em>${esc(f.etapa)}</em>` : ''}<button type="button" title="Remover" onclick="tirarFoto(${i})">✕</button>${i ? `<button type="button" class="capa" title="Usar como capa" onclick="capaFoto(${i})">★</button>` : ''}</span>`).join('');
+  const miniaturas = () => formFotos.map((f, i) => `<span class="foto">${ehVideo(f) ? mini(f) : `<img src="${esc(f.url)}" alt="" onclick="editarForm(${i})">`}${f.etapa ? `<em>${esc(f.etapa)}</em>` : ''}<button type="button" title="Remover" onclick="tirarFoto(${i})">✕</button>${i ? `<button type="button" class="capa" title="Usar como capa" onclick="capaFoto(${i})">★</button>` : ''}</span>`).join('');
   const pintarFotos = () => { const el = $('c-fotos'); if (el) el.innerHTML = miniaturas(); };
   function ocupado(delta) {
     enviando += delta;
@@ -1038,7 +1071,7 @@
     ocupado(-1);
     if (alvo !== formFotos) return;
     pintarFotos();
-    if (novas.length === 1) editarForm(formFotos.length - 1);
+    if (novas.length === 1 && !ehVideo(novas[0])) editarForm(formFotos.length - 1);
   }
   function editarForm(i) {
     const alvo = formFotos;
@@ -1059,7 +1092,7 @@
   let galeria = [], gi = 0;
   function abrirFotosDe(lista, id, i = 0) {
     const r = (DADOS.db[lista] || []).find(x => String(x.id) === String(id));
-    galeria = fotosDe(r).map(foto => ({ foto, lista, id })); gi = i;
+    galeria = fotosDe(r).map(foto => ({ foto, lista, id, ...(lista === 'frotaDiario' ? { titulo: `${dataBR(r.data)} • ${r.titulo || 'Atualização'}` } : {}) })); gi = i;
     if (galeria.length) mostrarFoto();
   }
   function verAlbum(veicId, i) { galeria = fotosDoVeiculo(veicId); gi = i; if (galeria.length) mostrarFoto(); }
@@ -1068,12 +1101,12 @@
     let v = $('fr-viewer');
     if (!v) { v = document.createElement('div'); v.id = 'fr-viewer'; v.className = 'visor'; v.onclick = e => { if (e.target === v) fecharFoto(); }; document.body.appendChild(v); }
     const a = galeria[gi], f = a.foto;
-    v.innerHTML = `<img src="${esc(f.url)}" alt=""><p>${f.etapa ? '<b>' + esc(f.etapa) + '</b> • ' : ''}${esc(f.legenda || 'sem legenda')}${a.titulo ? '<br><small>' + esc(a.titulo) + '</small>' : ''}</p>
+    v.innerHTML = `${ehVideo(f) ? `<video src="${esc(f.url)}" ${f.capa ? `poster="${esc(f.capa)}"` : ''} controls playsinline preload="metadata"></video>` : `<img src="${esc(f.url)}" alt="">`}<p>${f.etapa ? '<b>' + esc(f.etapa) + '</b> • ' : ''}${esc(f.legenda || 'sem legenda')}${a.titulo ? '<br><small>' + esc(a.titulo) + '</small>' : ''}</p>
       <div>${galeria.length > 1 ? '<button onclick="mostrarFoto(-1)">‹</button>' : ''}<span>${gi + 1} / ${galeria.length}</span>${galeria.length > 1 ? '<button onclick="mostrarFoto(1)">›</button>' : ''}</div>
-      <div>${canWrite() && a.lista !== 'frotaLocais' ? '<button onclick="editarDoViewer()">Editar</button><button onclick="excluirDoViewer()">Excluir</button>' : ''}${a.titulo && a.lista !== 'carros' ? '<button onclick="abrirDoViewer()">Ver lançamento</button>' : ''}<button onclick="fecharFoto()">Fechar</button></div>`;
+      <div>${canWrite() && a.lista !== 'frotaLocais' ? (ehVideo(f) ? '' : '<button onclick="editarDoViewer()">Editar</button>') + '<button onclick="excluirDoViewer()">Excluir</button>' : ''}${a.titulo && a.lista !== 'carros' ? '<button onclick="abrirDoViewer()">Ver lançamento</button>' : ''}<button onclick="fecharFoto()">Fechar</button></div>`;
     v.style.display = 'flex';
   }
-  function fecharFoto() { const v = $('fr-viewer'); if (v) v.style.display = 'none'; }
+  function fecharFoto() { const v = $('fr-viewer'); if (v) { v.style.display = 'none'; v.innerHTML = ''; } }      // esvazia para o vídeo parar
   function editarDoViewer() { const a = galeria[gi]; fecharFoto(); editarSalva(a.lista, a.id, a.foto.url); }
   function abrirDoViewer() { const a = galeria[gi]; fecharFoto(); detalhar(a.lista, a.id); }
   function excluirDoViewer() {
@@ -1271,9 +1304,7 @@
   async function enviarDocumento(f) {
     try {
       if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
-        const fd = new FormData(); fd.append('file', f);
-        const d = await (await fetch('/api/upload', { method: 'POST', body: fd })).json();
-        return d.ok ? d.url : '';
+        return await enviarArquivo(f, f.name);
       }
       const u = await uploadDataUrlToR2(await reduzir(f));
       return u.startsWith('data:') ? '' : u;
@@ -1470,7 +1501,7 @@
      frotaConsertos: o serviço contratado. frotaDiario: o que foi feito em cada dia, com fotos.
      Os gastos são os lançamentos comuns da frota marcados com consertoId, por isso nunca contam em dobro. */
   const SIT_CONSERTO = { 'Em andamento': 'atencao', 'Parado': 'perigo', 'Pronto': 'ok' }, SIT_SERVICO = { 'A fazer': '', 'Fazendo': 'atencao', 'Pronto': 'ok' };
-  let consertoAberto = '', proximoConserto = '', secConserto = 'diario';
+  let consertoAberto = '', proximoConserto = '', secConserto = 'diario', servicoVisto = '', limiteDiario = 12;
   const acharConserto = id => (DADOS.db.frotaConsertos || []).find(c => c.id === id);
   const gastosDo = c => DADOS.todos.filter(r => r.lista === 'abastecimentos' && r.consertoId === c.id);
   const diarioDo = c => (DADOS.db.frotaDiario || []).filter(d => d.consertoId === c.id).sort((a, b) => (b.data || '').localeCompare(a.data || '') || String(b.id).localeCompare(String(a.id)));
@@ -1484,7 +1515,7 @@
     const serv = c.servicos || [];
     return { g, total, oficina, outros: total - oficina, falta: num(c.combinado) ? num(c.combinado) - oficina : null, serv, prontos: serv.filter(s => s.situacao === 'Pronto').length };
   }
-  function abrirConserto(id, sec = 'diario') { proximoConserto = id; secConserto = sec; irAba('oficina'); window.scrollTo(0, 0); }
+  function abrirConserto(id, sec = 'diario') { servicoVisto = ''; limiteDiario = 12; proximoConserto = id; secConserto = sec; irAba('oficina'); window.scrollTo(0, 0); }
   function secaoConserto(s) { secConserto = s; renderAllFrota(); }
 
   function verOficina() {
@@ -1493,14 +1524,34 @@
     const ordem = c => ({ 'Em andamento': 0, 'Parado': 1 }[c.situacao] ?? 2);
     const cartao = c => {
       const x = contasDo(c), fs = fotosDoConserto(c), ult = [diarioDo(c)[0]?.data, x.g[0]?.data].filter(Boolean).sort().pop();
-      const capa = fs[0]?.foto || fotosDe(DADOS.db.carros.find(k => k.id === c.veiculoId))[0];
+      const capa = (c.capaRef && fs.map(f => f.foto).find(f => f.ref === c.capaRef)) || fotosDe(DADOS.db.carros.find(k => k.id === c.veiculoId))[0] || fs.map(f => f.foto).find(f => !ehVideo(f) && f.etapa !== 'Comprovante');
       return `<article class="cartao" tabindex="0" onclick="abrirConserto('${esc(c.id)}')" onkeydown="if(event.key==='Enter') abrirConserto('${esc(c.id)}')">
         <div class="cartao-capa">${capa ? `<img src="${esc(capa.url)}" alt="" loading="lazy">` : '🔧'}<span class="selo ${SIT_CONSERTO[c.situacao] || ''}">${esc(c.situacao)}</span>${fs.length ? `<span class="selo baixo">📷 ${fs.length}</span>` : ''}</div>
         <div class="cartao-corpo"><h3>${esc(c.titulo)}</h3><p>${esc([nomeVeic(c.veiculoId), c.oficina, c.inicio && 'desde ' + dataBR(c.inicio)].filter(Boolean).join(' • '))}</p>
           <div class="cartao-num"><div>Gasto<b>${fmtBRL(x.total)}</b></div><div>Serviços<b>${x.serv.length ? `${x.prontos} de ${x.serv.length}` : '—'}</b></div><div>Última notícia<b>${ult ? dataBR(ult) : '—'}</b></div></div></div></article>`;
     };
     return `<section class="card"><div class="card-header"><h2>Consertos e reformas</h2><button type="button" class="btn perm-create" onclick="formConserto()">+ Novo conserto</button></div>
-      ${l.length ? `<div class="cartoes">${l.sort((a, b) => ordem(a) - ordem(b) || (b.inicio || '').localeCompare(a.inicio || '')).map(cartao).join('')}</div>` : '<div class="empty-state">Nenhum conserto registrado. Cadastre o veículo que está na oficina para acompanhar serviços, fotos e gastos.</div>'}</section>`;
+      ${l.length ? `<div class="cartoes">${l.sort((a, b) => ordem(a) - ordem(b) || (b.inicio || '').localeCompare(a.inicio || '')).map(cartao).join('')}</div>` : '<div class="empty-state">Nenhum conserto registrado. Cadastre o veículo que está na oficina para acompanhar serviços, fotos e gastos.</div>'}</section>${v === 'ALL' ? servicosPorVeiculo() : servicosDoVeiculo(v)}`;
+  }
+  /* todo serviço já feito, de qualquer veículo, mesmo sem conserto aberto */
+  const servicosDe = id => DADOS.todos.filter(r => r.veiculoId === id && r.tipo === 'serv');
+  function servicosPorVeiculo() {
+    const l = DADOS.db.carros.filter(c => !c.oculto).map(c => { const s = servicosDe(c.id); return { c, s, total: s.reduce((t, r) => t + r.valor, 0) }; }).filter(x => x.s.length)
+      .sort((a, b) => (a.c.ativo === false) - (b.c.ativo === false) || b.s[0].data.localeCompare(a.s[0].data));
+    const linhaV = ({ c, s, total }) => { const f = fotosDe(c)[0]; return `<button type="button" class="linha" onclick="abrirServicos('${esc(c.id)}')">${f ? `<span class="linha-foto"><img src="${esc(f.url)}" alt="" loading="lazy"></span>` : `<span class="linha-ico">${ehMoto(c) ? '🏍️' : '🚙'}</span>`}
+      <span class="linha-txt"><b>${esc(c.nome)}</b><span>${s.length} serviço${s.length > 1 ? 's' : ''} • último em ${dataBR(s[0].data)}: ${esc(s[0].sub)}</span></span><span class="linha-val">${fmtBRL(total)}</span></button>`; };
+    const uso = l.filter(x => x.c.ativo !== false), fora = l.filter(x => x.c.ativo === false);
+    return `<section class="card"><div class="card-header"><h2>Serviços já feitos</h2></div>${uso.map(linhaV).join('') || vazio('Nenhum serviço registrado.')}
+      ${fora.length ? `<details style="margin-top:12px"><summary style="font-size:0.86rem;font-weight:600;color:var(--water)">Vendidos ou inativos (${fora.length})</summary>${fora.map(linhaV).join('')}</details>` : ''}</section>`;
+  }
+  function abrirServicos(id) { $('f-veic').value = id; consertoAberto = ''; limite = 80; renderAllFrota(); window.scrollTo(0, 0); }
+  function servicosDoVeiculo(id) {
+    const s = servicosDe(id), anos = {};
+    s.slice(0, limite).forEach(r => (anos[r.data.slice(0, 4)] ||= []).push(r));
+    return `<section class="card"><div class="card-header"><h2>Serviços já feitos</h2><button type="button" class="btn perm-create" onclick="formulario('serv')">+ Serviço</button></div>
+      ${s.length ? `<p class="dica" style="margin:0 0 8px">${s.length} serviço${s.length > 1 ? 's' : ''}, ${fmtBRL(s.reduce((t, r) => t + r.valor, 0))} no total.</p>` : '<div class="empty-state">Nenhum serviço registrado neste veículo.</div>'}
+      ${Object.keys(anos).sort().reverse().map(a => `<div class="grupo"><span>${a}</span><span>${fmtBRL(s.filter(r => r.data.startsWith(a)).reduce((t, r) => t + r.valor, 0))}</span></div>${anos[a].map(r => linha(r, false)).join('')}`).join('')}
+      ${s.length > limite ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" onclick="limite+=100; renderAllFrota()">Mostrar mais (${s.length - limite})</button></div>` : ''}</section>`;
   }
 
   function verConserto(c) {
@@ -1510,17 +1561,18 @@
     let corpo = '';
     if (secConserto === 'diario') {
       let mes = '';
-      corpo = `<section class="card"><div class="card-header"><h2>Diário</h2><button type="button" class="btn btn-pri perm-create" onclick="formDiario('','${id}')">+ Atualização</button></div>${dia.map(d => {
+      const servs = [...new Set(dia.map(d => d.servico).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')), vistos = dia.filter(d => !servicoVisto || d.servico === servicoVisto);
+      corpo = `<section class="card"><div class="card-header"><h2>Diário</h2><button type="button" class="btn btn-pri perm-create" onclick="formDiario('','${id}')">+ Atualização</button></div>${servs.length > 1 ? `<select aria-label="Serviço" style="margin-bottom:12px" onchange="servicoVisto=this.value; limiteDiario=12; renderAllFrota()"><option value="">Todos os serviços</option>${servs.map(s => `<option value="${esc(s)}" ${s === servicoVisto ? 'selected' : ''}>${esc(s)} (${dia.filter(d => d.servico === s).length})</option>`).join('')}</select>` : ''}${vistos.slice(0, limiteDiario).map(d => {
         const m = (d.data || '').slice(0, 7), cab = m !== mes ? `<div class="grupo"><span>${m ? mesBR(m) : 'Sem data'}</span></div>` : '', fs = fotosDe(d), did = esc(d.id);
         mes = m;
         const gastos = x.g.filter(r => r.data === d.data);
         return `${cab}<article class="registro"><div class="registro-topo"><h3>${esc(d.titulo || 'Atualização')} ${d.servico ? `<span class="selo">${esc(d.servico)}</span>` : ''}</h3><small class="dica">${dataBR(d.data)}</small><div class="linha-val"><button type="button" class="btn btn-txt perm-edit" onclick="formDiario('${did}','${id}')">Editar</button></div></div>
           ${d.texto ? `<p class="texto">${esc(d.texto)}</p>` : ''}
-          ${fs.length ? `<div class="fotos">${fs.slice(0, fs.length > 6 ? 5 : 6).map((f, i) => `<button type="button" class="foto" onclick="abrirFotosDe('frotaDiario','${did}',${i})"><img src="${esc(f.url)}" alt="${esc(f.legenda || '')}" loading="lazy">${f.etapa ? `<em>${esc(f.etapa)}</em>` : ''}</button>`).join('')}${fs.length > 6 ? `<button type="button" class="foto mais" onclick="abrirFotosDe('frotaDiario','${did}',5)">+${fs.length - 5}</button>` : ''}</div>` : ''}
+          ${fs.length ? `<div class="fotos">${fs.slice(0, fs.length > 6 ? 5 : 6).map((f, i) => `<button type="button" class="foto" onclick="abrirFotosDe('frotaDiario','${did}',${i})">${mini(f)}${f.etapa ? `<em>${esc(f.etapa)}</em>` : ''}</button>`).join('')}${fs.length > 6 ? `<button type="button" class="foto mais" onclick="abrirFotosDe('frotaDiario','${did}',5)">+${fs.length - 5}</button>` : ''}</div>` : ''}
           ${gastos.length ? `<div class="elos">${gastos.map(r => `<button type="button" class="elo" onclick="detalhar('abastecimentos','${r.id}')">${esc(r.sub)} • ${fmtBRL(r.valor)}</button>`).join('')}</div>` : ''}</article>`;
-      }).join('') || '<div class="empty-state">Nenhuma atualização ainda. Registre o que foi feito, com as fotos que a oficina mandar.</div>'}</section>`;
+      }).join('') || '<div class="empty-state">Nenhuma atualização ainda. Registre o que foi feito, com as fotos que a oficina mandar.</div>'}${vistos.length > limiteDiario ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" onclick="limiteDiario+=20; renderAllFrota()">Mostrar mais (${vistos.length - limiteDiario})</button></div>` : ''}</section>`;
     } else if (secConserto === 'servicos') {
-      corpo = `<section class="card"><div class="card-header"><h2>Serviços combinados</h2><button type="button" class="btn perm-edit" onclick="formConserto('${id}')">Editar lista</button></div>
+      corpo = `<section class="card"><div class="card-header"><h2>Serviços</h2><button type="button" class="btn perm-edit" onclick="formConserto('${id}')">Editar lista</button></div>
         ${x.serv.map((s, i) => `<div class="linha"><span class="linha-ico">${s.situacao === 'Pronto' ? '✅' : s.situacao === 'Fazendo' ? '🔧' : '⏳'}</span><span class="linha-txt"><b>${esc(s.nome)}</b><span>${num(s.valor) ? fmtBRL(s.valor) : ''}</span></span>
           <select class="perm-edit" style="width:auto" aria-label="Situação de ${esc(s.nome)}" onchange="mudarServico('${id}',${i},this.value)">${Object.keys(SIT_SERVICO).map(k => `<option ${k === (s.situacao || 'A fazer') ? 'selected' : ''}>${k}</option>`).join('')}</select></div>`).join('') || '<div class="empty-state">Nenhum serviço na lista. Ex.: elétrica, lanternagem, pintura, suspensão.</div>'}</section>`;
     } else if (secConserto === 'gastos') {
@@ -1531,7 +1583,7 @@
         ${locais.length > 1 ? `<div class="grupo"><span>Onde o dinheiro foi gasto</span></div>${locais.slice(0, 6).map(l => `<div class="bar-row"><span class="bar-label"><span>${esc(l.nome)}</span><span><b>${fmtBRL(l.v)}</b> <small>${l.n} lançamento${l.n > 1 ? 's' : ''}</small></span></span><div class="bar-track"><div class="bar-fill" style="width:${l.v / locais[0].v * 100}%"></div></div></div>`).join('')}<div class="grupo"><span>Lançamentos</span></div>` : ''}
         ${x.g.map(r => linha(r, false)).join('') || '<div class="empty-state">Nenhum gasto ligado a este conserto. Use "Escolher lançamentos" para marcar os que já estão na Frota.</div>'}</section>`;
     } else {
-      corpo = `<section class="card"><div class="card-header"><h2>Fotos</h2></div><div class="album">${album.map((a, i) => `<button type="button" onclick="albumConserto('${id}',${i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy">${a.foto.etapa ? `<em>${esc(a.foto.etapa)}</em>` : ''}<span>${esc(a.foto.legenda || dataBR(a.data))}</span></button>`).join('') || '<div class="empty-state">As fotos do diário e dos gastos aparecem aqui.</div>'}</div></section>`;
+      corpo = `<section class="card"><div class="card-header"><h2>Fotos</h2></div><div class="album">${album.map((a, i) => `<button type="button" onclick="albumConserto('${id}',${i})">${mini(a.foto)}${a.foto.etapa ? `<em>${esc(a.foto.etapa)}</em>` : ''}<span>${esc(a.foto.legenda || dataBR(a.data))}</span></button>`).join('') || '<div class="empty-state">As fotos do diário e dos gastos aparecem aqui.</div>'}</div></section>`;
     }
     const pront = x.serv.length ? `${x.prontos} de ${x.serv.length}` : '—';
     return `<section class="card"><button type="button" class="btn btn-txt" style="margin:0 0 10px -10px" onclick="abrirConserto('')">‹ Todos os consertos</button>
@@ -1598,7 +1650,7 @@
     abrirModal(id ? 'Editar atualização' : 'Nova atualização', `<form onsubmit="salvarDiario('${esc(id || '')}','${esc(consertoId)}'); return false"><div class="form-grid">
       ${campo('data', 'Data', 'date', d.data || hoje())}${nomes.length ? selecao('servico', 'Serviço', [['', 'Geral'], ...nomes.map(n => [n, n])], d.servico || '') : ''}
       ${campo('titulo', 'O que aconteceu', 'text', d.titulo, 'full')}${area('texto', 'Detalhes', d.texto)}
-      ${campoFotos('Fotos', ['Antes', 'Durante', 'Depois', 'Geral'])}</div>
+      ${campoFotos('Fotos e vídeos', ['Antes', 'Durante', 'Depois', 'Geral'], 'image/*,video/*')}</div>
       <div class="modal-acoes">${id ? `<button type="button" class="btn btn-perigo perm-delete" onclick="excluirDiario('${esc(id)}')">Excluir</button>` : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="btn-salvar">Salvar</button></div></form>`);
   }
   function salvarDiario(id, consertoId) {
@@ -1649,6 +1701,7 @@
   const LISTAS_PACOTE = { frotaSeguros: 'Seguros e cotações', frotaConsertos: 'Consertos', frotaDiario: 'Diário da oficina', abastecimentos: 'Gastos', frotaLembretes: 'Lembretes' };
   let pacote = null;
   function prepararPacote(d) {
+    if (d.tipo !== 'MIRANTE_AMAY_PACOTE_FROTA') return alert('Este não é um arquivo preparado para a Frota.');
     const db = loadDB(), novos = {}, faltam = new Set();
     Object.keys(LISTAS_PACOTE).forEach(k => {
       const ja = new Set((db[k] || []).map(x => String(x.id)));
@@ -1656,48 +1709,92 @@
       novos[k].forEach(x => { if (!db.carros.some(c => c.id === x.veiculoId)) faltam.add(x.veiculoId); });
     });
     if (faltam.size) return alert('Este arquivo é de um veículo que não está mais no portal. Nada foi gravado.');
-    const ligar = (d.ligar || []).filter(l => (db.abastecimentos.find(r => String(r.id) === String(l.id)) || { consertoId: l.consertoId }).consertoId !== l.consertoId);
+    const gasto = id => db.abastecimentos.find(r => String(r.id) === String(id));
+    const ligar = (d.ligar || []).filter(l => gasto(l.id) && gasto(l.id).consertoId !== l.consertoId);
     const fichas = (d.carros || []).filter(c => { const a = db.carros.find(x => x.id === c.id); return a && Object.keys(c).some(k => a[k] !== c[k]); });
-    pacote = { d, novos, ligar, fichas, total: Object.values(novos).reduce((t, l) => t + l.length, 0) + ligar.length + fichas.length };
+    // correção pedida pela nota: só vale se o campo ainda estiver como estava
+    const corrigir = (d.corrigir || []).filter(x => gasto(x.id) && String(gasto(x.id)[x.campo] || '') === x.antes);
+    // fotos e vídeos para registros que já existem: só os que ainda não estão lá (ref = nome do arquivo de origem)
+    const anexos = [];
+    let semDono = 0;
+    (d.anexos || []).forEach(a => {
+      const r = (db[a.lista] || []).find(x => String(x.id) === String(a.id)) || (novos[a.lista] || []).find(x => String(x.id) === String(a.id));
+      if (!r) { semDono++; return; }
+      const refs = new Set((r.fotos || []).map(f => f.ref).filter(Boolean)), fotos = a.fotos.filter(f => !refs.has(f.ref));
+      if (fotos.length) anexos.push({ ...a, fotos });
+    });
+    if (semDono && !anexos.length && !Object.values(novos).some(l => l.length)) return alert(d.antes || 'Este arquivo completa outro. Importe o primeiro antes deste.');
+    pacote = { d, novos, ligar, fichas, anexos, corrigir, urls: {}, total: Object.values(novos).reduce((t, l) => t + l.length, 0) + corrigir.length + ligar.length + fichas.length + anexos.length };
     abrirModal(d.titulo || 'Arquivo para o portal', verPacote());
   }
+  const midiasDo = p => { const usados = JSON.stringify([p.novos, p.anexos]); return (p.d.arquivos || []).filter(a => usados.includes(`"arquivo":"${a.id}"`) || usados.includes(`"arquivoCapa":"${a.id}"`)); };
   function verPacote() {
-    const { d, novos, ligar, fichas, total } = pacote, docs = (d.arquivos || []).length;
+    const { d, novos, ligar, fichas, anexos, corrigir, total } = pacote;
     if (!total) return '<p><b>✅ Tudo deste arquivo já está no portal.</b></p>';
+    const midias = midiasDo(pacote), mb = midias.reduce((t, a) => t + (a.tam || (a.dados || '').length * 0.75), 0) / 1048576;
+    const noFin = novos.abastecimentos.filter(r => !r.foraFin && !r.capital).reduce((t, r) => t + num(r.total), 0), fora = novos.abastecimentos.filter(r => r.foraFin).reduce((t, r) => t + num(r.total), 0);
     const linhaP = (k, x) => ({
       frotaSeguros: [`${x.titulo || x.seguradora}`, [nomeVeic(x.veiculoId), x.situacao, num(x.franquia) && 'franquia ' + fmtBRL(x.franquia)], x.premio],
-      frotaConsertos: [x.titulo, [nomeVeic(x.veiculoId), x.oficina, x.inicio && dataBR(x.inicio)], x.combinado],
+      frotaConsertos: [x.titulo, [nomeVeic(x.veiculoId), x.oficina, x.inicio && 'desde ' + dataBR(x.inicio), x.situacao], x.combinado],
       frotaDiario: [x.titulo || 'Atualização', [dataBR(x.data), nomeVeic(x.veiculoId), (x.fotos || []).length && `${x.fotos.length} foto(s)`], 0],
-      abastecimentos: [x.subtipo, [dataBR(x.data), nomeVeic(x.veiculoId), x.local], x.total],
+      abastecimentos: [x.subtipo, [dataBR(x.data), nomeVeic(x.veiculoId), x.local, x.foraFin && 'fora do Financeiro'], x.total],
       frotaLembretes: [x.titulo, [nomeVeic(x.veiculoId), x.dataAlvo && dataBR(x.dataAlvo)], 0]
     }[k]);
+    const bloco = ([k, l]) => {
+      const itens = l.map(x => { const [t, det, v] = linhaP(k, x); return `<div class="linha"><span class="linha-txt"><b>${esc(t)}</b><span>${esc(det.filter(Boolean).join(' • '))}</span></span><span class="linha-val">${num(v) ? fmtBRL(v) : ''}</span></div>`; }).join('');
+      const soma = k === 'abastecimentos' ? ', ' + fmtBRL(l.reduce((t, r) => t + num(r.total), 0)) : '';
+      return `<div class="grupo"><span>${LISTAS_PACOTE[k]} (${l.length}${soma})</span></div>${l.length > 12 ? `<details><summary>Ver os ${l.length}</summary>${itens}</details>` : itens}`;
+    };
     return `${d.aviso ? `<p style="margin-top:0">${esc(d.aviso)}</p>` : ''}
-      ${Object.entries(novos).filter(([, l]) => l.length).map(([k, l]) => `<div class="grupo"><span>${LISTAS_PACOTE[k]} (${l.length})</span></div>${l.map(x => { const [t, det, v] = linhaP(k, x); return `<div class="linha"><span class="linha-txt"><b>${esc(t)}</b><span>${esc(det.filter(Boolean).join(' • '))}</span></span><span class="linha-val">${num(v) ? fmtBRL(v) : ''}</span></div>`; }).join('')}`).join('')}
+      ${Object.entries(novos).filter(([, l]) => l.length).map(bloco).join('')}
+      ${corrigir.length ? `<div class="grupo"><span>Local corrigido pela nota (${corrigir.length})</span></div>${corrigir.map(x => { const r = DADOS.todos.find(y => String(y.id) === String(x.id)); return `<div class="linha"><span class="linha-txt"><b>${esc(r?.sub || '')}</b><span>${esc(`${dataBR(r?.data)} • ${x.antes || 'sem local'} → ${x.depois}`)}</span></span><span class="linha-val">${fmtBRL(r?.valor || 0)}</span></div>`; }).join('')}` : ''}
       ${ligar.length ? `<p class="dica">${ligar.length} lançamento(s) que já existem serão ligados ao conserto, sem mudar valor nem data.</p>` : ''}
+      ${anexos.length ? `<p class="dica">${anexos.reduce((t, a) => t + a.fotos.length, 0)} foto(s) ou vídeo(s) entram em ${anexos.length} registro(s) que já existem.</p>` : ''}
       ${fichas.length ? `<p class="dica">Atualiza o seguro na ficha técnica: ${esc(fichas.map(c => nomeVeic(c.id)).join(', '))}.</p>` : ''}
-      ${docs ? `<p class="dica">${docs} arquivo(s) serão guardados na nuvem do portal.</p>` : ''}
+      ${noFin || fora ? `<p class="dica">${noFin ? `Os gastos novos de 2026 somam <b>${fmtBRL(noFin)}</b> no Financeiro.` : ''} ${fora ? `Os de anos anteriores (${fmtBRL(fora)}) ficam só na Frota.` : ''}</p>` : ''}
+      ${midias.length ? `<p class="dica">${midias.length} arquivo(s), ${nf(mb, 1)} MB, serão guardados na nuvem do portal. Use o Wi-Fi e deixe esta tela aberta até terminar.</p>` : ''}
       <div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-pri" id="btn-salvar" onclick="gravarPacote()">Gravar no portal</button></div>`;
   }
   async function gravarPacote() {
     if (!pacote || !canWrite()) return;
-    const { d, novos, ligar, fichas } = pacote, urls = {}, arquivos = d.arquivos || [], botao = $('btn-salvar');
+    const p = pacote, { d, novos, ligar, fichas, anexos, corrigir, urls } = p, botao = $('btn-salvar'), fila = midiasDo(p).filter(a => !urls[a.id]), total = fila.length + Object.keys(urls).length;
     botao.disabled = true;
-    const usados = JSON.stringify(novos), precisa = arquivos.filter(a => usados.includes(`"arquivo":"${a.id}"`));
-    for (const [i, a] of precisa.entries()) {
-      botao.textContent = `Enviando ${i + 1} de ${precisa.length}…`;
-      const u = await uploadDataUrlToR2(a.dados);
-      if (u.startsWith('data:')) { botao.disabled = false; botao.textContent = 'Gravar no portal'; return alert(`Não consegui enviar "${a.nome}". Nada foi gravado. Confira a internet, entre de novo no portal e repita.`); }
-      urls[a.id] = u;
+    // três de cada vez, com novas tentativas; se a internet cair, o que já subiu fica guardado e a próxima tentativa continua dali
+    let falhou = '';
+    const enviar = async a => {
+      for (let i = 0; i < 3; i++) {
+        const u = a.dados ? await uploadDataUrlToR2(a.dados) : await enviarArquivo(d.corpo.slice(a.inicio, a.inicio + a.tam, a.mime), a.nome);
+        if (u && !u.startsWith('data:')) return u;
+        await new Promise(ok => setTimeout(ok, 700 * (i + 1)));
+      }
+      return '';
+    };
+    const trabalhar = async () => {
+      for (let a; !falhou && (a = fila.shift());) {
+        const u = await enviar(a);
+        if (!u) { falhou = a.nome; return; }
+        urls[a.id] = u;
+        const b = $('btn-salvar');
+        if (b) b.textContent = `Enviando ${Object.keys(urls).length} de ${total}…`;
+      }
+    };
+    await Promise.all([trabalhar(), trabalhar(), trabalhar()]);
+    if (falhou) {
+      if ($('btn-salvar')) { botao.disabled = false; botao.textContent = 'Continuar'; }
+      return alert(`O envio parou em "${falhou}". Nada foi gravado ainda. Confira a internet e toque em Continuar: o que já subiu não é enviado de novo.`);
     }
-    const trocar = l => (l || []).map(({ arquivo, ...x }) => arquivo ? { ...x, url: urls[arquivo] } : x);
+    if (pacote !== p) return;                           // outro arquivo foi aberto no meio
+    const trocar = l => (l || []).map(({ arquivo, arquivoCapa, ...x }) => ({ ...x, ...(arquivo ? { url: urls[arquivo] } : {}), ...(arquivoCapa ? { capa: urls[arquivoCapa] } : {}) }));
     const db = loadDB();
     Object.entries(novos).forEach(([k, l]) => {
       db[k] ||= [];
       l.filter(x => !db[k].some(a => String(a.id) === String(x.id))).forEach(x => db[k].push({ ...x, ...(x.docs ? { docs: trocar(x.docs) } : {}), ...(x.fotos ? { fotos: trocar(x.fotos) } : {}) }));
     });
+    anexos.forEach(a => { const r = (db[a.lista] || []).find(x => String(x.id) === String(a.id)); if (r) r.fotos = [...fotosDe(r), ...trocar(a.fotos)]; });
     ligar.forEach(l => { const r = db.abastecimentos.find(x => String(x.id) === String(l.id)); if (r) r.consertoId = l.consertoId; });
+    corrigir.forEach(c => { const r = db.abastecimentos.find(x => String(x.id) === String(c.id)); if (r) r[c.campo] = c.depois; });
     fichas.forEach(c => Object.assign(db.carros.find(x => x.id === c.id) || {}, c));
-    if (saveDB(db)) { pacote = null; fecharModal(); irAba(novos.frotaConsertos.length || novos.frotaDiario.length ? 'oficina' : 'seguros'); }
+    if (saveDB(db)) { pacote = null; fecharModal(); irAba(novos.frotaSeguros.length ? 'seguros' : 'oficina'); }
   }
 
   /* ===================== LOCAIS ===================== */
