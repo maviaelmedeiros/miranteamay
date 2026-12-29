@@ -61,9 +61,10 @@
   </div>
 
   <div class="hidden" data-painel="rateios">
+    <div id="rateio-aviso"></div>
     <div class="kpi-grid" id="rateio-socio-cards"></div>
     <section class="card">
-      <div class="card-header"><h2>Cotas por participante</h2></div>
+      <div class="card-header"><h2>Conta de cada participante</h2></div>
       <div class="filtros curtos"><select id="filtro-socio-rateio" aria-label="Participante"></select></div>
       <div class="total-lista" id="rateio-total"></div>
       <div id="tabela-detalhe-rateio"></div>
@@ -119,7 +120,8 @@
         <div><label for="fn-cat">Categoria</label>
           <div class="select-add-wrap"><select id="fn-cat" name="categoria"></select>
             <button type="button" class="btn-select-add" id="fn-mais-cat" title="Editar a lista de categorias" aria-label="Editar a lista de categorias">+</button></div></div>
-        <div class="campo-largo"><label for="fn-rateio">Rateio, se a despesa for dividida</label><select id="fn-rateio" name="rateioId"></select></div>
+        <div class="campo-largo" id="fn-rateio-box"><label for="fn-rateio">Rateio, se a despesa for dividida</label><select id="fn-rateio" name="rateioId"></select></div>
+        <div class="campo-largo hidden" id="fn-part-box"><label for="fn-part">Participante, se for reembolso do rateio</label><select id="fn-part" name="participante"></select></div>
         <div class="campo-largo"><label for="fn-obs">Observações</label><input type="text" id="fn-obs" name="obs"></div>
         <small class="dica campo-largo">Lance aqui só o que não tem página própria. Obras, água, equipe, imóveis, frota e pomar já entram sozinhos.</small>
       </div>
@@ -203,9 +205,17 @@
   const AREAS = { OBRAS: ['Obras', 'obras.html'], EQUIPE: ['Equipe', 'equipe.html'], AGUA: ['Água', 'agua.html'], IMOVEIS: ['Imóveis', 'imoveis.html'], POMAR: ['Pomar', 'pomar.html'], FROTA: ['Frota', 'frota.html'], DIRETO: ['Direto', ''] };
   const popFin = UI.popup('pop-fin', {
     titulo: f => f ? 'Editar lançamento' : 'Novo lançamento',
-    salvar: (dados, id) => UI.gravar('financas', id, dados) && (renderAllFinanceiro(), true),
+    aoAbrir: camposDoTipo,
+    // Despesa tem rateio, receita tem participante; o outro campo não se aplica
+    salvar: (dados, id) => UI.gravar('financas', id, { ...dados, ...(dados.tipo === 'Receita' ? { rateioId: '' } : { participante: '' }) }) && (renderAllFinanceiro(), true),
     excluir: id => UI.apagar('financas', id, 'Excluir este lançamento?') && (renderAllFinanceiro(), true)
   });
+  function camposDoTipo() {
+    const receita = $('fn-tipo').value === 'Receita';
+    $('fn-rateio-box').classList.toggle('hidden', receita);
+    $('fn-part-box').classList.toggle('hidden', !receita);
+  }
+  $('fn-tipo').onchange = camposDoTipo;
   $('fn-novo').onclick = () => { irAba('extrato'); popFin.novo({ data: UI.hoje(), tipo: 'Despesa' }); };
   $('fn-mais-cat').onclick = () => abrirQuickAdd({ title: 'Categorias', label: 'Nome da categoria', listKey: 'finCategorias', selectId: 'fn-cat', onAfterRender: renderAllFinanceiro });
   ['fn-busca', 'fn-f-origem', 'fn-f-tipo', 'fn-f-ano'].forEach(id => $(id).oninput = renderExtratoFin);
@@ -257,8 +267,8 @@
   function copiarResumoRateio(nome) {
     const s = getRateioSummary(loadDB())[nome];
     if (!s) return;
-    const itens = s.detalhes.slice(0, 12).map(d => `• ${formatDate(d.data)} - ${d.desc}: ${fmtBRL(d.valor)}`).join('\n');
-    const msg = `*Prestação de Contas • Mirante Amay*\nParticipante: *${s.nome}*\n\nCota total nas despesas: ${fmtBRL(s.devido)}\nJá reembolsado: ${fmtBRL(s.pagoReembolsado)}\n*Saldo a acertar: ${fmtBRL(Math.abs(s.saldo))}*\n\nLançamentos recentes:\n${itens}`;
+    const linhas = (lista, max) => [...lista].sort((a, b) => (b.data || '').localeCompare(a.data || '')).slice(0, max).map(d => `• ${formatDate(d.data)} - ${d.desc}: ${fmtBRL(d.valor)}`).join('\n');
+    const msg = `*Prestação de Contas • Mirante Amay*\nParticipante: *${s.nome}*\n\nCota total nas despesas: ${fmtBRL(s.devido)}\nJá reembolsado: ${fmtBRL(s.pagoReembolsado)}\n*Saldo a acertar: ${fmtBRL(Math.abs(s.saldo))}*\n\nDespesas recentes (a sua parte):\n${linhas(s.detalhes, 12)}${s.recebidos.length ? `\n\nReembolsos recebidos:\n${linhas(s.recebidos, 12)}` : ''}`;
     navigator.clipboard.writeText(msg).then(() => alert(`Resumo de ${s.nome} copiado. É só colar no WhatsApp.`), () => prompt('Copie o resumo:', msg));
   }
   $('rateio-socio-cards').onclick = e => { const b = e.target.closest('[data-socio]'); if (b) copiarResumoRateio(b.dataset.socio); };
@@ -274,12 +284,41 @@
           ${s.saldo < -0.5 && UI.html`<button type="button" class="btn btn-txt" style="margin:4px 0 0 -10px" data-socio="${s.nome}">Copiar resumo</button>`}`}</div>`;
     }).join('');
     UI.opcoes('filtro-socio-rateio', socios.map(s => s.nome));
-    const info = resumo[$('filtro-socio-rateio').value], itens = info ? info.detalhes.map((d, i) => ({ ...d, id: i })).sort((a, b) => (b.data || '').localeCompare(a.data || '')) : [];
-    $('rateio-total').innerHTML = UI.html`<span>${itens.length} despesa(s)</span><span>${fmtBRL(info ? info.devido : 0)}</span>`;
+    const info = resumo[$('filtro-socio-rateio').value] || { detalhes: [], recebidos: [], devido: 0, pagoReembolsado: 0 };
+    const itens = [...info.detalhes, ...info.recebidos.map(r => ({ ...r, frente: 'Reembolso', recebido: true }))].map((d, i) => ({ ...d, id: i })).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    $('rateio-total').innerHTML = UI.html`<span>${info.detalhes.length} despesa(s) • ${info.recebidos.length} reembolso(s)</span><span>Cota ${fmtBRL(info.devido)}${info.nome !== 'Mavi' && ` • Reembolsado ${fmtBRL(info.pagoReembolsado)}`}</span>`;
     UI.tabela('tabela-detalhe-rateio', {
       itens, vazio: 'Nenhuma despesa dividida com este participante. As regras de rateio ficam em Cadastros.',
-      colunas: [['Data', d => formatDate(d.data)], ['Despesa e percentual', d => UI.html`<strong>${d.desc}</strong>`, 'princ'], ['Frente', d => d.frente], ['Cota', d => fmtBRL(d.valor), 'num']]
+      colunas: [['Data', d => formatDate(d.data)], ['Despesa e percentual', d => UI.html`<strong>${d.desc}</strong>`, 'princ'], ['Frente', d => d.recebido ? UI.html`<span class="selo ok">Reembolso</span>` : d.frente],
+        ['Valor', d => UI.html`<span style="${d.recebido && 'color:var(--forest)'}">${d.recebido && '+ '}${fmtBRL(d.valor)}</span>`, 'num']]
     });
+    const soltos = reembolsosSoltos();
+    $('rateio-aviso').innerHTML = soltos.length ? UI.html`<div class="aviso"><strong>${soltos.length} receita(s) parecem reembolso</strong> e ainda não dizem de quem são. Enquanto isso, não abatem o saldo de ninguém.${canWrite() && UI.html`<br><button type="button" class="btn" style="margin-top:8px" onclick="abrirReembolsos()">Conferir</button>`}</div>` : '';
+  }
+
+  /* Receitas antigas, de antes do campo participante: o site sugere pelo nome e você confirma */
+  const outrosSocios = db => (db.rateioSocios || []).filter(s => s !== 'Mavi');
+  const socioNoTexto = (db, f) => outrosSocios(db).find(s => semAcento(`${f.descricao} ${f.obs || ''}`).includes(semAcento(s))) || '';
+  function reembolsosSoltos() {
+    const db = loadDB();
+    if (!outrosSocios(db).length) return [];
+    return db.financas.filter(f => f.tipo === 'Receita' && !f.participante && !f.naoReembolso && (/rateio|reembols/.test(semAcento(`${f.categoria} ${f.descricao}`)) || socioNoTexto(db, f)));
+  }
+  function abrirReembolsos() {
+    const db = loadDB(), lista = reembolsosSoltos().sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    UI.janela('Conferir reembolsos', UI.html`<form onsubmit="salvarReembolsos(this); return false">
+      <p style="margin-top:0">Diga de quem é cada receita. A sugestão vem do nome escrito na descrição.</p>
+      ${lista.map(f => { const sugestao = socioNoTexto(db, f); return UI.html`<div class="linha"><span class="linha-txt"><b>${f.descricao}</b><span>${formatDate(f.data)} • ${fmtBRL(f.valor)} • ${f.categoria}</span></span>
+        <select data-fin="${f.id}" aria-label="De quem é" style="width:auto; max-width:46%"><option value="">Decidir depois</option>${outrosSocios(db).map(s => UI.html`<option ${s === sugestao && 'selected'}>${s}</option>`)}<option value="-">Não é reembolso</option></select></div>`; })}
+      <div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Gravar</button></div></form>`, { larga: true });
+  }
+  function salvarReembolsos(form) {
+    const db = loadDB();
+    form.querySelectorAll('[data-fin]').forEach(s => {
+      const f = s.value && db.financas.find(x => String(x.id) === s.dataset.fin);
+      if (f) s.value === '-' ? f.naoReembolso = true : f.participante = s.value;
+    });
+    if (saveDB(db)) { UI.fecharJanela(); renderAllFinanceiro(); }
   }
 
   /* ===== NOTAS FISCAIS (arquivo de consulta; não soma no fluxo financeiro) ===== */
@@ -1381,6 +1420,7 @@
     const db = loadDB();
     UI.opcoes('fn-cat', db.finCategorias || []);
     UI.opcoes('fn-rateio', (db.rateioRegras || []).map(r => [r.id, r.nome]), 'Não dividir');
+    UI.opcoes('fn-part', (db.rateioSocios || []).filter(s => s !== 'Mavi'), 'Não é reembolso');
     UI.opcoes('fn-f-origem', Object.entries(AREAS).map(([k, [n]]) => [k, k === 'DIRETO' ? 'Lançamentos diretos' : n]), 'Todas as áreas');
     UI.opcoes('fn-f-tipo', ['Despesa', 'Receita'], 'Todos os tipos');
     UI.opcoes('fn-f-ano', UI.anos(montarLancamentos(db)), 'Todos os anos');
