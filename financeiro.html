@@ -843,7 +843,7 @@
   function notaDoPacote(n) {
     const chave = nfChave(n.chave), txt = v => String(v ?? '').trim(), num = v => Number(v) || 0;
     const nota = { id: chave || txt(n.id), chave, data: txt(n.data), empresa: txt(n.empresa), cidade: txt(n.cidade), uf: txt(n.uf), total: num(n.total),
-      itens: (n.itens || []).map(i => [txt(i[0]), num(i[1]) || 1, txt(i[2]), num(i[3]), num(i[4]), /^\d{8,14}$/.test(i[5]) ? i[5] : '', txt(i[6])]), arquivo: '', pendente: !!n.pendente };
+      itens: (n.itens || []).map(i => [txt(i[0]), num(i[1]) || 1, txt(i[2]), num(i[3]), num(i[4]), /^\d{8,14}$/.test(i[5]) ? i[5] : '', txt(i[6]), ...(num(i[7]) ? [num(i[7])] : [])]), arquivo: '', pendente: !!n.pendente };
     if (!nota.id || !nota.empresa || !/^\d{4}-\d{2}-\d{2}$/.test(nota.data) || (n.chave && !chave)) throw new Error('nota');
     ['fantasia', 'cnpj', 'ie', 'endereco', 'natureza', 'emissao', 'pagamento', 'anotacao'].forEach(c => { if (txt(n[c])) nota[c] = txt(n[c]); });
     ['produtos', 'frete', 'ipi', 'desconto'].forEach(c => { if (num(n[c])) nota[c] = num(n[c]); });
@@ -859,7 +859,8 @@
       const completar = !!atual.pendente && !n.pendente, anexar = !!doc && !String(atual.arquivo || '').startsWith('/api/file/');
       return { atual, completar, anexar, texto: completar ? 'Completar' : anexar ? 'Anexar documento' : 'Já está no portal', pronta: !completar && !anexar };
     }
-    const igual = n.total > 0 && notas.find(x => x.data === n.data && Math.abs((Number(x.total) || 0) - n.total) < 0.01);
+    // A planilha antiga soma só os itens, sem frete, IPI e desconto: por isso compara também com o valor dos produtos
+    const igual = n.total > 0 && notas.find(x => x.data === n.data && [n.total, n.produtos].some(v => v && Math.abs((Number(x.total) || 0) - v) < 0.01));
     return { anexar: !!doc, igual, texto: igual ? 'Parece repetida' : 'Nova' };
   }
 
@@ -879,7 +880,7 @@
     UI.janela('Conferir antes de gravar', UI.html`<form onsubmit="gravarPacote(this); return false">
       <p style="margin-top:0">${pacote.length} nota(s) no arquivo. Nada foi gravado ainda. Desmarque o que não quiser incluir.</p>
       ${pacote.map(({ nota: n, s }, i) => UI.html`<label class="linha" style="margin:0"><input type="checkbox" data-nota="${i}" style="width:18px; height:18px; flex:none; margin:0" ${!s.pronta && !s.igual && 'checked'} ${s.pronta && 'disabled'}>
-        <span class="linha-txt"><b>${n.fantasia || n.empresa}</b><span>${formatDate(n.data)} • ${n.itens.length ? n.itens[0][0] : 'sem itens'}${n.itens.length > 1 && ` e mais ${n.itens.length - 1}`}</span>${s.igual && UI.html`<br><span>Já existe ${s.igual.empresa} com a mesma data e o mesmo valor. Marque só se for outra compra.</span>`}</span>
+        <span class="linha-txt"><b>${n.fantasia || n.empresa}</b><span>${formatDate(n.data)} • ${n.itens.length ? n.itens[0][0] : 'sem itens'}${n.itens.length > 1 && ` e mais ${n.itens.length - 1}`}</span>${s.igual && UI.html`<br><span>Já existe ${s.igual.empresa} na mesma data e com o mesmo valor. Marque só se for outra compra.</span>`}</span>
         <span style="flex:none; text-align:right"><b>${n.total > 0 ? fmtBRL(n.total) : 'Sem valor'}</b><br><span class="selo ${s.igual ? 'atencao' : !s.atual && 'ok'}">${s.texto}</span></span></label>`)}
       <p class="dica" id="pc-status" aria-live="polite"></p>
       <div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Gravar marcadas</button></div></form>`, { larga: true, podeFechar: () => !gravandoPacote });
