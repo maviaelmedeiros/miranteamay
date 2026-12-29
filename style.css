@@ -577,6 +577,16 @@ details > summary { cursor: pointer; }
 .tabela-num tr[onclick] { cursor: pointer; }
 .tabela-num tr[onclick]:hover td { background: var(--bg); }
 
+/* Opções de uma lista, com ✕ para tirar */
+.linha-form.conversa { grid-template-columns: 150px minmax(0, 1fr) auto; }
+@media (max-width: 720px) { .linha-form.conversa { grid-template-columns: minmax(0, 1fr) auto; } .linha-form.conversa input[type="text"] { grid-column: 1 / -1; grid-row: 2; } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 99px; font-size: 0.82rem; font-weight: 600; }
+.chip button { min-width: 28px; min-height: 28px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--danger); cursor: pointer; }
+.chip button:hover { background: var(--danger-soft); }
+.grade-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; align-items: start; }
+.com-foto { display: flex; gap: 12px; align-items: center; }
+
 .modal-card.larga { max-width: 860px; }
 .modal-acoes .btn-txt { margin-right: auto; }
 
