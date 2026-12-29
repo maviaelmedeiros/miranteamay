@@ -2,571 +2,289 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestão Financeira &amp; Rateios • Mirante Amay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Financeiro • Mirante Amay</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
-  <style>
-    .module-hero {
-      position: relative; border-radius: var(--radius); overflow: hidden; min-height: 185px;
-      display: flex; align-items: flex-end; padding: 24px; margin-bottom: 22px; color: #fff;
-      background-image: linear-gradient(180deg, rgba(22,15,11,0.34) 0%, rgba(22,15,11,0.88) 100%), url('assets/serra-panorama.jpg');
-      background-size: cover; background-position: center; box-shadow: var(--shadow); border: 1px solid var(--border);
-    }
-    .module-hero-content { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; flex-wrap: wrap; gap: 14px; }
-    .module-hero h2 { margin: 4px 0 4px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 800; }
-    .module-hero p { margin: 0; font-size: 0.86rem; color: #e8d8c8; max-width: 650px; }
-
-    .sub-tabs {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; background: var(--surface);
-      padding: 8px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow);
-    }
-    .sub-tab-btn {
-      background: transparent; border: none; color: var(--muted); padding: 9px 14px; border-radius: 10px;
-      font-size: 0.83rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .sub-tab-btn:hover { background: var(--bg-soft); color: var(--primary); }
-    .sub-tab-btn.active { background: var(--corten); color: #fff; box-shadow: 0 3px 10px rgba(164, 90, 56, 0.28); }
-
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      background: #fff; color: var(--text); font-size: 0.9rem;
-    }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px; }
-    .pill-in { background: #e6f2ea; color: var(--forest); padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
-    .pill-out { background: #fae8e6; color: var(--danger); padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
-    .edit-link { color: var(--water); }
-    .empty-state {
-      text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.85rem;
-      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
-    }
-    .socio-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .socio-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .nf-folha { font-size: .82rem; color: #000; background: #fff; }
-    .nf-quadro { border: 1px solid #999; padding: 8px 10px; margin-bottom: 8px; }
-    .nf-chave { font-family: monospace; word-break: break-all; }
-    .cupom { max-width: 80mm; margin: 0 auto; padding: 8px; background: #fff; color: #000; font: 11px/1.35 "Courier New", monospace; border: 1px solid #ccc; overflow-wrap: anywhere; }
-      .cupom hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
-      .cupom .cp-centro { text-align: center; }
-      .cupom .cp-linha { display: flex; justify-content: space-between; gap: 8px; }
-      .cupom .cp-forte { font-weight: bold; font-size: 13px; }
-      @media print {
-      body.nf-imprimindo > *:not(#modal-nf), body.nf-imprimindo .nf-nao-imprime { display: none !important; }
-      body.nf-cupom .cupom { border: 0; max-width: 76mm; padding: 0; }
-      body.nf-cupom #modal-nf .modal-card { width: 76mm; max-width: 76mm; margin: 0; padding: 0; }
-      body.nf-cupom .nf-folha, body.nf-cupom .nf-folha * { font-size: 10px !important; font-family: monospace; }
-      body.nf-cupom .nf-folha th, body.nf-cupom .nf-folha td { padding: 2px; white-space: normal; }
-      body.nf-cupom .nf-folha th:nth-child(1), body.nf-cupom .nf-folha td:nth-child(1),
-      body.nf-cupom .nf-folha th:nth-child(4), body.nf-cupom .nf-folha td:nth-child(4) { display: none; }
-      body.nf-imprimindo #modal-nf { position: static; background: none; padding: 0; }
-      body.nf-imprimindo #modal-nf .modal-card { max-height: none; overflow: visible; border: 0; box-shadow: none; }
-    }
-    #fin-kpis.hidden { display:none; }
-    .pg-barra { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
-    .pg-barra button { border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:8px 14px; font:inherit; font-size:.8rem; font-weight:700; color:var(--muted); cursor:pointer; }
-    .pg-barra button.on { background:var(--primary); color:#fff; border-color:var(--primary); }
-    .pg-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
-    .pg-kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); text-align:left; font:inherit; cursor:pointer; min-width:0; }
-    .pg-kpi span { display:block; font-size:.71rem; font-weight:800; text-transform:uppercase; color:var(--muted); }
-    .pg-kpi strong { display:block; font-size:1.3rem; margin-top:5px; color:var(--primary); overflow-wrap:anywhere; }
-    .pg-kpi small { display:block; font-size:.74rem; color:var(--muted); margin-top:4px; }
-    .pg-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
-    .pg-grid > .card, .pg-largo { margin:0; min-width:0; }
-    .pg-largo { margin-bottom:14px; }
-    .pg-svg { width:100%; height:auto; display:block; }
-    .pg-svg text { font-size:11px; fill:#7a6b60; }
-    .pg-svg [data-k] { cursor:pointer; } .pg-svg [data-k]:hover { opacity:.7; }
-    .pg-leg { display:flex; gap:12px; flex-wrap:wrap; font-size:.76rem; margin-top:8px; }
-    .pg-row { display:block; width:100%; border:0; background:none; padding:6px 0; text-align:left; font:inherit; color:var(--text); cursor:pointer; }
-    .pg-row > span { display:flex; justify-content:space-between; gap:8px; font-size:.82rem; }
-    .pg-row i { display:block; height:7px; border-radius:9px; margin-top:4px; }
-    .pg-row div { background:var(--bg-soft); border-radius:9px; }
-    .pg-donut-wrap { display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
-    .pg-donut { width:150px; height:150px; border-radius:50%; flex:none; position:relative; }
-    .pg-donut::after { content:''; position:absolute; inset:30px; border-radius:50%; background:var(--surface); }
-    .pg-donut-wrap > div:last-child { flex:1; min-width:180px; }
-    .pg-alerta { display:flex; gap:10px; align-items:center; width:100%; border:1px solid var(--border); background:#fff; border-radius:12px; padding:10px 12px; margin-bottom:8px; font:inherit; font-size:.84rem; text-align:left; cursor:pointer; color:var(--text); }
-    .pg-alerta b { margin-left:auto; white-space:nowrap; }
-    .pg-hint { font-size:.74rem; color:var(--muted); margin:8px 0 0; }
-    @media (max-width:800px) { .pg-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .pg-grid { grid-template-columns:minmax(0,1fr); } .pg-kpi strong { font-size:1.05rem; } }
-    @media (max-width:700px) {
-      header { position:static; flex-wrap:wrap; height:auto; gap:8px; }
-      header .header-actions { width:100%; flex-wrap:wrap; justify-content:flex-start; }
-      .container { padding-bottom:120px; }
-    }
-  </style>
 </head>
 <body class="guest-mode">
 
-<header>
-  <a class="brand-bar" href="index.html">
-    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
-    <div class="brand-text">
-      <h1>MIRANTE AMAY</h1>
-      <span>Refúgio • Serra João do Vale • RN</span>
+<header></header>
+
+<main class="container">
+  <div class="page-top-bar">
+    <div>
+      <h2>💰 Financeiro</h2>
+      <p>Tudo que entra e sai, somando todas as áreas do portal</p>
     </div>
-  </a>
-
-  <nav class="header-nav auth-only">
-    <a class="header-link" href="index.html">Início</a>
-    <a class="header-link" href="obras.html">Obras</a>
-    <a class="header-link" href="pomar.html">Pomar</a>
-    <a class="header-link" href="agua.html">Água</a>
-    <a class="header-link" href="equipe.html">Equipe</a>
-    <a class="header-link" href="imoveis.html">Imóveis</a>
-    <a class="header-link" href="frota.html">Frota</a>
-    <a class="header-link" href="saude.html">Saúde</a>
-    <a class="header-link active" href="financeiro.html">Financeiro</a>
-  </nav>
-
-  <div class="header-actions">
-    <span id="session-badge" class="user-pill hidden"></span>
-    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
-    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
-    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
-    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
-  </div>
-</header>
-
-<div class="container">
-  <nav class="quick-pills auth-only">
-    <a class="nav-pill" href="index.html">🏡 Início</a>
-    <a class="nav-pill" href="obras.html">🏗️ Engenharia &amp; Obras</a>
-    <a class="nav-pill" href="pomar.html">🌱 Pomar &amp; Cultivos</a>
-    <a class="nav-pill" href="terreno.html">💧 Recursos Hídricos &amp; Imóveis</a>
-    <a class="nav-pill" href="frota.html">🚙 Gestão de Frota</a>
-    <a class="nav-pill" href="saude.html">🩺 Saúde da Família</a>
-    <a class="nav-pill active" href="financeiro.html">💰 Gestão Financeira</a>
-    <a class="nav-pill admin-only" href="cadastros.html">⚙️ Cadastros Gerais</a>
-  </nav>
-
-  <section class="module-hero">
-    <div class="module-hero-content">
-      <div>
-        <span class="hero-tag" style="margin-bottom:6px;">Fluxo de Caixa &amp; Gastos Compartilhados</span>
-        <h2>Gestão Financeira &amp; Rateios</h2>
-        <p>Consolidação financeira de todas as áreas e prestação de contas automática por participante (cercagem, limpeza, retroescavadeira e documentação).</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="kpi-grid hidden" id="fin-kpis"></div>
-
-  <div class="sub-tabs">
-    <button class="sub-tab-btn active" id="btn-tab-painel" onclick="switchFinTab('painel', this)">📊 Painel de Gestão</button>
-    <button class="sub-tab-btn" onclick="switchFinTab('extrato', this)">💰 Fluxo Consolidado &amp; Lançamentos</button>
-    <button class="sub-tab-btn" onclick="switchFinTab('rateios', this)">⚖️ Prestação de Contas / Rateio por Pessoa</button>
-    <button class="sub-tab-btn" onclick="switchFinTab('notas', this)">🧾 Notas Fiscais</button>
-  </div>
-
-  <!-- ABA 1: EXTRATO CONSOLIDADO -->
-    <!-- PAINEL DE GESTÃO -->
-  <div id="tab-painel" class="fin-tab-panel">
-    <div class="pg-barra" id="pg-periodos"></div>
-    <div id="pg-conteudo"></div>
-  </div>
-
-  <div id="modal-pg" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
-    <div class="modal-card" style="max-width:720px; max-height:90vh; overflow:auto;">
-      <div class="card-header"><h2 id="pg-modal-titulo"></h2><button class="action-btn" onclick="document.getElementById('modal-pg').classList.add('hidden')">Fechar ✕</button></div>
-      <div id="pg-modal-corpo"></div>
+    <div class="acoes perm-create">
+      <button type="button" class="btn" onclick="abrirIncluirNotas()">+ Incluir notas</button>
+      <button type="button" class="btn btn-pri" id="fn-novo">+ Novo lançamento</button>
     </div>
   </div>
 
-  <div id="tab-extrato" class="fin-tab-panel hidden">
-    <div class="row">
-      <div class="card">
-        <div class="card-header"><h2>Saídas Consolidadas por Módulo / Área</h2></div>
-        <div id="chart-fin-areas"></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><h2>Receitas &amp; Lançamentos Diretos por Categoria</h2></div>
-        <div id="chart-fin-cats"></div>
-      </div>
-    </div>
+  <div class="abas" id="fin-abas" role="tablist">
+    <button type="button" class="aba" role="tab" data-aba="painel" aria-selected="true">Painel</button>
+    <button type="button" class="aba" role="tab" data-aba="extrato">Lançamentos</button>
+    <button type="button" class="aba" role="tab" data-aba="rateios">Rateio</button>
+    <button type="button" class="aba" role="tab" data-aba="notas">Notas fiscais</button>
+    <button type="button" class="aba" role="tab" data-aba="produtos">Produtos</button>
+  </div>
 
-    <div class="card admin-only" style="margin-bottom:20px;">
-      <div class="card-header"><h2 id="fn-form-title">Novo Lançamento Financeiro Direto (Receita ou Despesa Compartilhada)</h2></div>
-      <div class="form-grid">
-        <div>
-          <label>Tipo</label>
-          <select id="fn-tipo">
-            <option value="Receita">Receita / Reembolso Recebido (+)</option>
-            <option value="Despesa">Despesa / Aquisição Direta (-)</option>
-          </select>
+  <div class="pilha" data-painel="painel">
+    <div class="pilulas" id="pg-periodos"></div>
+    <div class="pilha" id="pg-conteudo"></div>
+  </div>
+
+  <div class="hidden" data-painel="extrato">
+    <div class="kpi-grid" id="fin-kpis"></div>
+    <div class="colunas">
+      <section class="card">
+        <div class="card-header"><h2>Lançamentos</h2></div>
+        <div class="filtros">
+          <input type="search" id="fn-busca" placeholder="Buscar descrição" aria-label="Buscar">
+          <select id="fn-f-origem" aria-label="Filtrar por área"></select>
+          <select id="fn-f-tipo" aria-label="Filtrar por tipo"></select>
+          <select id="fn-f-ano" aria-label="Filtrar por ano"></select>
         </div>
-        <div><label>Data</label><input type="date" id="fn-data"></div>
-        <div>
-          <label>Categoria</label>
-          <div class="select-add-wrap">
-            <select id="fn-cat"></select>
-            <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: '+ Nova Categoria Financeira', label: 'Nome', listKey: 'finCategorias', selectId: 'fn-cat', onAfterRender: renderAllFinanceiro })">+</button>
-          </div>
-        </div>
-        <div>
-          <label>Regra de Rateio (se for despesa compartilhada)</label>
-          <select id="fn-rateio"></select>
-        </div>
+        <div class="total-lista" id="fn-total"></div>
+        <div id="tabela-extrato-fin"></div>
+      </section>
+      <div class="lateral">
+        <section class="card"><div class="card-header"><h2>Saídas por área</h2></div><div id="chart-fin-areas"></div></section>
+        <section class="card"><div class="card-header"><h2>Lançamentos diretos por categoria</h2></div><div id="chart-fin-cats"></div></section>
       </div>
-      <div class="form-grid">
-        <div><label>Valor (R$)</label><input type="number" id="fn-valor" step="0.01" placeholder="0,00"></div>
-        <div><label>Descrição / Participante</label><input type="text" id="fn-desc" placeholder="Ex.: Jedson • Reembolso Cercas / Escritura Cartório"></div>
-        <div><label>Observações (opcional)</label><input type="text" id="fn-obs"></div>
-      </div>
-      <input type="hidden" id="fn-edit-id"><button class="btn-primary" id="btn-salvar-fn" onclick="salvarLancamentoFin()">Registrar no Fluxo Financeiro</button>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2>Extrato Financeiro Unificado (Todos os Módulos)</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="filtro-origem-fin" style="max-width:210px;" onchange="renderExtratoFin()">
-            <option value="ALL">Todas as Origens</option>
-            <option value="DIRETO">Lançamentos Diretos</option>
-            <option value="OBRAS">Engenharia &amp; Obras</option>
-            <option value="EQUIPE">Equipe Operacional</option>
-            <option value="AGUA">Recursos Hídricos</option>
-            <option value="POMAR">Pomar &amp; Mudas</option>
-            <option value="FROTA">Gestão de Frota</option>
-          </select>
-          <input type="text" id="busca-fin" placeholder="Buscar descrição..." style="max-width:220px;" oninput="renderExtratoFin()">
-        </div>
-      </div>
-      <div class="table-wrap" id="tabela-extrato-fin"></div>
     </div>
   </div>
 
-  <!-- ABA 2: PRESTAÇÃO DE CONTAS / RATEIO POR PESSOA -->
-  <div id="tab-rateios" class="fin-tab-panel hidden">
-    <div class="socio-cards" id="rateio-socio-cards"></div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2>Detalhamento das Cotas por Participante</h2>
-        <select id="filtro-socio-rateio" style="max-width:240px;" onchange="renderRateioTab()"></select>
-      </div>
-      <div class="table-wrap" id="tabela-detalhe-rateio"></div>
-    </div>
+  <div class="hidden" data-painel="rateios">
+    <div class="kpi-grid" id="rateio-socio-cards"></div>
+    <section class="card">
+      <div class="card-header"><h2>Cotas por participante</h2></div>
+      <div class="filtros curtos"><select id="filtro-socio-rateio" aria-label="Participante"></select></div>
+      <div class="total-lista" id="rateio-total"></div>
+      <div id="tabela-detalhe-rateio"></div>
+    </section>
   </div>
 
-  <!-- ABA 3: NOTAS FISCAIS -->
-  <div id="tab-notas" class="fin-tab-panel hidden">
-    <div class="card admin-only perm-create" style="margin-bottom:20px;">
-      <div class="card-header">
-        <h2 id="nf-form-title">Nova nota ou cupom</h2>
-        <button type="button" class="btn-outline-corten" onclick="document.getElementById('nf-planilha').click()">📥 Importar planilha (.xlsm / .xlsx)</button>
-        <button type="button" class="btn-outline-corten" onclick="document.getElementById('nf-docs').click()">📂 Importar XML, ZIP, PDF ou foto</button>
-        <input type="file" id="nf-docs" multiple accept=".xml,.zip,application/pdf,image/*" class="hidden" onchange="importarDocumentos(event)">
-        <input type="file" id="nf-planilha" accept=".xlsm,.xlsx" class="hidden" onchange="importarPlanilhaNotas(event)">
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; align-items:flex-end;">
-        <div style="flex:1 1 100%;"><label>Chaves de acesso (44 dígitos, uma por linha)</label><textarea id="nf-chave-busca" rows="3" inputmode="numeric" oninput="formatarChaves(this)" placeholder="Digite, cole várias ou use a câmera"></textarea></div>
-        <button type="button" class="btn-outline-corten" onclick="abrirCamera()">📷 Ler com a câmera</button>
-        <button type="button" class="btn-primary" id="nf-btn-busca" onclick="buscarPelaChave()">🔎 Buscar nota</button>
-        <button type="button" class="btn-outline-corten" onclick="completarCupons()">🧾 Completar cupons pendentes</button>
-      </div>
-      <details style="margin:6px 0;">
-        <summary style="cursor:pointer; font-weight:600;">📋 Colar cupom da página da SEFAZ (gratuito)</summary>
-        <textarea id="nf-colado" rows="6" placeholder="Na página do cupom: Ctrl + A, Ctrl + C. Depois cole aqui."></textarea>
-        <button type="button" class="btn-primary" onclick="incluirColado()">Incluir cupom</button>
-      </details>
-      <p id="nf-busca-status" style="font-size:.8rem; color:var(--muted); margin:0 0 14px;"></p>
-      <input type="hidden" id="nf-id">
-      <div class="form-grid">
-        <div><label>Data</label><input type="date" id="nf-data"></div>
-        <div><label>Empresa</label><input type="text" id="nf-empresa"></div>
-        <div><label>Cidade</label><input type="text" id="nf-cidade"></div>
-        <div><label>Valor total (R$)</label><input type="number" id="nf-total" step="0.01"></div>
-      </div>
-      <div style="margin-bottom:10px;"><label>Itens (opcional, um por linha: descrição ; quantidade ; valor total)</label><textarea id="nf-itens" rows="3" placeholder="Escada de alumínio 4 degraus ; 1 ; 189,90"></textarea></div>
-      <div style="margin-bottom:10px;"><label>PDF ou foto da nota</label><input type="file" id="nf-arquivo" accept="application/pdf,image/*"></div>
-      <button type="button" class="btn-primary" id="nf-salvar" onclick="salvarNota()">Salvar nota</button>
-    </div>
-
+  <div class="hidden" data-painel="notas">
     <div class="kpi-grid" id="nf-kpis"></div>
-    <div class="card">
-      <div class="card-header">
-        <h2>Histórico de notas e cupons</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="nf-ano" style="max-width:150px;" onchange="nfLimite=50; renderNotas()"></select>
-          <input type="text" id="nf-busca" placeholder="Buscar produto, loja ou cidade..." style="max-width:280px;" oninput="nfLimite=50; renderNotas()">
-        </div>
+    <section class="card">
+      <div class="card-header"><h2>Notas e cupons</h2><button type="button" class="btn perm-create" onclick="completarCupons()">Completar cupons pendentes</button></div>
+      <div class="filtros" style="align-items:end">
+        <input type="search" id="nf-busca" style="grid-column:1 / -1" placeholder="Buscar produto, loja ou cidade" aria-label="Buscar">
+        <select id="nf-ano" aria-label="Ano"></select>
+        <select id="nf-tipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="55">NF-e</option><option value="65">NFC-e</option><option value="59">SAT</option><option value="outros">Sem chave</option></select>
+        <select id="nf-marcador" aria-label="Marcador"></select>
+        <label style="margin:0">De<input type="date" id="nf-de"></label>
+        <label style="margin:0">Até<input type="date" id="nf-ate"></label>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:flex-end;">
-        <div><label>Tipo</label><select id="nf-tipo" onchange="nfFiltrar()"><option value="">Todas</option><option value="55">NF-e</option><option value="65">NFC-e</option><option value="59">SAT</option><option value="outros">Sem chave</option></select></div>
-        <div><label>De</label><input type="date" id="nf-de" onchange="nfFiltrar()"></div>
-        <div><label>Até</label><input type="date" id="nf-ate" onchange="nfFiltrar()"></div>
-        <div><label>Marcador</label><select id="nf-marcador" onchange="nfFiltrar()"></select></div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center;">
-        <span id="nf-qtd-sel" style="font-size:.8rem; color:var(--muted);">0 selecionada(s)</span>
-        <button type="button" class="btn-outline-corten admin-only" onclick="loteNotas('marcar')">🏷 Marcar</button>
-        <button type="button" class="btn-outline-corten" onclick="loteNotas('relatorio')">📊 Relatório</button>
-        <button type="button" class="btn-outline-corten admin-only perm-delete" onclick="loteNotas('excluir')">✕ Excluir</button>
-      </div>
-      <div class="table-wrap" id="nf-lista"></div>
-    </div>
-    <div class="card" style="margin-top:20px;">
-      <div class="card-header">
-        <h2>📦 Produtos comprados</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="pr-cat" style="max-width:180px;" onchange="prLimite=50; renderProdutos()"></select>
-          <input type="text" id="pr-busca" placeholder="Buscar produto ou loja..." style="max-width:260px;" oninput="prLimite=50; renderProdutos()">
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center;">
-        <span id="pr-qtd-sel" style="font-size:.8rem; color:var(--muted);">0 selecionado(s)</span>
-        <button type="button" class="btn-outline-corten admin-only" onclick="loteProdutos('unir')">🔗 Relacionar</button>
-        <button type="button" class="btn-outline-corten admin-only" onclick="loteProdutos('separar')">✂ Separar</button>
-        <button type="button" class="btn-outline-corten admin-only" onclick="loteProdutos('categoria')">🏷 Categoria</button>
-        <button type="button" class="btn-outline-corten" onclick="loteProdutos('relatorio')">📊 Relatório</button>
-      </div>
-      <div class="table-wrap" id="pr-lista"></div>
-    </div>
+      <div class="lote"><button type="button" class="btn btn-txt" onclick="selecionarNotas()">Selecionar todas</button><span id="nf-qtd-sel"></span>
+        <span class="acoes hidden" id="nf-lote">
+          <button type="button" class="btn perm-edit" onclick="loteNotas('marcar')">Marcar</button>
+          <button type="button" class="btn" onclick="loteNotas('relatorio')">Relatório</button>
+          <button type="button" class="btn btn-perigo perm-delete" onclick="loteNotas('excluir')">Excluir</button></span></div>
+      <div id="nf-lista"></div>
+    </section>
   </div>
+
+  <section class="card hidden" data-painel="produtos">
+    <div class="card-header"><h2>Produtos comprados</h2></div>
+    <div class="filtros">
+      <input type="search" id="pr-busca" placeholder="Buscar produto ou loja" aria-label="Buscar">
+      <select id="pr-cat" aria-label="Categoria"></select>
+    </div>
+    <div class="total-lista" id="pr-total"></div>
+    <div class="lote"><button type="button" class="btn btn-txt" onclick="selecionarProdutos()">Selecionar todos</button><span id="pr-qtd-sel"></span>
+      <span class="acoes hidden" id="pr-lote">
+        <button type="button" class="btn perm-edit" onclick="loteProdutos('unir')">Relacionar</button>
+        <button type="button" class="btn perm-edit" onclick="loteProdutos('separar')">Separar</button>
+        <button type="button" class="btn perm-edit" onclick="loteProdutos('categoria')">Categoria</button></span>
+      <button type="button" class="btn" onclick="loteProdutos('relatorio')">Relatório</button></div>
+    <div id="pr-lista"></div>
+  </section>
+</main>
+
+<div id="pop-fin" class="modal-backdrop hidden">
+  <form class="modal-card">
+      <div class="card-header"><h2></h2><button type="button" class="btn btn-txt" data-fechar>Fechar ✕</button></div>
+      <div class="form-grid">
+        <div><label for="fn-tipo">Tipo</label><select id="fn-tipo" name="tipo"><option value="Despesa">Despesa</option><option value="Receita">Receita ou reembolso recebido</option></select></div>
+        <div><label for="fn-data">Data</label><input type="date" id="fn-data" name="data" required></div>
+        <div class="campo-largo"><label for="fn-desc">Descrição ou participante</label><input type="text" id="fn-desc" name="descricao" placeholder="Ex.: escritura no cartório" required></div>
+        <div><label for="fn-valor">Valor (R$)</label><input type="number" id="fn-valor" name="valor" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></div>
+        <div><label for="fn-cat">Categoria</label>
+          <div class="select-add-wrap"><select id="fn-cat" name="categoria"></select>
+            <button type="button" class="btn-select-add" id="fn-mais-cat" title="Editar a lista de categorias" aria-label="Editar a lista de categorias">+</button></div></div>
+        <div class="campo-largo"><label for="fn-rateio">Rateio, se a despesa for dividida</label><select id="fn-rateio" name="rateioId"></select></div>
+        <div class="campo-largo"><label for="fn-obs">Observações</label><input type="text" id="fn-obs" name="obs"></div>
+        <small class="dica campo-largo">Lance aqui só o que não tem página própria. Obras, água, equipe, imóveis, frota e pomar já entram sozinhos.</small>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-perigo" data-excluir>Excluir</button>
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-pri">Salvar</button>
+      </div>
+  </form>
+</div>
+
+<div id="modal-incluir" class="modal-backdrop janela hidden">
+  <div class="modal-card">
+    <div class="card-header"><h2>Incluir notas e cupons</h2><button type="button" class="btn btn-txt" onclick="fecharIncluirNotas()">Fechar ✕</button></div>
+    <div class="quadro" style="margin-top:0"><b>Pela chave de acesso</b>
+      <textarea id="nf-chave-busca" rows="3" inputmode="numeric" oninput="formatarChaves(this)" placeholder="44 dígitos. Digite, cole várias (uma por linha) ou use a câmera" aria-label="Chaves de acesso"></textarea>
+      <div class="acoes" style="margin-top:8px"><button type="button" class="btn" onclick="abrirCamera()">Ler com a câmera</button><button type="button" class="btn btn-pri" id="nf-btn-busca" onclick="buscarPelaChave()">Buscar nota</button></div></div>
+    <div class="quadro"><b>Por arquivo</b>
+      <div class="acoes"><button type="button" class="btn" onclick="document.getElementById('nf-docs').click()">XML, ZIP, PDF ou foto</button><button type="button" class="btn" onclick="document.getElementById('nf-planilha').click()">Planilha (.xlsm, .xlsx)</button></div>
+      <input type="file" id="nf-docs" data-paste-enhanced="1" multiple accept=".xml,.zip,application/pdf,image/*" class="hidden" onchange="importarDocumentos(event)">
+      <input type="file" id="nf-planilha" accept=".xlsm,.xlsx" class="hidden" onchange="importarPlanilhaNotas(event)"></div>
+    <div class="quadro"><b>Colando o cupom da página da SEFAZ (gratuito)</b>
+      <textarea id="nf-colado" rows="3" placeholder="Na página do cupom: Ctrl + A, Ctrl + C. Depois cole aqui." aria-label="Texto do cupom"></textarea>
+      <button type="button" class="btn" style="margin-top:8px" onclick="incluirColado()">Incluir cupom</button></div>
+    <div class="quadro"><b>Digitando</b>
+      <button type="button" class="btn" onclick="novaNota()">Preencher à mão</button></div>
+    <p class="dica" id="nf-busca-status" aria-live="polite" style="margin:12px 0 0"></p>
+  </div>
+</div>
+
+<div id="pop-nota" class="modal-backdrop hidden">
+  <form class="modal-card">
+      <div class="card-header"><h2></h2><button type="button" class="btn btn-txt" data-fechar>Fechar ✕</button></div>
+      <div class="form-grid">
+        <div class="campo-largo"><label for="nf-empresa">Empresa</label><input type="text" id="nf-empresa" name="empresa" required></div>
+        <div><label for="nf-data">Data</label><input type="date" id="nf-data" name="data" required></div>
+        <div><label for="nf-cidade">Cidade</label><input type="text" id="nf-cidade" name="cidade"></div>
+        <div class="campo-largo"><label for="nf-itens">Itens, um por linha: descrição ; quantidade ; valor total</label><textarea id="nf-itens" name="itens" rows="4" placeholder="Escada de alumínio 4 degraus ; 1 ; 189,90"></textarea></div>
+        <div><label for="nf-total">Valor total (R$)</label><input type="number" id="nf-total" name="total" min="0" step="0.01" inputmode="decimal" placeholder="Em branco, soma os itens"></div>
+        <div><label for="nf-arquivo">PDF ou foto da nota</label><input type="file" id="nf-arquivo" accept="application/pdf,image/*"></div>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-perigo" data-excluir>Excluir</button>
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-pri">Salvar</button>
+      </div>
+  </form>
 </div>
 
 <div id="modal-camera" class="modal-backdrop hidden">
   <div class="modal-card" style="max-width:520px;">
-    <div class="card-header">
-      <h2>Ler nota pela câmera</h2>
-      <button type="button" class="action-btn" onclick="fecharCamera()">Concluir ✓</button>
-    </div>
+    <div class="card-header"><h2>Ler nota pela câmera</h2><button type="button" class="btn btn-pri" onclick="fecharCamera()">Concluir</button></div>
     <div id="nf-leitor" style="width:100%;"></div>
     <p id="nf-cam-status" style="font-size:.85rem; margin:8px 0;"></p>
-    <label>Ou tire uma foto do código</label>
-    <input type="file" accept="image/*" capture="environment" onchange="lerFoto(event)">
+    <label for="nf-foto-codigo">Ou tire uma foto do código</label>
+    <input type="file" id="nf-foto-codigo" accept="image/*" capture="environment" onchange="lerFoto(event)">
   </div>
 </div>
 
 <div id="modal-nf" class="modal-backdrop hidden" onclick="if(event.target===this)fecharNota()">
-  <div class="modal-card" style="max-width:820px;">
-    <div class="card-header nf-nao-imprime">
-      <h2>Visualizar nota</h2>
-      <div><button type="button" class="action-btn" onclick="imprimirNota()">🖨 Imprimir / PDF</button> <button type="button" class="action-btn" onclick="imprimirNota(true)">🧾 Imprimir como cupom (80 mm)</button>
-      <button type="button" class="action-btn" onclick="fecharNota()">Fechar ✕</button></div>
-    </div>
+  <div class="modal-card larga">
+    <div class="card-header nf-nao-imprime"><h2 id="nf-titulo">Nota</h2>
+      <div class="acoes" id="nf-acoes">
+        <button type="button" class="btn btn-txt" onclick="imprimirNota()">Imprimir ou PDF</button>
+        <button type="button" class="btn btn-txt" onclick="imprimirNota(true)">Cupom 80 mm</button>
+        <button type="button" class="btn btn-txt perm-edit" data-so-nota onclick="editarNota()">Editar</button>
+        <button type="button" class="btn btn-txt" onclick="fecharNota()">Fechar ✕</button></div></div>
     <div id="nf-folha"></div>
   </div>
 </div>
 
-<!-- Barra Inferior Mobile -->
-<nav class="bottom-nav auth-only">
-  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
-  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
-  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
-  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
-  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
-  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
-  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
-  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
-  <a class="b-nav-item active" href="financeiro.html">💰<span>Finanças</span></a>
-</nav>
+<nav class="bottom-nav auth-only"></nav>
 
 <script src="app.js"></script>
 <script>
-  function switchFinTab(tabName, btn) {
-    document.querySelectorAll('.fin-tab-panel').forEach(p => p.classList.add('hidden'));
-    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-    if (btn) btn.classList.add('active');
-    document.getElementById('fin-kpis').classList.toggle('hidden', tabName === 'painel');
-  }
+  const $ = id => document.getElementById(id);
+  const semAcento = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let irAba = () => {};
 
-  function populateFinSelects(db) {
-    const catSel = document.getElementById('fn-cat');
-    if (catSel) catSel.innerHTML = (db.finCategorias || []).map(c => `<option value="${c}">${c}</option>`).join('');
+  /* ===== LANÇAMENTOS DE TODAS AS ÁREAS ===== */
+  const AREAS = { OBRAS: ['Obras', 'obras.html'], EQUIPE: ['Equipe', 'equipe.html'], AGUA: ['Água', 'agua.html'], IMOVEIS: ['Imóveis', 'imoveis.html'], POMAR: ['Pomar', 'pomar.html'], FROTA: ['Frota', 'frota.html'], DIRETO: ['Direto', ''] };
+  const popFin = UI.popup('pop-fin', {
+    titulo: f => f ? 'Editar lançamento' : 'Novo lançamento',
+    salvar: (dados, id) => UI.gravar('financas', id, dados) && (renderAllFinanceiro(), true),
+    excluir: id => UI.apagar('financas', id, 'Excluir este lançamento?') && (renderAllFinanceiro(), true)
+  });
+  $('fn-novo').onclick = () => { irAba('extrato'); popFin.novo({ data: UI.hoje(), tipo: 'Despesa' }); };
+  $('fn-mais-cat').onclick = () => abrirQuickAdd({ title: 'Categorias', label: 'Nome da categoria', listKey: 'finCategorias', selectId: 'fn-cat', onAfterRender: renderAllFinanceiro });
+  ['fn-busca', 'fn-f-origem', 'fn-f-tipo', 'fn-f-ano'].forEach(id => $(id).oninput = renderExtratoFin);
 
-    const ratSel = document.getElementById('fn-rateio');
-    if (ratSel) {
-      ratSel.innerHTML = '<option value="">Sem rateio (100% Geral)</option>' +
-        (db.rateioRegras || []).map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
-    }
-
-    const socSel = document.getElementById('filtro-socio-rateio');
-    if (socSel) {
-      const prev = socSel.value;
-      socSel.innerHTML = (db.rateioSocios || []).map(s => `<option value="${s}">${s}</option>`).join('');
-      if (prev && (db.rateioSocios || []).includes(prev)) socSel.value = prev;
-    }
+  // O que é de outra área abre só para consulta, com o caminho para corrigir no lugar certo
+  function abrirLancamento(u) {
+    if (u.origem === 'DIRETO') return popFin.editar(loadDB().financas.find(f => String(f.id) === String(u.ref)));
+    const [nome, pagina] = AREAS[u.origem];
+    const campos = [['Área', nome], ['Data', formatDate(u.data)], ['Categoria', u.categoria], ['Descrição', u.desc], ['Fornecedor', u.forn], ['Observação', u.obs !== u.forn && u.obs], ['Valor', fmtBRL(u.valor)]].filter(c => c[1]);
+    UI.janela(u.desc || nome, UI.html`<dl class="dados">${campos.map(([a, b]) => UI.html`<dt>${a}</dt><dd>${b}</dd>`)}</dl>
+      ${u.espelho && UI.html`<div class="aviso" style="margin:14px 0 0">Este valor já conta em outra área e não é somado de novo.</div>`}
+      <div class="modal-acoes"><a class="btn btn-pri" href="${pagina}">Abrir ${nome}</a></div>`);
   }
 
   function renderFinKPIs(db) {
     const fin = getConsolidatedFinancials(db);
-    document.getElementById('fin-kpis').innerHTML = `
-      <div class="kpi-box"><span>Total de Receitas / Rateios</span><strong style="color:var(--forest)">${fmtBRL(fin.receitas)}</strong><small>${db.financas.filter(f => f.tipo === 'Receita').length} entrada(s)</small></div>
-      <div class="kpi-box"><span>Total de Saídas Consolidadas</span><strong style="color:var(--danger)">${fmtBRL(fin.totalSaidas)}</strong><small>Todas as áreas somadas</small></div>
-      <div class="kpi-box"><span>Resultado Líquido</span><strong style="color:${fin.saldo >= 0 ? 'var(--forest)' : 'var(--primary)'}">${fmtBRL(fin.saldo)}</strong><small>Receitas menos saídas</small></div>
-      <div class="kpi-box"><span>Obras + Equipe Operacional</span><strong style="color:var(--corten)">${fmtBRL(fin.porArea['Obras'] + fin.porArea['Equipe'])}</strong><small>Execução física no refúgio</small></div>
-    `;
-
+    UI.resumo('fin-kpis', [
+      ['Receitas', fmtBRL(fin.receitas), `${db.financas.filter(f => f.tipo === 'Receita').length} entrada(s)`, 'forest'],
+      ['Saídas', fmtBRL(fin.totalSaidas), 'todas as áreas somadas', 'danger'],
+      ['Resultado', fmtBRL(fin.saldo), 'receitas menos saídas', fin.saldo >= 0 ? 'forest' : ''],
+      ['Obras e equipe', fmtBRL(fin.porArea['Obras'] + fin.porArea['Equipe']), 'material e mão de obra']
+    ]);
     renderBars('chart-fin-areas', fin.porArea, fmtBRL, 'var(--corten)', 'Nenhuma saída registrada.');
-    const mapCat = {};
-    db.financas.forEach(f => { mapCat[`${f.tipo}: ${f.categoria}`] = (mapCat[`${f.tipo}: ${f.categoria}`] || 0) + (Number(f.valor) || 0); });
-    renderBars('chart-fin-cats', mapCat, fmtBRL, 'var(--primary)', 'Sem lançamentos diretos.');
-  }
-
-  function salvarLancamentoFin() {
-    const tipo = document.getElementById('fn-tipo').value;
-    const data = document.getElementById('fn-data').value;
-    const categoria = document.getElementById('fn-cat').value;
-    const rateioId = document.getElementById('fn-rateio').value;
-    const valor = parseFloat(document.getElementById('fn-valor').value) || 0;
-    const descricao = document.getElementById('fn-desc').value.trim();
-    const obs = document.getElementById('fn-obs').value.trim();
-
-    if (!data || !descricao || valor <= 0) return alert('Preencha data, descrição e valor.');
-    const editId = document.getElementById('fn-edit-id').value;
-    const db = loadDB();
-    if (editId) {
-      const idx = db.financas.findIndex(x => String(x.id) === String(editId));
-      if (idx > -1) {
-        db.financas[idx] = { ...db.financas[idx], data, tipo, categoria, rateioId, descricao, valor, obs };
-      }
-      document.getElementById('fn-edit-id').value = '';
-      document.getElementById('fn-form-title').innerText = 'Novo Lançamento Financeiro Direto (Receita ou Despesa Compartilhada)';
-      document.getElementById('btn-salvar-fn').innerText = 'Registrar no Fluxo Financeiro';
-    } else {
-      db.financas.unshift({ id: Date.now(), data, tipo, categoria, rateioId, descricao, valor, obs });
-    }
-    if (saveDB(db)) {
-      ['fn-valor', 'fn-desc', 'fn-obs'].forEach(id => document.getElementById(id).value = '');
-      renderAllFinanceiro();
-    }
-  }
-
-  function editarFinDireto(id) {
-    const db = loadDB();
-    const f = db.financas.find(x => String(x.id) === String(id));
-    if (!f) return;
-    document.getElementById('fn-edit-id').value = f.id;
-    document.getElementById('fn-tipo').value = f.tipo;
-    document.getElementById('fn-data').value = f.data;
-    document.getElementById('fn-cat').value = f.categoria;
-    document.getElementById('fn-rateio').value = f.rateioId || '';
-    document.getElementById('fn-valor').value = f.valor;
-    document.getElementById('fn-desc').value = f.descricao || '';
-    document.getElementById('fn-obs').value = f.obs || '';
-    document.getElementById('fn-form-title').innerText = 'Editando Lançamento: ' + f.descricao;
-    document.getElementById('btn-salvar-fn').innerText = 'Salvar Alterações';
-    document.getElementById('tab-extrato').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function removerFinDireto(id) {
-    if (!confirm('Excluir lançamento direto?')) return;
-    const db = loadDB();
-    db.financas = db.financas.filter(f => f.id !== id);
-    if (saveDB(db)) renderAllFinanceiro();
+    const porCategoria = {};
+    db.financas.forEach(f => { porCategoria[`${f.tipo}: ${f.categoria}`] = (porCategoria[`${f.tipo}: ${f.categoria}`] || 0) + (Number(f.valor) || 0); });
+    renderBars('chart-fin-cats', porCategoria, fmtBRL, 'var(--primary)', 'Sem lançamentos diretos.');
   }
 
   function renderExtratoFin() {
-    const db = loadDB();
-    const origemFiltro = document.getElementById('filtro-origem-fin')?.value || 'ALL';
-    const q = (document.getElementById('busca-fin')?.value || '').toLowerCase();
-
+    const origem = $('fn-f-origem').value, tipo = $('fn-f-tipo').value, ano = $('fn-f-ano').value, q = semAcento($('fn-busca').value);
     // Repetições (espelho) só aparecem quando se filtra a própria área
-    const rotulo = { OBRAS: 'Obras', EQUIPE: 'Equipe', AGUA: 'Água', POMAR: 'Pomar', FROTA: 'Frota', IMOVEIS: 'Imóveis' };
-    const unified = montarLancamentos(db)
-      .filter(u => !u.espelho || origemFiltro === u.origem)
-      .map(u => ({ ...u, origemLabel: u.origem === 'DIRETO' ? u.categoria : `${rotulo[u.origem]} • ${u.categoria}` }));
-
-    const filtered = unified
-      .filter(u => (origemFiltro === 'ALL' || u.origem === origemFiltro) &&
-        (!q || (u.desc || '').toLowerCase().includes(q) || (u.origemLabel || '').toLowerCase().includes(q) || (u.obs || '').toLowerCase().includes(q)))
+    const itens = montarLancamentos(loadDB()).map((u, i) => ({ ...u, id: i, ref: u.id }))
+      .filter(u => (origem ? u.origem === origem : !u.espelho) && (!tipo || u.tipo === tipo) && (!ano || (u.data || '').startsWith(ano)) && semAcento(`${u.desc} ${AREAS[u.origem][0]} ${u.categoria} ${u.obs || ''}`).includes(q))
       .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-
-    const el = document.getElementById('tabela-extrato-fin');
-    if (!filtered.length) { el.innerHTML = '<div class="empty-state">Nenhum lançamento neste filtro.</div>'; return; }
-
-    el.innerHTML = `
-      <table>
-        <thead><tr><th>Data</th><th>Tipo</th><th>Módulo / Categoria</th><th>Descrição</th><th>Valor</th><th class="admin-only"></th></tr></thead>
-        <tbody>
-          ${filtered.map(u => `
-            <tr>
-              <td>${formatDate(u.data)}</td>
-              <td><span class="${u.tipo === 'Receita' ? 'pill-in' : 'pill-out'}">${u.tipo}</span></td>
-              <td><strong>${u.origemLabel}</strong></td>
-              <td>${u.desc}${u.obs ? `<div style="font-size:0.75rem;color:var(--muted);white-space:pre-line;">${u.obs}</div>` : ''}</td>
-              <td style="font-weight:700; color:${u.tipo === 'Receita' ? 'var(--forest)' : 'var(--primary)'}">${u.tipo === 'Receita' ? '+' : '-'} ${fmtBRL(u.valor)}</td>
-              <td class="admin-only">${u.canDelete ? `<button class="action-btn edit-link" onclick="editarFinDireto(${u.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerFinDireto(${u.id})">✕</button>` : ''}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
+    const soma = t => itens.filter(u => u.tipo === t && !u.espelho).reduce((s, u) => s + u.valor, 0);
+    $('fn-total').innerHTML = UI.html`<span>${itens.length} lançamento(s)</span><span>${soma('Receita') > 0 && `Receitas ${fmtBRL(soma('Receita'))} • `}Despesas ${fmtBRL(soma('Despesa'))}</span>`;
+    UI.tabela('tabela-extrato-fin', {
+      itens, vazio: 'Nenhum lançamento encontrado.', abrir: abrirLancamento,
+      colunas: [
+        ['Data', u => formatDate(u.data)],
+        ['Descrição', u => UI.html`<strong>${u.desc}</strong>${u.obs && UI.html`<small>${u.obs}</small>`}`, 'princ'],
+        ['Área', u => UI.html`${AREAS[u.origem][0]}<small>${u.categoria}</small>`],
+        ['Valor', u => UI.html`<span style="${u.tipo === 'Receita' && 'color:var(--forest)'}">${u.tipo === 'Receita' && '+ '}${fmtBRL(u.valor)}</span>${u.espelho && UI.html`<small>já conta em outra área</small>`}`, 'num']
+      ]
+    });
   }
 
-
-  function copiarResumoRateioWhatsApp(socioNome) {
-    const db = loadDB();
-    const resumo = getRateioSummary(db);
-    const s = resumo[socioNome];
+  /* ===== RATEIO ===== */
+  function copiarResumoRateio(nome) {
+    const s = getRateioSummary(loadDB())[nome];
     if (!s) return;
     const itens = s.detalhes.slice(0, 12).map(d => `• ${formatDate(d.data)} - ${d.desc}: ${fmtBRL(d.valor)}`).join('\n');
     const msg = `*Prestação de Contas • Mirante Amay*\nParticipante: *${s.nome}*\n\nCota total nas despesas: ${fmtBRL(s.devido)}\nJá reembolsado: ${fmtBRL(s.pagoReembolsado)}\n*Saldo a acertar: ${fmtBRL(Math.abs(s.saldo))}*\n\nLançamentos recentes:\n${itens}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(msg).then(() => alert(`Resumo de prestação de contas de ${s.nome} copiado para enviar no WhatsApp!`));
-    } else {
-      prompt('Copie o resumo:', msg);
-    }
+    navigator.clipboard.writeText(msg).then(() => alert(`Resumo de ${s.nome} copiado. É só colar no WhatsApp.`), () => prompt('Copie o resumo:', msg));
   }
+  $('rateio-socio-cards').onclick = e => { const b = e.target.closest('[data-socio]'); if (b) copiarResumoRateio(b.dataset.socio); };
+  $('filtro-socio-rateio').onchange = renderRateioTab;
 
   function renderRateioTab() {
-    const db = loadDB();
-    const resumo = getRateioSummary(db);
-    const cardsEl = document.getElementById('rateio-socio-cards');
-
-    cardsEl.innerHTML = Object.values(resumo).map(s => `
-      <div class="socio-card">
-        <strong style="font-size:1rem; color:var(--primary); display:block; margin-bottom:6px;">👤 ${s.nome}</strong>
-        <div style="font-size:0.8rem; color:var(--muted);">Cota nas despesas: <strong style="color:var(--primary)">${fmtBRL(s.devido)}</strong></div>
-        ${s.nome !== 'Mavi' ? `
-          <div style="font-size:0.8rem; color:var(--muted);">Já reembolsado / pago: <strong style="color:var(--forest)">${fmtBRL(s.pagoReembolsado)}</strong></div>
-          <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--bg-soft); font-size:0.84rem; font-weight:700; color:${s.saldo >= 0 ? 'var(--forest)' : 'var(--corten)'}; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span>${s.saldo >= 0 ? `Crédito: ${fmtBRL(s.saldo)}` : `A acertar: ${fmtBRL(Math.abs(s.saldo))}`}</span>
-            ${s.saldo < -0.5 ? `<button type="button" class="action-btn" style="color:var(--water); padding:0; font-size:0.75rem;" onclick="copiarResumoRateioWhatsApp('${s.nome}')">📲 Resumo</button>` : ''}
-          </div>
-        ` : `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--bg-soft); font-size:0.78rem; color:var(--muted);">Gestor / Pagador Central</div>`}
-      </div>
-    `).join('');
-
-    const socioSel = document.getElementById('filtro-socio-rateio')?.value || 'Mavi';
-    const info = resumo[socioSel];
-    const tabEl = document.getElementById('tabela-detalhe-rateio');
-    if (!info || !info.detalhes.length) {
-      tabEl.innerHTML = '<div class="empty-state">Nenhuma despesa rateada vinculada a este participante ainda.</div>';
-      return;
-    }
-
-    tabEl.innerHTML = `
-      <table>
-        <thead><tr><th>Data</th><th>Frente / Etapa</th><th>Descrição e Percentual</th><th>Valor da Cota</th></tr></thead>
-        <tbody>
-          ${info.detalhes.sort((a, b) => (b.data || '').localeCompare(a.data || '')).map(d => `
-            <tr>
-              <td>${formatDate(d.data)}</td>
-              <td><strong>${d.frente}</strong></td>
-              <td>${d.desc}</td>
-              <td style="font-weight:700; color:var(--corten)">${fmtBRL(d.valor)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
+    const resumo = getRateioSummary(loadDB()), socios = Object.values(resumo);
+    $('rateio-socio-cards').innerHTML = socios.map(s => {
+      const gestor = s.nome === 'Mavi';
+      return UI.html`<div class="kpi-box"><span>${s.nome}</span><strong>${fmtBRL(s.devido)}</strong><small>cota nas despesas</small>
+        ${gestor ? UI.html`<div class="dica" style="margin-top:8px">Gestor, paga e depois recebe</div>` : UI.html`<div class="dica" style="margin-top:8px">Já reembolsou ${fmtBRL(s.pagoReembolsado)}</div>
+          <b style="display:block; color:var(--${s.saldo >= 0 ? 'forest' : 'corten'})">${s.saldo >= 0 ? `Crédito de ${fmtBRL(s.saldo)}` : `A acertar ${fmtBRL(-s.saldo)}`}</b>
+          ${s.saldo < -0.5 && UI.html`<button type="button" class="btn btn-txt" style="margin:4px 0 0 -10px" data-socio="${s.nome}">Copiar resumo</button>`}`}</div>`;
+    }).join('');
+    UI.opcoes('filtro-socio-rateio', socios.map(s => s.nome));
+    const info = resumo[$('filtro-socio-rateio').value], itens = info ? info.detalhes.map((d, i) => ({ ...d, id: i })).sort((a, b) => (b.data || '').localeCompare(a.data || '')) : [];
+    $('rateio-total').innerHTML = UI.html`<span>${itens.length} despesa(s)</span><span>${fmtBRL(info ? info.devido : 0)}</span>`;
+    UI.tabela('tabela-detalhe-rateio', {
+      itens, vazio: 'Nenhuma despesa dividida com este participante. As regras de rateio ficam em Cadastros.',
+      colunas: [['Data', d => formatDate(d.data)], ['Despesa e percentual', d => UI.html`<strong>${d.desc}</strong>`, 'princ'], ['Frente', d => d.frente], ['Cota', d => fmtBRL(d.valor), 'num']]
+    });
   }
 
   /* ===== NOTAS FISCAIS (arquivo de consulta; não soma no fluxo financeiro) ===== */
-  let nfLimite = 50;
-  const nfEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const nfNorm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const nfEsc = UI.esc;
+  const nfNorm = semAcento;
   function nfNum(v) {
     if (typeof v === 'number') return v;
     const t = String(v || '').replace(/[R$\s]/g, '');
@@ -776,6 +494,9 @@
     return texto;
   }
 
+  function abrirIncluirNotas() { $('nf-busca-status').innerText = ''; $('modal-incluir').classList.remove('hidden'); }
+  function fecharIncluirNotas() { $('modal-incluir').classList.add('hidden'); }
+
   function incluirColado() {
     const campo = document.getElementById('nf-colado');
     const aviso = t => document.getElementById('nf-busca-status').innerText = t;
@@ -796,6 +517,7 @@
     campo.value = '';
     aviso(`Cupom salvo: ${c.itens.length} itens, ${fmtBRL(c.total)}.`);
     renderNotas();
+    fecharIncluirNotas();
     verNota(nota);
   }
 
@@ -872,7 +594,7 @@
     campo.value = sobras.join('\n');
     formatarChaves(campo);
     renderNotas();
-    if (chaves.length === 1) { aviso(ultimo); if (nota) verNota(nota); return; }
+    if (chaves.length === 1) { aviso(ultimo); if (nota) { fecharIncluirNotas(); verNota(nota); } return; }
     aviso(`${ok} nota(s) no portal, ${sobras.length} sem sucesso.${sobras.length ? ' Último aviso: ' + ultimo : ''}`);
   }
 
@@ -1069,6 +791,8 @@
       } catch { falhas.push(a.nome); }
     }
     renderNotas();
+    fecharIncluirNotas();
+    irAba('notas');
     alert(`${novas} nota(s) nova(s), ${atualizadas} atualizada(s).${falhas.length ? '\nNão importados: ' + falhas.join(', ') : ''}`);
   }
 
@@ -1129,7 +853,11 @@
     }
   }
 
+  let notaAberta = null;
   function verNota(n) {
+    notaAberta = n.id;
+    $('nf-titulo').textContent = n.fantasia || n.empresa || 'Nota';
+    document.querySelector('#nf-acoes [data-so-nota]').classList.remove('hidden');
     const ch = n.chave || nfChave(n.id.split('|')[0]);
     const d = dadosDaChave(ch);
     const trocada = n.fonte === 'sefaz' && !!ch && n.cnpj !== ch.slice(6, 20);
@@ -1160,7 +888,7 @@
       </div>
       <div class="nf-nao-imprime">
         <label>Anotações</label><textarea id="nf-anotacao" rows="2">${nfEsc(n.anotacao)}</textarea>
-        <button type="button" class="action-btn admin-only" id="nf-salvar-anot">Salvar anotação</button><br>
+        <button type="button" class="btn perm-edit" id="nf-salvar-anot" style="margin:8px 0">Salvar anotação</button><br>
         ${seguro(n.xml) ? `<a href="${nfEsc(n.xml)}" download>⬇ Baixar XML</a> ` : ''}${seguro(n.danfe) && n.danfe !== arq ? `<a href="${nfEsc(n.danfe)}" target="_blank" rel="noopener">📄 DANFE em PDF</a> ` : ''}${seguro(arq) ? `<a href="${nfEsc(arq)}" target="_blank" rel="noopener">📎 Abrir documento original</a>` : ''}
         ${seguro(arq) ? (/\.pdf$/i.test(arq) ? `<iframe src="${nfEsc(arq)}" style="width:100%;height:520px;border:1px solid #999;margin-top:8px"></iframe>` : `<img src="${nfEsc(arq)}" alt="Documento original" style="max-width:100%;margin-top:8px">`) : ''}
       </div></div>`;
@@ -1225,71 +953,64 @@
       if (!confirm(`Importar ${novas.length} nota(s) nova(s) e completar ${completar.length} pendente(s)?`)) return;
       completar.forEach(([n, l]) => Object.assign(n, l, { id: n.id, arquivo: n.arquivo, pendente: false }));
       db.notasFiscais.push(...novas);
-      if (saveDB(db)) renderNotas();
+      if (saveDB(db)) { renderNotas(); fecharIncluirNotas(); irAba('notas'); }
     } catch { alert('Não foi possível ler a planilha. Verifique a internet e o arquivo.'); }
   }
 
-  function limparFormNota() {
-    ['nf-id', 'nf-data', 'nf-empresa', 'nf-cidade', 'nf-total', 'nf-itens', 'nf-arquivo'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('nf-form-title').innerText = 'Nova nota ou cupom';
-  }
-
-  async function salvarNota() {
-    const val = id => document.getElementById(id).value.trim();
-    const itens = val('nf-itens').split('\n').filter(l => l.trim()).map(l => {
-      const [desc, qtd, total] = l.split(';').map(x => x.trim());
-      const q = nfNum(qtd) || 1, t = nfNum(total);
-      return [desc, q, 'UN', +(t / q).toFixed(2), t];
-    });
-    const total = nfNum(val('nf-total')) || +itens.reduce((s, i) => s + i[4], 0).toFixed(2);
-    if (!val('nf-data') || !val('nf-empresa') || total <= 0) return alert('Informe data, empresa e valor.');
-
-    let url = '';
-    const arq = document.getElementById('nf-arquivo').files[0];
-    if (arq) {
-      const dataUrl = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(arq); });
-      try { url = await uploadDataUrlToR2(dataUrl); } catch {}
-      if (!url || url.startsWith('data:')) return alert('O envio do arquivo falhou. Nada foi salvo.');
+  const popNota = UI.popup('pop-nota', {
+    titulo: n => n ? 'Editar nota' : 'Nova nota',
+    async salvar(dados, id, botao) {
+      const itens = dados.itens.split('\n').filter(l => l.trim()).map(l => {
+        const [desc, qtd, total] = l.split(';').map(x => x.trim());
+        const q = nfNum(qtd) || 1, t = nfNum(total);
+        return [desc, q, 'UN', +(t / q).toFixed(2), t];
+      });
+      const total = dados.total || +itens.reduce((s, i) => s + i[4], 0).toFixed(2);
+      if (total <= 0) return alert('Informe o valor total ou o valor dos itens.');
+      let url = '';
+      const arq = $('nf-arquivo').files[0];
+      if (arq) {
+        const dataUrl = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(arq); });
+        try { url = await uploadDataUrlToR2(dataUrl); } catch {}
+        if (!url || url.startsWith('data:')) return alert('O envio do arquivo falhou. Nada foi salvo.');
+      }
+      const db = loadDB();
+      db.notasFiscais = db.notasFiscais || [];
+      const antiga = db.notasFiscais.find(n => n.id === id);
+      const nota = { ...(antiga || { id: 'nf_' + Date.now(), uf: '' }), data: dados.data, empresa: dados.empresa, cidade: dados.cidade, total, arquivo: url || antiga?.arquivo || '', pendente: false };
+      // Itens que não foram mexidos ficam como vieram da nota, com código, unidade e desconto
+      nota.itens = antiga && dados.itens === textoItens(antiga) ? antiga.itens : itens;
+      if (antiga) Object.assign(antiga, nota); else db.notasFiscais.push(nota);
+      if (!saveDB(db)) return false;
+      irAba('notas');
+      renderNotas();
+      return true;
+    },
+    excluir(id) {
+      const n = (loadDB().notasFiscais || []).find(x => x.id === id);
+      return UI.apagar('notasFiscais', id, `Excluir a nota de ${n ? n.empresa : ''}?`) && (renderNotas(), true);
     }
-
-    const db = loadDB();
-    db.notasFiscais = db.notasFiscais || [];
-    const id = val('nf-id');
-    const antiga = db.notasFiscais.find(n => n.id === id);
-    const nota = { ...(antiga || { id: 'nf_' + Date.now(), uf: '' }), data: val('nf-data'), empresa: val('nf-empresa'), cidade: val('nf-cidade'), total, itens, arquivo: url || antiga?.arquivo || '', pendente: false };
-    if (antiga) Object.assign(antiga, nota); else db.notasFiscais.push(nota);
-    if (saveDB(db)) { limparFormNota(); renderNotas(); }
-  }
-
-  function acaoNota(ev) {
-    const btn = ev.target.closest('button[data-acao]');
-    if (!btn) return;
-    const db = loadDB();
-    const n = (db.notasFiscais || []).find(x => x.id === btn.dataset.id);
+  });
+  const textoItens = n => n.itens.map(i => `${i[0]} ; ${String(i[1]).replace('.', ',')} ; ${String(i[4]).replace('.', ',')}`).join('\n').trim();
+  function novaNota() { fecharIncluirNotas(); popNota.novo({ data: UI.hoje() }); }
+  function editarNota() {
+    const n = (loadDB().notasFiscais || []).find(x => x.id === notaAberta);
     if (!n) return;
-    if (btn.dataset.acao === 'ver') return verNota(n);
-    if (btn.dataset.acao === 'excluir') {
-      if (!canDelete() || !confirm(`Excluir a nota de ${n.empresa}?`)) return;
-      db.notasFiscais = db.notasFiscais.filter(x => x.id !== n.id);
-      if (saveDB(db)) renderNotas();
-      return;
-    }
-    const campos = { 'nf-id': n.id, 'nf-data': n.data, 'nf-empresa': n.empresa, 'nf-cidade': n.cidade, 'nf-total': n.total,
-      'nf-itens': n.itens.map(i => `${i[0]} ; ${String(i[1]).replace('.', ',')} ; ${String(i[4]).replace('.', ',')}`).join('\n') };
-    Object.entries(campos).forEach(([id, v]) => document.getElementById(id).value = v);
-    document.getElementById('nf-form-title').innerText = 'Editando nota: ' + n.empresa;
-    document.getElementById('nf-form-title').scrollIntoView({ behavior: 'smooth' });
+    fecharNota();
+    popNota.editar({ ...n, itens: textoItens(n) });
   }
 
   const nfSel = new Set();
   let nfFiltradas = [];
   const nfModelo = n => dadosDaChave(n.chave || nfChave(n.id.split('|')[0])).modelo || 'outros';
-  function nfFiltrar() { nfLimite = 50; nfSel.clear(); renderNotas(); }
-  function nfContarSel() { document.getElementById('nf-qtd-sel').innerText = `${nfSel.size} selecionada(s)`; }
-  function marcarNota(el) {
-    if (el.dataset.sel === 'todas') nfFiltradas.forEach(n => el.checked ? nfSel.add(n.id) : nfSel.delete(n.id));
-    else el.checked ? nfSel.add(el.dataset.sel) : nfSel.delete(el.dataset.sel);
-    if (el.dataset.sel === 'todas') renderNotas(); else nfContarSel();
+  function nfContarSel() {
+    $('nf-qtd-sel').innerText = nfSel.size ? `${nfSel.size} selecionada(s)` : '';
+    $('nf-lote').classList.toggle('hidden', !nfSel.size);
+  }
+  function selecionarNotas() {
+    const todas = nfFiltradas.length && nfFiltradas.every(n => nfSel.has(n.id));
+    nfFiltradas.forEach(n => todas ? nfSel.delete(n.id) : nfSel.add(n.id));
+    renderNotas();
   }
 
   function loteNotas(acao) {
@@ -1328,7 +1049,7 @@
   }
 
   const prSel = new Set();
-  let prLimite = 50, prGrupos = [], prVisiveis = [];
+  let prGrupos = [], prVisiveis = [];
   const prNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 
   // Junta os itens de todas as notas: mesmo código de barras ou mesma descrição, mais o que foi relacionado à mão
@@ -1360,32 +1081,44 @@
     }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
   }
 
+  function prContarSel() {
+    $('pr-qtd-sel').innerText = prSel.size ? `${prSel.size} selecionado(s)` : '';
+    $('pr-lote').classList.toggle('hidden', !prSel.size);
+  }
+  function selecionarProdutos() {
+    const todos = prVisiveis.length && prVisiveis.every(g => prSel.has(g.id));
+    prVisiveis.forEach(g => todos ? prSel.delete(g.id) : prSel.add(g.id));
+    renderProdutos();
+  }
+
   function renderProdutos() {
     prGrupos = montarProdutos(loadDB());
     [...prSel].forEach(id => { if (!prGrupos.some(g => g.id === id)) prSel.delete(id); });
-    const selCat = document.getElementById('pr-cat'), atual = selCat.value;
-    const cats = [...new Set(prGrupos.map(g => g.categoria).filter(Boolean))].sort();
-    selCat.innerHTML = '<option value="">Todas as categorias</option><option value="-">Sem categoria</option>' + cats.map(x => `<option>${nfEsc(x)}</option>`).join('');
-    selCat.value = atual === '-' || cats.includes(atual) ? atual : '';
-    const busca = prNorm(document.getElementById('pr-busca').value);
-    prVisiveis = prGrupos.filter(g => (!selCat.value || (selCat.value === '-' ? !g.categoria : g.categoria === selCat.value)) &&
+    UI.opcoes('pr-cat', [['-', 'Sem categoria'], ...[...new Set(prGrupos.map(g => g.categoria).filter(Boolean))].sort()], 'Todas as categorias');
+    const cat = $('pr-cat').value, busca = prNorm($('pr-busca').value);
+    prVisiveis = prGrupos.filter(g => (!cat || (cat === '-' ? !g.categoria : g.categoria === cat)) &&
       (!busca || prNorm([g.nome, ...g.compras.map(x => x.desc + ' ' + x.loja)].join(' ')).includes(busca)));
-    document.getElementById('pr-qtd-sel').innerText = `${prSel.size} selecionado(s)`;
-    document.getElementById('pr-lista').innerHTML = prVisiveis.length ? `<table>
-      <thead><tr><th></th><th>Produto</th><th>Compras</th><th>Qtde.</th><th>Último preço</th><th>Menor / maior</th><th>Total gasto</th><th></th></tr></thead><tbody>
-      ${prVisiveis.slice(0, prLimite).map(g => `<tr>
-        <td><input type="checkbox" style="width:auto" data-prod="${nfEsc(g.id)}" aria-label="Selecionar produto" ${prSel.has(g.id) ? 'checked' : ''}></td>
-        <td><strong>${nfEsc(g.nome)}</strong>${g.categoria ? ` <span class="pill-in">${nfEsc(g.categoria)}</span>` : ''}<div style="font-size:.75rem;color:var(--muted)">${formatDate(g.compras[0].data)} • ${nfEsc(g.compras[0].loja)}</div></td>
-        <td>${g.compras.length}</td><td>${nfEsc(g.qtd.toLocaleString('pt-BR'))}</td><td>${fmtBRL(g.ultimo)}</td>
-        <td>${fmtBRL(g.menor)} / ${fmtBRL(g.maior)}</td><td>${fmtBRL(g.total)}</td>
-        <td><button type="button" class="action-btn" data-hist="${nfEsc(g.id)}">Histórico</button></td></tr>`).join('')}
-      </tbody></table>${prVisiveis.length > prLimite ? `<button type="button" class="btn-outline-corten" data-mais="1">Mostrar mais (${prVisiveis.length - prLimite})</button>` : ''}`
-      : '<div class="empty-state">Nenhum produto. Os itens aparecem aqui quando uma nota com itens é salva.</div>';
+    prContarSel();
+    $('pr-total').innerHTML = UI.html`<span>${prVisiveis.length} produto(s)</span><span>${fmtBRL(prVisiveis.reduce((t, g) => t + g.total, 0))}</span>`;
+    UI.tabela('pr-lista', {
+      itens: prVisiveis, vazio: 'Nenhum produto. Os itens aparecem aqui quando uma nota com itens é salva.', abrir: g => historicoProduto(g.id), leitura: true,
+      colunas: [
+        ['', g => UI.html`<input type="checkbox" data-prod="${g.id}" aria-label="Selecionar ${g.nome}" ${prSel.has(g.id) && 'checked'}>`, 'marca'],
+        ['Produto', g => UI.html`<strong>${g.nome}</strong> ${g.categoria && UI.html`<span class="selo">${g.categoria}</span>`}<small>${formatDate(g.compras[0].data)} • ${g.compras[0].loja}</small>`, 'princ'],
+        ['Compras', g => `${g.compras.length} compra(s)`],
+        ['Quantidade', g => g.qtd.toLocaleString('pt-BR') + ' un.'],
+        ['Último preço', g => fmtBRL(g.ultimo)],
+        ['Menor e maior', g => `${fmtBRL(g.menor)} a ${fmtBRL(g.maior)}`],
+        ['Total gasto', g => fmtBRL(g.total), 'num']
+      ]
+    });
   }
 
   function historicoProduto(id) {
     const g = prGrupos.find(x => x.id === id);
     if (!g) return;
+    $('nf-titulo').textContent = 'Histórico do produto';
+    document.querySelector('#nf-acoes [data-so-nota]').classList.add('hidden');
     document.getElementById('nf-folha').innerHTML = `<div class="nf-folha">
       <div class="nf-quadro"><strong>${nfEsc(g.nome)}</strong><div>${g.compras.length} compra(s) • total ${fmtBRL(g.total)}</div></div>
       <div class="table-wrap"><table><thead><tr><th>Data</th><th>Loja e descrição na nota</th><th>Qtde.</th><th>Un.</th><th>Vl. unit.</th><th>Total</th></tr></thead><tbody>
@@ -1432,59 +1165,44 @@
   function renderNotas() {
     renderProdutos();
     const todas = loadDB().notasFiscais || [];
-    const selAno = document.getElementById('nf-ano');
-    const anoAtual = selAno.value;
-    const anos = [...new Set(todas.map(n => n.data.slice(0, 4)))].sort().reverse();
-    selAno.innerHTML = '<option value="">Todos os anos</option>' + anos.map(a => `<option>${nfEsc(a)}</option>`).join('');
-    selAno.value = anos.includes(anoAtual) ? anoAtual : '';
-
-    const q = nfNorm(document.getElementById('nf-busca').value.trim());
-    const selMarc = document.getElementById('nf-marcador');
-    const marcAtual = selMarc.value;
-    const marcas = [...new Set(todas.map(n => n.marcador).filter(Boolean))].sort();
-    selMarc.innerHTML = '<option value="">Todos</option>' + marcas.map(m => `<option>${nfEsc(m)}</option>`).join('');
-    selMarc.value = marcas.includes(marcAtual) ? marcAtual : '';
-    const tipo = document.getElementById('nf-tipo').value;
-    const de = document.getElementById('nf-de').value, ate = document.getElementById('nf-ate').value;
-    const lista = todas.filter(n => (!selAno.value || n.data.startsWith(selAno.value)) &&
+    UI.opcoes('nf-ano', UI.anos(todas), 'Todos os anos');
+    UI.opcoes('nf-marcador', [...new Set(todas.map(n => n.marcador).filter(Boolean))].sort(), 'Todos os marcadores');
+    const ano = $('nf-ano').value, marcador = $('nf-marcador').value, tipo = $('nf-tipo').value, de = $('nf-de').value, ate = $('nf-ate').value;
+    const q = nfNorm($('nf-busca').value.trim());
+    const lista = todas.filter(n => (!ano || n.data.startsWith(ano)) &&
       (!tipo || nfModelo(n) === tipo) && (!de || n.data >= de) && (!ate || n.data <= ate) &&
-      (!selMarc.value || n.marcador === selMarc.value) &&
+      (!marcador || n.marcador === marcador) &&
       (!q || nfNorm(`${n.empresa} ${n.cidade} ${n.itens.map(i => i[0]).join(' ')}`).includes(q)))
       .sort((a, b) => b.data.localeCompare(a.data));
     nfFiltradas = lista;
     nfContarSel();
-    const lojas = new Set(lista.map(n => n.empresa)).size;
-    document.getElementById('nf-kpis').innerHTML = `
-      <div class="kpi-box"><span>Notas</span><strong>${lista.length}</strong><small>${lista.reduce((s, n) => s + n.itens.length, 0)} itens</small></div>
-      <div class="kpi-box"><span>Valor das notas</span><strong>${fmtBRL(lista.reduce((s, n) => s + (Number(n.total) || 0), 0))}</strong><small>Não soma no fluxo financeiro</small></div>
-      <div class="kpi-box"><span>Lojas</span><strong>${lojas}</strong><small>no filtro atual</small></div>`;
-
-    const el = document.getElementById('nf-lista');
-    if (!lista.length) { el.innerHTML = '<div class="empty-state">Nenhuma nota neste filtro. Importe sua planilha ou cadastre uma nota acima.</div>'; return; }
-    el.innerHTML = `<table><thead><tr><th><input type="checkbox" style="width:auto" data-sel="todas" aria-label="Selecionar todas" ${lista.every(n => nfSel.has(n.id)) ? 'checked' : ''}></th><th>Data</th><th>Empresa e itens</th><th>Cidade</th><th>Total</th><th></th></tr></thead><tbody>
-      ${lista.slice(0, nfLimite).map(n => {
-        // na busca por produto, mostra só os itens encontrados
-        const achados = q ? n.itens.filter(i => nfNorm(i[0]).includes(q)) : [];
-        const itens = (achados.length ? achados : n.itens).map(i => `<div>${nfEsc(i[0])} (${nfEsc(i[1])} ${nfEsc(i[2])} × ${fmtBRL(i[3])}) = ${fmtBRL(i[4])}</div>`).join('');
-        return `<tr><td><input type="checkbox" style="width:auto" data-sel="${nfEsc(n.id)}" aria-label="Selecionar nota" ${nfSel.has(n.id) ? 'checked' : ''}></td><td>${formatDate(n.data)}</td>
-          <td><details ${achados.length ? 'open' : ''}><summary><strong>${nfEsc(n.empresa)}</strong> (${n.itens.length})${n.pendente ? ' <span class="pill-out">completar</span>' : ''}${n.marcador ? ` <span class="pill-in">${nfEsc(n.marcador)}</span>` : ''}${n.anotacao ? ' 📝' : ''}</summary><div style="font-size:.76rem;color:var(--muted)">${itens}</div></details></td>
-          <td>${nfEsc(n.cidade)}${n.uf ? '/' + nfEsc(n.uf) : ''}</td><td><strong>${fmtBRL(n.total)}</strong></td>
-          <td style="white-space:nowrap">${String(n.arquivo).startsWith('/api/file/') ? `<a href="${nfEsc(n.arquivo)}" target="_blank" rel="noopener">📎 Abrir</a> ` : ''}<button class="action-btn" data-acao="ver" data-id="${nfEsc(n.id)}">👁 Ver</button><button class="action-btn edit-link admin-only" data-acao="editar" data-id="${nfEsc(n.id)}">✏️</button><button class="action-btn del-link admin-only" data-acao="excluir" data-id="${nfEsc(n.id)}">✕</button></td></tr>`;
-      }).join('')}
-      </tbody></table>${lista.length > nfLimite ? `<button type="button" class="btn-outline-corten" style="margin-top:10px" onclick="nfLimite+=100; renderNotas()">Mostrar mais (${lista.length - nfLimite})</button>` : ''}`;
+    UI.resumo('nf-kpis', [
+      ['Notas', lista.length, `${lista.reduce((s, n) => s + n.itens.length, 0)} itens`],
+      ['Valor das notas', fmtBRL(lista.reduce((s, n) => s + (Number(n.total) || 0), 0)), 'não soma no fluxo financeiro'],
+      ['Lojas', new Set(lista.map(n => n.empresa)).size, 'no filtro atual']
+    ]);
+    UI.tabela('nf-lista', {
+      itens: lista, vazio: 'Nenhuma nota neste filtro.', abrir: verNota, leitura: true,
+      colunas: [
+        ['', n => UI.html`<input type="checkbox" data-sel="${n.id}" aria-label="Selecionar nota de ${n.empresa}" ${nfSel.has(n.id) && 'checked'}>`, 'marca'],
+        ['Data', n => formatDate(n.data)],
+        ['Empresa', n => {
+          // na busca por produto, mostra só os itens encontrados
+          const achados = q ? n.itens.filter(i => nfNorm(i[0]).includes(q)) : [];
+          const itens = achados.length ? achados : n.itens;
+          return UI.html`<strong>${n.empresa}</strong> ${n.pendente && UI.html`<span class="selo atencao">Completar</span>`} ${n.marcador && UI.html`<span class="selo">${n.marcador}</span>`}
+            ${itens.length > 0 && UI.html`<details ${achados.length && 'open'}><summary><small style="display:inline">${itens.length} ${achados.length ? 'item(ns) encontrado(s)' : 'item(ns)'}</small></summary><small>${itens.map(i => `${i[0]} (${i[1]} ${i[2]} × ${fmtBRL(i[3])}) = ${fmtBRL(i[4])}`).join('\n')}</small></details>`}
+            ${n.anotacao && UI.html`<small>Anotação: ${n.anotacao}</small>`}${String(n.arquivo).startsWith('/api/file/') && UI.html`<small><a href="${n.arquivo}" target="_blank" rel="noopener">Abrir arquivo</a></small>`}`;
+        }, 'princ'],
+        ['Cidade', n => [n.cidade, n.uf].filter(Boolean).join('/')],
+        ['Total', n => fmtBRL(n.total), 'num']
+      ]
+    });
   }
-  document.getElementById('nf-lista').addEventListener('click', acaoNota);
-  document.getElementById('pr-lista').addEventListener('click', ev => {
-    if (ev.target.dataset.hist) historicoProduto(ev.target.dataset.hist);
-    if (ev.target.dataset.mais) { prLimite += 50; renderProdutos(); }
-  });
-  document.getElementById('pr-lista').addEventListener('change', ev => {
-    const id = ev.target.dataset.prod;
-    if (!id) return;
-    ev.target.checked ? prSel.add(id) : prSel.delete(id);
-    document.getElementById('pr-qtd-sel').innerText = `${prSel.size} selecionado(s)`;
-  });
-  document.getElementById('nf-lista').addEventListener('change', ev => { if (ev.target.dataset.sel) marcarNota(ev.target); });
+  $('nf-lista').addEventListener('change', e => { const id = e.target.dataset.sel; if (id) { e.target.checked ? nfSel.add(id) : nfSel.delete(id); nfContarSel(); } });
+  $('pr-lista').addEventListener('change', e => { const id = e.target.dataset.prod; if (id) { e.target.checked ? prSel.add(id) : prSel.delete(id); prContarSel(); } });
+  ['nf-busca', 'nf-ano', 'nf-tipo', 'nf-marcador', 'nf-de', 'nf-ate'].forEach(id => $(id).oninput = () => { nfSel.clear(); renderNotas(); });
+  ['pr-busca', 'pr-cat'].forEach(id => $(id).oninput = renderProdutos);
 
   // Correção: em consultas do RN o total do item vinha com o desconto da nota
   function consertarNotas() {
@@ -1506,7 +1224,7 @@
     const m = location.hash.match(/^#nota=(.+)$/);
     const n = m && (loadDB().notasFiscais || []).find(x => x.id === decodeURIComponent(m[1]));
     if (!n) return;
-    switchFinTab('notas', document.querySelector(`.sub-tab-btn[onclick*="'notas'"]`));
+    irAba('notas');
     verNota(n);
   }
 
@@ -1514,9 +1232,9 @@
   const PG_CORES = { 'Obras': '#b85d3b', 'Equipe': '#2e6f4e', 'Frota': '#d18a1f', 'Água': '#2f6f95', 'Pomar': '#6a8f3a', 'Imóveis': '#7a5c8e', 'Direto': '#5b4a3f' };
   const PG_NOMES = { 'Direto': 'Lançamentos diretos (terreno, documentos, saúde)' };
   let pgPeriodo = 'ano', pgGrupos = [];
-  const pgEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const pgEsc = UI.esc;
   const pgSoma = l => l.reduce((s, x) => s + x.valor, 0);
-  const pgHoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const pgHoje = UI.hoje;
   const pgMes = m => ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][Number(m.slice(5, 7)) - 1] + '/' + m.slice(2, 4);
   const pgCurto = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: v >= 10000 ? 0 : 1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR');
 
@@ -1532,18 +1250,16 @@
     const g = pgGrupos[k];
     if (!g) return;
     const l = [...g.itens].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-    document.getElementById('pg-modal-titulo').textContent = g.titulo;
-    document.getElementById('pg-modal-corpo').innerHTML = `<p class="pg-hint" style="margin:0 0 10px">${l.length} lançamento(s) • ${fmtBRL(pgSoma(l))}</p><div class="table-wrap"><table><tbody>${l.slice(0, 300).map(x => `<tr><td style="white-space:nowrap">${x.data ? formatDate(x.data) : '—'}</td><td>${pgEsc(x.desc)}<div class="pg-hint" style="margin:0">${pgEsc([x.area, x.categoria, x.forn].filter(Boolean).join(' • '))}</div></td><td style="text-align:right;white-space:nowrap"><b>${fmtBRL(x.valor)}</b></td></tr>`).join('')}</tbody></table></div>${l.length > 300 ? '<p class="pg-hint">Mostrando os 300 mais recentes.</p>' : ''}`;
-    document.getElementById('modal-pg').classList.remove('hidden');
+    UI.janela(g.titulo, `<div class="total-lista"><span>${l.length} lançamento(s)</span><span>${fmtBRL(pgSoma(l))}</span></div><div class="table-wrap"><table><tbody>${l.slice(0, 300).map(x => `<tr><td style="white-space:nowrap">${x.data ? formatDate(x.data) : '—'}</td><td>${pgEsc(x.desc)}<div class="dica" style="margin:0">${pgEsc([x.area, x.categoria, x.forn].filter(Boolean).join(' • '))}</div></td><td style="text-align:right;white-space:nowrap"><b>${fmtBRL(x.valor)}</b></td></tr>`).join('')}</tbody></table></div>${l.length > 300 ? '<p class="dica">Mostrando os 300 mais recentes.</p>' : ''}`, { larga: true });
   }
 
   function pgRanking(lista, chave, cor, max = 7) {
     const m = {};
     lista.forEach(x => { const k = chave(x); if (k) (m[k] ||= []).push(x); });
     const e = Object.entries(m).map(([k, l]) => [k, l, pgSoma(l)]).sort((a, b) => b[2] - a[2]);
-    if (!e.length) return '<p class="pg-hint">Sem gastos neste período.</p>';
-    const linha = ([k, l, t]) => `<button class="pg-row" onclick="pgAbrir(${pgGuardar(k, l)})"><span><span>${pgEsc(k)} <small style="color:var(--muted)">(${l.length})</small></span><b>${fmtBRL(t)}</b></span><div><i style="width:${(t / e[0][2] * 100).toFixed(1)}%;background:${cor}"></i></div></button>`;
-    return e.slice(0, max).map(linha).join('') + (e.length > max ? `<details><summary class="pg-hint">ver mais ${e.length - max}</summary>${e.slice(max).map(linha).join('')}</details>` : '');
+    if (!e.length) return '<p class="dica">Sem gastos neste período.</p>';
+    const linha = ([k, l, t]) => `<button type="button" class="bar-row" onclick="pgAbrir(${pgGuardar(k, l)})"><span class="bar-label"><span>${pgEsc(k)} <small>(${l.length})</small></span><b>${fmtBRL(t)}</b></span><span class="bar-track"><span class="bar-fill" style="width:${(t / e[0][2] * 100).toFixed(1)}%;background:${cor}"></span></span></button>`;
+    return e.slice(0, max).map(linha).join('') + (e.length > max ? `<details><summary class="dica">ver mais ${e.length - max}</summary>${e.slice(max).map(linha).join('')}</details>` : '');
   }
 
   /* barras empilhadas por mês, uma cor por área */
@@ -1551,9 +1267,9 @@
     const areas = Object.keys(PG_CORES).filter(a => lista.some(x => x.area === a));
     const cols = meses.map(m => areas.map(a => lista.filter(x => x.area === a && x.data.startsWith(m))));
     const max = Math.max(0, ...cols.map(c => pgSoma(c.flat())));
-    if (!max) return '<p class="pg-hint">Sem gastos neste período.</p>';
+    if (!max) return '<p class="dica">Sem gastos neste período.</p>';
     const fino = window.innerWidth < 700, W = fino ? 420 : 900, H = 260, L = 50, B = 24, T = 16, gw = (W - L) / meses.length, bw = Math.min(46, gw * .66), alt = H - B - T;
-    let s = `<svg class="pg-svg" viewBox="0 0 ${W} ${H}">`;
+    let s = `<svg class="grafico" viewBox="0 0 ${W} ${H}">`;
     [0, .5, 1].forEach(p => { const y = H - B - p * alt; s += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe3d9"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${pgCurto(max * p)}</text>`; });
     meses.forEach((m, i) => {
       let y = H - B;
@@ -1567,16 +1283,16 @@
       if (total && meses.length <= 13 && !fino) s += `<text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle">${pgCurto(total)}</text>`;
       if (i % Math.ceil(meses.length / (fino ? 6 : 12)) === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${pgMes(m)}</text>`;
     });
-    return s + `</svg><div class="pg-leg">${areas.map(a => `<span><span style="color:${PG_CORES[a]}">■</span> ${PG_NOMES[a] || a}</span>`).join('')}</div><p class="pg-hint">Toque num bloco para ver os lançamentos.</p>`;
+    return s + `</svg><div class="legenda">${areas.map(a => `<span><span style="color:${PG_CORES[a]}">■</span> ${PG_NOMES[a] || a}</span>`).join('')}</div><p class="dica">Toque num bloco para ver os lançamentos.</p>`;
   }
 
   /* linha do gasto acumulado */
   function pgAcumulado(lista, meses) {
     let ac = 0;
     const v = meses.map(m => (ac += pgSoma(lista.filter(x => x.data.startsWith(m)))));
-    if (!ac || meses.length < 2) return '<p class="pg-hint">São necessários pelo menos dois meses com gastos.</p>';
+    if (!ac || meses.length < 2) return '<p class="dica">São necessários pelo menos dois meses com gastos.</p>';
     const W = 440, H = 190, L = 50, B = 22, alt = H - B - 14, px = i => L + i * (W - L - 10) / (meses.length - 1), py = n => H - B - n / ac * alt;
-    let s = `<svg class="pg-svg" viewBox="0 0 ${W} ${H}">`;
+    let s = `<svg class="grafico" viewBox="0 0 ${W} ${H}">`;
     [0, .5, 1].forEach(p => s += `<line x1="${L}" x2="${W}" y1="${py(ac * p)}" y2="${py(ac * p)}" stroke="#ebe3d9"/><text x="${L - 6}" y="${py(ac * p) + 4}" text-anchor="end">${pgCurto(ac * p)}</text>`);
     s += `<polygon fill="#b85d3b22" points="${L},${H - B} ${v.map((n, i) => px(i) + ',' + py(n)).join(' ')} ${px(v.length - 1)},${H - B}"/><polyline fill="none" stroke="#b85d3b" stroke-width="2.5" points="${v.map((n, i) => px(i) + ',' + py(n)).join(' ')}"/>`;
     v.forEach((n, i) => s += `<circle data-k cx="${px(i)}" cy="${py(n)}" r="4" fill="#b85d3b" onclick="pgAbrir(${pgGuardar(pgMes(meses[i]), lista.filter(x => x.data.startsWith(meses[i])))})"><title>até ${pgMes(meses[i])}: ${fmtBRL(n)}</title></circle>`);
@@ -1604,8 +1320,7 @@
     if (!el) return;
     const db = loadDB();
     pgGrupos = [];
-    document.getElementById('pg-periodos').innerHTML = [['mes','Este mês'],['mesant','Mês passado'],['12m','12 meses'],['ano','Este ano'],['anoant','Ano passado'],['tudo','Tudo']]
-      .map(([k, n]) => `<button class="${k === pgPeriodo ? 'on' : ''}" onclick="pgTrocar('${k}')">${n}</button>`).join('');
+    UI.pilulas('pg-periodos', [['mes','Este mês'],['mesant','Mês passado'],['12m','12 meses'],['ano','Este ano'],['anoant','Ano passado'],['tudo','Tudo']], pgPeriodo, pgTrocar);
 
     const todos = montarLancamentos(db).filter(x => !x.espelho && x.data);
     const no = ([de, ate]) => todos.filter(x => x.data >= de && x.data <= ate);
@@ -1624,7 +1339,7 @@
     }
     const limite = window.innerWidth < 700 ? 12 : 36, visiveis = meses.slice(-limite), doGrafico = desp.filter(x => x.data.slice(0, 7) >= (visiveis[0] || ''));
 
-    const kpi = (rot, val, sub, itens, cor) => `<button class="pg-kpi" onclick="pgAbrir(${pgGuardar(rot, itens)})"><span>${rot}</span><strong style="color:${cor || 'var(--primary)'}">${val}</strong><small>${sub}</small></button>`;
+    const kpi = (rot, val, sub, itens, cor) => `<button type="button" class="kpi-box" onclick="pgAbrir(${pgGuardar(rot, itens)})"><span>${rot}</span><strong style="color:${cor || 'var(--primary)'}">${val}</strong><small>${sub}</small></button>`;
     const obra = desp.filter(x => x.origem === 'OBRAS');
     // equipe: conta todos os pagamentos, inclusive os que também estão na obra
     const [de, ate] = pgIntervalo();
@@ -1634,36 +1349,41 @@
     const total = pgSoma(desp);
     let ac = 0;
     const grad = areas.map(x => { const i = ac; ac += pgSoma(x.l) / total * 100; return `${PG_CORES[x.a]} ${i}% ${ac}%`; }).join(',');
-    const donut = total ? `<div class="pg-donut-wrap"><div class="pg-donut" style="background:conic-gradient(${grad})"></div><div>${areas.map(x => `<button class="pg-row" onclick="pgAbrir(${pgGuardar(PG_NOMES[x.a] || x.a, x.l)})"><span><span><span style="color:${PG_CORES[x.a]}">■</span> ${PG_NOMES[x.a] || x.a}</span><span><b>${fmtBRL(pgSoma(x.l))}</b> <small>${(pgSoma(x.l) / total * 100).toFixed(0)}%</small></span></span></button>`).join('')}</div></div>` : '<p class="pg-hint">Sem gastos neste período.</p>';
+    const donut = total ? `<div class="rosca-caixa"><div class="rosca" style="background:conic-gradient(${grad})"></div><div>${areas.map(x => `<button type="button" class="bar-row" onclick="pgAbrir(${pgGuardar(PG_NOMES[x.a] || x.a, x.l)})"><span class="bar-label"><span><span style="color:${PG_CORES[x.a]}">■</span> ${PG_NOMES[x.a] || x.a}</span><span><b>${fmtBRL(pgSoma(x.l))}</b> <small>${(pgSoma(x.l) / total * 100).toFixed(0)}%</small></span></span></button>`).join('')}</div></div>` : '<p class="dica">Sem gastos neste período.</p>';
 
     const etapas = (db.etapas || []).map(e => ({ e, l: todos.filter(x => x.origem === 'OBRAS' && x.categoria === e.nome) })).filter(x => x.l.length || Number(x.e.pct) > 0).sort((x, y) => pgSoma(y.l) - pgSoma(x.l));
-    const andamento = etapas.map(({ e, l }) => `<button class="pg-row" onclick="pgAbrir(${pgGuardar(e.nome, l)})"><span><span>${pgEsc(e.nome)}</span><span><b>${Number(e.pct) || 0}%</b> <small>${fmtBRL(pgSoma(l))}${Number(e.orcamento) ? ' de ' + fmtBRL(e.orcamento) : ''}</small></span></span><div><i style="width:${Math.min(100, Number(e.pct) || 0)}%;background:#2e6f4e"></i></div></button>`).join('') || '<p class="pg-hint">Nenhuma etapa.</p>';
+    const andamento = etapas.map(({ e, l }) => `<button type="button" class="bar-row" onclick="pgAbrir(${pgGuardar(e.nome, l)})"><span class="bar-label"><span>${pgEsc(e.nome)}</span><span><b>${Number(e.pct) || 0}%</b> <small>${fmtBRL(pgSoma(l))}${Number(e.orcamento) ? ' de ' + fmtBRL(e.orcamento) : ''}</small></span></span><span class="bar-track"><span class="bar-fill" style="width:${Math.min(100, Number(e.pct) || 0)}%;background:#2e6f4e"></span></span></button>`).join('') || '<p class="dica">Nenhuma etapa.</p>';
 
     const nomeCarro = id => (db.carros.find(c => c.id === id) || {}).nome || 'Sem veículo';
     const pend = pgPendencias(db);
-    const cartao = (t, c, cls = '') => `<div class="card ${cls}"><div class="card-header"><h2>${t}</h2></div>${c}</div>`;
+    const cartao = (t, c) => `<section class="card"><div class="card-header"><h2>${t}</h2></div>${c}</section>`;
 
     el.innerHTML = `
-      <div class="pg-kpis">
+      <div class="kpi-grid">
         ${kpi('Gasto no período', fmtBRL(total), `${desp.length} lançamento(s)`, desp, 'var(--danger)')}
         ${kpi('Gasto deste mês', fmtBRL(pgSoma(mesAtual)), varia === null ? 'sem mês anterior para comparar' : `${varia >= 0 ? '▲' : '▼'} ${Math.abs(varia).toFixed(0)}% sobre o mês passado`, mesAtual)}
         ${kpi('Mão de obra paga', fmtBRL(pgSoma(pagEquipe)), `${new Set(pagEquipe.map(x => x.forn)).size} pessoa(s), incluindo o lançado em Obras`, pagEquipe, '#2e6f4e')}
         ${kpi('Receitas / reembolsos', fmtBRL(pgSoma(rec)), `resultado ${fmtBRL(pgSoma(rec) - total)}`, rec, 'var(--forest)')}
       </div>
-      ${pend.length ? cartao('Precisa da sua atenção', pend.map(p => `<button class="pg-alerta" onclick="${p.fn}"><span>${p.ico}</span><span>${pgEsc(p.txt)}</span><b>${p.val}</b></button>`).join(''), 'pg-largo') : ''}
-      ${cartao('Gasto por mês e por área', pgEmpilhado(doGrafico, visiveis) + (meses.length > limite ? `<p class="pg-hint">Mostrando os últimos ${limite} meses.</p>` : ''), 'pg-largo')}
-      <div class="pg-grid">${cartao('Para onde vai o dinheiro', donut)}${cartao('Gasto acumulado', pgAcumulado(doGrafico, visiveis))}</div>
-      <div class="pg-grid">${cartao('Andamento da obra <small style="font-weight:400">(todo o período)</small>', andamento)}${cartao('Obra: gasto por etapa', pgRanking(obra, x => x.categoria, PG_CORES['Obras']))}</div>
-      <div class="pg-grid">${cartao('Equipe: quanto cada um recebeu', pgRanking(pagEquipe, x => x.forn, PG_CORES['Equipe']) + '<p class="pg-hint"><a href="equipe.html">Abrir a Equipe ›</a></p>')}${cartao('Maiores fornecedores da obra', pgRanking(obra, x => x.forn, '#221812'))}</div>
-      <div class="pg-grid">${cartao('Frota: gasto por veículo', pgRanking(desp.filter(x => x.origem === 'FROTA'), x => nomeCarro(x.veiculoId), PG_CORES['Frota']))}${cartao('Outros gastos por categoria', pgRanking(desp.filter(x => x.origem === 'DIRETO'), x => x.categoria, PG_CORES['Direto']))}</div>`;
+      ${pend.length ? cartao('Precisa da sua atenção', pend.map(p => `<button type="button" class="ponto" onclick="${p.fn}"><span>${p.ico}</span><span>${pgEsc(p.txt)}</span><b>${p.val}</b></button>`).join('')) : ''}
+      ${cartao('Gasto por mês e por área', pgEmpilhado(doGrafico, visiveis) + (meses.length > limite ? `<p class="dica">Mostrando os últimos ${limite} meses.</p>` : ''))}
+      <div class="grade2">${cartao('Para onde vai o dinheiro', donut)}${cartao('Gasto acumulado', pgAcumulado(doGrafico, visiveis))}</div>
+      <div class="grade2">${cartao('Andamento da obra <small style="font-weight:400">(todo o período)</small>', andamento)}${cartao('Obra: gasto por etapa', pgRanking(obra, x => x.categoria, PG_CORES['Obras']))}</div>
+      <div class="grade2">${cartao('Equipe: quanto cada um recebeu', pgRanking(pagEquipe, x => x.forn, PG_CORES['Equipe']) + '<p class="dica"><a href="equipe.html">Abrir a Equipe ›</a></p>')}${cartao('Maiores fornecedores da obra', pgRanking(obra, x => x.forn, '#221812'))}</div>
+      <div class="grade2">${cartao('Frota: gasto por veículo', pgRanking(desp.filter(x => x.origem === 'FROTA'), x => nomeCarro(x.veiculoId), PG_CORES['Frota']))}${cartao('Outros gastos por categoria', pgRanking(desp.filter(x => x.origem === 'DIRETO'), x => x.categoria, PG_CORES['Direto']))}</div>`;
   }
 
-  /* abre direto no Painel; #extrato ou #notas levam à aba correspondente */
-  window.addEventListener('hashchange', () => { if (location.hash === '#painel') { const b = document.getElementById('btn-tab-painel'); if (b) switchFinTab('painel', b); } });
+  /* #painel, #extrato, #rateios, #notas e #produtos abrem direto na aba */
+  const abaDoEndereco = () => { const a = location.hash.slice(1); if (document.querySelector(`#fin-abas [data-aba="${CSS.escape(a)}"]`)) irAba(a); };
+  window.addEventListener('hashchange', () => { abaDoEndereco(); abrirNotaDoEndereco(); });
   function renderAllFinanceiro() {
     renderPainel();
     const db = loadDB();
-    populateFinSelects(db);
+    UI.opcoes('fn-cat', db.finCategorias || []);
+    UI.opcoes('fn-rateio', (db.rateioRegras || []).map(r => [r.id, r.nome]), 'Não dividir');
+    UI.opcoes('fn-f-origem', Object.entries(AREAS).map(([k, [n]]) => [k, k === 'DIRETO' ? 'Lançamentos diretos' : n]), 'Todas as áreas');
+    UI.opcoes('fn-f-tipo', ['Despesa', 'Receita'], 'Todos os tipos');
+    UI.opcoes('fn-f-ano', UI.anos(montarLancamentos(db)), 'Todos os anos');
     renderFinKPIs(db);
     renderExtratoFin();
     renderRateioTab();
@@ -1671,9 +1391,10 @@
   }
 
   if (checkAuthSession(true, false)) {
-    document.getElementById('fn-data').value = new Date().toISOString().slice(0, 10);
+    irAba = UI.abas('fin-abas');
     consertarNotas();
     renderAllFinanceiro();
+    abaDoEndereco();
     abrirNotaDoEndereco();
   }
 </script>
