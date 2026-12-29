@@ -303,17 +303,20 @@ const LISTAS_SAUDE = ["saudeRegistros", "saudeExames", "saudeConsultas", "saudeM
   "saudeAtestados", "saudeOdontologia", "saudeArquivos",
   "saudeAvaliacoes", "saudeTreinos", "saudeTreinoLog", "saudeDietas", "saudePsico", "saudeCrise",
   "saudeAlimentacao", "saudeCpap", "saudeExMidias", "saudeMetas"];
+const LISTAS_FILTRADAS = [...LISTAS_SAUDE, "financas", "frotaSeguros", "auditLog"];
 const SO_PROPRIO = ["saudeArquivos", "saudeEspecialistas", "saudeCotacoesMed", "saudePsico", "saudeCrise"];
 const CAMPOS_FICHA = ["sangue", "alergias", "plano", "cronicas", "doacoesSangue", "sexoDoacao", "internacoesResumo"];
 
 const titularDe = db => ((db.familia || []).find(f => f.papel === "Titular") || {}).id || "fam_mavi";
+const temFrota = u => !u.allowedPages || u.allowedPages.includes("frota.html");
 const temSaude = u => !u.allowedPages || u.allowedPages.includes("saude.html");
 
 function regraVisivel(db, user) {
   const titular = titularDe(db);
   return (lista, x) => {
     if (lista === "financas") return !/sa[uú]de/i.test(x.categoria || "") || x._dono === user.login;
-    if (lista === "auditLog") return !/^saude|^familia/.test(x.modulo || "") && !/Consulta /.test(x.item || "");
+    if (lista === "frotaSeguros") return temFrota(user); // as apólices em PDF trazem documentos pessoais
+    if (lista === "auditLog") return (temFrota(user) || x.modulo !== "frotaSeguros") && !/^saude|^familia/.test(x.modulo || "") && !/Consulta /.test(x.item || "");
     if (!temSaude(user)) return false;
     if (x._dono === user.login) return true;
     return !SO_PROPRIO.includes(lista) && !!x.membroId && x.membroId !== titular && x.membroId !== "geral";
@@ -324,7 +327,7 @@ function filtrarParaUsuario(db, user) {
   if (!db || !user || user.role === "admin") return db;
   const visivel = regraVisivel(db, user);
   const out = { ...db };
-  [...LISTAS_SAUDE, "financas", "auditLog"].forEach(k => {
+  LISTAS_FILTRADAS.forEach(k => {
     if (Array.isArray(db[k])) out[k] = db[k].filter(x => visivel(k, x));
   });
   const titular = titularDe(db);
@@ -348,7 +351,7 @@ function filtrarParaUsuario(db, user) {
 function preservarOcultos(enviado, atual, user) {
   const visivel = regraVisivel(atual, user);
   const out = { ...enviado };
-  [...LISTAS_SAUDE, "financas", "auditLog"].forEach(k => {
+  LISTAS_FILTRADAS.forEach(k => {
     const antigos = atual[k] || [];
     const ocultos = antigos.filter(x => !visivel(k, x));
     const idsOcultos = new Set(ocultos.map(x => String(x.id)));
