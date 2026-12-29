@@ -730,6 +730,7 @@ details > summary { cursor: pointer; }
 
 button.card { display: block; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 button.card:hover { border-color: var(--corten); }
+button.card.linha { display: flex; background: var(--surface); border: 1px solid var(--border); }
 .grade-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
 .rolagem { overflow-x: auto; }
 .rolagem > .grafico { width: auto; max-width: none; }
@@ -872,3 +873,7 @@ span.exd-mini { display: grid; place-items: center; font-size: 1.3rem; backgroun
   .custo > summary > :nth-child(2) { grid-column: 1 / -1; order: 3; }
   .ficha-topo .previa { max-height: 200px; }
 }
+
+/* Vídeo nas miniaturas e no visor (Frota) */
+.toca { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 1.1rem; color: #fff; text-shadow: 0 1px 6px #000; background: rgba(34, 24, 18, 0.28); pointer-events: none; }
+.visor video { max-width: 100%; max-height: 70vh; border-radius: 10px; background: #000; }
