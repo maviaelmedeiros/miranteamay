@@ -172,7 +172,7 @@ const CAT_MAP_SAUDE = {
 const TABELAS_RASTREADAS = [
   "compras", "rdo", "etapas", "galeriaEtapas", "cronologiaPosts", "fornecedores",
   "contatosCadastro", "plantas", "agua", "trabalhadores", "pagamentosTrab", "casa",
-  "carros", "abastecimentos", "frotaManutencoes", "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais", "energiaFaturas", "energiaUCs", "energiaOrcamentos", "energiaDocs", "pomarCompras", "saudeRegistros",
+  "carros", "abastecimentos", "frotaManutencoes", "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais", "frotaSeguros", "frotaConsertos", "frotaDiario", "energiaFaturas", "energiaUCs", "energiaOrcamentos", "energiaDocs", "pomarCompras", "saudeRegistros",
   "saudeExames", "saudeConsultas", "ideias", "produtos", "orcamentosItens",
   "orcamentosPropostas", "usuarios", "pendenciasObra", "listaComprasObra", "sobrasObra"
 ];
@@ -280,6 +280,17 @@ function hashCadastro(valor) {
     h = Math.imul(h, 16777619);
   }
   return (h >>> 0).toString(36);
+}
+
+// Avanço geral da obra: só existe com o orçamento de todas as etapas, que diz quanto cada uma pesa.
+// Sem isso, a média trataria Ferramentas e Casa Principal como iguais; as páginas mostram as etapas prontas.
+function calcularAvancoObra(etapas) {
+  const lista = etapas || [], pct = e => Math.min(100, Math.max(0, Number(e.pct) || 0)), peso = e => Number(e.orcamento) || 0;
+  const total = lista.reduce((s, e) => s + peso(e), 0);
+  return {
+    pct: lista.length && lista.every(e => peso(e) > 0) ? Math.round(lista.reduce((s, e) => s + pct(e) * peso(e), 0) / total) : null,
+    total: lista.length, prontas: lista.filter(e => pct(e) >= 100).length, andamento: lista.filter(e => pct(e) > 0 && pct(e) < 100).length
+  };
 }
 
 function novoIdCadastro(prefixo) {
@@ -531,7 +542,7 @@ function normalizeDBStructure(db) {
     "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "financas", "ideias",
     "orcamentosItens", "orcamentosPropostas", "pendenciasObra", "listaComprasObra",
     "sobrasObra", "contatosCadastro", "equipeRdoCatalogo", "equipRdoCatalogo", "auditLog",
-    "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais",
+    "frotaReceitas", "frotaPercursos", "frotaLembretes", "frotaLocais", "frotaSeguros", "frotaConsertos", "frotaDiario",
     "energiaFaturas", "energiaUCs", "energiaOrcamentos", "energiaDocs"
   ];
   arrays.forEach(k => {
