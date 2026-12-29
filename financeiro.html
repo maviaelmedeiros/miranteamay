@@ -140,9 +140,10 @@
       <textarea id="nf-chave-busca" rows="3" inputmode="numeric" oninput="formatarChaves(this)" placeholder="44 dígitos. Digite, cole várias (uma por linha) ou use a câmera" aria-label="Chaves de acesso"></textarea>
       <div class="acoes" style="margin-top:8px"><button type="button" class="btn" onclick="abrirCamera()">Ler com a câmera</button><button type="button" class="btn btn-pri" id="nf-btn-busca" onclick="buscarPelaChave()">Buscar nota</button></div></div>
     <div class="quadro"><b>Por arquivo</b>
-      <div class="acoes"><button type="button" class="btn" onclick="document.getElementById('nf-docs').click()">XML, ZIP, PDF ou foto</button><button type="button" class="btn" onclick="document.getElementById('nf-planilha').click()">Planilha (.xlsm, .xlsx)</button></div>
+      <div class="acoes"><button type="button" class="btn" onclick="document.getElementById('nf-docs').click()">XML, ZIP, PDF ou foto</button><button type="button" class="btn" onclick="document.getElementById('nf-planilha').click()">Planilha (.xlsm, .xlsx)</button><button type="button" class="btn" onclick="document.getElementById('nf-pacote').click()">Pacote de notas (.json)</button></div>
       <input type="file" id="nf-docs" data-paste-enhanced="1" multiple accept=".xml,.zip,application/pdf,image/*" class="hidden" onchange="importarDocumentos(event)">
-      <input type="file" id="nf-planilha" accept=".xlsm,.xlsx" class="hidden" onchange="importarPlanilhaNotas(event)"></div>
+      <input type="file" id="nf-planilha" accept=".xlsm,.xlsx" class="hidden" onchange="importarPlanilhaNotas(event)">
+      <input type="file" id="nf-pacote" accept=".json,application/json" class="hidden" onchange="abrirPacote(event)"></div>
     <div class="quadro"><b>Colando o cupom da página da SEFAZ (gratuito)</b>
       <textarea id="nf-colado" rows="3" placeholder="Na página do cupom: Ctrl + A, Ctrl + C. Depois cole aqui." aria-label="Texto do cupom"></textarea>
       <button type="button" class="btn" style="margin-top:8px" onclick="incluirColado()">Incluir cupom</button></div>
@@ -835,6 +836,83 @@
     alert(`${novas} nota(s) nova(s), ${atualizadas} atualizada(s).${falhas.length ? '\nNão importados: ' + falhas.join(', ') : ''}`);
   }
 
+  /* ===== PACOTE DE NOTAS (.json): notas já lidas, com os documentos. Só grava depois da prévia ===== */
+  let pacote = [], gravandoPacote = false;
+
+  // Aproveita só os campos conhecidos. Sem data ou empresa, o pacote é recusado
+  function notaDoPacote(n) {
+    const chave = nfChave(n.chave), txt = v => String(v ?? '').trim(), num = v => Number(v) || 0;
+    const nota = { id: chave || txt(n.id), chave, data: txt(n.data), empresa: txt(n.empresa), cidade: txt(n.cidade), uf: txt(n.uf), total: num(n.total),
+      itens: (n.itens || []).map(i => [txt(i[0]), num(i[1]) || 1, txt(i[2]), num(i[3]), num(i[4]), /^\d{8,14}$/.test(i[5]) ? i[5] : '', txt(i[6])]), arquivo: '', pendente: !!n.pendente };
+    if (!nota.id || !nota.empresa || !/^\d{4}-\d{2}-\d{2}$/.test(nota.data) || (n.chave && !chave)) throw new Error('nota');
+    ['fantasia', 'cnpj', 'ie', 'endereco', 'natureza', 'emissao', 'pagamento', 'anotacao'].forEach(c => { if (txt(n[c])) nota[c] = txt(n[c]); });
+    ['produtos', 'frete', 'ipi', 'desconto'].forEach(c => { if (num(n[c])) nota[c] = num(n[c]); });
+    if (/^https?:\/\/[a-z0-9.-]+\.gov\.br\//i.test(n.qr)) nota.qr = n.qr;
+    return nota;
+  }
+
+  // Compara com o que já está no portal: pela chave, pelo nome do arquivo e, por último, por data e valor
+  function situacaoDaNota(db, n, doc) {
+    const notas = db.notasFiscais || [];
+    const atual = notas.find(x => n.chave ? chaveDaNota(x) === n.chave : x.id === n.id) || notas.find(x => doc && x.nomeArquivo === doc.nome && !chaveDaNota(x));
+    if (atual) {
+      const completar = !!atual.pendente && !n.pendente, anexar = !!doc && !String(atual.arquivo || '').startsWith('/api/file/');
+      return { atual, completar, anexar, texto: completar ? 'Completar' : anexar ? 'Anexar documento' : 'Já está no portal', pronta: !completar && !anexar };
+    }
+    const igual = n.total > 0 && notas.find(x => x.data === n.data && Math.abs((Number(x.total) || 0) - n.total) < 0.01);
+    return { anexar: !!doc, igual, texto: igual ? 'Parece repetida' : 'Nova' };
+  }
+
+  async function abrirPacote(ev) {
+    const arquivo = ev.target.files[0];
+    ev.target.value = '';
+    if (!arquivo) return;
+    try {
+      const dados = JSON.parse(await arquivo.text()), db = loadDB();
+      if (dados.tipo !== 'MIRANTE_AMAY_NOTAS_V1') throw new Error('tipo');
+      pacote = dados.notas.map(n => {
+        const nota = notaDoPacote(n), doc = n.documento?.base64 ? n.documento : null;
+        return { nota, doc, s: situacaoDaNota(db, nota, doc) };
+      }).sort((a, b) => b.nota.data.localeCompare(a.nota.data));
+    } catch { return alert('Este arquivo não é um pacote de notas do portal, ou está incompleto.'); }
+    fecharIncluirNotas();
+    UI.janela('Conferir antes de gravar', UI.html`<form onsubmit="gravarPacote(this); return false">
+      <p style="margin-top:0">${pacote.length} nota(s) no arquivo. Nada foi gravado ainda. Desmarque o que não quiser incluir.</p>
+      ${pacote.map(({ nota: n, s }, i) => UI.html`<label class="linha" style="margin:0"><input type="checkbox" data-nota="${i}" style="width:18px; height:18px; flex:none; margin:0" ${!s.pronta && !s.igual && 'checked'} ${s.pronta && 'disabled'}>
+        <span class="linha-txt"><b>${n.fantasia || n.empresa}</b><span>${formatDate(n.data)} • ${n.itens.length ? n.itens[0][0] : 'sem itens'}${n.itens.length > 1 && ` e mais ${n.itens.length - 1}`}</span>${s.igual && UI.html`<br><span>Já existe ${s.igual.empresa} com a mesma data e o mesmo valor. Marque só se for outra compra.</span>`}</span>
+        <span style="flex:none; text-align:right"><b>${n.total > 0 ? fmtBRL(n.total) : 'Sem valor'}</b><br><span class="selo ${s.igual ? 'atencao' : !s.atual && 'ok'}">${s.texto}</span></span></label>`)}
+      <p class="dica" id="pc-status" aria-live="polite"></p>
+      <div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Gravar marcadas</button></div></form>`, { larga: true, podeFechar: () => !gravandoPacote });
+  }
+
+  async function gravarPacote(form) {
+    if (gravandoPacote) return;
+    const marcadas = [...form.querySelectorAll('[data-nota]:checked')].map(c => pacote[c.dataset.nota]);
+    if (!marcadas.length) return alert('Marque ao menos uma nota.');
+    const falhas = [];
+    let novas = 0, atualizadas = 0;
+    gravandoPacote = true;
+    form.querySelector('[type=submit]').disabled = true;
+    for (const [k, { nota, doc }] of marcadas.entries()) {
+      $('pc-status').textContent = `Gravando ${k + 1} de ${marcadas.length}. Não feche a página.`;
+      try {
+        const url = situacaoDaNota(loadDB(), nota, doc).anexar ? await nfEnviar(doc.nome, new Blob([Uint8Array.from(atob(doc.base64), c => c.charCodeAt(0))], { type: doc.tipo })) : '';
+        // Lê o banco de novo depois do envio, porque ele pode ter mudado nesse intervalo
+        const db = loadDB(), { atual, completar } = situacaoDaNota(db, nota, doc), anexo = url ? { arquivo: url, nomeArquivo: doc.nome } : {};
+        db.notasFiscais = db.notasFiscais || [];
+        if (!atual) db.notasFiscais.push({ ...nota, ...anexo });
+        else Object.assign(atual, completar ? { ...nota, id: atual.id, arquivo: atual.arquivo || '', anotacao: atual.anotacao || nota.anotacao || '' } : {}, anexo);
+        if (!saveDB(db)) throw new Error('gravar');
+        atual ? atualizadas++ : novas++;
+      } catch { falhas.push(nota.fantasia || nota.empresa); }
+    }
+    gravandoPacote = false;
+    UI.fecharJanela();
+    renderNotas();
+    irAba('notas');
+    alert(`${novas} nota(s) nova(s), ${atualizadas} atualizada(s).${falhas.length ? '\nNão gravadas: ' + falhas.join(', ') + '. Importe o mesmo arquivo de novo: o que já entrou não se repete.' : ''}`);
+  }
+
   // Cupom no leiaute do DANFE NFC-e (bobina de 80 mm)
   function cupomHTML(n, ch, d) {
     const PAG = { '01': 'Dinheiro', '02': 'Cheque', '03': 'Cartão de Crédito', '04': 'Cartão de Débito', '05': 'Crédito Loja', '10': 'Vale Alimentação', '11': 'Vale Refeição', '15': 'Boleto', '17': 'PIX', '99': 'Outros' };
@@ -922,7 +1000,7 @@
         ${n.itens.map((i, k) => `<tr><td>${k + 1}</td><td>${nfEsc(i[0])}</td><td>${nfEsc(Number(i[1]).toLocaleString('pt-BR'))}</td><td>${nfEsc(i[2])}</td><td>${fmtBRL(i[3])}</td><td>${fmtBRL(i[4])}</td></tr>`).join('')}
       </tbody></table></div>` : '<div class="empty-state">Itens ainda não informados. Importe o XML desta nota ou edite o registro.</div>'}
       <div class="nf-quadro" style="text-align:right;margin-top:8px">
-        ${n.desconto ? `<div>Produtos: ${fmtBRL(n.produtos)} • Desconto: ${fmtBRL(n.desconto)}</div>` : ''}
+        ${n.desconto || n.frete || n.ipi ? `<div>${[['Produtos', n.produtos], ['Frete', n.frete], ['IPI', n.ipi], ['Desconto', n.desconto]].filter(x => x[1]).map(([r, v]) => `${r}: ${fmtBRL(v)}`).join(' • ')}</div>` : ''}
         <strong style="font-size:1.05rem">Total: ${fmtBRL(n.total)}</strong>${linha('Pagamento', PAG[n.pagamento])}
       </div>
       <div class="nf-nao-imprime">
@@ -1211,7 +1289,7 @@
     const lista = todas.filter(n => (!ano || n.data.startsWith(ano)) &&
       (!tipo || nfModelo(n) === tipo) && (!de || n.data >= de) && (!ate || n.data <= ate) &&
       (!marcador || n.marcador === marcador) &&
-      (!q || nfNorm(`${n.empresa} ${n.cidade} ${n.itens.map(i => i[0]).join(' ')}`).includes(q)))
+      (!q || nfNorm(`${n.empresa} ${n.fantasia || ''} ${n.cidade} ${n.anotacao || ''} ${n.itens.map(i => i[0]).join(' ')}`).includes(q)))
       .sort((a, b) => b.data.localeCompare(a.data));
     nfFiltradas = lista;
     nfContarSel();
