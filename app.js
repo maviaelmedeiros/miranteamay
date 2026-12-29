@@ -413,31 +413,46 @@ function arquivarFornecedorCadastro(db, id) {
   return true;
 }
 
+/* Contato único: a mesma ficha serve de fornecedor, de trabalhador ou dos dois.
+   dados.id é o do fornecedor ou o do trabalhador; campo que não vier fica como está.
+   Trocar o nome leva o novo para compras, orçamentos e pagamentos. */
 function upsertContato360(db, dados = {}) {
-  db.contatosCadastro = db.contatosCadastro || [];
-  const chave = normalizarChaveCadastro(dados.nome);
-  let contato = db.contatosCadastro.find(c =>
-    (dados.id && String(c.id) === String(dados.id)) ||
-    (chave && normalizarChaveCadastro(c.nome) === chave)
-  );
-  if (!contato) {
-    contato = { id: dados.id || novoIdCadastro("contato"), nome: dados.nome || "", papeis: [] };
-    db.contatosCadastro.push(contato);
-  }
-  Object.assign(contato, dados, { id: contato.id });
-  return contato;
-}
+  const nome = String(dados.nome || "").trim(), chave = normalizarChaveCadastro(nome);
+  if (!chave || chave === "adutora") return null;
+  db.fornecedores = db.fornecedores || [];
+  db.trabalhadores = db.trabalhadores || [];
+  const porId = lista => dados.id ? lista.find(x => String(x.id) === String(dados.id)) : null;
+  let forn = porId(db.fornecedores), trab = porId(db.trabalhadores);
+  const kAntiga = normalizarChaveCadastro((forn || trab)?.nome || nome);
+  const porNome = lista => lista.find(x => normalizarChaveCadastro(x.nome) === kAntiga);
+  forn = forn || porNome(db.fornecedores);
+  trab = trab || porNome(db.trabalhadores);
 
-function getContatoFinanceiro360(db, contatoId) {
-  const contato = (db.contatosCadastro || []).find(c => String(c.id) === String(contatoId));
-  if (!contato) return { contato: null, compras: 0, pagamentos: 0, total: 0 };
-  const nome = normalizarChaveCadastro(contato.nome);
-  const soma = lista => lista.reduce((s, x) => s + (Number(x.valor) || 0), 0);
-  const compras = soma((db.compras || []).filter(c => c.forn && normalizarChaveCadastro(c.forn) === nome));
-  const pagamentos = soma((db.pagamentosTrab || []).filter(p =>
-    (contato.trabalhadorId && String(p.trabalhadorId) === String(contato.trabalhadorId)) ||
-    (p.nome && normalizarChaveCadastro(p.nome) === nome)));
-  return { contato, compras, pagamentos, total: compras + pagamentos };
+  const naEquipe = dados.ehTrabalhador ?? !!(trab && !(trab.foraDaEquipe && trab.ativo === false)), ehForn = dados.ehFornecedor ?? (!!forn || !naEquipe);
+  const passar = (alvo, campos) => Object.entries(campos).forEach(([k, v]) => { if (v !== undefined) alvo[k] = v; });
+  const ativo = dados.ativo === undefined ? undefined : !!dados.ativo, situacao = ativo === undefined ? undefined : ativo ? "ATIVO" : "INATIVO";
+  const comum = {
+    nome, tel: dados.tel === undefined ? undefined : String(dados.tel).replace(/\D/g, ""), pix: dados.pix, pixTitular: dados.pixTitular, doc: dados.doc, vendedor: dados.vendedor,
+    entregaSerra: dados.entregaSerra, politicaDesconto: dados.politicaDesconto, endereco: dados.endereco, mapsUrl: dados.mapsUrl, obs: dados.obs,
+    conversas: dados.conversas, grupo: dados.grupo, esp: dados.esp, ativo, statusCadastro: situacao
+  };
+  if (ehForn && !forn) db.fornecedores.unshift(forn = { id: novoIdCadastro("forn"), grupo: "Construção Civil", conversas: [], ativo: true, statusCadastro: "ATIVO" });
+  if (naEquipe && !trab) db.trabalhadores.unshift(trab = { id: novoIdCadastro("trab"), vinculo: "Diária / Empreita", ativo: true, statusCadastro: "ATIVO", criadoEm: new Date().toISOString() });
+  if (forn) passar(forn, comum);
+  if (trab) {
+    passar(trab, { ...comum, funcao: dados.esp, vinculo: dados.vinculo, base: dados.base === undefined ? undefined : Number(dados.base) || 0 });
+    // Saiu da equipe: o cadastro fica arquivado, para o histórico de pagamentos não perder o dono
+    if (naEquipe) { if (trab.foraDaEquipe && ativo !== false) Object.assign(trab, { ativo: true, statusCadastro: "ATIVO" }); delete trab.foraDaEquipe; }
+    else Object.assign(trab, { foraDaEquipe: true, ativo: false, statusCadastro: "INATIVO" });
+  }
+  if (kAntiga !== chave) {
+    const era = (id, dono, n) => (id && dono && String(id) === String(dono.id)) || normalizarChaveCadastro(n) === kAntiga;
+    (db.compras || []).forEach(c => { if (era(c.fornecedorId, forn, c.forn)) c.forn = nome; });
+    (db.orcamentosPropostas || []).forEach(p => { if (era(p.fornecedorId, forn, p.empresa)) p.empresa = nome; });
+    (db.pagamentosTrab || []).forEach(p => { if (era(p.trabalhadorId, trab, p.trabalhador || p.nome)) { p.trabalhador = nome; p.nome = nome; } });
+    db.equipeRdoCatalogo = Array.from(new Set(db.trabalhadores.map(t => t.nome).filter(Boolean)));
+  }
+  return { forn, trab };
 }
 
 function normalizarCadastrosObra(db) {
@@ -571,6 +586,7 @@ function compararCamposAuditoria(antigo, novo) {
   new Set([...Object.keys(antigo || {}), ...Object.keys(novo || {})]).forEach(k => {
     if (ignorar.has(k)) return;
     const vAnt = antigo[k], vNov = novo[k];
+    if (k === "senha") { if (vAnt !== vNov) mudancas.push("senha alterada"); return; }
     if (typeof vAnt === "object" || typeof vNov === "object") return;
     if (String(vAnt ?? "") !== String(vNov ?? "")) {
       mudancas.push(`${k}: "${vAnt ?? "vazio"}" -> "${vNov ?? "vazio"}"`);
@@ -618,7 +634,7 @@ function registrarAuditoriaGlobal(dbNovo) {
       const k = itemAnt.id !== undefined ? String(itemAnt.id) : `idx_${i}`;
       if (!chavesAtuais.has(k)) {
         const resumo = Object.entries(itemAnt)
-          .filter(([chave, val]) => typeof val !== "object" && !["src", "img", "imagem", "foto", "notaFoto"].includes(chave))
+          .filter(([chave, val]) => typeof val !== "object" && !["senha", "src", "img", "imagem", "foto", "notaFoto"].includes(chave))
           .slice(0, 5)
           .map(([chave, val]) => `${chave}: ${val}`)
           .join(" | ");
@@ -626,6 +642,8 @@ function registrarAuditoriaGlobal(dbNovo) {
       }
     });
   });
+  // limpa senhas que versões antigas escreveram no histórico
+  dbNovo.auditLog.forEach(l => { if (l.modulo === "usuarios" && /senha: /.test(l.detalhe || "")) l.detalhe = l.detalhe.replace(/senha: ".*?" -> ".*?"(?= \| |$)/g, "senha alterada").replace(/senha: [^|)]*(\| )?/g, ""); });
   if (dbNovo.auditLog.length > 1000) dbNovo.auditLog = dbNovo.auditLog.slice(0, 1000);
   return dbNovo;
 }
@@ -1058,7 +1076,8 @@ function getPriceStats(historico = [], fallbackPrice = 0) {
 function getRateioSummary(db) {
   const socios = db.rateioSocios || [];
   const resumo = {};
-  socios.forEach(s => { resumo[s] = { nome: s, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] }; });
+  const de = nome => resumo[nome] = resumo[nome] || { nome, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [], recebidos: [] };
+  socios.forEach(de);
   const regrasMap = {};
   (db.rateioRegras || []).forEach(r => { regrasMap[r.id] = r; });
   const etapaRegraMap = {};
@@ -1071,7 +1090,7 @@ function getRateioSummary(db) {
     Object.entries(regra.cotas).forEach(([socio, pct]) => {
       const p = Number(pct) || 0;
       if (p <= 0) return;
-      if (!resumo[socio]) resumo[socio] = { nome: socio, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] };
+      de(socio);
       const cotaVal = val * (p / 100);
       resumo[socio].devido += cotaVal;
       resumo[socio].detalhes.push({ data: c.data, frente: c.etapa, desc: `${c.item} (${p}% de ${fmtBRL(val)})`, valor: cotaVal });
@@ -1084,11 +1103,17 @@ function getRateioSummary(db) {
     Object.entries(regra.cotas).forEach(([socio, pct]) => {
       const p = Number(pct) || 0;
       if (p <= 0) return;
-      if (!resumo[socio]) resumo[socio] = { nome: socio, devido: 0, pagoReembolsado: 0, saldo: 0, detalhes: [] };
+      de(socio);
       const cotaVal = val * (p / 100);
       resumo[socio].devido += cotaVal;
       resumo[socio].detalhes.push({ data: f.data, frente: f.categoria, desc: `${f.descricao} (${p}% de ${fmtBRL(val)})`, valor: cotaVal });
     });
+  });
+  // Receita com participante informado é reembolso dele
+  (db.financas || []).filter(f => f.tipo === "Receita" && f.participante && Number(f.valor) > 0).forEach(f => {
+    const s = de(f.participante);
+    s.pagoReembolsado += Number(f.valor);
+    s.recebidos.push({ data: f.data, desc: f.descricao, valor: Number(f.valor) });
   });
   Object.values(resumo).forEach(item => { item.saldo = item.pagoReembolsado - item.devido; });
   return resumo;
