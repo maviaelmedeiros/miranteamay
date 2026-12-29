@@ -115,6 +115,7 @@ const LEGACY_KEYS = [
 const IDB_NAME = "PortalHighResDB";
 const IDB_STORE = "master_store";
 const SYNC_META_KEY = "portal_sync_meta";
+const BASE_KEY = `${STORAGE_KEY}_base`; // cópia da última versão recebida da nuvem
 
 let currentUser = null;
 let pendingRedirectUrl = null;
@@ -189,24 +190,24 @@ function openHighResIDB() {
   });
 }
 
-async function saveToIndexedDB(db) {
+async function saveToIndexedDB(db, chave = STORAGE_KEY) {
   try {
     const idb = await openHighResIDB();
     return await new Promise(resolve => {
       const tx = idb.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put(db, STORAGE_KEY);
+      tx.objectStore(IDB_STORE).put(db, chave);
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
     });
   } catch { return false; }
 }
 
-async function loadFromIndexedDB() {
+async function loadFromIndexedDB(chave = STORAGE_KEY) {
   try {
     const idb = await openHighResIDB();
     return await new Promise(resolve => {
       const tx = idb.transaction(IDB_STORE, "readonly");
-      const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+      const req = tx.objectStore(IDB_STORE).get(chave);
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     });
@@ -682,6 +683,8 @@ function renderUnifiedChrome() {
   const bottomEl = document.querySelector("nav.bottom-nav");
   if (bottomEl) {
     bottomEl.innerHTML = modsVisiveis.map(m => `<a class="b-nav-item ${currentFile === m.file ? "active" : ""}" href="${m.file}">${m.icon}<span>${m.label}</span></a>`).join("");
+    const atual = bottomEl.querySelector(".active");
+    if (atual) bottomEl.scrollLeft = atual.offsetLeft - (bottomEl.clientWidth - atual.offsetWidth) / 2;
   }
 }
 
@@ -767,7 +770,7 @@ async function autenticarUsuario() {
     const data = await res.json();
     if (data.db && (bancoVazio(loadDB()) || Number(data.updatedAt) > (Number(getSyncMeta().updatedAt) || 0))) {
       persistMasterDB(normalizeDBStructure(data.db));
-      setSyncMeta({ updatedAt: data.updatedAt });
+      await marcarSincronizado(data.updatedAt);
     }
   } catch {}
   const db = loadDB();
@@ -827,6 +830,122 @@ function applyBrandIdentity() {
   document.querySelectorAll(".hero-logo-pill img, .login-logo-img").forEach(img => { img.src = db.siteLogo || "logo.png"; });
 }
 
+/* ===== Peças de tela comuns (usadas pelas páginas já padronizadas) ===== */
+const UI = {
+  esc: v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+
+  // UI.html`<b>${nome}</b>`: o que entra em ${} é sempre texto, nunca código
+  Html: class { constructor(texto) { this.texto = texto; } toString() { return this.texto; } },
+  html(partes, ...valores) {
+    const um = v => v == null || v === false ? "" : v instanceof UI.Html ? v.texto : Array.isArray(v) ? v.map(um).join("") : UI.esc(v);
+    return new UI.Html(partes.reduce((t, parte, i) => t + um(valores[i - 1]) + parte));
+  },
+
+  hoje: () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); },
+  num: (v, un = "") => (Number(v) || 0).toLocaleString("pt-BR") + (un && ` ${un}`),
+
+  // Números do topo: [título, valor, detalhe, cor]
+  resumo(alvo, itens) {
+    document.getElementById(alvo).innerHTML = itens.map(([titulo, valor, detalhe, cor]) =>
+      UI.html`<div class="kpi-box"><span>${titulo}</span><strong style="${cor ? `color:var(--${cor})` : ""}">${valor}</strong><small>${detalhe}</small></div>`).join("");
+  },
+
+  // Opções de um select, mantendo a que estava escolhida. Cada opção é um texto ou [valor, texto]
+  opcoes(id, lista, vazio) {
+    const sel = document.getElementById(id), antes = sel.value;
+    sel.innerHTML = [...(vazio === undefined ? [] : [["", vazio]]), ...lista].map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return UI.html`<option value="${v}">${t}</option>`; }).join("");
+    if ([...sel.options].some(o => o.value === antes)) sel.value = antes;
+  },
+
+  // Tabela padrão. colunas: [título, registro => conteúdo, classe ("princ", "num")]. No celular vira lista.
+  tabela(alvo, { colunas, itens, vazio, abrir, limite = 60 }) {
+    const caixa = document.getElementById(alvo), clicavel = abrir && canWrite();
+    if (!itens.length) { caixa.innerHTML = UI.html`<div class="empty-state">${vazio}</div>`; return; }
+    const max = caixa._chave === itens.length ? caixa._max || limite : limite;
+    caixa._chave = itens.length;
+    caixa.innerHTML = UI.html`<div class="table-wrap"><table class="tabela"><thead><tr>${colunas.map(([t, , c]) => UI.html`<th class="${c || ""}">${t}</th>`)}</tr></thead><tbody>
+      ${itens.slice(0, max).map(x => UI.html`<tr data-id="${x.id}" ${new UI.Html(clicavel ? 'tabindex="0" title="Toque para abrir"' : "")}>${colunas.map(([, conteudo, c]) => UI.html`<td class="${c || ""}">${conteudo(x)}</td>`)}</tr>`)}
+      </tbody></table></div>${itens.length > max ? UI.html`<div style="text-align:center; margin-top:12px;"><button type="button" class="btn" data-mais>Mostrar mais (${itens.length - max})</button></div>` : ""}`;
+    caixa.onclick = e => {
+      if (e.target.closest("[data-mais]")) { caixa._max = max + 100; return UI.tabela(alvo, { colunas, itens, vazio, abrir, limite }); }
+      const linha = !e.target.closest("button, a") && e.target.closest("tr[tabindex]");
+      if (linha) abrir(itens.find(x => String(x.id) === linha.dataset.id));
+    };
+    caixa.onkeydown = e => { if (e.key === "Enter" && e.target.matches("tr[tabindex]")) e.target.click(); };
+  },
+
+  // Abas: botões .aba com data-aba="x" mostram a seção data-painel="x"
+  abas(id, aoTrocar) {
+    const barra = document.getElementById(id);
+    const ir = nome => {
+      barra.querySelectorAll(".aba").forEach(b => b.setAttribute("aria-selected", b.dataset.aba === nome));
+      document.querySelectorAll("[data-painel]").forEach(p => p.classList.toggle("hidden", p.dataset.painel !== nome));
+      if (aoTrocar) aoTrocar(nome);
+    };
+    barra.onclick = e => { const b = e.target.closest(".aba"); if (b) ir(b.dataset.aba); };
+    ir((barra.querySelector('[aria-selected="true"]') || barra.querySelector(".aba")).dataset.aba);
+    return ir;
+  },
+
+  /* Popup de cadastro sobre um <form class="modal-card"> dentro de um .modal-backdrop.
+     Os campos são lidos pelo atributo name. salvar(dados, id) devolve true para fechar; excluir(id) idem. */
+  popup(id, { titulo, salvar, excluir, aoAbrir }) {
+    const fundo = document.getElementById(id), form = fundo.querySelector("form"), btnExcluir = form.querySelector("[data-excluir]");
+    let atual = null;
+    const fechar = () => fundo.classList.add("hidden");
+    const abrir = (registro, novo) => {
+      if (!canWrite()) return alert("Seu perfil é apenas de visualização.");
+      form.reset();
+      atual = novo ? null : registro.id;
+      [...form.elements].filter(c => c.name).forEach(c => {
+        const v = registro[c.name];
+        if (v === undefined || v === null) return;
+        // valor antigo que saiu da lista de opções continua aparecendo
+        if (c.tagName === "SELECT" && ![...c.options].some(o => o.value === String(v))) c.add(new Option(String(v), String(v)));
+        c.value = v;
+      });
+      form.querySelector("h2").textContent = titulo(novo ? null : registro);
+      if (btnExcluir) btnExcluir.classList.toggle("hidden", novo || !canDelete());
+      if (aoAbrir) aoAbrir(registro, novo);
+      fundo.classList.remove("hidden");
+      form.scrollTop = 0;
+    };
+    form.onsubmit = e => {
+      e.preventDefault();
+      const dados = {};
+      [...form.elements].filter(c => c.name).forEach(c => { dados[c.name] = c.type === "number" ? Number(c.value) || 0 : c.value.trim(); });
+      if (salvar(dados, atual)) fechar();
+    };
+    fundo.onclick = e => { if (e.target === fundo || e.target.closest("[data-fechar]")) fechar(); };
+    if (btnExcluir) btnExcluir.onclick = () => { if (excluir(atual)) fechar(); };
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || fundo.classList.contains("hidden")) return;
+      const maisOpcoes = document.getElementById("modal-quick-add");
+      if (maisOpcoes && !maisOpcoes.classList.contains("hidden")) return fecharQuickAdd();
+      fechar();
+    });
+    return { novo: (valores = {}) => abrir(valores, true), editar: registro => registro && abrir(registro, false), fechar };
+  },
+
+  // Grava ou atualiza um registro numa lista do banco
+  gravar(lista, id, dados) {
+    const db = loadDB();
+    db[lista] = db[lista] || [];
+    const i = db[lista].findIndex(x => String(x.id) === String(id));
+    if (id != null && i < 0) { alert("Este registro foi excluído em outro aparelho."); return false; }
+    if (i > -1) db[lista][i] = { ...db[lista][i], ...dados };
+    else db[lista].unshift({ id: novoIdCadastro(lista), ...dados });
+    return saveDB(db);
+  },
+  apagar(lista, id, pergunta = "Excluir este registro?") {
+    if (!canDelete()) { alert("Sem permissão para excluir."); return false; }
+    if (!confirm(pergunta)) return false;
+    const db = loadDB();
+    db[lista] = db[lista].filter(x => String(x.id) !== String(id));
+    return saveDB(db);
+  }
+};
+
 function fmtBRL(v) {
   return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
@@ -846,7 +965,7 @@ function renderBars(elId, mapObj, fmtFn, color, emptyMsg) {
     return;
   }
   const max = entries[0][1] || 1;
-  el.innerHTML = entries.map(([k, v]) => `<div class="bar-row"><div class="bar-label"><span>${k}</span><span>${fmtFn(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(v / max * 100).toFixed(1)}%; background:${color};"></div></div></div>`).join("");
+  el.innerHTML = entries.map(([k, v]) => `<div class="bar-row"><div class="bar-label"><span>${UI.esc(k)}</span><span>${fmtFn(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(v / max * 100).toFixed(1)}%; background:${color};"></div></div></div>`).join("");
 }
 
 function getPriceStats(historico = [], fallbackPrice = 0) {
@@ -928,7 +1047,7 @@ function montarLancamentos(db) {
     espelho: !!(p.compraVinculadaId && idsCompras.has(String(p.compraVinculadaId))) }));
 
   (db.agua || []).forEach(x => add({ id: x.id, origem: "AGUA", area: "Água", categoria: x.origem || "Água", data: x.data, tipo: "Despesa", desc: x.litros ? `${x.litros} L` : "Abastecimento", obs: x.obs, forn: x.origem, valor: num(x.valor) }));
-  (db.casa || []).forEach(x => add({ id: x.id, origem: "IMOVEIS", area: "Imóveis", categoria: x.tipo || "Casa", data: x.data, tipo: "Despesa", desc: x.descricao || x.item || "Imóvel", obs: x.obs, valor: num(x.valor) }));
+  (db.casa || []).forEach(x => add({ id: x.id, origem: "IMOVEIS", area: "Imóveis", categoria: x.tipo || "Casa", data: x.data, tipo: "Despesa", desc: x.descricao || x.desc || x.item || "Imóvel", obs: x.obs, valor: num(x.valor) }));
 
   // Pomar: a mesma compra costuma estar em "compras do pomar", no financeiro direto e no histórico da planta
   const noDireto = contar((db.financas || []).filter(f => f.tipo === "Despesa" && !f.origemEspelho && /pomar/i.test(f.categoria || "")).map(f => [f.data, f.valor]));
@@ -1097,7 +1216,7 @@ function importBackup(ev) {
         return alert("Arquivo sem administrador ativo com senha. Nada foi alterado.");
       }
       persistMasterDB(normalizeDBStructure(bruto));
-      setSyncMeta({ updatedAt: Date.now() });
+      setSyncMeta({ updatedAt: Math.max(Date.now(), (Number(getSyncMeta().base) || 0) + 1) }); // sem "base": substitui a nuvem de propósito
       const enviado = await pushToCloudNow();
       alert(enviado ? "Backup restaurado e enviado para a nuvem. Entre novamente."
                     : "Backup restaurado só neste aparelho. O envio para a nuvem falhou.");
@@ -1238,7 +1357,14 @@ function setSyncStatusUI(state, text) {
   pill.innerText = text;
 }
 
+let atualizarDepois = null;
 function refreshActivePageViews() {
+  clearTimeout(atualizarDepois);
+  // Com um popup aberto, a tela só é refeita depois que ele fechar, para não mexer no que está sendo digitado
+  if ([...document.querySelectorAll(".modal-backdrop:not(.hidden)")].some(m => m.getClientRects().length)) {
+    atualizarDepois = setTimeout(refreshActivePageViews, 1500);
+    return;
+  }
   [
     "renderHomePage", "renderAllObras", "renderAllCadastros", "renderAllAgua",
     "renderAllEquipe", "renderAllImoveis", "renderAllPomar", "renderAllFrota",
@@ -1246,31 +1372,107 @@ function refreshActivePageViews() {
   ].forEach(fn => { if (typeof window[fn] === "function") window[fn](); });
 }
 
-async function pullFromCloud(silent = true) {
+/* Dois aparelhos ao mesmo tempo
+   meta.updatedAt: última alteração feita aqui. meta.base: versão da nuvem de onde este aparelho partiu.
+   Se a nuvem andou desde então, as duas versões são unidas registro a registro, em vez de uma apagar a outra. */
+const igualJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+function mesclar(base, meu, dele) {
+  if (igualJson(meu, dele) || igualJson(dele, base)) return meu;
+  if (igualJson(meu, base) || meu === undefined) return dele;
+  if (dele === undefined) return meu;
+  const objeto = v => !!v && typeof v === "object" && !Array.isArray(v);
+  if (objeto(meu) && objeto(dele)) {
+    const b = objeto(base) ? base : {}, out = {};
+    new Set([...Object.keys(dele), ...Object.keys(meu)]).forEach(k => {
+      const v = mesclar(b[k], meu[k], dele[k]);
+      if (v !== undefined) out[k] = v;
+    });
+    return out;
+  }
+  if (Array.isArray(meu) && Array.isArray(dele)) {
+    // cada item é reconhecido pelo id (ou pelo conteúdo, quando não tem id); repetidos recebem um número de ordem
+    const indexar = lista => {
+      const vistos = {}, mapa = new Map();
+      (Array.isArray(lista) ? lista : []).forEach(x => {
+        const c = objeto(x) && x.id !== undefined ? `id:${x.id}` : JSON.stringify(x);
+        vistos[c] = (vistos[c] || 0) + 1;
+        mapa.set(`${c}|${vistos[c]}`, x);
+      });
+      return mapa;
+    };
+    const b = indexar(base), m = indexar(meu), d = indexar(dele);
+    return [...[...d.keys()].filter(k => !m.has(k)), ...m.keys()]
+      .map(k => mesclar(b.get(k), m.get(k), d.get(k))).filter(x => x !== undefined);
+  }
+  return meu; // o mesmo campo mudou nos dois lados: vale o deste aparelho
+}
+
+const temPendencia = meta => meta.base !== undefined && meta.updatedAt !== meta.base;
+
+async function marcarSincronizado(versao, db = loadDB()) {
+  setSyncMeta({ updatedAt: versao, base: versao });
+  await saveToIndexedDB(db, BASE_KEY);
+}
+
+async function receberDaNuvem(data) {
+  const nuvem = normalizeDBStructure(data.db), versao = Number(data.updatedAt) || 0;
+  const base = await loadFromIndexedDB(BASE_KEY);
+  const pendente = temPendencia(getSyncMeta());
+  if (pendente) {
+    const uniao = mesclar(base || {}, loadDB(), nuvem);
+    uniao.auditLog = (uniao.auditLog || []).sort((a, b) => String(b.iso || "").localeCompare(String(a.iso || ""))).slice(0, 1000);
+    persistMasterDB(normalizeDBStructure(uniao));
+    setSyncMeta({ updatedAt: Math.max(Date.now(), versao + 1), base: versao });
+    await saveToIndexedDB(nuvem, BASE_KEY);
+    reagendarEnvio();
+  } else {
+    persistMasterDB(nuvem);
+    await marcarSincronizado(versao, nuvem);
+    setSyncStatusUI("synced", "Sincronizado");
+  }
+  refreshActivePageViews();
+}
+
+let baixando = null;
+function pullFromCloud(silent = true) {
+  baixando = baixando || puxarDaNuvem(silent).finally(() => { baixando = null; });
+  return baixando;
+}
+
+async function puxarDaNuvem(silent) {
   if (!isLoggedIn()) return false;
   if (bancoVazio(loadDB())) setSyncMeta({ updatedAt: 0 });
   ensureSyncBadgeInHeader();
   if (!silent) setSyncStatusUI("syncing", "Sincronizando...");
   try {
-    const res = await fetch("/api/sync", { method: "GET", cache: "no-store" });
+    const { base } = getSyncMeta();
+    const res = await fetch("/api/sync" + (base ? `?desde=${base}` : ""), { method: "GET", cache: "no-store" });
     if (res.status === 401) { sessaoExpirada(); return false; }
     const data = await res.json();
-    const localTs = Number(getSyncMeta().updatedAt) || 0;
-    const cloudTs = Number(data.updatedAt) || 0;
-    if (data.empty || !data.db) { if (canWrite()) await pushToCloudNow(); return true; }
-    if (cloudTs > localTs) {
-      persistMasterDB(normalizeDBStructure(data.db));
-      setSyncMeta({ updatedAt: cloudTs });
-      refreshActivePageViews();
-      setSyncStatusUI("synced", "Sincronizado");
-    } else if (localTs > cloudTs && canWrite()) {
-      await pushToCloudNow();
-    } else {
+    if (!data.igual && (data.empty || !data.db)) { if (canWrite()) await pushToCloudNow(); return true; }
+    const meta = getSyncMeta(), cloudTs = Number(data.updatedAt) || 0;
+    const local = Number(meta.base !== undefined ? meta.base : meta.updatedAt) || 0;
+    if (!data.igual && cloudTs > local) await receberDaNuvem(data);
+    else if ((temPendencia(meta) || (meta.base === undefined && local > cloudTs)) && canWrite()) await pushToCloudNow();
+    else {
+      if (meta.base === undefined) await marcarSincronizado(cloudTs);
       setSyncStatusUI("synced", "Sincronizado");
     }
     return true;
   } catch { setSyncStatusUI("error", "Offline"); return false; }
 }
+
+// Ao voltar para a página ou recuperar a internet, confere a nuvem antes de qualquer gravação
+let ultimaConferencia = Date.now();
+function conferirNuvem() {
+  if (document.hidden || !isLoggedIn() || Date.now() - ultimaConferencia < 5000) return;
+  ultimaConferencia = Date.now();
+  pullFromCloud(true);
+}
+document.addEventListener("visibilitychange", conferirNuvem);
+window.addEventListener("focus", conferirNuvem);
+window.addEventListener("online", () => { if (isLoggedIn()) pullFromCloud(true); });
 
 function bancoVazio(db) {
   return ["compras", "financas", "etapas", "saudeExames"].every(k => !(db[k] || []).length) &&
@@ -1290,21 +1492,26 @@ async function pushToCloudNow() {
   syncInFlight = true;
   setSyncStatusUI("syncing", "Enviando...");
   try {
-    const ts = Number(getSyncMeta().updatedAt) || Date.now();
+    const { updatedAt, base } = getSyncMeta(), ts = Number(updatedAt) || Date.now();
     const res = await fetch("/api/sync", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ updatedAt: ts, updatedBy: currentUser.login, db })
+      body: JSON.stringify({ updatedAt: ts, base, updatedBy: currentUser.login, db })
     });
     if (res.status === 401) { sessaoExpirada(); return false; }
+    // Outro aparelho gravou antes: une as duas versões e envia de novo
+    if (res.status === 409) { await receberDaNuvem(await res.json()); return true; }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data.ok === false) throw new Error("Envio recusado");
+    const versao = data.updatedAt || ts, gravado = data.db ? normalizeDBStructure(data.db) : db;
     if ((Number(getSyncMeta().updatedAt) || ts) > ts) {
+      setSyncMeta({ ...getSyncMeta(), base: versao });
+      await saveToIndexedDB(gravado, BASE_KEY);
       reagendarEnvio();
     } else {
-      if (data.db) persistMasterDB(normalizeDBStructure(data.db));
-      setSyncMeta({ updatedAt: data.updatedAt || ts });
+      persistMasterDB(gravado);
+      await marcarSincronizado(versao, gravado);
       setSyncStatusUI("synced", "Sincronizado");
     }
     return true;
@@ -1318,7 +1525,8 @@ async function pushToCloudNow() {
 
 function scheduleCloudPush() {
   if (!canWrite()) return;
-  setSyncMeta({ updatedAt: Date.now() });
+  const meta = getSyncMeta();
+  setSyncMeta({ ...meta, updatedAt: Math.max(Date.now(), (Number(meta.base) || 0) + 1) });
   setSyncStatusUI("syncing", "Salvando...");
   if (syncPushTimer) clearTimeout(syncPushTimer);
   syncPushTimer = setTimeout(() => { pushToCloudNow(); }, 700);
