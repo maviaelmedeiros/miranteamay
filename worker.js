@@ -474,6 +474,10 @@ export default {
       if (!env.MIRANTE_KV) return jsonResponse({ error: "MIRANTE_KV não configurado" }, 500);
 
       if (request.method === "GET") {
+        // O aparelho já tem a versão atual: responde sem reenviar o banco inteiro
+        if (registro && url.searchParams.get("desde") === String(registro.updatedAt)) {
+          return jsonResponse({ igual: true, updatedAt: registro.updatedAt });
+        }
         return jsonResponse(registro ? { ...registro, db: filtrarParaUsuario(registro.db, user) } : { empty: true, updatedAt: 0 });
       }
 
@@ -481,6 +485,11 @@ export default {
         try {
           const payload = await request.json();
           if (!payload || !payload.db) return jsonResponse({ error: "Payload inválido" }, 400);
+
+          // Outro aparelho gravou depois da versão de onde este partiu: devolve a atual para o aparelho unir as duas
+          if (registro && user && payload.base !== undefined && Number(registro.updatedAt) > Number(payload.base)) {
+            return jsonResponse({ conflito: true, updatedAt: registro.updatedAt, db: filtrarParaUsuario(registro.db, user) }, 409);
+          }
 
           // Só administrador altera usuários; os demais mudam apenas a própria senha
           if (user && user.role !== "admin") {
