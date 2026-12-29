@@ -83,6 +83,47 @@
     .sub-tab-btn.active[data-tab="arquivos"] { background: var(--indigo, #3f3cbb); border-color: var(--indigo, #3f3cbb); color: #fff; }
     .sub-tab-btn.active[data-tab="corpo"] { background: var(--forest, #2d5a3c); border-color: var(--forest, #2d5a3c); color: #fff; }
     .sub-tab-btn.active[data-tab="emergencia"] { background: var(--danger, #c0392b); border-color: var(--danger, #c0392b); color: #fff; }
+    #cm-nav button { min-height:40px; padding:8px 13px !important; font-size:0.84rem !important; }
+    .cp-topo { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    .cp-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:8px; margin-bottom:12px; }
+    .cp-tile { border:1px solid var(--border); border-radius:12px; background:#fff; padding:10px 12px; }
+    .cp-tile small { display:block; color:var(--muted); font-size:0.73rem; }
+    .cp-tile strong { font-size:1.2rem; }
+    .cp-dif { font-size:0.76rem; font-weight:700; color:var(--muted); }
+    .cp-dif.bom { color:var(--forest); }
+    .cp-dif.ruim { color:var(--danger); }
+    .cp-sem { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin:10px 0; text-align:center; }
+    .cp-sem div { border:1px solid var(--border); border-radius:10px; padding:6px 0; font-size:0.72rem; color:var(--muted); background:#fff; min-width:0; }
+    .cp-sem div b { display:block; font-size:1.05rem; line-height:1.5; }
+    .cp-sem div.feito { background:var(--forest-soft); border-color:#b7dfc5; color:var(--forest); }
+    .cp-sem div.hoje { outline:2px solid var(--corten); outline-offset:-1px; }
+    .cp-barras { position:relative; display:flex; align-items:flex-end; gap:2px; height:120px; border-bottom:1px solid var(--border); margin-top:6px; }
+    .cp-col { flex:1; min-width:0; height:100%; display:flex; align-items:flex-end; justify-content:center; background:none; border:0; padding:0; cursor:pointer; }
+    .cp-col i { display:block; width:100%; max-width:24px; background:var(--teal); border-radius:4px 4px 0 0; }
+    .cp-col:hover i, .cp-col.sel i { background:#0a4f4a; }
+    .cp-meta { position:absolute; left:0; right:0; border-top:1.5px dashed var(--muted); pointer-events:none; }
+    .cp-legenda { display:block; text-align:right; font-size:0.72rem; color:var(--muted); }
+    .cp-eixo { display:flex; gap:2px; font-size:0.66rem; color:var(--muted); margin-top:3px; }
+    .cp-eixo span { flex:1; min-width:0; text-align:center; white-space:nowrap; }
+    .cp-dica { display:block; margin-top:6px; font-size:0.78rem; color:var(--text); min-height:1.3em; }
+    .cp-linha { display:flex; gap:10px; align-items:flex-start; width:100%; padding:9px 0; border-top:1px solid var(--bg-soft); cursor:pointer; }
+    .cp-linha > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+    .cp-linha small { display:block; color:var(--muted); font-size:0.76rem; }
+    .ali-sug { display:flex; flex-direction:column; gap:4px; margin-top:6px; max-height:230px; overflow:auto; }
+    .ali-sug button { text-align:left; border:1px solid var(--border); background:#fff; border-radius:9px; padding:8px 10px; cursor:pointer; font:inherit; font-size:0.84rem; color:var(--text); }
+    .ali-sug button:hover { background:var(--bg); }
+    .ali-sug button small { color:var(--muted); }
+    .cp-mes { display:inline-block; }
+    .cp-mes::first-letter { text-transform:uppercase; }
+    :is(#modal-avaliacao, #modal-exercicio, #modal-cpap, #modal-metas) .cm-grid { grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); align-items:end; }
+    .exd { background-image:url(exercicios.webp); background-size:600% 1000%; background-repeat:no-repeat; background-color:#fff; aspect-ratio:400/230; }
+    .cp-linha > .exd-mini, .exd-mini { flex:0 0 auto; width:104px; height:60px; border-radius:8px; object-fit:cover; }
+    .exd-grande { width:100%; max-width:520px; margin:0 auto; }
+    .exm-item { margin-bottom:12px; }
+    .exm-item img, .exm-item video, .exm-item iframe { display:block; width:100%; border:0; border-radius:12px; background:#000; }
+    .exm-item img { max-height:60vh; object-fit:contain; background:#fff; }
+    .exm-item video { max-height:60vh; }
+    .exm-item iframe { aspect-ratio:16/9; }
     .cm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
     .cm-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; margin-bottom:10px; }
     @media (max-width:700px) { header { flex-wrap:wrap; height:auto; row-gap:8px; position:relative; } #saude-kpis { display:none !important; } header .brand-bar { min-width:0; } header .header-actions { width:100%; justify-content:flex-start; } header .header-actions .btn-top kbd { display:none; } }
@@ -316,6 +357,8 @@
       <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px; border-color:#7ec3e6; color:#1d6f93;" onclick="abrirModalExame()">🧪 + Exame</button>
       <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px; border-color:#7dc295; color:#2d5a3c;" onclick="abrirModalMedicacao()">💊 + Medicação / Cotação</button>
       <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px; border-color:#b794f4; color:#6b3fa0;" onclick="abrirModalAgenda()">📅 + Agendar</button>
+      <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px;" onclick="cmIr('treinos'); abrirExercicio()">🏃 + Exercício</button>
+      <button type="button" class="btn-outline-corten" style="font-size:0.77rem; padding:7px 11px;" onclick="cmIr('dietas'); abrirAlimento(aliRefeicaoDaHora())">🍽️ + Refeição</button>
     </div>
   </div>
 
@@ -1065,6 +1108,164 @@
   </div>
 </div>
 
+<!-- 13. MODAL BIOIMPEDÂNCIA / AVALIAÇÃO -->
+<div id="modal-avaliacao" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-avaliacao')">
+  <div class="modal-card modal-med">
+    <div class="card-header">
+      <h2 id="av-titulo">⚖️ Bioimpedância</h2>
+      <button type="button" class="action-btn del-link" onclick="fecharModal('modal-avaliacao')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="cm-avaliacoes-id">
+    <datalist id="dl-aparelhos"></datalist>
+    <div id="av-campos"></div>
+    <div style="margin-top:10px;"><label>Laudo (PDF ou foto)</label><input type="file" id="av-arq" accept="image/*,application/pdf,.pdf"><small id="av-arq-atual" style="color:var(--muted);"></small></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px; flex-wrap:wrap;">
+      <button type="button" id="av-excluir" class="action-btn del-link perm-create" onclick="excluirAvaliacaoModal()">🗑️ Excluir</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-avaliacao')">Cancelar</button>
+        <button type="button" class="btn-primary perm-create" id="av-salvar" style="width:auto; margin-top:0;" onclick="salvarAvaliacao()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 14. MODAL EXERCÍCIO -->
+<div id="modal-exercicio" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-exercicio')">
+  <div class="modal-card modal-med">
+    <div class="card-header">
+      <h2 id="exe-titulo">🏃 Registrar exercício</h2>
+      <button type="button" class="action-btn del-link" onclick="fecharModal('modal-exercicio')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="exe-id">
+    <div class="cm-grid">
+      <div><label>Exercício</label><select id="exe-tipo" onchange="exeMudouTipo()"></select></div>
+      <div id="exe-ficha-box"><label>Treino da ficha</label><select id="exe-ficha" onchange="exeCargas()"></select></div>
+      <div><label>Data</label><input type="date" id="exe-data"></div>
+      <div><label>Hora de início</label><input type="time" id="exe-hora"></div>
+      <div><label>Duração (min)</label><input type="number" id="exe-duracao" min="1" max="1440" inputmode="numeric"></div>
+      <div id="exe-dist-box"><label>Distância (km)</label><input type="number" id="exe-distancia" min="0" max="500" step="any" inputmode="decimal"></div>
+      <div><label>Calorias (kcal)</label><input type="number" id="exe-kcal" min="0" max="10000" inputmode="numeric"></div>
+      <div><label>Frequência média (bpm)</label><input type="number" id="exe-fcMedia" min="30" max="250" inputmode="numeric"></div>
+      <div><label>Frequência máxima (bpm)</label><input type="number" id="exe-fcMax" min="30" max="250" inputmode="numeric"></div>
+      <div><label>Esforço</label><select id="exe-esforco"><option value="">Não informado</option><option>Leve</option><option>Moderado</option><option>Forte</option></select></div>
+    </div>
+    <details id="exe-cargas-box" style="margin-top:12px;"><summary style="cursor:pointer; font-weight:700;">🏋️ Exercícios deste treino: cargas, fotos e vídeos</summary><div id="exe-cargas" style="margin-top:8px;"></div></details>
+    <div style="margin-top:12px;"><label>Sentiu algo durante ou depois?</label><div id="exe-sintomas" class="chip-check-grid"></div>
+      <small style="color:var(--muted); display:block; margin-top:5px;">Dor no peito, falta de ar fora do normal ou sensação de desmaio: pare o exercício e procure atendimento. Se não passar, ligue 192.</small></div>
+    <div style="margin-top:12px;"><label>Local / observações</label><input type="text" id="exe-obs"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px; flex-wrap:wrap;">
+      <button type="button" id="exe-excluir" class="action-btn del-link perm-create" onclick="excluirExercicioModal()">🗑️ Excluir</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-exercicio')">Cancelar</button>
+        <button type="button" class="btn-primary perm-create" style="width:auto; margin-top:0;" onclick="salvarExercicio()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 15. MODAL ALIMENTO -->
+<div id="modal-refeicao" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-refeicao')">
+  <div class="modal-card modal-med">
+    <div class="card-header">
+      <h2 id="ali-titulo">🍽️ Adicionar alimento</h2>
+      <button type="button" class="action-btn del-link" onclick="fecharModal('modal-refeicao')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="ali-id">
+    <div class="cm-grid">
+      <div><label>Refeição</label><select id="ali-ref" onchange="aliBuscar()"></select></div>
+      <div><label>Data</label><input type="date" id="ali-data"></div>
+    </div>
+    <div style="margin-top:10px;"><label>Alimento (digite para buscar)</label>
+      <input type="text" id="ali-nome" autocomplete="off" placeholder="Ex.: arroz, ovo, cuscuz, frango grelhado" oninput="aliBuscar()">
+      <div id="ali-sug" class="ali-sug"></div></div>
+    <div class="cm-grid" style="margin-top:10px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr));">
+      <div><label>Quantidade</label><input type="number" id="ali-qtd" min="0" step="any" inputmode="decimal" oninput="aliRecalcular()"></div>
+      <div><label>Medida</label><select id="ali-un" onchange="aliBase = null"></select></div>
+      <div><label>Calorias (kcal)</label><input type="number" id="ali-kcal" min="0" step="any" inputmode="decimal" oninput="aliManual()"></div>
+      <div><label>Carboidrato (g)</label><input type="number" id="ali-carb" min="0" step="any" inputmode="decimal" oninput="aliManual()"></div>
+      <div><label>Proteína (g)</label><input type="number" id="ali-prot" min="0" step="any" inputmode="decimal" oninput="aliManual()"></div>
+      <div><label>Gordura (g)</label><input type="number" id="ali-gord" min="0" step="any" inputmode="decimal" oninput="aliManual()"></div>
+    </div>
+    <small style="color:var(--muted); display:block; margin-top:8px;">Mudou a quantidade, o resto se ajusta sozinho. Produto de pacote: preencha uma vez pelo rótulo e ele passa a aparecer na busca. Referência: 1 ovo ou 1 pão francês ≈ 50 g; 1 copo ≈ 200 ml.</small>
+    <div id="ali-aviso" style="margin-top:8px; font-weight:700; color:var(--forest); min-height:1.3em;" role="status"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px; flex-wrap:wrap;">
+      <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-refeicao')">Concluir</button>
+      <button type="button" class="btn-primary perm-create" id="ali-salvar" style="width:auto; margin-top:0;" onclick="salvarAlimento()">+ Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- 16. MODAL METAS -->
+<div id="modal-metas" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-metas')">
+  <div class="modal-card modal-med">
+    <div class="card-header">
+      <h2>🎯 Minhas metas</h2>
+      <button type="button" class="action-btn del-link" onclick="fecharModal('modal-metas')">Fechar ✕</button>
+    </div>
+    <p style="margin-top:0; font-size:0.85rem; color:var(--muted);">Use os números combinados com sua nutricionista e com o cardiologista. O que ficar vazio não aparece nas telas.</p>
+    <div id="metas-campos" class="cm-grid"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-metas')">Cancelar</button>
+      <button type="button" class="btn-primary perm-create" style="width:auto; margin-top:0;" onclick="salvarMetas()">Salvar metas</button>
+    </div>
+  </div>
+</div>
+
+<!-- 17. MODAL CPAP -->
+<div id="modal-cpap" class="modal-backdrop hidden" onclick="if(event.target===this)fecharModal('modal-cpap')">
+  <div class="modal-card modal-med">
+    <div class="card-header">
+      <h2 id="cpap-titulo">😴 Registrar noite de CPAP</h2>
+      <button type="button" class="action-btn del-link" onclick="fecharModal('modal-cpap')">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="cpap-id">
+    <div class="cm-grid">
+      <div><label>Noite que começou em</label><input type="date" id="cpap-data"></div>
+      <div style="align-self:end;"><label class="chip-check" style="margin:0; min-height:42px;"><input type="checkbox" id="cpap-semUso" onchange="cpapMudouUso()"> 🚫 Não usei o CPAP</label></div>
+    </div>
+    <div id="cpap-uso">
+      <div class="cm-grid" style="margin-top:10px;">
+        <div><label>Tempo de uso</label><div style="display:flex; gap:6px; align-items:center;"><input type="number" id="cpap-h" min="0" max="16" inputmode="numeric" aria-label="Horas"> h <input type="number" id="cpap-m" min="0" max="59" inputmode="numeric" aria-label="Minutos"> min</div></div>
+        <div><label>Eventos por hora (IAH)</label><input type="number" id="cpap-iah" min="0" max="120" step="any" inputmode="decimal"></div>
+        <div><label>Vedação da máscara</label><select id="cpap-vedacao"></select></div>
+        <div><label>Vezes que tirou a máscara</label><input type="number" id="cpap-tirou" min="0" max="50" inputmode="numeric"></div>
+      </div>
+      <details style="margin-top:12px;"><summary style="cursor:pointer; font-weight:700;">Mais dados do aparelho</summary><div class="cm-grid" style="margin-top:8px;">
+        <div><label>Pontuação do aplicativo</label><input type="number" id="cpap-pontos" min="0" max="100" inputmode="numeric"></div>
+        <div><label>Vazamento (L/min)</label><input type="number" id="cpap-vazamento" min="0" max="200" step="any" inputmode="decimal"></div>
+        <div><label>Pressão (cmH₂O)</label><input type="number" id="cpap-pressao" min="3" max="30" step="any" inputmode="decimal"></div>
+        <div><label>Máscara</label><input type="text" id="cpap-mascara"></div>
+      </div></details>
+    </div>
+    <div style="margin-top:12px;"><label>Observações (nariz entupido, boca seca, por que não usei)</label><input type="text" id="cpap-obs"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px; flex-wrap:wrap;">
+      <button type="button" id="cpap-excluir" class="action-btn del-link perm-create" onclick="excluirCpapModal()">🗑️ Excluir</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn-outline-corten" onclick="fecharModal('modal-cpap')">Cancelar</button>
+        <button type="button" class="btn-primary perm-create" style="width:auto; margin-top:0;" onclick="salvarCpap()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 18. MODAL FOTOS E VÍDEOS DO EXERCÍCIO -->
+<div id="modal-exmidia" class="modal-backdrop hidden" onclick="if(event.target===this)fecharExMidia()">
+  <div class="modal-card modal-med">
+    <div class="card-header">
+      <h2 id="exm-titulo">Exercício</h2>
+      <button type="button" class="action-btn del-link" onclick="fecharExMidia()">Fechar ✕</button>
+    </div>
+    <div id="exm-corpo"></div>
+    <div class="cp-topo" style="margin:12px 0 8px;">
+      <a id="exm-busca" class="btn-outline-corten" href="#" target="_blank" rel="noopener">🔎 Procurar vídeo no YouTube</a>
+      <label class="btn-outline-corten perm-create" style="margin:0; cursor:pointer;">📷 Enviar foto ou vídeo meu<input type="file" accept="image/*,video/*" multiple class="hidden" onchange="exMidiaEnviar(this)"></label>
+    </div>
+    <div class="perm-create"><label>Colar o link de um vídeo (YouTube, Instagram...)</label>
+      <div style="display:flex; gap:6px;"><input type="url" id="exm-link" placeholder="https://..." style="flex:1; min-width:0;"><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="exMidiaLink()">Salvar</button></div></div>
+    <div id="exm-status" role="status" style="margin-top:8px; font-weight:700; min-height:1.3em;"></div>
+  </div>
+</div>
+
 <!-- 11. MODAL VISUALIZADOR RÁPIDO DE PDF -->
 <div id="modal-pdf-saude" class="modal-backdrop hidden" onclick="if(event.target===this)fecharViewerPdfSaude()">
   <div class="modal-card pdf-viewer-card">
@@ -1192,7 +1393,7 @@
     db.saudeEspecialistas = db.saudeEspecialistas || [];
     db.saudeAgenda = db.saudeAgenda || [];
     db.saudeOdontologia = db.saudeOdontologia || [];
-    ['saudeAvaliacoes', 'saudeTreinos', 'saudeTreinoLog', 'saudeDietas', 'saudePsico', 'saudeCrise'].forEach(k => db[k] = db[k] || []);
+    ['saudeAvaliacoes', 'saudeTreinos', 'saudeTreinoLog', 'saudeDietas', 'saudePsico', 'saudeCrise', 'saudeAlimentacao', 'saudeCpap', 'saudeExMidias', 'saudeMetas'].forEach(k => db[k] = db[k] || []);
     db.saudeAtestados = db.saudeAtestados || [];
     db.saudeArquivos = db.saudeArquivos || [];
     db.financas = db.financas || [];
@@ -1539,6 +1740,9 @@
     const duvida = db.saudeAtestados.filter(x => /conferir/i.test((x.cid || '') + ' ' + (x.obs || '')));
     if (duvida.length) add('✍️', `${duvida.length} atestado(s) com letra a conferir no papel`, duvida.map(x => formatDate(x.inicio)).join(' • '), 'atestados');
     if (db.saudeTreinos.some(t => t.validade && t.validade < hoje) && !db.saudeTreinos.some(t => !t.validade || t.validade >= hoje)) add('🏋️', 'Ficha de treino vencida', 'Peça uma nova ao personal, já com o limite de frequência do cardiologista.', 'corpo');
+    const alerta = db.saudeTreinoLog.filter(l => l.data >= cmSomaDias(hoje, -30) && exAtencao(l, db.saudeMetas.find(m => m.membroId === l.membroId) || {}).length);
+    if (alerta.length) add('🫀', `${alerta.length} exercício(s) com sintoma ou frequência acima do limite em 30 dias`, `${alerta.slice(0, 3).map(l => `${nome(l.membroId)}, ${formatDate(l.data)}: ${exAtencao(l, db.saudeMetas.find(m => m.membroId === l.membroId) || {}).join(', ')}`).join(' • ')}. Mostre ao cardiologista.`, 'corpo');
+    db.familia.forEach(m => { const curtas = db.saudeCpap.filter(r => r.membroId === m.id && r.data >= cmSomaDias(hoje, -7) && r.min < CPAP_MIN); if (curtas.length > 2) add('😴', `${nome(m.id)}: ${curtas.length} noites com menos de 4 horas de CPAP na última semana`, 'Veja nariz, máscara e vedação. Se continuar, fale com o otorrino ou o médico do sono.', 'corpo'); });
     const abertos = db.saudePsico.flatMap(x => x.combinados || []).filter(c => !c.feito).length;
     if (abertos) add('🧠', `${abertos} combinado(s) da terapia em aberto`, 'Marque o que já fez no painel.', 'corpo');
     if (currentUser && String(currentUser.senha || '').length && String(currentUser.senha).length < 8) add('🔒', 'Sua senha é curta', 'Use 8 ou mais caracteres. O backup guarda as senhas em texto, então não o compartilhe sem necessidade.', '');
@@ -3528,7 +3732,11 @@
         }
       ],
       internacoes: [],
-      agenda: []
+      agenda: [],
+      avaliacoes: [{ membroId: pac, data: hoje, tipo: 'InBody (bioimpedância)', peso: 80, gordura: 22.5, massaGorda: 18, musculo: 35, visceral: 8, agua: 45, tmb: 1700, pontos: 78, obs: '' }],
+      treinoLog: [{ membroId: pac, data: hoje, hora: '05:30', tipo: 'Caminhada', duracao: 40, distancia: 3.6, kcal: 210, fcMedia: 108, fcMax: 126, obs: '' }],
+      refeicoes: [{ membroId: pac, data: hoje, refeicao: 'almoco', nome: 'Arroz, tipo 1, cozido', qtd: 120, un: 'g', kcal: 154, carb: 33.7, prot: 3, gord: 0.2 }],
+      cpap: [{ membroId: pac, data: hoje, min: 372, iah: 0.8, vedacao: 'Boa', tirou: 1, obs: '' }]
     };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(modelo, null, 2)], { type: 'application/json' }));
@@ -3537,7 +3745,7 @@
   }
 
   // ---------- Corpo & Mente + Emergência ----------
-  const CM_LISTAS = { avaliacoes: 'saudeAvaliacoes', treinos: 'saudeTreinos', treinoLog: 'saudeTreinoLog', dietas: 'saudeDietas', psico: 'saudePsico', crise: 'saudeCrise' };
+  const CM_LISTAS = { avaliacoes: 'saudeAvaliacoes', treinos: 'saudeTreinos', treinoLog: 'saudeTreinoLog', dietas: 'saudeDietas', psico: 'saudePsico', crise: 'saudeCrise', cpap: 'saudeCpap' };
   let cmSecao = 'painel';
   const cmPac = db => { const f = getPacienteFiltro(); return (f && f !== 'ALL') ? f : ((db.familia.find(m => m.papel === 'Titular') || db.familia[0] || {}).id || 'fam_mavi'); };
   const cmDoPac = (db, lista, campo = 'data') => (db[lista] || []).filter(x => x.membroId === cmPac(db)).sort((a, b) => (b[campo] || '').localeCompare(a[campo] || ''));
@@ -3548,7 +3756,52 @@
   const cmDel = (k, id) => `<button type="button" class="action-btn del-link perm-create" onclick="event.preventDefault(); event.stopPropagation(); cmExcluir('${k}','${escJs(id)}')">✕</button>`;
 
   const CM_FORM = {
-    avaliacoes: [['data', 'Data', 'date'], ['profissional', 'Avaliador'], ['tipo', 'Método (dobras, bioimpedância, DXA...)'], ['peso', 'Peso (kg)', 'number'], ['gordura', 'Gordura (%)', 'number'], ['massaMagra', 'Massa magra (kg)', 'number'], ['massaGorda', 'Massa gorda (kg)', 'number'], ['musculo', 'Músculo esquelético (kg)', 'number'], ['visceral', 'Gordura visceral (nível)', 'number'], ['cintura', 'Cintura (cm)', 'number'], ['abdome', 'Abdome (cm)', 'number'], ['pa', 'Pressão arterial'], ['obs', 'Observações']],
+    avaliacoes: [
+      ['data', 'Data', 'date'],
+      ['tipo', 'Aparelho ou método'],
+      ['peso', 'Peso (kg)', 'number', '', [20, 350]],
+      ['imc', 'IMC', 'number', '', [10, 80]],
+      ['gordura', 'Gordura (%)', 'number', '', [2, 75]],
+      ['massaGorda', 'Massa gorda (kg)', 'number', '', [1, 200]],
+      ['musculo', 'Músculo esquelético (kg)', 'number', '', [5, 80]],
+      ['musculoPct', 'Músculo esquelético (%)', 'number', '', [5, 70]],
+      ['massaMagra', 'Massa magra, livre de gordura (kg)', 'number', '', [10, 150]],
+      ['visceral', 'Gordura visceral (nível)', 'number', '', [1, 60]],
+      ['agua', 'Água corporal (L)', 'number', '', [10, 100]],
+      ['proteina', 'Proteína (kg)', 'number', '', [2, 30]],
+      ['minerais', 'Minerais (kg)', 'number', '', [0.5, 12]],
+      ['tmb', 'Metabolismo basal (kcal)', 'number', '', [500, 5000]],
+      ['rcq', 'Relação cintura/quadril', 'number', '', [0.4, 2]],
+      ['pontos', 'Pontuação InBody', 'number', '', [10, 100]],
+      ['idadeCorporal', 'Idade corporal', 'number', '', [5, 120]],
+      ['profissional', 'Local ou avaliador'],
+      ['obs', 'Observações'],
+      ['bracoD', 'Braço direito (kg)', 'number', 'seg', [0.3, 60]],
+      ['bracoE', 'Braço esquerdo (kg)', 'number', 'seg', [0.3, 60]],
+      ['tronco', 'Tronco (kg)', 'number', 'seg', [0.3, 60]],
+      ['pernaD', 'Perna direita (kg)', 'number', 'seg', [0.3, 60]],
+      ['pernaE', 'Perna esquerda (kg)', 'number', 'seg', [0.3, 60]],
+      ['cintura', 'Cintura (cm)', 'number', 'med', [10, 250]],
+      ['abdome', 'Abdome, no umbigo (cm)', 'number', 'med', [10, 250]],
+      ['quadril', 'Quadril (cm)', 'number', 'med', [10, 250]],
+      ['torax', 'Tórax (cm)', 'number', 'med', [10, 250]],
+      ['ombros', 'Ombros (cm)', 'number', 'med', [10, 250]],
+      ['pescoco', 'Pescoço (cm)', 'number', 'med', [10, 250]],
+      ['medBracoD', 'Braço direito (cm)', 'number', 'med', [10, 250]],
+      ['medBracoE', 'Braço esquerdo (cm)', 'number', 'med', [10, 250]],
+      ['antebracoD', 'Antebraço direito (cm)', 'number', 'med', [10, 250]],
+      ['antebracoE', 'Antebraço esquerdo (cm)', 'number', 'med', [10, 250]],
+      ['coxaD', 'Coxa direita (cm)', 'number', 'med', [10, 250]],
+      ['coxaE', 'Coxa esquerda (cm)', 'number', 'med', [10, 250]],
+      ['panturrilhaD', 'Panturrilha direita (cm)', 'number', 'med', [10, 250]],
+      ['panturrilhaE', 'Panturrilha esquerda (cm)', 'number', 'med', [10, 250]],
+      ['pa', 'Pressão arterial', '', 'fis'],
+      ['fc', 'Frequência em repouso (bpm)', 'number', 'fis', [25, 220]],
+      ['vo2', 'VO² máximo', 'number', 'fis', [5, 100]],
+      ['flexoes', 'Flexões em 1 min', 'number', 'fis', [0, 200]],
+      ['abdominais', 'Abdominais em 1 min', 'number', 'fis', [0, 200]],
+      ['flexibilidade', 'Flexibilidade (cm)', 'number', 'fis', [-40, 80]]
+    ],
     treinos: [['nome', 'Nome da ficha'], ['profissional', 'Personal'], ['inicio', 'Início', 'date'], ['validade', 'Validade', 'date'], ['objetivo', 'Objetivo'], ['exercicios', 'Exercícios (comece cada treino com "# A"; um exercício por linha: Nome | 3x10)', 'area']],
     dietas: [['data', 'Data', 'date'], ['titulo', 'Título'], ['origem', 'Quem fez'], ['status', 'Situação (Atual, Antiga, Referência)'], ['texto', 'Plano (uma refeição por linha)', 'area']],
     psico: [['data', 'Data', 'date'], ['profissional', 'Profissional'], ['tipo', 'Tipo (Psicoterapia, Psiquiatria...)'], ['temas', 'Temas'], ['resumo', 'Resumo / reflexão', 'area'], ['combinadosTxt', 'Combinados (um por linha)', 'area']]
@@ -3601,15 +3854,9 @@
     if (!confirm('Excluir este registro?')) return;
     const db = ensureSaudeDB(loadDB());
     db[CM_LISTAS[k]] = db[CM_LISTAS[k]].filter(x => String(x.id) !== String(id));
-    if (saveDB(db)) renderAllSaude();
-  }
-
-  function cmTreinei(treinoId, bloco) {
-    const db = ensureSaudeDB(loadDB());
-    const data = cmHoje();
-    if (db.saudeTreinoLog.some(l => l.membroId === cmPac(db) && l.data === data && l.bloco === bloco)) return alert('Esse treino já está marcado hoje.');
-    db.saudeTreinoLog.push({ id: 'log_' + Date.now(), membroId: cmPac(db), data, treinoId, bloco });
-    if (saveDB(db)) renderAllSaude();
+    if (!saveDB(db)) return false;
+    renderAllSaude();
+    return true;
   }
 
   function cmCombinado(id, i, feito) {
@@ -3623,7 +3870,7 @@
   // peso e % de gordura: avaliações + sinais vitais já registrados
   function cmSerie(db, campo, metodo) {
     const mapa = {};
-    if (campo === 'peso') cmDoPac(db, 'saudeBiometria').forEach(b => { if (b.peso && b.data) mapa[b.data] = Number(b.peso); });
+    if (campo === 'peso' && !metodo) cmDoPac(db, 'saudeBiometria').forEach(b => { if (b.peso && b.data) mapa[b.data] = Number(b.peso); });
     cmDoPac(db, 'saudeAvaliacoes').forEach(a => { if (a[campo] && a.data && (!metodo || (a.tipo || '').includes(metodo))) mapa[a.data] = Number(a[campo]); });
     return Object.entries(mapa).sort((a, b) => a[0].localeCompare(b[0]));
   }
@@ -3636,7 +3883,7 @@
     const t = pts.map(p => new Date(p[0] + 'T12:00:00').getTime()), t0 = t[0], t1 = t[t.length - 1];
     const xy = pts.map((p, i) => [8 + (t1 === t0 ? 150 : (t[i] - t0) / (t1 - t0) * 304), 72 - (max === min ? 32 : (p[1] - min) / (max - min) * 62)]);
     const br = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-    return `<div class="sd-card clickable-record" role="button" tabindex="0" onclick="cmDetalhe('${campo}','${metodo}','${escJs(titulo)}','${unid}')" onkeydown="if(event.key==='Enter')this.click()"><small>${titulo} • toque para ver detalhes</small><div style="font-size:1.5rem; font-weight:700;">${br(ult[1])} ${unid}
+    return `<div class="sd-card clickable-record" role="button" tabindex="0" onclick="cmDetalhe('${campo}','${escJs(metodo)}','${escJs(titulo)}','${unid}')" onkeydown="if(event.key==='Enter')this.click()"><small>${titulo} • toque para ver detalhes</small><div style="font-size:1.5rem; font-weight:700;">${br(ult[1])} ${unid}
       ${dif === null ? '' : `<small style="color:var(--muted);">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='} ${br(Math.abs(dif))}</small>`}</div>
       <svg viewBox="0 0 320 80" style="width:100%; height:80px;"><polyline fill="none" stroke="var(--teal,#0f766e)" stroke-width="2" points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--teal,#0f766e)"><title>${cmData(pts[i][0])}: ${br(pts[i][1])} ${unid}</title></circle>`).join('')}</svg>
       <small style="color:var(--muted);">${cmData(pts[0][0])} a ${cmData(ult[0])} • mín. ${br(min)} • máx. ${br(max)}</small></div>`;
@@ -3679,25 +3926,25 @@
   }
 
   function cmPainel(db) {
-    const ficha = cmDoPac(db, 'saudeTreinos', 'inicio')[0];
-    const logs = cmDoPac(db, 'saudeTreinoLog');
-    const seg = new Date(cmHoje() + 'T12:00:00'); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
-    const semana = new Set(logs.filter(l => l.data >= seg.toISOString().slice(0, 10)).map(l => l.data)).size;
-    let treino = '<div class="empty-state">Nenhuma ficha de treino.</div>';
-    if (ficha) {
-      const nomes = (ficha.blocos || []).map(b => b.nome);
-      const ultimo = logs.find(l => l.treinoId === ficha.id);
-      const prox = nomes[ultimo ? (nomes.indexOf(ultimo.bloco) + 1) % nomes.length : 0];
-      treino = `<div style="font-size:1.5rem; font-weight:700;">${semana} dia(s) nesta semana</div>
-        <div style="margin:6px 0;">Próximo: <strong>Treino ${esc(prox || '')}</strong>${ultimo ? ` <small>(último: ${esc(ultimo.bloco)} em ${cmData(ultimo.data)})</small>` : ''}</div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">${nomes.map(n => cmBtn('✅ Fiz o ' + esc(n), `cmTreinei('${escJs(ficha.id)}','${escJs(n)}')`, n === prox ? 'btn-primary' : 'btn-outline-corten')).join('')}</div>
-        ${ficha.validade && ficha.validade < cmHoje() ? `<div class="blk-info blk-diag" style="margin-top:8px;">Ficha vencida em ${cmData(ficha.validade)}. Peça uma nova ao personal.</div>` : ''}
-        ${ficha.alerta ? `<div class="blk-info blk-diag" style="margin-top:8px;">⚠️ ${esc(ficha.alerta)}</div>` : ''}`;
-    }
+    const logs = cmDoPac(db, 'saudeTreinoLog'), m = metasDe(db), f = exBotoesFicha(db);
+    const treino = exSemana(logs, m)
+      + (f.ficha ? `<div style="margin:6px 0;">Próximo da ficha: <strong>Treino ${esc(f.prox || '')}</strong>${f.ultimo ? ` <small>(último: ${esc(f.ultimo.bloco)} em ${cmData(f.ultimo.data)})</small>` : ''}</div>` : '')
+      + `<div class="perm-create" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">${f.html}${cmBtn('+ Outro exercício', 'abrirExercicio()')}</div>`
+      + (f.ficha?.validade && f.ficha.validade < cmHoje() ? `<div class="blk-info blk-diag" style="margin-top:8px;">Ficha vencida em ${cmData(f.ficha.validade)}. Peça uma nova ao personal.</div>` : '')
+      + (f.ficha?.alerta ? `<div class="blk-info blk-diag" style="margin-top:8px;">⚠️ ${esc(f.ficha.alerta)}</div>` : '');
+    const hojeAli = aliDoDia(db, cmHoje());
+    const comida = `${cpBarra('Calorias', aliSoma(hojeAli.itens, 'kcal'), m.kcal, 'kcal', 'var(--corten)')}${cpBarra('Proteína', aliSoma(hojeAli.itens, 'prot'), m.prot, 'g', 'var(--teal)')}${cpBarra('Água', hojeAli.agua || 0, m.agua, 'ml', 'var(--water)')}
+      <div class="perm-create" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">${cmBtn('+ Refeição', "aliDia=''; cmSecaoIr('dietas'); abrirAlimento(aliRefeicaoDaHora())", 'btn-primary')}${cmBtn('+ 300 ml de água', "aliDia=''; aliAgua(300)")}</div>`;
+    const noites = cmDoPac(db, 'saudeCpap'), semanaCpap = noites.filter(n => n.data > cmSomaDias(cpapUltima(), -7)), kc = cpapNumeros(semanaCpap);
+    const cpap = `<div>${noites[0] ? `Noite de ${cpapNoite(noites[0].data)}: <strong>${noites[0].min ? cpapHoras(noites[0].min) : 'sem CPAP'}</strong>${noites[0].iah != null ? ` <small>(${nBR(noites[0].iah)} eventos por hora)</small>` : ''}` : 'Nenhuma noite registrada.'}</div>
+      ${kc.n ? `<small style="color:var(--muted);">Última semana: 4 h ou mais em ${kc.boas} de ${kc.n} noite(s) registradas${kc.media ? `, média de ${cpapHoras(kc.media)}` : ''}</small>` : ''}
+      <div class="perm-create" style="margin-top:8px;">${cmBtn('+ Registrar noite', 'abrirCpap()', 'btn-primary')}</div>`;
     const sessoes = cmDoPac(db, 'saudePsico');
     const abertos = sessoes.flatMap(s => (s.combinados || []).map((c, i) => ({ s, c, i }))).filter(x => !x.c.feito);
     return `<div class="cm-cards">
-      <div class="sd-card"><strong>🏋️ Treino</strong>${treino}</div>
+      <div class="sd-card"><strong>🏃 Exercícios</strong>${treino}</div>
+      <div class="sd-card"><strong>🍽️ Alimentação de hoje</strong><div style="margin-top:8px;">${comida}</div></div>
+      <div class="sd-card"><strong>😴 CPAP</strong><div style="margin-top:6px;">${cpap}</div></div>
       <div class="sd-card"><strong>🧠 Mente</strong>
         <div><small>${sessoes[0] ? `Última sessão registrada: ${cmData(sessoes[0].data)} • ${esc(sessoes[0].profissional || '')}` : 'Nenhuma sessão registrada.'}</small></div>
         ${abertos.length ? '<div style="margin-top:6px;">Combinados em aberto:</div>' : ''}
@@ -3706,25 +3953,12 @@
     <small style="color:var(--muted);">Os métodos de medir gordura (dobras, DXA, bioimpedância) não são iguais: compare sempre o mesmo método.</small>`;
   }
 
-  function cmAvaliacoes(db) {
-    const rot = { peso: 'Peso (kg)', imc: 'IMC', gordura: 'Gordura (%)', massaMagra: 'Massa magra (kg)', massaGorda: 'Massa gorda (kg)', musculo: 'Músculo esquelético (kg)', musculoPct: 'Músculo esquelético (%)', visceral: 'Gordura visceral', agua: 'Água corporal (L)', tmb: 'Metabolismo basal (kcal)', rcq: 'Cintura/quadril', idadeCorporal: 'Idade corporal', pontos: 'Pontuação InBody', cintura: 'Cintura (cm)', abdome: 'Abdome (cm)', quadril: 'Quadril (cm)', pa: 'Pressão', fc: 'FC repouso', vo2: 'VO² máx', flexoes: 'Flexões (1 min)', abdominais: 'Abdominais (1 min)', flexibilidade: 'Flexibilidade (cm)' };
-    const todas = cmDoPac(db, 'saudeAvaliacoes');
-    const tabela = !todas.length ? '' : `<div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr><th>Data</th><th>Método</th><th>Peso</th><th>Gordura %</th><th>Gordura kg</th><th>Músculo kg</th></tr></thead><tbody>${todas.map(a => `<tr><td>${cmData(a.data)}</td><td>${esc((a.tipo || '').split(' • ')[0])}</td>${['peso', 'gordura', 'massaGorda', 'musculo'].map(f => `<td>${esc(a[f] ?? '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    return cmFormHtml('avaliacoes') + tabela + (todas.map(a => `<div class="sd-card clickable-record" onclick="cmEditar('avaliacoes','${escJs(a.id)}')">
-      <div style="display:flex; justify-content:space-between;"><strong>${cmData(a.data)} • ${esc(a.tipo || 'Avaliação')}</strong>${cmDel('avaliacoes', a.id)}</div><small>${esc(a.profissional || '')}</small>
-      <div style="display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; font-size:0.85rem;">${Object.entries(rot).filter(([f]) => a[f]).map(([f, r]) => `<span>${r}: <strong>${esc(a[f])}</strong></span>`).join('')}</div>
-      ${a.obs ? `<div class="blk-info blk-diag" style="margin-top:8px;">${esc(a.obs)}</div>` : ''}
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">${db.saudeArquivos.filter(f => /bioimp|avalia|dxa|densitom/i.test(f.nome) && dataDoNome(f.nome) === a.data && f.url).map(f => cmBtn('👁 ' + esc(nomeBonito(f.nome)), `event.stopPropagation(); abrirViewerPdfSaude('${escJs(f.url)}','${escJs(f.nome)}')`)).join('')}</div></div>`).join('') || '<div class="empty-state">Nenhuma avaliação.</div>');
-  }
-
   function cmTreinos(db) {
-    const logs = cmDoPac(db, 'saudeTreinoLog');
     return cmFormHtml('treinos') + (cmDoPac(db, 'saudeTreinos', 'inicio').map(f => `<div class="sd-card">
       <div style="display:flex; justify-content:space-between; gap:8px;"><strong>${esc(f.nome)}</strong><span>${cmBtn('Editar', `cmEditar('treinos','${escJs(f.id)}')`)} ${cmDel('treinos', f.id)}</span></div>
       <small>${[f.profissional, f.objetivo, f.inicio && 'de ' + cmData(f.inicio), f.validade && 'até ' + cmData(f.validade)].filter(Boolean).map(v => esc(v)).join(' • ')}</small>
       ${f.alerta ? `<div class="blk-info blk-diag" style="margin-top:6px;">⚠️ ${esc(f.alerta)}</div>` : ''}${f.obs ? `<div style="font-size:0.82rem; margin-top:4px;">${esc(f.obs)}</div>` : ''}
-      ${(f.blocos || []).map(b => `<details style="margin-top:6px;"><summary style="cursor:pointer;">Treino ${esc(b.nome)} (${b.itens.length})</summary><ul style="margin:6px 0 0 18px;">${b.itens.map(i => `<li>${esc(i.ex)}${i.reps ? ' <small>' + esc(i.reps) + '</small>' : ''}</li>`).join('')}</ul></details>`).join('')}</div>`).join('') || '<div class="empty-state">Nenhuma ficha.</div>')
-      + (logs.length ? `<div class="sd-card"><strong>Histórico de treinos feitos</strong>${logs.slice(0, 30).map(l => `<div style="display:flex; justify-content:space-between;"><span>${cmData(l.data)} • Treino ${esc(l.bloco)}</span>${cmDel('treinoLog', l.id)}</div>`).join('')}</div>` : '');
+      ${(f.blocos || []).map(b => `<details style="margin-top:6px;"><summary style="cursor:pointer;">Treino ${esc(b.nome)} (${b.itens.length})</summary><div style="margin-top:6px;">${b.itens.map(i => exLinhaFicha(db, i)).join('')}</div></details>`).join('')}</div>`).join('') || '<div class="empty-state">Nenhuma ficha.</div>');
   }
 
   function cmDietas(db) {
@@ -3742,16 +3976,830 @@
       ${(s.combinados || []).map((c, i) => `<label style="display:flex; gap:8px; font-weight:400;"><input type="checkbox" style="width:auto;" ${c.feito ? 'checked' : ''} onchange="cmCombinado('${escJs(s.id)}',${i},this.checked)"> ${esc(c.t)}</label>`).join('')}</details></div>`).join('') || '<div class="empty-state">Nenhuma sessão.</div>');
   }
 
-  function cmSecaoIr(s) { cmSecao = s; renderCorpo(); }
+  function cmSecaoIr(s) { cmSecao = s; avComparar = ''; renderCorpo(); }
 
   function renderCorpo() {
     const db = ensureSaudeDB(loadDB());
     const nav = document.getElementById('cm-nav');
     if (!nav) return;
-    nav.innerHTML = [['painel', '📊 Painel'], ['avaliacoes', '📏 Avaliações'], ['treinos', '🏋️ Treinos'], ['dietas', '🥗 Alimentação'], ['mente', '🧠 Mente']]
+    nav.innerHTML = [['painel', '📊 Painel'], ['avaliacoes', '⚖️ Bioimpedância'], ['medidas', '📐 Medidas'], ['treinos', '🏃 Exercícios'], ['dietas', '🍽️ Alimentação'], ['cpap', '😴 CPAP'], ['mente', '🧠 Mente']]
       .map(([k, r]) => cmBtn(r, `cmSecaoIr('${k}')`, k === cmSecao ? 'btn-primary' : 'btn-outline-corten')).join('');
-    document.getElementById('cm-corpo').innerHTML = { painel: cmPainel, avaliacoes: cmAvaliacoes, treinos: cmTreinos, dietas: cmDietas, mente: cmMente }[cmSecao](db);
+    document.getElementById('cm-corpo').innerHTML = { painel: cmPainel, avaliacoes: cmAvaliacoes, medidas: cmMedidas, treinos: cmExercicios, dietas: cmAlimentacao, cpap: cmCpap, mente: cmMente }[cmSecao](db);
     renderEmergencia(db);
+  }
+
+  // ---------- Bioimpedância, exercícios e alimentação ----------
+  const nBR = (v, casas = 1) => (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: casas });
+  const el = id => document.getElementById(id);
+  const cmSomaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const cmSegunda = iso => cmSomaDias(iso, -((new Date(iso + 'T12:00:00').getDay() + 6) % 7));
+  const cmDiaMes = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+  const cmIr = secao => { switchSaudeTab('corpo'); cmSecaoIr(secao); };
+
+  // Barras de uma série só, com linha de meta opcional. Tocar na barra mostra o valor.
+  function cmBarras(pts, meta = 0, un = '') {
+    const max = Math.max(meta, ...pts.map(p => p.v), 1);
+    return `<div>${meta ? `<small class="cp-legenda">- - - ${nBR(meta, 0)}${un}</small>` : ''}<div class="cp-barras">${meta ? `<div class="cp-meta" style="bottom:${meta / max * 100}%"></div>` : ''}${pts.map(p =>
+      `<button type="button" class="cp-col" title="${esc(p.dica)}" aria-label="${esc(p.dica)}" onclick="cmDica(this)"><i style="height:${p.v / max * 100}%"></i></button>`).join('')}</div>
+      <div class="cp-eixo">${pts.map(p => `<span>${esc(p.rot)}</span>`).join('')}</div><small class="cp-dica">Toque em uma barra para ver o valor.</small></div>`;
+  }
+  function cmDica(btn) {
+    const caixa = btn.parentElement.parentElement;
+    caixa.querySelectorAll('.cp-col').forEach(b => b.classList.toggle('sel', b === btn));
+    caixa.querySelector('.cp-dica').textContent = btn.title;
+  }
+
+  // ----- Metas -----
+  const METAS = [['kcal', 'Calorias por dia (kcal)'], ['carb', 'Carboidrato por dia (g)'], ['prot', 'Proteína por dia (g)'], ['gord', 'Gordura por dia (g)'], ['agua', 'Água por dia (ml)'], ['minSemana', 'Exercício por semana (min)'], ['fcMax', 'Limite de frequência no exercício (bpm)']];
+  const metasDe = db => db.saudeMetas.find(m => m.membroId === cmPac(db)) || {};
+
+  function abrirMetas() {
+    const m = metasDe(ensureSaudeDB(loadDB()));
+    el('metas-campos').innerHTML = METAS.map(([k, r]) => `<div><label>${r}</label><input type="number" id="meta-${k}" min="0" inputmode="numeric" value="${esc(m[k] ?? '')}"></div>`).join('');
+    abrirModal('modal-metas');
+  }
+
+  function salvarMetas() {
+    const db = ensureSaudeDB(loadDB());
+    const membroId = cmPac(db);
+    const reg = { id: 'meta_' + membroId, membroId };
+    METAS.forEach(([k]) => { const v = cmNum(el('meta-' + k).value); if (v > 0) reg[k] = v; });
+    if (reg.kcal < 1200 && !confirm('Uma meta abaixo de 1.200 kcal por dia só é segura com acompanhamento médico. Foi o seu médico ou a nutricionista que definiu?')) return;
+    db.saudeMetas = [...db.saudeMetas.filter(m => m.membroId !== membroId), reg];
+    if (saveDB(db)) { fecharModal('modal-metas'); renderAllSaude(); }
+  }
+
+  // ----- Bioimpedância e outras avaliações -----
+  const AV_ROT = { peso: 'Peso (kg)', imc: 'IMC', gordura: 'Gordura (%)', massaGorda: 'Massa gorda (kg)', musculo: 'Músculo esquelético (kg)', musculoPct: 'Músculo esquelético (%)', massaMagra: 'Massa magra (kg)', visceral: 'Gordura visceral', agua: 'Água corporal (L)', proteina: 'Proteína (kg)', minerais: 'Minerais (kg)', tmb: 'Metabolismo basal (kcal)', rcq: 'Cintura/quadril', idadeCorporal: 'Idade corporal', pontos: 'Pontuação InBody',
+    bracoD: 'Massa magra, braço direito (kg)', bracoE: 'Massa magra, braço esquerdo (kg)', tronco: 'Massa magra, tronco (kg)', pernaD: 'Massa magra, perna direita (kg)', pernaE: 'Massa magra, perna esquerda (kg)',
+    cintura: 'Cintura (cm)', abdome: 'Abdome (cm)', quadril: 'Quadril (cm)', torax: 'Tórax (cm)', ombros: 'Ombros (cm)', pescoco: 'Pescoço (cm)', medBracoD: 'Braço direito (cm)', medBracoE: 'Braço esquerdo (cm)', antebracoD: 'Antebraço direito (cm)', antebracoE: 'Antebraço esquerdo (cm)', coxaD: 'Coxa direita (cm)', coxaE: 'Coxa esquerda (cm)', panturrilhaD: 'Panturrilha direita (cm)', panturrilhaE: 'Panturrilha esquerda (cm)', pa: 'Pressão', fc: 'FC repouso', vo2: 'VO² máx', flexoes: 'Flexões (1 min)', abdominais: 'Abdominais (1 min)', flexibilidade: 'Flexibilidade (cm)' };
+  // 1: subir é bom; -1: descer é bom. Os demais ficam sem julgamento.
+  const AV_BOM = { gordura: -1, massaGorda: -1, visceral: -1, rcq: -1, idadeCorporal: -1, cintura: -1, abdome: -1, musculo: 1, musculoPct: 1, massaMagra: 1, pontos: 1, vo2: 1 };
+  const AV_GRAFICO = [['peso', '⚖️ Peso', 'kg'], ['gordura', '📉 Gordura', '%'], ['massaGorda', '📉 Massa gorda', 'kg'], ['musculo', '💪 Músculo esquelético', 'kg'], ['massaMagra', '💪 Massa magra', 'kg'], ['visceral', '🎯 Gordura visceral', ''], ['agua', '💧 Água corporal', 'L'], ['tmb', '🔥 Metabolismo basal', 'kcal'], ['pontos', '🏅 Pontuação', '']];
+  const MEDIDAS = CM_FORM.avaliacoes.filter(c => c[3] === 'med').map(c => c[0]);
+  const TIPO_MEDIDAS = 'Medidas (fita métrica)';
+  const avAparelho = a => (a.tipo || 'Avaliação').split(' • ')[0].replace(/\s*\(.*?\)/g, '').trim() || 'Avaliação';
+  const avEhBio = a => /bioimp|inbody|balan|watch|rel[oó]gio/i.test(a.tipo || '');
+  const avValor = v => typeof v === 'number' ? nBR(v, 2) : esc(v);
+  let avFiltro = '', avComparar = '';
+
+  const avLaudos = (db, a) => [...(a.anexo ? [{ url: a.anexo, nome: 'Laudo ' + cmData(a.data) }] : []),
+    ...db.saudeArquivos.filter(f => f.url && f.url !== a.anexo && /bioimp|avalia|dxa|densitom/i.test(f.nome) && dataDoNome(f.nome) === a.data)];
+
+  // Última medição, com a diferença para a data escolhida
+  function avResumo(lista, campos) {
+    const ult = lista[0], base = lista.find(a => String(a.id) === avComparar && a !== ult) || lista[1];
+    return `<div class="cp-topo" style="justify-content:space-between;"><strong>Última: ${cmData(ult.data)}</strong>${lista.length > 1 ? `<label style="display:flex; gap:6px; align-items:center; margin:0;">Comparar com <select style="width:auto; padding:6px 8px;" onchange="avComparar=this.value; renderCorpo()">${lista.slice(1).map(a => `<option value="${esc(a.id)}" ${a === base ? 'selected' : ''}>${cmData(a.data)}</option>`).join('')}</select></label>` : ''}</div>
+      <div class="cp-tiles">${campos.filter(f => ult[f]).map(f => {
+        const dif = base && Number(base[f]) && Number(ult[f]) ? Number(ult[f]) - Number(base[f]) : null;
+        const cor = !dif || !AV_BOM[f] ? '' : dif * AV_BOM[f] > 0 ? 'bom' : 'ruim';
+        return `<div class="cp-tile"><small>${AV_ROT[f]}</small><strong>${avValor(ult[f])}</strong>${dif === null ? '' : `<div class="cp-dif ${cor}">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='} ${nBR(Math.abs(dif), 2)}</div>`}</div>`;
+      }).join('')}</div>`;
+  }
+
+  function avTabela(db, lista, campos, comMetodo) {
+    const cols = campos.filter(f => lista.some(a => a[f]));
+    return `<h3 style="margin:14px 0 6px;">Histórico (${lista.length})</h3><div class="table-wrap"><table><thead><tr><th>Data</th>${comMetodo ? '<th>Método</th>' : ''}${cols.map(f => `<th>${AV_ROT[f]}</th>`).join('')}<th>Laudo</th><th>Observações</th></tr></thead><tbody>
+      ${lista.map(a => `<tr class="clickable-row" onclick="abrirAvaliacao('${escJs(a.id)}')"><td style="white-space:nowrap;"><strong>${cmData(a.data)}</strong></td>${comMetodo ? `<td>${esc(avAparelho(a))}</td>` : ''}${cols.map(f => `<td>${a[f] ? avValor(a[f]) : '—'}</td>`).join('')}
+        <td style="white-space:nowrap;">${avLaudos(db, a).map(f => cmBtn('👁 Ver', `event.stopPropagation(); abrirViewerPdfSaude('${escJs(f.url)}','${escJs(f.nome)}')`)).join(' ') || '—'}</td><td style="min-width:220px; font-size:0.78rem;">${esc(a.obs || '')}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function cmAvaliacoes(db) {
+    const todas = cmDoPac(db, 'saudeAvaliacoes').filter(a => a.tipo !== TIPO_MEDIDAS);
+    const topo = `<div class="cp-topo perm-create">${cmBtn('+ Nova bioimpedância', 'abrirAvaliacao()', 'btn-primary')}${cmBtn('🤖 Prompt para a IA ler o laudo', "copiarPromptCorpo('bio')")}${cmBtn('📥 Colar resposta da IA', 'colarJsonSaudeClipboard()')}</div>`;
+    if (!todas.length) return topo + '<div class="empty-state">Nenhuma bioimpedância registrada. Toque em "+ Nova bioimpedância" para começar o histórico.</div>';
+    const grupos = [...new Set(todas.map(avAparelho))];
+    if (avFiltro !== 'todas' && !grupos.includes(avFiltro)) avFiltro = avAparelho(todas.find(avEhBio) || todas[0]);
+    const mista = avFiltro === 'todas', lista = mista ? todas : todas.filter(a => avAparelho(a) === avFiltro);
+    const chip = (v, r, n) => `<button type="button" class="q-pill ${v === avFiltro ? 'active' : ''}" onclick="avFiltro='${escJs(v)}'; avComparar=''; renderCorpo()">${esc(r)} (${n})</button>`;
+    const chips = `<div class="exame-quick-pills">${grupos.map(g => chip(g, g, todas.filter(a => avAparelho(a) === g).length)).join('')}${grupos.length > 1 ? chip('todas', 'Todas', todas.length) : ''}</div>`;
+    const graficos = mista ? '' : AV_GRAFICO.map(([f, t, u]) => { const s = cmSerie(db, f, avFiltro); return s.length > 1 ? cmGrafico(t, u, s, f, avFiltro) : ''; }).join('');
+    return topo + chips + (mista ? '' : avResumo(lista, Object.keys(AV_ROT))) + (graficos ? `<div class="cm-cards">${graficos}</div>` : '') + avTabela(db, lista, Object.keys(AV_ROT), mista)
+      + '<small style="color:var(--muted); display:block; margin-top:8px;">Toque em uma linha para ver ou corrigir. Compare sempre o mesmo aparelho: InBody, balança, DXA e dobras dão resultados diferentes para a mesma pessoa.</small>';
+  }
+
+  // Medidas com fita: junta as registradas aqui e as que vieram de avaliações físicas
+  function cmMedidas(db) {
+    const lista = cmDoPac(db, 'saudeAvaliacoes').filter(a => MEDIDAS.some(f => a[f]));
+    const topo = `<div class="cp-topo perm-create">${cmBtn('+ Registrar medidas', "abrirAvaliacao('', true)", 'btn-primary')}</div>`;
+    const dica = '<small style="color:var(--muted); display:block; margin-top:8px;">Para comparar bem, meça no mesmo horário e sem apertar a fita. Cintura: entre a última costela e o osso do quadril. Abdome: na altura do umbigo. Quadril: na parte mais larga.</small>';
+    if (!lista.length) return topo + '<div class="empty-state">Nenhuma medida registrada. Toque em "+ Registrar medidas".</div>' + dica;
+    const graficos = MEDIDAS.map(f => { const s = cmSerie(db, f); return s.length > 1 ? cmGrafico('📐 ' + AV_ROT[f].replace(' (cm)', ''), 'cm', s, f) : ''; }).join('');
+    return topo + avResumo(lista, MEDIDAS) + (graficos ? `<div class="cm-cards">${graficos}</div>` : '') + avTabela(db, lista, ['peso', ...MEDIDAS], false) + dica;
+  }
+
+  function abrirAvaliacao(id = '', medidas = false) {
+    if (textoSelecionadoAtivo()) return;
+    const db = ensureSaudeDB(loadDB());
+    const x = db.saudeAvaliacoes.find(a => String(a.id) === String(id)) || { data: cmHoje(), tipo: medidas ? TIPO_MEDIDAS : (cmDoPac(db, 'saudeAvaliacoes').find(avEhBio) || {}).tipo || 'InBody (bioimpedância)' };
+    medidas = x.tipo === TIPO_MEDIDAS;
+    const campo = ([f, r, t, , lim]) => `<div><label>${esc(r)}</label><input type="${t || 'text'}" id="cm-avaliacoes-${f}" value="${esc(x[f] ?? '')}"${t === 'number' ? ` step="any" inputmode="decimal"${lim ? ` min="${lim[0]}" max="${lim[1]}"` : ''}` : ''}${f === 'tipo' ? ' list="dl-aparelhos"' : ''}></div>`;
+    const grade = fs => `<div class="cm-grid" style="margin-top:8px;">${fs.map(campo).join('')}</div>`;
+    const bloco = (r, fs) => `<details style="margin-top:12px;" ${fs.some(c => x[c[0]]) ? 'open' : ''}><summary style="cursor:pointer; font-weight:700;">${r}</summary>${grade(fs)}</details>`;
+    const de = g => CM_FORM.avaliacoes.filter(c => (c[3] || '') === g), topo = ['data', 'peso', 'tipo', 'profissional', 'obs'];
+    el('av-campos').innerHTML = medidas
+      ? grade([...de('').filter(c => ['data', 'peso'].includes(c[0])), ...de('med'), ...de('').filter(c => ['profissional', 'obs'].includes(c[0]))]) + bloco('Outros dados', [...de('').filter(c => !topo.includes(c[0]) || c[0] === 'tipo'), ...de('seg'), ...de('fis')]).replace(' open>', '>')
+      : grade(de('')) + bloco('Massa magra por parte do corpo', de('seg')) + bloco('Medidas do corpo (fita métrica)', de('med')) + bloco('Pressão e testes físicos', de('fis'));
+    el('dl-aparelhos').innerHTML = [...new Set(['InBody (bioimpedância)', 'Balança (bioimpedância)', 'Galaxy Watch (bioimpedância)', 'DXA corpo inteiro', 'Dobras cutâneas', TIPO_MEDIDAS, ...db.saudeAvaliacoes.map(a => a.tipo).filter(Boolean)])].map(t => `<option value="${esc(t)}">`).join('');
+    el('cm-avaliacoes-id').value = x.id || '';
+    el('av-arq').value = '';
+    el('av-arq-atual').textContent = x.anexo ? 'Já tem laudo anexado. Escolha outro só para trocar.' : '';
+    el('av-titulo').textContent = x.id ? `${medidas ? '📐' : '⚖️'} ${avAparelho(x)} de ${cmData(x.data)}` : medidas ? '📐 Medidas do corpo' : '⚖️ Nova bioimpedância';
+    el('av-excluir').classList.toggle('hidden', !x.id);
+    abrirModal('modal-avaliacao');
+  }
+
+  async function salvarAvaliacao() {
+    const campos = CM_FORM.avaliacoes;
+    const ruim = campos.map(([f]) => el('cm-avaliacoes-' + f)).find(i => !i.checkValidity());
+    if (ruim) { ruim.closest('details')?.setAttribute('open', ''); return ruim.reportValidity(); }
+    const reg = {};
+    campos.forEach(([f, , t]) => { const v = el('cm-avaliacoes-' + f).value.trim(); reg[f] = t === 'number' ? cmNum(v) : v; });
+    if (!reg.data) return alert('Informe a data.');
+    if (reg.data > cmHoje()) return alert('A data está no futuro. Confira.');
+    if (!campos.some(([f, , t]) => t === 'number' && reg[f])) return alert('Preencha pelo menos um valor.');
+    const id = el('cm-avaliacoes-id').value;
+    const igual = db => db.saudeAvaliacoes.find(a => String(a.id) !== id && a.membroId === cmPac(db) && a.data === reg.data && avAparelho(a) === avAparelho(reg));
+    if (igual(ensureSaudeDB(loadDB())) && !confirm(`Já existe ${avAparelho(reg)} em ${cmData(reg.data)}. Salvar assim mesmo?`)) return;
+    const btn = el('av-salvar'), file = el('av-arq').files[0];
+    if (file) {
+      btn.disabled = true; btn.textContent = 'Enviando laudo…';
+      try { reg.anexo = /\.pdf$/i.test(file.name) ? await uploadArquivoPdfSaude(file) : await enviarFotoSaude(file); }
+      catch { return; } // o próprio envio já avisou
+      finally { btn.disabled = false; btn.textContent = 'Salvar'; }
+    }
+    const db = ensureSaudeDB(loadDB());
+    const ant = db.saudeAvaliacoes.find(a => String(a.id) === id);
+    if (ant) Object.assign(ant, reg);
+    else db.saudeAvaliacoes.push({ id: 'ava_' + Date.now(), membroId: cmPac(db), ...Object.fromEntries(Object.entries(reg).filter(([, v]) => v !== '' && v != null)) });
+    if (saveDB(db)) { if (reg.tipo !== TIPO_MEDIDAS) avFiltro = avAparelho(reg); avComparar = ''; fecharModal('modal-avaliacao'); renderAllSaude(); }
+  }
+
+  function excluirAvaliacaoModal() { if (cmExcluir('avaliacoes', el('cm-avaliacoes-id').value)) fecharModal('modal-avaliacao'); }
+
+  // ----- Exercícios (o histórico fica em saudeTreinoLog, junto com os treinos já marcados) -----
+  const EX_TIPOS = { 'Musculação': '🏋️', 'Caminhada': '🚶', 'Corrida': '🏃', 'Esteira': '🏃', 'Bicicleta': '🚴', 'Bicicleta ergométrica': '🚲', 'Elíptico': '🔄', 'Natação': '🏊', 'Hidroginástica': '🌊', 'Futebol': '⚽', 'Trilha': '🥾', 'Funcional': '🤸', 'Alongamento e mobilidade': '🧘', 'Trabalho na propriedade': '🌱', 'Outro': '✨' };
+  const EX_SEM_DIST = /muscula|funcional|alonga|propriedade|futebol|hidro/i;
+  const EX_SINTOMAS = ['Palpitação', 'Dor no peito', 'Falta de ar', 'Tontura', 'Dor muscular ou articular'];
+  const exTipo = l => l.tipo || 'Musculação'; // os registros antigos, do botão "Fiz o A", não tinham tipo
+  const exNome = l => exTipo(l) + (l.bloco ? ` • Treino ${l.bloco}` : '');
+  const exTempo = min => min >= 60 ? `${Math.floor(min / 60)}h${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`;
+  const exSoma = (logs, campo) => logs.reduce((t, l) => t + (Number(l[campo]) || 0), 0);
+  const exAtencao = (l, m) => [...(l.sintomas || []).filter(s => !/muscular/i.test(s)), ...(m.fcMax && l.fcMax > m.fcMax ? [`${l.fcMax} bpm, acima do limite de ${m.fcMax}`] : [])];
+  let exFiltro = '', exLimite = 30;
+
+  function exRitmo(l) {
+    if (!(l.distancia > 0 && l.duracao > 0)) return '';
+    if (/bicicleta/i.test(exTipo(l))) return `${nBR(l.distancia / (l.duracao / 60))} km/h`;
+    const seg = Math.round(l.duracao * 60 / l.distancia);
+    return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')} por km`;
+  }
+
+  function exUltimaCarga(db, ex, foraId = '') {
+    const l = cmDoPac(db, 'saudeTreinoLog').find(x => String(x.id) !== String(foraId) && x.cargas?.[ex]);
+    return l ? { kg: l.cargas[ex], data: l.data } : null;
+  }
+
+  // botões "Treino A, B..." da ficha mais recente
+  function exBotoesFicha(db) {
+    const ficha = cmDoPac(db, 'saudeTreinos', 'inicio')[0];
+    if (!ficha) return { ficha: null, html: '' };
+    const nomes = (ficha.blocos || []).map(b => b.nome);
+    const ultimo = cmDoPac(db, 'saudeTreinoLog').find(l => l.treinoId === ficha.id && l.bloco);
+    const prox = nomes[ultimo ? (nomes.indexOf(ultimo.bloco) + 1) % nomes.length : 0];
+    return { ficha, ultimo, prox, html: nomes.map(n => cmBtn('🏋️ Treino ' + esc(n), `abrirExercicio('', '${escJs(ficha.id)}', '${escJs(n)}')`, n === prox ? 'btn-primary' : 'btn-outline-corten')).join('') };
+  }
+
+  function exSemana(logs, m) {
+    const hoje = cmHoje(), seg = cmSegunda(hoje);
+    const semana = logs.filter(l => l.data >= seg && l.data <= hoje);
+    const min = exSoma(semana, 'duracao'), kcal = exSoma(semana, 'kcal');
+    const dias = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((r, i) => {
+      const d = cmSomaDias(seg, i), feitos = semana.filter(l => l.data === d);
+      return `<div class="${feitos.length ? 'feito' : ''} ${d === hoje ? 'hoje' : ''}" title="${esc(feitos.map(exNome).join(', ') || 'sem registro')}"><b>${feitos.length ? EX_TIPOS[exTipo(feitos[0])] || '✨' : '·'}</b>${r}</div>`;
+    }).join('');
+    const n = new Set(semana.map(l => l.data)).size;
+    return `<div style="font-size:1.35rem; font-weight:700;">${n} ${n === 1 ? 'dia' : 'dias'} nesta semana</div>
+      <div style="color:var(--muted); font-size:0.85rem;">${[min && exTempo(min), kcal && nBR(kcal, 0) + ' kcal', semana.some(l => l.distancia) && nBR(exSoma(semana, 'distancia')) + ' km'].filter(Boolean).join(' • ') || 'Sem tempo nem calorias informados'}</div>
+      <div class="cp-sem">${dias}</div>
+      ${m.minSemana ? cpBarra('Meta da semana', min, m.minSemana, 'min', 'var(--forest)') : ''}`;
+  }
+
+  const cpBarra = (r, v, meta, un, cor) => `<div class="bar-row"><div class="bar-label"><span>${r}</span><span>${nBR(v, 0)}${meta ? ` de ${nBR(meta, 0)}` : ''} ${un}</span></div>${meta ? `<div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, v / meta * 100)}%; background:${cor};"></div></div>` : ''}</div>`;
+
+  function cmExercicios(db) {
+    const logs = cmDoPac(db, 'saudeTreinoLog').sort((a, b) => ((b.data || '') + (b.hora || '')).localeCompare((a.data || '') + (a.hora || '')));
+    const m = metasDe(db), f = exBotoesFicha(db);
+    const topo = `<div class="cp-topo perm-create">${cmBtn('+ Registrar exercício', 'abrirExercicio()', 'btn-primary')}${cmBtn('🎯 Metas', 'abrirMetas()')}${cmBtn('🤖 Prompt para a IA ler o print', "copiarPromptCorpo('exercicio')")}${cmBtn('📥 Colar resposta da IA', 'colarJsonSaudeClipboard()')}</div>`;
+    const daFicha = !f.ficha ? '' : `<div class="sd-card"><strong>Treino da ficha</strong> <small>${f.ultimo ? `último: ${esc(f.ultimo.bloco)} em ${cmData(f.ultimo.data)}` : ''}</small><div class="cp-topo perm-create" style="margin:8px 0 0;">${f.html}</div>
+      ${f.ficha.validade && f.ficha.validade < cmHoje() ? `<div class="blk-info blk-diag" style="margin-top:8px;">Ficha vencida em ${cmData(f.ficha.validade)}. Peça uma nova ao personal.</div>` : ''}${f.ficha.alerta ? `<div class="blk-info blk-diag" style="margin-top:8px;">⚠️ ${esc(f.ficha.alerta)}</div>` : ''}</div>`;
+
+    const seg = cmSegunda(cmHoje());
+    const semanas = Array.from({ length: 12 }, (_, i) => {
+      const ini = cmSomaDias(seg, -7 * (11 - i)), fim = cmSomaDias(ini, 6), l = logs.filter(x => x.data >= ini && x.data <= fim), min = exSoma(l, 'duracao');
+      return { v: min, rot: i % 2 ? cmDiaMes(ini) : '', dica: `${cmDiaMes(ini)} a ${cmDiaMes(fim)}: ${exTempo(min)} em ${l.length} exercício(s)` };
+    });
+    const grafico = semanas.some(s => s.v) ? `<div class="sd-card"><strong>Minutos por semana</strong> <small style="color:var(--muted);">últimas 12 semanas</small>${cmBarras(semanas, m.minSemana, ' min')}</div>` : '';
+
+    const tipos = [...new Set(logs.map(exTipo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (exFiltro && !tipos.includes(exFiltro)) exFiltro = '';
+    const filtrados = logs.filter(l => !exFiltro || exTipo(l) === exFiltro);
+    let mes = '';
+    const linhas = filtrados.slice(0, exLimite).map(l => {
+      const chave = (l.data || '').slice(0, 7), doMes = filtrados.filter(x => (x.data || '').startsWith(chave));
+      const cab = chave === mes ? '' : `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:14px;"><strong class="cp-mes">${chave ? new Date(chave + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : 'Sem data'}</strong><small style="color:var(--muted);">${[`${doMes.length} exercício(s)`, exSoma(doMes, 'duracao') && exTempo(exSoma(doMes, 'duracao')), exSoma(doMes, 'kcal') && nBR(exSoma(doMes, 'kcal'), 0) + ' kcal'].filter(Boolean).join(' • ')}</small></div>`;
+      mes = chave;
+      const aviso = exAtencao(l, m), cargas = Object.keys(l.cargas || {}).length;
+      return cab + `<div class="cp-linha" role="button" tabindex="0" onclick="abrirExercicio('${escJs(l.id)}')" onkeydown="if(event.key==='Enter')this.click()"><span style="font-size:1.3rem;">${EX_TIPOS[exTipo(l)] || '✨'}</span><div><strong>${esc(exNome(l))}</strong>
+        <small>${[cmData(l.data) + (l.hora ? ' às ' + l.hora : ''), l.duracao && exTempo(l.duracao), l.distancia && nBR(l.distancia, 2) + ' km', exRitmo(l), l.kcal && nBR(l.kcal, 0) + ' kcal', l.fcMedia && `média ${l.fcMedia} bpm`, l.fcMax && `máx. ${l.fcMax} bpm`, l.esforco && 'esforço ' + l.esforco.toLowerCase(), cargas && `${cargas} carga(s)`].filter(Boolean).map(esc).join(' • ')}</small>
+        ${l.obs ? `<small>${esc(l.obs)}</small>` : ''}${aviso.length ? `<span class="flag-badge flag-high" style="margin-top:4px;">⚠️ ${aviso.map(esc).join(' • ')}</span>` : ''}</div><span class="click-hint">editar</span></div>`;
+    }).join('');
+    const historico = `<div class="sd-card"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap;"><strong>Histórico (${filtrados.length})</strong>${tipos.length > 1 ? `<select style="width:auto; padding:6px 8px;" aria-label="Filtrar por tipo" onchange="exFiltro=this.value; exLimite=30; renderCorpo()"><option value="">Todos os exercícios</option>${tipos.map(t => `<option ${t === exFiltro ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}</div>
+      ${linhas || '<div class="empty-state" style="margin-top:8px;">Nenhum exercício registrado ainda. Toque em "+ Registrar exercício".</div>'}
+      ${filtrados.length > exLimite ? `<div style="margin-top:10px;">${cmBtn(`Mostrar mais (${filtrados.length - exLimite})`, 'exLimite+=60; renderCorpo()')}</div>` : ''}</div>`;
+
+    const cargas = {};
+    logs.forEach(l => Object.entries(l.cargas || {}).forEach(([ex, kg]) => { const c = cargas[ex] = cargas[ex] || { ult: kg, data: l.data, max: 0, ini: kg }; c.max = Math.max(c.max, kg); c.ini = kg; }));
+    const tabCargas = Object.keys(cargas).length ? `<details class="sd-card"><summary style="cursor:pointer; font-weight:700;">📈 Evolução das cargas (${Object.keys(cargas).length})</summary><div class="table-wrap"><table><thead><tr><th>Exercício</th><th>Primeira</th><th>Última</th><th>Maior</th><th>Última vez</th></tr></thead><tbody>${Object.entries(cargas).sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([ex, c]) => `<tr><td>${esc(ex)}</td><td>${nBR(c.ini)} kg</td><td><strong>${nBR(c.ult)} kg</strong></td><td>${nBR(c.max)} kg</td><td>${cmData(c.data)}</td></tr>`).join('')}</tbody></table></div></details>` : '';
+    return topo + `<div class="cm-cards"><div class="sd-card">${exSemana(logs, m)}</div>${daFicha}${grafico}</div>` + historico + tabCargas
+      + `<details class="sd-card"><summary style="cursor:pointer; font-weight:700;">📋 Fichas de treino do personal</summary><div style="margin-top:10px;">${cmTreinos(db)}</div></details>`;
+  }
+
+  function abrirExercicio(id = '', treinoId = '', bloco = '') {
+    if (textoSelecionadoAtivo()) return;
+    const db = ensureSaudeDB(loadDB());
+    const agora = new Date();
+    const l = db.saudeTreinoLog.find(x => String(x.id) === String(id));
+    const x = l ? { ...l, tipo: exTipo(l) } : { data: cmHoje(), hora: `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`, tipo: bloco ? 'Musculação' : exTipo(cmDoPac(db, 'saudeTreinoLog')[0] || { tipo: 'Caminhada' }), treinoId, bloco };
+    el('exe-id').value = l ? l.id : '';
+    el('exe-titulo').textContent = l ? `✏️ ${exNome(l)}` : '🏃 Registrar exercício';
+    el('exe-tipo').innerHTML = [...new Set([...Object.keys(EX_TIPOS), x.tipo])].map(t => `<option value="${esc(t)}">${EX_TIPOS[t] || '✨'} ${esc(t)}</option>`).join('');
+    const opcoes = cmDoPac(db, 'saudeTreinos', 'inicio').flatMap(f => (f.blocos || []).map(b => [`${f.id}|${b.nome}`, `Treino ${b.nome} (${f.nome})`]));
+    const atual = x.bloco ? `${x.treinoId}|${x.bloco}` : '';
+    if (atual && !opcoes.some(o => o[0] === atual)) opcoes.push([atual, `Treino ${x.bloco}`]);
+    el('exe-ficha').innerHTML = '<option value="">Treino livre</option>' + opcoes.map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('');
+    el('exe-ficha').value = atual;
+    ['tipo', 'data', 'hora', 'duracao', 'distancia', 'kcal', 'fcMedia', 'fcMax', 'esforco', 'obs'].forEach(k => el('exe-' + k).value = x[k] ?? '');
+    el('exe-sintomas').innerHTML = EX_SINTOMAS.map(s => { const on = (x.sintomas || []).includes(s); return `<label class="chip-check ${on ? 'active' : ''}"><input type="checkbox" value="${esc(s)}" ${on ? 'checked' : ''} onchange="this.parentElement.classList.toggle('active', this.checked)"> ${esc(s)}</label>`; }).join('');
+    el('exe-excluir').classList.toggle('hidden', !l);
+    el('exe-cargas-box').open = !!(l && l.cargas) || !!bloco;
+    exeMudouTipo();
+    abrirModal('modal-exercicio');
+  }
+
+  function exeMudouTipo() {
+    const t = el('exe-tipo').value;
+    el('exe-ficha-box').classList.toggle('hidden', !/muscula|funcional/i.test(t) || el('exe-ficha').options.length < 2);
+    el('exe-dist-box').classList.toggle('hidden', EX_SEM_DIST.test(t));
+    exeCargas();
+  }
+
+  function exeCargas() {
+    const db = ensureSaudeDB(loadDB());
+    const id = el('exe-id').value, l = db.saudeTreinoLog.find(x => String(x.id) === id);
+    const valor = el('exe-ficha-box').classList.contains('hidden') ? '' : el('exe-ficha').value, corte = valor.indexOf('|');
+    const bloco = db.saudeTreinos.find(f => String(f.id) === valor.slice(0, corte))?.blocos?.find(b => b.nome === valor.slice(corte + 1));
+    const nomes = [...new Set([...(bloco?.itens || []).map(i => i.ex), ...Object.keys(l?.cargas || {})])];
+    el('exe-cargas-box').classList.toggle('hidden', !nomes.length);
+    const ultimas = nomes.map(n => exUltimaCarga(db, n, id));
+    el('exe-cargas').innerHTML = (ultimas.some(Boolean) ? cmBtn('↺ Usar as últimas cargas', "document.querySelectorAll('#exe-cargas input').forEach(i => { if (!i.value) i.value = i.dataset.ult; })") : '')
+      + `<div class="cm-grid" style="margin-top:8px;">${nomes.map((n, i) => `<div><label>${esc(n)} <button type="button" class="action-btn" style="color:var(--water); padding:0 4px;" onclick="event.preventDefault(); abrirExMidia('${escJs(n)}')">ver</button>${ultimas[i] ? ` <small>(última: ${nBR(ultimas[i].kg)} kg)</small>` : ''}</label><input type="number" min="0" max="1000" step="any" inputmode="decimal" placeholder="kg" data-ex="${esc(n)}" data-ult="${ultimas[i]?.kg ?? ''}" value="${esc(l?.cargas?.[n] ?? '')}"></div>`).join('')}</div>`;
+  }
+
+  function salvarExercicio() {
+    const ruim = [...document.querySelectorAll('#modal-exercicio input')].find(i => !i.checkValidity());
+    if (ruim) { ruim.closest('details')?.setAttribute('open', ''); return ruim.reportValidity(); }
+    const v = k => el('exe-' + k).value.trim();
+    if (!v('data')) return alert('Informe a data.');
+    if (v('data') > cmHoje()) return alert('A data está no futuro. Confira.');
+    const reg = { data: v('data'), hora: v('hora'), tipo: v('tipo'), esforco: v('esforco'), obs: v('obs') };
+    ['duracao', 'kcal', 'fcMedia', 'fcMax'].forEach(k => reg[k] = cmNum(v(k)));
+    if (!EX_SEM_DIST.test(reg.tipo)) reg.distancia = cmNum(v('distancia'));
+    if (reg.fcMedia && reg.fcMax && reg.fcMedia > reg.fcMax) return alert('A frequência média está maior que a máxima. Confira.');
+    if (!el('exe-ficha-box').classList.contains('hidden') && v('ficha')) { const c = v('ficha').indexOf('|'); reg.treinoId = v('ficha').slice(0, c); reg.bloco = v('ficha').slice(c + 1); }
+    reg.sintomas = [...document.querySelectorAll('#exe-sintomas input:checked')].map(i => i.value);
+    const cargas = Object.fromEntries([...document.querySelectorAll('#exe-cargas input')].map(i => [i.dataset.ex, cmNum(i.value)]).filter(([, kg]) => kg > 0));
+    if (Object.keys(cargas).length) reg.cargas = cargas;
+    const limpo = Object.fromEntries(Object.entries(reg).filter(([, x]) => !(x === '' || x == null || (Array.isArray(x) && !x.length))));
+    const db = ensureSaudeDB(loadDB());
+    const id = v('id'), membroId = cmPac(db);
+    const idx = db.saudeTreinoLog.findIndex(x => String(x.id) === id);
+    if (idx < 0 && db.saudeTreinoLog.some(x => x.membroId === membroId && x.data === reg.data && exNome(x) === exNome(limpo)) && !confirm(`${exNome(limpo)} já está registrado nesse dia. Incluir outro?`)) return;
+    if (idx > -1) db.saudeTreinoLog[idx] = { id: db.saudeTreinoLog[idx].id, membroId: db.saudeTreinoLog[idx].membroId, ...(db.saudeTreinoLog[idx]._dono ? { _dono: db.saudeTreinoLog[idx]._dono } : {}), ...limpo };
+    else db.saudeTreinoLog.push({ id: 'log_' + Date.now(), membroId, ...limpo });
+    if (saveDB(db)) { fecharModal('modal-exercicio'); renderAllSaude(); }
+  }
+
+  function excluirExercicioModal() { if (cmExcluir('treinoLog', el('exe-id').value)) fecharModal('modal-exercicio'); }
+
+  // ----- Fotos e vídeos dos exercícios (um registro por nome de exercício, vale para todas as fichas) -----
+  // Desenhos: Everkinetic (CC BY-SA 4.0), reunidos em exercicios.webp, 6 colunas x 10 linhas.
+  // [nome do exercício, posição na imagem, 1 = desenho parecido]. A primeira regra que casar vale; -1 é sem desenho.
+  const EXD = [
+    [/flexao.*smith/, 0, 1], [/\bflexao\b/, 0], [/supino.*inclin.*(articul|maquin)/, 1, 1], [/supino.*(articul|maquin)/, 1], [/supino.*inclin.*halter/, 2],
+    [/supino.*inclin.*smith/, 3], [/supino.*inclin/, 4], [/supino.*halter/, 5], [/supino.*smith/, 6], [/supino.*declin/, 7, 1],
+    [/supino/, 7], [/puxad.*(fechad|triang)/, 8], [/puxad.*(supin|invert)/, 9], [/puxad/, 9, 1], [/pull ?down/, 10],
+    [/remada.*(baixa|sentad)/, 11], [/remada.*alta/, 15], [/remada.*(unilat|serrote|halter)/, 13], [/remada.*cavalinho/, 14], [/remada.*curvad/, 12],
+    [/remada/, 12, 1], [/desenvolvimento.*(articul|maquin|halter|arnold)/, 16, 1], [/desenvolvimento/, 16], [/elevacao lateral/, 17], [/elevacao frontal.*(cross|cabo|polia)/, 19],
+    [/elevacao frontal.*halter/, 18], [/elevacao frontal/, 18, 1], [/panturrilha.*leg/, 20], [/panturrilha.*(sentad|banco)/, 21], [/panturrilha/, 22],
+    [/\bleg\b/, 23], [/extensora/, 24], [/mesa flexora/, 25], [/flexora/, 26], [/abdutora/, 27],
+    [/adutora/, 28], [/agacha.*halter/, 29], [/agacha.*smith/, 30], [/\bhack\b/, 31], [/agacha/, 32],
+    [/cross ?over/, 34], [/crucifixo.*(maquin|articul|inclin)/, 33, 1], [/crucifixo/, 33], [/rosca.*martelo/, 35], [/rosca.*altern/, 36],
+    [/rosca.*scott/, 37], [/rosca.*(cross|cabo|polia)/, 38], [/rosca/, 39], [/triceps.*corda/, 40], [/triceps.*testa.*halter/, 41],
+    [/triceps.*testa/, 42], [/triceps.*frances.*barra/, 43], [/triceps.*frances/, 44], [/triceps.*(banco|mergulho)/, 45], [/triceps.*(polia|pulley|puxador)/, 46],
+    [/prancha.*lateral/, 51], [/prancha|remador/, -1], [/abdominal.*infra/, 47], [/abdominal.*(obliq|cruzad)/, 48], [/abdominal.*bicicleta/, 49],
+    [/abdominal/, 50], [/\bstep\b/, 52], [/afundo|avanco|passada/, 53], [/\bstiff\b/, 54], [/levantamento terra/, 55],
+    [/pelvic|\bponte\b/, 56], [/barra fixa/, 57], [/encolhimento/, 58], [/lombar|superman|hiperext/, 59],
+  ];
+
+  function exDesenho(nome) {
+    const n = normTxt(nome).replace(/\s*\+.*$/, '');
+    const r = EXD.find(([regra]) => regra.test(n));
+    return r && r[1] >= 0 ? { celula: r[1], parecido: !!r[2] } : null;
+  }
+  const exDesenhoHtml = (d, classe) => `<div class="exd ${classe}" role="img" aria-label="Desenho do início e do fim do movimento" style="background-position:${d.celula % 6 * 20}% ${Math.floor(d.celula / 6) / 9 * 100}%;"></div>`;
+  const exMidia = (db, nome) => db.saudeExMidias.find(m => m.nome === normTxt(nome)) || { fotos: [], videos: [] };
+  const urlSegura = u => /^(https?:\/\/|\/api\/file\/)/i.test(u || '');
+  const idYoutube = u => (String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/) || [])[1];
+  let exmNome = '';
+
+  // linha da ficha: miniatura, nome e séries; tocar abre as fotos e os vídeos
+  function exLinhaFicha(db, i) {
+    const m = exMidia(db, i.ex), d = exDesenho(i.ex);
+    const mini = m.fotos.length ? `<img class="exd-mini" loading="lazy" src="${esc(m.fotos[0])}" alt="">` : d ? exDesenhoHtml(d, 'exd-mini') : '<span class="exd-mini" style="display:grid; place-items:center; font-size:1.3rem;">🏃</span>';
+    return `<div class="cp-linha" role="button" tabindex="0" style="align-items:center;" onclick="abrirExMidia('${escJs(i.ex)}')" onkeydown="if(event.key==='Enter')this.click()">${mini}<div><strong>${esc(i.ex)}</strong><small>${[i.reps, m.videos.length && `▶ ${m.videos.length} vídeo(s)`].filter(Boolean).map(esc).join(' • ')}</small></div><span class="click-hint">ver</span></div>`;
+  }
+
+  function abrirExMidia(nome) {
+    if (textoSelecionadoAtivo()) return;
+    exmNome = nome;
+    renderExMidia();
+    abrirModal('modal-exmidia');
+  }
+
+  function fecharExMidia() { el('exm-corpo').innerHTML = ''; fecharModal('modal-exmidia'); } // esvaziar para o vídeo parar
+
+  function renderExMidia() {
+    const db = ensureSaudeDB(loadDB()), m = exMidia(db, exmNome), d = exDesenho(exmNome), carga = exUltimaCarga(db, exmNome);
+    el('exm-titulo').textContent = exmNome;
+    const x = (tipo, i) => `<button type="button" class="action-btn del-link perm-create" onclick="exMidiaTirar('${tipo}', ${i})">✕ Tirar</button>`;
+    const video = (u, i) => {
+      const yt = idYoutube(u);
+      const corpo = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Vídeo de ${esc(exmNome)}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+        : u.startsWith('/api/file/') ? `<video controls playsinline preload="metadata" src="${esc(u)}"></video>`
+        : `<a class="btn-outline-corten" href="${esc(u)}" target="_blank" rel="noopener">▶ Abrir vídeo salvo</a>`;
+      return `<div class="exm-item">${corpo}<div style="text-align:right;">${x('videos', i)}</div></div>`;
+    };
+    el('exm-corpo').innerHTML = (carga ? `<p style="margin:0 0 8px;">Última carga: <strong>${nBR(carga.kg)} kg</strong> em ${cmData(carga.data)}</p>` : '')
+      + m.videos.filter(urlSegura).map(video).join('') + m.fotos.filter(urlSegura).map((f, i) => `<div class="exm-item"><img src="${esc(f)}" alt="Foto de ${esc(exmNome)}"><div style="text-align:right;">${x('fotos', i)}</div></div>`).join('')
+      + (d ? `<div class="exm-item">${exDesenhoHtml(d, 'exd-grande')}<small style="color:var(--muted);">Início e fim do movimento.${d.parecido ? ' <strong>Desenho parecido:</strong> aparelho ou pegada podem ser diferentes dos seus.' : ''} Desenho: Everkinetic, CC BY-SA 4.0, redimensionado.</small></div>` : '')
+      + (!d && !m.fotos.length && !m.videos.length ? '<div class="empty-state">Ainda sem foto nem vídeo. Inclua os seus abaixo.</div>' : '');
+    el('exm-busca').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(exmNome.replace(/\s*\(.*?\)/g, '') + ' execução correta musculação');
+    el('exm-link').value = '';
+  }
+
+  function exMidiaGravar(tipo, urls) {
+    const db = ensureSaudeDB(loadDB()), nome = normTxt(exmNome);
+    let m = db.saudeExMidias.find(x => x.nome === nome);
+    if (!m) db.saudeExMidias.push(m = { id: 'exm_' + Date.now(), nome, fotos: [], videos: [] });
+    m[tipo] = [...new Set([...m[tipo], ...urls])];
+    if (saveDB(db)) { renderExMidia(); renderCorpo(); }
+  }
+
+  function exMidiaTirar(tipo, i) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Tirar deste exercício?')) return;
+    const db = ensureSaudeDB(loadDB()), m = db.saudeExMidias.find(x => x.nome === normTxt(exmNome));
+    m[tipo] = m[tipo].filter(urlSegura).filter((_, k) => k !== i);
+    if (!m.fotos.length && !m.videos.length) db.saudeExMidias = db.saudeExMidias.filter(x => x !== m);
+    if (saveDB(db)) { renderExMidia(); renderCorpo(); }
+  }
+
+  function exMidiaLink() {
+    const u = el('exm-link').value.trim();
+    if (!/^https?:\/\//i.test(u)) return alert('Cole o endereço completo do vídeo, começando com https://');
+    exMidiaGravar('videos', [u]);
+  }
+
+  async function exMidiaEnviar(input) {
+    const files = [...input.files], fotos = [], videos = [], aviso = el('exm-status');
+    input.value = '';
+    try {
+      for (const [i, f] of files.entries()) {
+        aviso.textContent = `Enviando ${i + 1} de ${files.length}…`;
+        if (f.type.startsWith('image/')) { fotos.push(await enviarFotoSaude(f)); continue; }
+        if (!f.type.startsWith('video/')) { alert(`${f.name}: escolha uma foto ou um vídeo.`); continue; }
+        if (f.size > 40 * 1048576) { alert(`${f.name} tem ${nBR(f.size / 1048576, 0)} MB. O limite é 40 MB: grave um trecho menor ou cole o link do YouTube.`); continue; }
+        const form = new FormData();
+        form.append('file', f);
+        const r = await fetch('/api/upload', { method: 'POST', body: form }).then(x => x.json()).catch(() => ({}));
+        if (r.ok && r.url) videos.push(r.url); else alert(`Não consegui enviar ${f.name}. Verifique a internet e tente de novo.`);
+      }
+    } catch { /* o envio da foto já avisou */ }
+    aviso.textContent = '';
+    if (fotos.length) exMidiaGravar('fotos', fotos);
+    if (videos.length) exMidiaGravar('videos', videos);
+  }
+
+  // ----- Alimentação: um registro por pessoa e por dia, com os itens das refeições e a água -----
+  const REFEICOES = [['cafe', '☕ Café da manhã'], ['lanche1', '🍎 Lanche da manhã'], ['almoco', '🍛 Almoço'], ['lanche2', '🥪 Lanche da tarde'], ['jantar', '🍲 Jantar'], ['ceia', '🌙 Ceia']];
+  const ALI_UN = ['g', 'ml', 'unidade', 'porção', 'fatia', 'colher', 'copo', 'prato'];
+  const MACROS = [['carb', 'Carboidrato'], ['prot', 'Proteína'], ['gord', 'Gordura']];
+  const aliNovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const aliSoma = (itens, k) => itens.reduce((t, i) => t + (Number(i[k]) || 0), 0);
+  const aliPlural = (q, un) => q <= 1 || un.length < 3 ? un : { 'porção': 'porções', colher: 'colheres' }[un] || un + 's';
+  const aliQtd = i => i.qtd ? `${nBR(i.qtd)} ${aliPlural(i.qtd, i.un || 'g')}` : '';
+  let aliDia = '', aliBase = null, aliHist = null;
+  const aliDiaAtual = () => aliDia || cmHoje();
+
+  function aliRegistro(db, data, membroId = cmPac(db)) {
+    let r = db.saudeAlimentacao.find(x => x.membroId === membroId && x.data === data);
+    if (!r) db.saudeAlimentacao.push(r = { id: `ali_${membroId}_${data}`, membroId, data, itens: [] });
+    return r;
+  }
+  const aliDoDia = (db, data) => db.saudeAlimentacao.find(x => x.membroId === cmPac(db) && x.data === data) || { itens: [] };
+  function aliGravar(db) {
+    db.saudeAlimentacao = db.saudeAlimentacao.filter(r => r.itens.length || r.agua > 0);
+    return saveDB(db);
+  }
+
+  function cmAlimentacao(db) {
+    const dia = aliDiaAtual(), hoje = cmHoje(), r = aliDoDia(db, dia), m = metasDe(db);
+    const kcal = aliSoma(r.itens, 'kcal'), agua = r.agua || 0;
+    const gasto = exSoma(cmDoPac(db, 'saudeTreinoLog').filter(l => l.data === dia), 'kcal');
+    const nomeDia = dia === hoje ? 'Hoje' : dia === cmSomaDias(hoje, -1) ? 'Ontem' : new Date(dia + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long' });
+    const nav = `<div class="cp-topo" style="justify-content:space-between;"><div style="display:flex; gap:6px; align-items:center;">${cmBtn('‹', `aliIr('${cmSomaDias(dia, -1)}')`)}<label style="margin:0; position:relative; cursor:pointer; text-align:center; min-width:120px;"><strong style="font-size:1.05rem; color:var(--text); text-transform:capitalize;">${nomeDia}</strong><input type="date" value="${dia}" max="${hoje}" aria-label="Escolher o dia" style="padding:3px 6px; font-size:0.78rem;" onchange="if (this.value) aliIr(this.value)"></label>${dia < hoje ? cmBtn('›', `aliIr('${cmSomaDias(dia, 1)}')`) : ''}${dia !== hoje ? cmBtn('Hoje', "aliIr('')") : ''}</div>
+      <div class="perm-create" style="display:flex; gap:6px; flex-wrap:wrap;">${cmBtn('🎯 Metas', 'abrirMetas()')}${cmBtn('🤖 Prompt para a IA ler a foto', "copiarPromptCorpo('refeicao')")}${cmBtn('📥 Colar resposta da IA', 'colarJsonSaudeClipboard()')}</div></div>`;
+    const saldo = !m.kcal ? '' : kcal <= m.kcal ? `faltam ${nBR(m.kcal - kcal, 0)} para a meta` : `${nBR(kcal - m.kcal, 0)} acima da meta`;
+    const resumo = `<div class="sd-card"><div style="font-size:1.6rem; font-weight:700;">${nBR(kcal, 0)} <small style="font-size:0.9rem; color:var(--muted);">${m.kcal ? `de ${nBR(m.kcal, 0)} ` : ''}kcal</small></div>
+      <small style="color:var(--muted);">${[saldo, gasto && `${nBR(gasto, 0)} kcal gastas em exercício`].filter(Boolean).join(' • ')}</small>
+      ${m.kcal ? `<div class="bar-track" style="margin:8px 0 12px;"><div class="bar-fill" style="width:${Math.min(100, kcal / m.kcal * 100)}%;"></div></div>` : '<div style="height:8px;"></div>'}
+      ${MACROS.map(([k, t]) => cpBarra(t, aliSoma(r.itens, k), m[k], 'g', 'var(--teal)')).join('')}</div>`;
+    const cartaoAgua = `<div class="sd-card"><strong>💧 Água</strong><div style="font-size:1.6rem; font-weight:700;">${nBR(agua, 0)} <small style="font-size:0.9rem; color:var(--muted);">${m.agua ? `de ${nBR(m.agua, 0)} ` : ''}ml</small></div>
+      ${m.agua ? `<div class="bar-track" style="margin:8px 0;"><div class="bar-fill" style="width:${Math.min(100, agua / m.agua * 100)}%; background:var(--water);"></div></div>` : ''}
+      <div class="perm-create cp-topo" style="margin:10px 0 0;">${[200, 300, 500].map(q => cmBtn(`+ ${q} ml`, `aliAgua(${q})`)).join('')}${agua ? cmBtn('− 200 ml', 'aliAgua(-200)') : ''}</div></div>`;
+
+    const cartoes = REFEICOES.map(([ref, rot]) => {
+      const itens = r.itens.filter(i => i.ref === ref);
+      const ant = itens.length ? null : aliUltimaRefeicao(db, ref, dia);
+      return `<div class="sd-card"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center;"><strong>${rot}</strong><span style="font-weight:700;">${itens.length ? nBR(aliSoma(itens, 'kcal'), 0) + ' kcal' : ''}</span></div>
+        ${itens.map(i => `<div class="cp-linha" role="button" tabindex="0" onclick="abrirAlimento('${ref}','${escJs(i.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div>${esc(i.nome)}<small>${[aliQtd(i), ...MACROS.filter(([k]) => i[k]).map(([k, t]) => `${t[0]} ${nBR(i[k])} g`)].filter(Boolean).map(esc).join(' • ')}</small></div><span style="white-space:nowrap;">${i.est ? '≈ ' : ''}${nBR(i.kcal, 0)} kcal</span><button type="button" class="action-btn del-link perm-create" aria-label="Remover ${esc(i.nome)}" onclick="event.stopPropagation(); aliRemover('${escJs(i.id)}')">✕</button></div>`).join('')}
+        <div class="cp-topo perm-create" style="margin:8px 0 0;">${cmBtn('+ Adicionar', `abrirAlimento('${ref}')`, itens.length ? 'btn-outline-corten' : 'btn-primary')}${ant ? cmBtn(`↺ Repetir de ${cmDiaMes(ant.data)}`, `aliRepetir('${ref}')`) : ''}</div></div>`;
+    }).join('');
+
+    const dias = Array.from({ length: 14 }, (_, i) => { const d = cmSomaDias(hoje, i - 13), k = aliSoma(aliDoDia(db, d).itens, 'kcal'); return { d, v: k, rot: i % 2 ? cmDiaMes(d) : '', dica: `${cmDiaMes(d)}: ${k ? nBR(k, 0) + ' kcal' : 'sem registro'}` }; });
+    const cheios = dias.slice(6, 13).filter(x => x.v).map(x => aliDoDia(db, x.d).itens);
+    const media = k => cheios.reduce((t, i) => t + aliSoma(i, k), 0) / cheios.length;
+    const tendencia = !dias.some(x => x.v) ? '' : `<div class="sd-card"><strong>Calorias por dia</strong> <small style="color:var(--muted);">últimos 14 dias</small>${cmBarras(dias, m.kcal, ' kcal')}
+      ${cheios.length ? `<small style="color:var(--muted);">Média dos ${cheios.length} dia(s) registrados na última semana, sem contar hoje: <strong>${nBR(media('kcal'), 0)} kcal</strong> • ${MACROS.map(([k, t]) => `${t.toLowerCase()} ${nBR(media(k), 0)} g`).join(' • ')}</small>` : ''}</div>`;
+    return nav + `<div class="cm-cards">${resumo}${cartaoAgua}</div><div class="cm-cards">${cartoes}</div>${tendencia}`
+      + `<details class="sd-card"><summary style="cursor:pointer; font-weight:700;">📄 Planos alimentares da nutricionista</summary><div style="margin-top:10px;">${cmDietas(db)}</div></details>
+      <small style="color:var(--muted);">Valores por 100 g da TACO (Unicamp, 4ª edição) e, para leite líquido, do IBGE. É uma estimativa: marca, preparo e porção mudam o resultado.</small>`;
+  }
+
+  function aliRefeicaoDaHora() {
+    const h = new Date().getHours();
+    return h < 9 ? 'cafe' : h < 11 ? 'lanche1' : h < 15 ? 'almoco' : h < 18 ? 'lanche2' : h < 22 ? 'jantar' : 'ceia';
+  }
+  function aliIr(data) { aliDia = data >= cmHoje() ? '' : data; renderCorpo(); }
+  const aliUltimaRefeicao = (db, ref, antesDe) => cmDoPac(db, 'saudeAlimentacao').find(r => r.data < antesDe && r.itens.some(i => i.ref === ref));
+
+  function aliAgua(ml) {
+    const db = ensureSaudeDB(loadDB()), r = aliRegistro(db, aliDiaAtual());
+    r.agua = Math.max(0, (r.agua || 0) + ml);
+    if (aliGravar(db)) renderCorpo();
+  }
+
+  function aliRepetir(ref) {
+    const db = ensureSaudeDB(loadDB()), ant = aliUltimaRefeicao(db, ref, aliDiaAtual());
+    if (!ant) return;
+    aliRegistro(db, aliDiaAtual()).itens.push(...ant.itens.filter(i => i.ref === ref).map(i => ({ ...i, id: aliNovoId() })));
+    if (aliGravar(db)) renderCorpo();
+  }
+
+  function aliRemover(id) {
+    const db = ensureSaudeDB(loadDB()), r = aliDoDia(db, aliDiaAtual()), i = r.itens.find(x => x.id === id);
+    if (!i || !confirm(`Remover ${i.nome}?`)) return;
+    r.itens = r.itens.filter(x => x.id !== id);
+    if (aliGravar(db)) renderCorpo();
+  }
+
+  // Alimentos já usados por esta pessoa, com os valores e a quantidade da última vez
+  function aliHistorico(db) {
+    const mapa = new Map();
+    cmDoPac(db, 'saudeAlimentacao').slice(0, 180).forEach(r => r.itens.forEach(i => {
+      const k = normTxt(i.nome), h = mapa.get(k) || { ...i, vezes: 0, refs: {} };
+      h.vezes++; h.refs[i.ref] = (h.refs[i.ref] || 0) + 1;
+      mapa.set(k, h);
+    }));
+    return [...mapa.values()];
+  }
+
+  let TACO = null;
+  const tacoLista = () => TACO = TACO || TACO_TXT.split(';').map(l => { const [nome, kcal, carb, prot, gord] = l.split('|'); return { nome, qtd: 100, un: 'g', kcal: +kcal, carb: +carb, prot: +prot, gord: +gord, busca: normTxt(nome) }; });
+  const ALI_SINONIMOS = { mussarela: 'mozarela', mucarela: 'mozarela', macaxeira: 'mandioca', aipim: 'mandioca', jerimum: 'abobora', cuscus: 'cuscuz', refri: 'refrigerante', grelhada: 'grelhad', grelhado: 'grelhad', cozida: 'cozid', cozido: 'cozid', frita: 'frit', frito: 'frit', assada: 'assad', assado: 'assad' };
+
+  function abrirAlimento(ref, id = '') {
+    if (textoSelecionadoAtivo()) return;
+    const db = ensureSaudeDB(loadDB());
+    aliHist = aliHistorico(db);
+    const i = id ? aliDoDia(db, aliDiaAtual()).itens.find(x => x.id === id) : null;
+    el('ali-id').value = i ? i.id : '';
+    el('ali-ref').innerHTML = REFEICOES.map(([k, r]) => `<option value="${k}">${r}</option>`).join('');
+    el('ali-ref').value = ref;
+    el('ali-data').value = aliDiaAtual();
+    el('ali-data').max = cmHoje();
+    el('ali-un').innerHTML = ALI_UN.map(u => `<option>${u}</option>`).join('');
+    el('ali-titulo').textContent = i ? '✏️ Editar alimento' : '🍽️ Adicionar alimento';
+    el('ali-salvar').textContent = i ? 'Salvar' : '+ Adicionar';
+    el('ali-aviso').textContent = '';
+    aliPreencher(i || {});
+    abrirModal('modal-refeicao');
+    if (i) el('ali-sug').innerHTML = ''; else { aliBuscar(); el('ali-nome').focus(); }
+  }
+
+  function aliPreencher(i) {
+    if (i.un && ![...el('ali-un').options].some(o => o.value === i.un)) el('ali-un').insertAdjacentHTML('beforeend', `<option>${esc(i.un)}</option>`);
+    el('ali-nome').value = i.nome || '';
+    el('ali-un').value = i.un || 'g';
+    ['qtd', 'kcal', 'carb', 'prot', 'gord'].forEach(k => el('ali-' + k).value = i[k] ?? '');
+    aliManual();
+  }
+
+  // guarda a proporção para recalcular quando a quantidade mudar
+  function aliManual() {
+    const b = Object.fromEntries(['qtd', 'kcal', 'carb', 'prot', 'gord'].map(k => [k, cmNum(el('ali-' + k).value) || 0]));
+    aliBase = b.qtd > 0 ? b : null;
+  }
+  function aliRecalcular() {
+    const q = cmNum(el('ali-qtd').value);
+    if (!(q > 0)) return;
+    if (!aliBase) return aliManual();
+    el('ali-kcal').value = Math.round(aliBase.kcal * q / aliBase.qtd);
+    MACROS.forEach(([k]) => el('ali-' + k).value = Math.round(aliBase[k] * q / aliBase.qtd * 10) / 10);
+  }
+
+  let aliOpcoes = [];
+  function aliBuscar() {
+    if (el('ali-id').value) return;
+    const q = normTxt(el('ali-nome').value).split(/[\s,]+/).filter(w => w && !/^(de|da|do|com|e|a|o)$/.test(w)).map(w => ALI_SINONIMOS[w] || w);
+    const ref = el('ali-ref').value;
+    const tem = nome => q.every(w => normTxt(nome).includes(w));
+    if (!q.length) aliOpcoes = aliHist.filter(h => h.refs[ref]).sort((a, b) => b.refs[ref] - a.refs[ref]).slice(0, 8);
+    else {
+      const peso = t => (t.busca.startsWith(q[0]) ? 0 : 1000) + (/\bcr[uo]a?\b|\bpo\b/.test(t.busca) ? 300 : 0) + t.busca.length;
+      const meus = aliHist.filter(h => tem(h.nome)).sort((a, b) => b.vezes - a.vezes).slice(0, 6), ja = new Set(meus.map(h => normTxt(h.nome)));
+      aliOpcoes = [...meus, ...tacoLista().filter(t => !ja.has(t.busca) && q.every(w => t.busca.includes(w))).sort((a, b) => peso(a) - peso(b)).slice(0, 14)];
+    }
+    el('ali-sug').innerHTML = (!q.length && aliOpcoes.length ? '<small style="color:var(--muted);">Mais usados nesta refeição</small>' : '')
+      + aliOpcoes.map((o, i) => `<button type="button" onclick="aliEscolher(${i})">${o.vezes ? '⭐ ' : ''}${esc(o.nome)} <small>${nBR(o.kcal, 0)} kcal em ${aliQtd(o)}</small></button>`).join('')
+      + (q.length && !aliOpcoes.length ? '<small style="color:var(--muted);">Não achei na tabela. Preencha a quantidade e as calorias pelo rótulo.</small>' : '');
+  }
+
+  function aliEscolher(n) {
+    aliPreencher(aliOpcoes[n]);
+    el('ali-sug').innerHTML = '';
+    el('ali-qtd').focus();
+    el('ali-qtd').select();
+  }
+
+  function salvarAlimento() {
+    const ruim = [...document.querySelectorAll('#modal-refeicao input')].find(i => !i.checkValidity());
+    if (ruim) return ruim.reportValidity();
+    const nome = el('ali-nome').value.trim(), data = el('ali-data').value;
+    if (!nome) return alert('Digite o alimento.');
+    if (!data) return alert('Informe a data.');
+    if (el('ali-kcal').value === '') return alert('Informe as calorias. Se não souber, escolha um alimento da lista ou use o prompt para a IA.');
+    const item = { id: el('ali-id').value || aliNovoId(), ref: el('ali-ref').value, nome, un: el('ali-un').value };
+    ['qtd', 'kcal', 'carb', 'prot', 'gord'].forEach(k => { const v = cmNum(el('ali-' + k).value); if (v || k === 'kcal') item[k] = v || 0; });
+    const db = ensureSaudeDB(loadDB());
+    const editando = !!el('ali-id').value;
+    if (editando) { const r = aliRegistro(db, aliDiaAtual()); r.itens = r.itens.filter(i => i.id !== item.id); }
+    aliRegistro(db, data).itens.push(item);
+    if (!aliGravar(db)) return;
+    aliDia = data >= cmHoje() ? '' : data;
+    renderAllSaude();
+    if (editando) return fecharModal('modal-refeicao');
+    aliHist = aliHistorico(db);
+    aliPreencher({});
+    el('ali-aviso').textContent = `✅ ${nome} incluído (${nBR(item.kcal, 0)} kcal). Inclua o próximo ou toque em Concluir.`;
+    aliBuscar();
+    el('ali-nome').focus();
+  }
+
+  // ----- CPAP: um registro por noite (data em que a noite começou) -----
+  const CPAP_MIN = 240; // 4 horas
+  const CPAP_VEDACAO = ['Boa', 'Precisa de ajuste', 'Ruim'];
+  const cpapHoras = min => `${Math.floor(min / 60)}h${String(Math.round(min % 60)).padStart(2, '0')}`;
+  const cpapId = (membroId, data) => `cpap_${membroId}_${data}`;
+  const cpapNoite = data => `${cmDiaMes(data)} para ${cmDiaMes(cmSomaDias(data, 1))}`;
+  const cpapAviso = r => [!r.min ? 'sem CPAP' : r.min < CPAP_MIN ? 'menos de 4 horas' : '', r.iah >= 5 ? `${nBR(r.iah)} eventos por hora` : ''].filter(Boolean);
+  const cpapUltima = () => cmSomaDias(cmHoje(), new Date().getHours() < 18 ? -1 : 0);
+  let cpapLimite = 30;
+
+  function cpapNumeros(noites) {
+    const usadas = noites.filter(r => r.min), comIah = usadas.filter(r => r.iah != null && r.iah !== '');
+    return { n: noites.length, boas: noites.filter(r => r.min >= CPAP_MIN).length, media: usadas.length ? exSoma(usadas, 'min') / usadas.length : 0, iah: comIah.length ? exSoma(comIah, 'iah') / comIah.length : null };
+  }
+
+  function cmCpap(db) {
+    const todas = cmDoPac(db, 'saudeCpap'), ult = cpapUltima();
+    const topo = `<div class="cp-topo perm-create">${cmBtn('+ Registrar noite', 'abrirCpap()', 'btn-primary')}<label class="btn-outline-corten" style="margin:0; padding:5px 10px; font-size:0.78rem; cursor:pointer;">📄 Importar relatório do myAir (PDF)<input type="file" accept="application/pdf,.pdf" class="hidden" onchange="importarMyAir(this)"></label>${cmBtn('🤖 Prompt para a IA ler o aplicativo', "copiarPromptCorpo('cpap')")}${cmBtn('📥 Colar resposta da IA', 'colarJsonSaudeClipboard()')}</div>`;
+    const nota = '<small style="color:var(--muted); display:block; margin-top:8px;">Referência mais usada de boa adesão: 4 horas ou mais em pelo menos 70% das noites. Menos de 5 eventos por hora costuma indicar apneia controlada. Confirme sua meta com o médico do sono.</small>';
+    if (!todas.length) return topo + '<div class="empty-state">Nenhuma noite registrada. Toque em "+ Registrar noite" ou envie o print do aplicativo do CPAP para a IA.</div>' + nota;
+    const ini = cmSomaDias(ult, -29), mes30 = todas.filter(r => r.data >= ini && r.data <= ult), k = cpapNumeros(mes30);
+    const tile = (r, v, d = '', cor = '') => `<div class="cp-tile"><small>${r}</small><strong>${v}</strong>${d ? `<div class="cp-dif ${cor}">${d}</div>` : ''}</div>`;
+    const pct = k.n ? Math.round(k.boas / k.n * 100) : 0;
+    const tiles = !k.n ? '' : `<div class="cp-tiles">${tile('Noites com 4 h ou mais', `${k.boas} de ${k.n}`, `${pct >= 70 ? '✔' : '✖'} ${pct}% das registradas`, pct >= 70 ? 'bom' : 'ruim')}${tile('Média por noite usada', k.media ? cpapHoras(k.media) : '—')}${k.iah === null ? '' : tile('Eventos por hora', nBR(k.iah), k.iah < 5 ? '✔ abaixo de 5' : '✖ 5 ou mais', k.iah < 5 ? 'bom' : 'ruim')}${tile('Noites sem registro', 30 - k.n)}</div>`;
+    const porData = new Map(todas.map(r => [r.data, r]));
+    const barras = Array.from({ length: 30 }, (_, i) => { const d = cmSomaDias(ini, i), r = porData.get(d); return { v: (r?.min || 0) / 60, rot: i % 6 === 2 ? cmDiaMes(d) : '', dica: `Noite de ${cpapNoite(d)}: ${!r ? 'sem registro' : r.min ? cpapHoras(r.min) + (r.iah != null ? `, ${nBR(r.iah)} eventos por hora` : '') : 'sem CPAP'}` }; });
+
+    const meses = {};
+    todas.forEach(r => (meses[r.data.slice(0, 7)] = meses[r.data.slice(0, 7)] || []).push(r));
+    const nomeMes = m => new Date(m + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+    const tabela = `<div class="sd-card"><strong>Mês a mês</strong><div class="table-wrap"><table><thead><tr><th>Mês</th><th>Noites registradas</th><th>4 h ou mais</th><th>Média</th><th>Eventos por hora</th></tr></thead><tbody>${Object.entries(meses).map(([m, l]) => { const x = cpapNumeros(l); return `<tr><td style="white-space:nowrap;">${nomeMes(m)}</td><td>${x.n}</td><td>${x.boas} (${Math.round(x.boas / x.n * 100)}%)</td><td>${x.media ? cpapHoras(x.media) : '—'}</td><td>${x.iah === null ? '—' : nBR(x.iah)}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+
+    const ultMeses = Object.entries(meses).slice(0, 12).reverse();
+    const porMes = ultMeses.length < 2 ? '' : `<div style="margin-top:18px;"><strong>Noites com 4 h ou mais</strong> <small style="color:var(--muted);">% das registradas, por mês</small>${cmBarras(ultMeses.map(([m, l]) => { const x = cpapNumeros(l), p = x.boas / x.n * 100; return { v: p, rot: nomeMes(m).slice(0, 3), dica: `${nomeMes(m)}: ${x.boas} de ${x.n} noites (${nBR(p, 0)}%)` }; }), 70, '%')}</div>`;
+
+    const linhas = todas.slice(0, cpapLimite).map(r => {
+      const aviso = cpapAviso(r);
+      return `<div class="cp-linha" role="button" tabindex="0" onclick="abrirCpap('${escJs(r.data)}')" onkeydown="if(event.key==='Enter')this.click()"><span style="font-size:1.3rem;">${r.min ? '😴' : '🚫'}</span><div><strong>Noite de ${cpapNoite(r.data)}: ${r.min ? cpapHoras(r.min) : 'sem CPAP'}</strong>
+        <small>${[r.data.slice(0, 4) !== cmHoje().slice(0, 4) && r.data.slice(0, 4), r.iah != null && `${nBR(r.iah)} eventos por hora`, r.vedacao && 'vedação ' + r.vedacao.toLowerCase(), r.vazamento != null && `vazamento ${nBR(r.vazamento)} L/min`, r.tirou != null && `tirou a máscara ${nBR(r.tirou, 0)}x`, r.pressao && `pressão ${nBR(r.pressao)}`, r.pontos && `${nBR(r.pontos, 0)} pontos`, r.mascara].filter(Boolean).map(esc).join(' • ')}</small>
+        ${r.obs ? `<small>${esc(r.obs)}</small>` : ''}${aviso.length ? `<span class="flag-badge flag-low" style="margin-top:4px;">⚠️ ${aviso.map(esc).join(' • ')}</span>` : ''}</div><span class="click-hint">editar</span></div>`;
+    }).join('');
+    return topo + tiles + `<div class="cm-cards"><div class="sd-card"><strong>Horas por noite</strong> <small style="color:var(--muted);">últimas 30 noites</small>${cmBarras(barras, 4, ' h')}${porMes}</div>${tabela}</div>
+      <div class="sd-card"><strong>Histórico (${todas.length})</strong>${linhas}${todas.length > cpapLimite ? `<div style="margin-top:10px;">${cmBtn(`Mostrar mais (${todas.length - cpapLimite})`, 'cpapLimite+=60; renderCorpo()')}</div>` : ''}</div>` + nota;
+  }
+
+  function abrirCpap(data = '') {
+    if (textoSelecionadoAtivo()) return;
+    const db = ensureSaudeDB(loadDB()), noites = cmDoPac(db, 'saudeCpap');
+    data = data || cpapUltima();
+    const r = noites.find(x => x.data === data), x = r || { mascara: noites.find(n => n.mascara)?.mascara || '' };
+    el('cpap-id').value = r ? r.id : '';
+    el('cpap-titulo').textContent = r ? `✏️ Noite de ${cpapNoite(data)}` : '😴 Registrar noite de CPAP';
+    el('cpap-data').value = data;
+    el('cpap-data').max = cmHoje();
+    el('cpap-semUso').checked = !!r && !r.min;
+    el('cpap-h').value = x.min ? Math.floor(x.min / 60) : '';
+    el('cpap-m').value = x.min ? Math.round(x.min % 60) : '';
+    el('cpap-vedacao').innerHTML = '<option value="">Não informada</option>' + [...new Set([...CPAP_VEDACAO, x.vedacao].filter(Boolean))].map(v => `<option>${esc(v)}</option>`).join('');
+    ['iah', 'pontos', 'vedacao', 'vazamento', 'tirou', 'pressao', 'mascara', 'obs'].forEach(k => el('cpap-' + k).value = x[k] ?? '');
+    el('cpap-excluir').classList.toggle('hidden', !r);
+    cpapMudouUso();
+    abrirModal('modal-cpap');
+  }
+
+  function cpapMudouUso() { el('cpap-uso').classList.toggle('hidden', el('cpap-semUso').checked); }
+
+  function salvarCpap() {
+    const semUso = el('cpap-semUso').checked;
+    const ruim = semUso ? null : [...document.querySelectorAll('#modal-cpap input')].find(i => !i.checkValidity());
+    if (ruim) { ruim.closest('details')?.setAttribute('open', ''); return ruim.reportValidity(); }
+    const data = el('cpap-data').value;
+    if (!data) return alert('Informe a noite.');
+    if (data > cmHoje()) return alert('Essa noite ainda não chegou. Confira a data.');
+    const min = semUso ? 0 : (cmNum(el('cpap-h').value) || 0) * 60 + (cmNum(el('cpap-m').value) || 0);
+    if (!semUso && !min) return alert('Informe quantas horas usou ou marque "Não usei o CPAP".');
+    const db = ensureSaudeDB(loadDB()), membroId = cmPac(db), idAntigo = el('cpap-id').value;
+    const reg = { id: cpapId(membroId, data), membroId, data, min };
+    if (!semUso) ['iah', 'pontos', 'vazamento', 'tirou', 'pressao'].forEach(k => { const v = cmNum(el('cpap-' + k).value); if (v !== null) reg[k] = v; });
+    [...(semUso ? [] : ['vedacao', 'mascara']), 'obs'].forEach(k => { const v = el('cpap-' + k).value.trim(); if (v) reg[k] = v; });
+    if (reg.id !== idAntigo && db.saudeCpap.some(r => r.id === reg.id) && !confirm(`Já existe registro da noite de ${cpapNoite(data)}. Substituir?`)) return;
+    db.saudeCpap = [...db.saudeCpap.filter(r => r.id !== idAntigo && r.id !== reg.id), reg];
+    if (saveDB(db)) { fecharModal('modal-cpap'); renderAllSaude(); }
+  }
+
+  function excluirCpapModal() { if (cmExcluir('cpap', el('cpap-id').value)) fecharModal('modal-cpap'); }
+
+  // Relatório em PDF do myAir (ResMed): mede cada barra do gráfico e confere com os totais escritos no próprio relatório
+  const MESES_ABREV = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  async function lerMyAir(buffer) {
+    await carregarPdfJs();
+    const pag = await (await pdfjsLib.getDocument({ data: buffer, isEvalSupported: false }).promise).getPage(1);
+    const texto = (await pag.getTextContent()).items.map(i => i.str).join(' ').replace(/\s+/g, ' ');
+    if (!/terapia do sono/i.test(texto)) throw new Error('este não parece ser o relatório de terapia do sono do myAir');
+    const iso = (d, m, a) => `${a}-${String(MESES_ABREV.indexOf(m) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
+    const periodos = [...texto.matchAll(/(\d{1,2}) de (\w{3})\w*\.? de (\d{4}) ?- ?\d{1,2} de \w{3}\w*\.? de \d{4} \(em (\d+) dias\)/g)].map(p => ({ ini: iso(p[1], p[2].toLowerCase(), p[3]), dias: +p[4] }));
+    const totais = [...texto.matchAll(/(\d+) ?\/ ?(\d+) \(/g)].map(t => +t[1]); // noites com 4 h ou mais e com 6 h ou mais, por período
+
+    const O = pdfjsLib.OPS, { fnArray, argsArray } = await pag.getOperatorList();
+    const graficos = [];
+    let g = null, cor = [0, 0, 0];
+    fnArray.forEach((fn, i) => {
+      const a = argsArray[i];
+      if (fn === O.transform && a[0] === 1 && a[3] === 1 && a[4] === 15) graficos.push(g = { base: null, topo: null, barras: [], marcas: [], x: [] });
+      else if (fn === O.setStrokeRGBColor) cor = [...a];
+      else if (fn === O.constructPath && g) {
+        const [ops, c] = a;
+        if (ops[0] !== O.moveTo) return;
+        if (ops.length === 2 && ops[1] === O.lineTo) {
+          const [x1, y1, x2, y2] = c;
+          if (g.topo === null && x1 === 15 && x2 === 15) { g.base = Math.max(y1, y2); g.topo = Math.min(y1, y2); }
+          else if (x1 === x2 && y1 === g.base && new Set(cor).size > 1) g.barras.push({ x: x1, h: (g.base - y2) / (g.base - g.topo), roxa: cor[0] < 200 && cor[1] < 60 });
+          else if (g.base !== null && Math.abs((y1 + y2) / 2 - g.base) < 0.01 && Math.abs(Math.abs(x2 - x1) - 3) < 0.01) g.x.push((x1 + x2) / 2);
+        } else if (ops[1] === O.moveTo && c[3] === g.base) g.marcas.push(c[2] - 1.5);
+      }
+    });
+    const horas = graficos.filter(q => q.barras.length && !q.barras[0].roxa), iah = graficos.filter(q => q.barras.length && q.barras[0].roxa);
+    const dias = (q, per) => { const pos = [...new Set([...q.barras.map(b => b.x), ...q.marcas, ...q.x])].sort((a, b) => a - b); return pos.length === per.dias ? pos : null; };
+
+    const noites = {};
+    if (!periodos.length || horas.length !== periodos.length) throw new Error('o formato do relatório mudou');
+    periodos.map((per, k) => ({ per, k })).sort((a, b) => a.per.dias - b.per.dias).forEach(({ per, k }) => {
+      const q = horas[k], pos = dias(q, per);
+      if (!pos) throw new Error('não consegui separar as noites do gráfico');
+      const alt = new Map(q.barras.map(b => [b.x, Math.round(b.h * 720)])), semDado = new Set(q.x);
+      const min = pos.map(x => alt.has(x) ? alt.get(x) : semDado.has(x) ? null : 0);
+      if (min.filter(m => m >= 240).length !== totais[2 * k] || min.filter(m => m >= 360).length !== totais[2 * k + 1]) throw new Error('os totais não bateram com os do relatório');
+      min.forEach((m, i) => { const d = cmSomaDias(per.ini, i); if (m !== null && !noites[d]) noites[d] = { data: d, min: m }; });
+    });
+    if (iah.length === 1) { // escala do gráfico: logaritmo de (1 + eventos), de 0 a 100
+      const per = periodos.reduce((a, b) => a.dias < b.dias ? a : b), pos = dias(iah[0], per);
+      if (pos) iah[0].barras.forEach(b => { const n = noites[cmSomaDias(per.ini, pos.indexOf(b.x))]; if (n?.min) n.iah = Math.round((Math.exp(b.h * Math.log(101)) - 1) * 10) / 10; });
+    }
+    return Object.values(noites).sort((a, b) => a.data.localeCompare(b.data));
+  }
+
+  async function importarMyAir(input) {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    let lidas;
+    try { lidas = await lerMyAir(await file.arrayBuffer()); }
+    catch (e) { return alert(`Não importei nada: ${e.message}. Se preferir, use o prompt para a IA ler o relatório.`); }
+    const db = ensureSaudeDB(loadDB()), membroId = cmPac(db), antes = new Map(db.saudeCpap.map(r => [r.id, r]));
+    const novas = lidas.filter(n => !antes.has(cpapId(membroId, n.data))), mudam = lidas.filter(n => { const a = antes.get(cpapId(membroId, n.data)); return a && (a.min !== n.min || (n.iah != null && a.iah !== n.iah)); });
+    if (!novas.length && !mudam.length) return alert('Essas noites já estão todas no portal. Nada mudou.');
+    const k = cpapNumeros(lidas), usadas = lidas.filter(n => n.min).length;
+    if (!confirm(`Relatório de ${nomePaciente(db, membroId)}\n${cmData(lidas[0].data)} a ${cmData(lidas[lidas.length - 1].data)}\n\n• ${lidas.length} noites lidas: ${usadas} com uso e ${lidas.length - usadas} sem uso\n• 4 horas ou mais em ${k.boas} (${Math.round(k.boas / k.n * 100)}%)\n• Média por noite usada: ${cpapHoras(k.media)}\n\nVou incluir ${novas.length} noite(s) e atualizar ${mudam.length} que já existe(m). Suas observações são mantidas.\n\nConfere?`)) return;
+    [...novas, ...mudam].forEach(n => antes.set(cpapId(membroId, n.data), { ...antes.get(cpapId(membroId, n.data)), id: cpapId(membroId, n.data), membroId, ...n }));
+    db.saudeCpap = [...antes.values()];
+    if (saveDB(db)) renderAllSaude();
+  }
+
+  // ----- Prompts para a IA e entrada das respostas -----
+  function copiarPromptCorpo(qual) {
+    const db = ensureSaudeDB(loadDB()), membroId = cmPac(db);
+    const P = {
+      bio: { pedido: 'Vou enviar a foto ou o PDF de uma ou mais bioimpedâncias. Leia cada laudo e transcreva os valores.',
+        regras: ['Use a data do exame, não a de hoje. Se o laudo tiver um quadro de histórico, inclua também as medições antigas que aparecem nele.', '"musculo" é a massa muscular esquelética. "massaMagra" é a massa livre de gordura. Não troque uma pela outra.', 'bracoD, bracoE, tronco, pernaD e pernaE são a massa magra segmentar em kg.'],
+        modelo: { avaliacoes: [{ membroId, data: 'AAAA-MM-DD', tipo: 'InBody (bioimpedância)', ...Object.fromEntries(CM_FORM.avaliacoes.filter(c => c[2] === 'number' && (!c[3] || c[3] === 'seg')).map(c => [c[0], null])), obs: '' }] } },
+      exercicio: { pedido: 'Vou enviar o print do Samsung Health (ou descrever) um ou mais exercícios. Transcreva cada um.',
+        regras: [`"tipo" deve ser um destes: ${Object.keys(EX_TIPOS).join('; ')}.`, '"duracao" em minutos, "distancia" em km, "kcal" em calorias do exercício, "fcMedia" e "fcMax" em bpm.', '"hora" é a hora de início.'],
+        modelo: { treinoLog: [{ membroId, data: 'AAAA-MM-DD', hora: 'HH:MM', tipo: 'Caminhada', duracao: null, distancia: null, kcal: null, fcMedia: null, fcMax: null, obs: '' }] } },
+      cpap: { pedido: 'Vou enviar prints do aplicativo do CPAP ou o relatório do aparelho. Transcreva uma linha para cada noite.',
+        regras: ['"data" é o dia em que a noite começou.', '"min" é o tempo de uso total em minutos (6h12 = 372). Noite sem uso: 0.', '"iah" são os eventos por hora; "tirou" é quantas vezes a máscara foi retirada; "pontos" é a pontuação do aplicativo.', `"vedacao" deve ser: ${CPAP_VEDACAO.join('; ')}.`, 'Inclua só as noites que aparecem. Não calcule médias.'],
+        modelo: { cpap: [{ membroId, data: 'AAAA-MM-DD', min: null, iah: null, vedacao: '', tirou: null, pontos: null, vazamento: null, pressao: null, mascara: '', obs: '' }] } },
+      refeicao: { pedido: 'Vou enviar a foto (ou descrever) uma ou mais refeições. Liste cada alimento com a porção estimada.',
+        regras: ['Um item por alimento, com o nome simples em português.', '"qtd" em gramas ("un": "g") sempre que possível; bebidas em "ml".', 'Calcule kcal, carb, prot e gord (em gramas) para a quantidade informada, usando a tabela TACO como referência.', `"refeicao" deve ser um destes códigos: ${REFEICOES.map(([k, r]) => `${k} (${r.replace(/^\S+\s/, '')})`).join('; ')}.`, `Se eu não disser o dia, use ${cmHoje()}.`, 'Antes do JSON, diga em uma linha o que ficou em dúvida na foto.'],
+        modelo: { refeicoes: [{ membroId, data: cmHoje(), refeicao: 'almoco', nome: '', qtd: null, un: 'g', kcal: null, carb: null, prot: null, gord: null }] } }
+    }[qual];
+    copiarTexto(`${P.pedido}
+
+REGRAS
+${P.regras.map(r => '- ' + r).join('\n')}
+- Não invente. O que não aparecer fica null ou "".
+- Números com ponto decimal e sem unidade.
+
+RESPOSTA
+Termine com um bloco de código JSON válido, neste formato:
+\`\`\`json
+${JSON.stringify({ tipo: 'MIRANTE_AMAY_ADD_SAUDE', ...P.modelo }, null, 2)}
+\`\`\``, '✅ Prompt copiado. Cole na IA junto com a foto, o print ou o PDF. Depois copie a resposta dela e toque em "📥 Colar resposta da IA".');
+  }
+
+  // Confere e limpa o que veio da IA. Devolve false se a pessoa desistir depois de ver o resumo.
+  function prepararCorpoIA(db, payload, defMembro) {
+    const so = (r, nums) => { const o = Object.fromEntries(Object.entries(r).filter(([, v]) => v !== '' && v != null)); nums.forEach(k => { if (k in o) { const n = cmNum(o[k]); if (Number.isFinite(n)) o[k] = n; else delete o[k]; } }); return o; };
+    const dataOk = r => /^\d{4}-\d{2}-\d{2}$/.test(r.data || '');
+    const mesmo = (lista, r, igual) => r.id ? null : db[lista].find(x => x.membroId === (r.membroId || defMembro) && x.data === r.data && igual(x));
+    const linhas = [];
+    if (payload.avaliacoes) payload.avaliacoes = payload.avaliacoes.map(r => so(r, CM_FORM.avaliacoes.filter(c => c[2] === 'number').map(c => c[0]))).filter(r => r.id || dataOk(r)).map(r => {
+      const ja = mesmo('saudeAvaliacoes', r, x => avAparelho(x) === avAparelho(r));
+      if (r.data) linhas.push(`⚖️ ${cmData(r.data)} ${avAparelho(r)}: ${[r.peso && nBR(r.peso) + ' kg', r.gordura && nBR(r.gordura) + '% de gordura', r.musculo && nBR(r.musculo) + ' kg de músculo'].filter(Boolean).join(', ')}${ja || db.saudeAvaliacoes.some(x => r.id && x.id === r.id) ? ' (atualiza a que já existe)' : ''}`);
+      return ja ? { ...r, id: ja.id, tipo: ja.tipo } : r;
+    });
+    if (payload.treinoLog) payload.treinoLog = payload.treinoLog.map(r => so(r, ['duracao', 'distancia', 'kcal', 'fcMedia', 'fcMax'])).filter(r => r.id || dataOk(r)).map(r => {
+      const ja = mesmo('saudeTreinoLog', r, x => exNome(x) === exNome(r) && (x.hora || '') === (r.hora || ''));
+      linhas.push(`🏃 ${cmData(r.data)} ${exNome(r)}: ${[r.duracao && exTempo(r.duracao), r.distancia && nBR(r.distancia, 2) + ' km', r.kcal && nBR(r.kcal, 0) + ' kcal'].filter(Boolean).join(', ')}${ja ? ' (atualiza o que já existe)' : ''}`);
+      return ja ? { ...r, id: ja.id } : r;
+    });
+    if (payload.cpap) payload.cpap = payload.cpap.map(r => so(r, ['min', 'iah', 'tirou', 'pontos', 'vazamento', 'pressao'])).filter(r => dataOk(r) && r.min >= 0 && r.min < 1440).map(r => {
+      const id = cpapId(r.membroId || defMembro, r.data);
+      linhas.push(`😴 Noite de ${cpapNoite(r.data)}: ${r.min ? cpapHoras(r.min) : 'sem CPAP'}${r.iah != null ? `, ${nBR(r.iah)} eventos por hora` : ''}${db.saudeCpap.some(x => x.id === id) ? ' (atualiza a que já existe)' : ''}`);
+      return { ...r, id };
+    });
+    if (payload.refeicoes) payload.refeicoes = payload.refeicoes.map(r => so(r, ['qtd', 'kcal', 'carb', 'prot', 'gord'])).filter(r => r.nome && r.kcal != null && dataOk(r)).map(r => {
+      const ref = REFEICOES.find(([k, t]) => normTxt(k) === normTxt(r.refeicao) || normTxt(t).includes(normTxt(r.refeicao) || '?')) || REFEICOES[2];
+      const itens = db.saudeAlimentacao.find(x => x.membroId === (r.membroId || defMembro) && x.data === r.data)?.itens || [];
+      if (itens.some(i => i.ref === ref[0] && normTxt(i.nome) === normTxt(r.nome) && i.qtd === r.qtd)) return null;
+      linhas.push(`${ref[1]} de ${cmDiaMes(r.data)}: ${r.nome}${r.qtd ? `, ${nBR(r.qtd)} ${r.un || 'g'}` : ''}, ${nBR(r.kcal, 0)} kcal`);
+      return { ...r, ref: ref[0] };
+    }).filter(Boolean);
+    if (!linhas.length) return true;
+    return confirm(`Vou incluir ${linhas.length} registro(s):\n\n${linhas.slice(0, 20).join('\n')}${linhas.length > 20 ? `\n… e mais ${linhas.length - 20}` : ''}\n\nConfere?`);
   }
 
   function renderEmergencia(db) {
@@ -4107,6 +5155,7 @@
 
     const db = ensureSaudeDB(loadDB());
     const defMembro = getPacientePadraoForm(db);
+    if (!prepararCorpoIA(db, payload, defMembro)) return;
     let cAdd = 0, eAdd = 0, mAdd = 0, cotAdd = 0, intAdd = 0, espAdd = 0, agAdd = 0;
 
     if (payload.fichaPaciente && payload.fichaPaciente.membroId) {
@@ -4242,6 +5291,8 @@
         else { db[lista].push({ membroId: defMembro, ...r, id: r.id || `${chave.slice(0, 3)}_${Date.now()}_${i}` }); regAdd++; }
       });
     });
+
+    (payload.refeicoes || []).forEach(({ data, membroId, refeicao, id, ...item }) => { aliRegistro(db, data, membroId || defMembro).itens.push({ id: aliNovoId(), est: 1, ...item }); regAdd++; });
 
     organizarPorNome(db);
 
@@ -4652,8 +5703,7 @@ TRANSCRIÇÃO BRUTA:
 ${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
   }
 
-  async function copiarPromptConsulta(noModal) {
-    const txt = montarPromptConsulta(noModal);
+  async function copiarTexto(txt, aviso) {
     let ok = false;
     try { await navigator.clipboard.writeText(txt); ok = true; } catch { /* usa o método antigo */ }
     if (!ok) {
@@ -4663,8 +5713,12 @@ ${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
       t.remove();
     }
     if (!ok) return prompt('Não consegui copiar sozinho. Selecione tudo e copie:', txt);
+    alert(aviso);
+  }
+
+  function copiarPromptConsulta(noModal) {
     const temBruta = noModal && document.getElementById('cons-transcricao-bruta').value.trim();
-    alert(temBruta ? '✅ Prompt copiado, já com a transcrição. Cole na IA.' : '✅ Prompt copiado. Cole na IA e envie junto a transcrição.');
+    return copiarTexto(montarPromptConsulta(noModal), temBruta ? '✅ Prompt copiado, já com a transcrição. Cole na IA.' : '✅ Prompt copiado. Cole na IA e envie junto a transcrição.');
   }
 
   async function colarRespostaIaNoModal() {
@@ -4705,6 +5759,12 @@ ${bruta || '[cole aqui a transcrição ou anexe o arquivo]'}`;
     (p.medicacoes || []).filter(m => m.nome && !ja.has(normTxt(m.nome))).forEach(m => addBlocoMedNaConsulta({ ...m, inicio: m.inicio || document.getElementById('cons-data').value }, []));
     alert('✅ Campos preenchidos. Confira e clique em Salvar.');
   }
+
+  // TACO, 4ª edição (NEPA/Unicamp, 2011), por 100 g: nome|kcal|carboidrato|proteína|gordura. Leite líquido: IBGE.
+  const TACO_TXT = 'Arroz, integral, cozido|124|25.8|2.6|1;Arroz, integral, cru|360|77.5|7.3|1.9;Arroz, tipo 1, cozido|128|28.1|2.5|0.2;Arroz, tipo 1, cru|358|78.8|7.2|0.3;Arroz, tipo 2, cozido|130|28.2|2.6|0.4;Arroz, tipo 2, cru|358|78.9|7.2|0.3;Aveia, flocos, crua|394|66.6|13.9|8.5;Biscoito, doce, maisena|443|75.2|8.1|12;Biscoito, doce, recheado com chocolate|472|70.5|6.4|19.6;Biscoito, doce, recheado com morango|471|71|5.7|19.6;Biscoito, doce, wafer, recheado de chocolate|502|67.5|5.6|24.7;Biscoito, doce, wafer, recheado de morango|513|67.4|4.5|26.4;Biscoito, salgado, cream cracker|432|68.7|10.1|14.4;Bolo, mistura para|419|84.7|6.2|6.1;Bolo, pronto, aipim|324|47.9|4.4|12.7;Bolo, pronto, chocolate|410|54.7|6.2|18.5;Bolo, pronto, coco|333|52.3|5.7|11.3;Bolo, pronto, milho|311|45.1|4.8|12.4;Canjica, branca, crua|358|78.1|7.2|1;Canjica, com leite integral|112|23.6|2.4|1.2;Cereais, milho, flocos, com sal|370|80.8|7.3|1.6;Cereais, milho, flocos, sem sal|363|80.4|6.9|1.2;Cereais, mingau, milho, infantil|394|87.3|6.4|1.1;Cereais, mistura para vitamina, trigo, cevada e aveia|381|81.6|8.9|2.1;Cereal matinal, milho|365|83.8|7.2|1;Cereal matinal, milho, açúcar|377|88.8|4.7|0.7;Creme de arroz, pó|386|83.9|7|1.2;Creme de milho, pó|333|86.1|4.8|1.6;Curau, milho verde|78|13.9|2.4|1.6;Curau, milho verde, mistura para|402|79.8|2.2|13.4;Farinha, de arroz, enriquecida|363|85.5|1.3|0.3;Farinha, de centeio, integral|336|73.3|12.5|1.8;Farinha, de milho, amarela|351|79.1|7.2|1.5;Farinha, de rosca|371|75.8|11.4|1.5;Farinha, de trigo|360|75.1|9.8|1.4;Farinha, láctea, de cereais|415|77.8|11.9|5.8;Lasanha, massa fresca, cozida|164|32.5|5.8|1.2;Lasanha, massa fresca, crua|220|45.1|7|1.3;Macarrão, instantâneo|436|62.4|8.8|17.2;Macarrão, trigo, cru|371|77.9|10|1.3;Macarrão, trigo, cru, com ovos|371|76.6|10.3|2;Milho, amido, cru|361|87.1|0.6|0;Milho, fubá, cru|353|78.9|7.2|1.9;Milho, verde, cru|138|28.6|6.6|0.6;Milho, verde, enlatado, drenado|98|17.1|3.2|2.4;Mingau tradicional, pó|373|89.3|0.6|0.4;Pamonha, barra para cozimento, pré-cozida|171|30.7|2.6|4.8;Pão, aveia, forma|343|59.6|12.4|5.7;Pão, de soja|309|56.5|11.3|3.6;Pão, glúten, forma|253|44.1|12|2.7;Pão, milho, forma|292|56.4|8.3|3.1;Pão, trigo, forma, integral|253|49.9|9.4|3.7;Pão, trigo, francês|300|58.6|8|3.1;Pão, trigo, sovado|311|61.5|8.4|2.8;Pastel, de carne, cru|289|42|10.7|8.8;Pastel, de carne, frito|388|43.8|10.1|20.1;Pastel, de queijo, cru|308|45.9|9.9|9.6;Pastel, de queijo, frito|422|48.1|8.7|22.7;Pastel, massa, crua|310|57.4|6.9|5.5;Pastel, massa, frita|570|49.3|6|40.9;Pipoca, com óleo de soja, sem sal|448|70.3|9.9|15.9;Polenta, pré-cozida|103|23.3|2.3|0.3;Torrada, pão francês|377|74.6|10.5|3.3;Abóbora, cabotian, cozida|48|10.8|1.4|0.7;Abóbora, cabotian, crua|39|8.4|1.7|0.5;Abóbora, menina brasileira, crua|14|3.3|0.6|0;Abóbora, moranga, crua|12|2.7|1|0.1;Abóbora, moranga, refogada|29|6|0.4|0.8;Abóbora, pescoço, crua|24|6.1|0.7|0.1;Abobrinha, italiana, cozida|15|3|1.1|0.2;Abobrinha, italiana, crua|19|4.3|1.1|0.1;Abobrinha, italiana, refogada|24|4.2|1.1|0.8;Abobrinha, paulista, crua|31|7.9|0.6|0.1;Acelga, crua|21|4.6|1.4|0.1;Agrião, cru|17|2.3|2.7|0.2;Aipo, cru|19|4.3|0.8|0.1;Alface, americana, crua|9|1.7|0.6|0.1;Alface, crespa, crua|11|1.7|1.3|0.2;Alface, lisa, crua|14|2.4|1.7|0.1;Alface, roxa, crua|13|2.5|0.9|0.2;Alfavaca, crua|29|5.2|2.7|0.5;Alho, cru|113|23.9|7|0.2;Alho-poró, cru|32|6.9|1.4|0.1;Almeirão, cru|18|3.3|1.8|0.2;Almeirão, refogado|65|5.7|1.7|4.8;Batata, baroa, cozida|80|18.9|0.9|0.2;Batata, baroa, crua|101|24|1|0.2;Batata, doce, cozida|77|18.4|0.6|0.1;Batata, doce, crua|118|28.2|1.3|0.1;Batata, frita, tipo chips, industrializada|543|51.2|5.6|36.6;Batata, inglesa, cozida|52|11.9|1.2|0;Batata, inglesa, crua|64|14.7|1.8|0;Batata, inglesa, frita|267|35.6|5|13.1;Batata, inglesa, sauté|68|14.1|1.3|0.9;Berinjela, cozida|19|4.5|0.7|0.1;Berinjela, crua|20|4.4|1.2|0.1;Beterraba, cozida|32|7.2|1.3|0.1;Beterraba, crua|49|11.1|1.9|0.1;Biscoito, polvilho doce|438|80.5|1.3|12.2;Brócolis, cozido|25|4.4|2.1|0.5;Brócolis, cru|25|4|3.6|0.3;Cará, cozido|78|18.9|1.5|0.1;Cará, cru|96|23|2.3|0.1;Caruru, cru|34|6|3.2|0.6;Catalonha, crua|24|4.8|1.9|0.3;Catalonha, refogada|63|4.8|2|4.8;Cebola, crua|39|8.9|1.7|0.1;Cebolinha, crua|20|3.4|1.9|0.4;Cenoura, cozida|30|6.7|0.8|0.2;Cenoura, crua|34|7.7|1.3|0.2;Chicória, crua|14|2.9|1.1|0.1;Chuchu, cozido|19|4.8|0.4|0;Chuchu, cru|17|4.1|0.7|0.1;Coentro, folhas desidratadas|309|48|20.9|10.4;Couve, manteiga, crua|27|4.3|2.9|0.5;Couve, manteiga, refogada|90|8.7|1.7|6.6;Couve-flor, crua|23|4.5|1.9|0.2;Couve-flor, cozida|19|3.9|1.2|0.3;Espinafre, Nova Zelândia, cru|16|2.6|2|0.2;Espinafre, Nova Zelândia, refogado|67|4.2|2.7|5.4;Farinha, de mandioca, crua|361|87.9|1.6|0.3;Farinha, de mandioca, torrada|365|89.2|1.2|0.3;Farinha, de puba|360|87.3|1.6|0.5;Fécula, de mandioca|331|81.1|0.5|0.3;Feijão, broto, cru|39|7.8|4.2|0.1;Inhame, cru|97|23.2|2.1|0.2;Jiló, cru|27|6.2|1.4|0.2;Jurubeba, crua|126|23.1|4.4|3.9;Mandioca, cozida|125|30.1|0.6|0.3;Mandioca, crua|151|36.2|1.1|0.3;Mandioca, farofa, temperada|406|80.3|2.1|9.1;Mandioca, frita|300|50.3|1.4|11.2;Manjericão, cru|21|3.6|2|0.4;Maxixe, cru|14|2.7|1.4|0.1;Mostarda, folha, crua|18|3.2|2.1|0.2;Nhoque, batata, cozido|181|36.8|5.9|1.9;Nabo, cru|18|4.1|1.2|0.1;Palmito, juçara, em conserva|23|4.3|1.8|0.4;Palmito, pupunha, em conserva|29|5.5|2.5|0.5;Pão, de queijo, assado|363|34.2|5.1|24.6;Pão, de queijo, cru|295|38.5|3.6|14;Pepino, cru|10|2|0.9|0;Pimentão, amarelo, cru|28|6|1.2|0.4;Pimentão, verde, cru|21|4.9|1.1|0.2;Pimentão, vermelho, cru|23|5.5|1|0.1;Polvilho, doce|351|86.8|0.4|0;Quiabo, cru|30|6.4|1.9|0.3;Rabanete, cru|14|2.7|1.4|0.1;Repolho, branco, cru|17|3.9|0.9|0.1;Repolho, roxo, cru|31|7.2|1.9|0.1;Repolho, roxo, refogado|42|7.6|1.8|1.2;Rúcula, crua|13|2.2|1.8|0.1;Salsa, crua|33|5.7|3.3|0.6;Seleta de legumes, enlatada|57|12.7|3.4|0.4;Serralha, crua|30|4.9|2.7|0.7;Taioba, crua|34|5.4|2.9|0.9;Tomate, com semente, cru|15|3.1|1.1|0.2;Tomate, extrato|61|15|2.4|0.2;Tomate, molho industrializado|38|7.7|1.4|0.9;Tomate, purê|28|6.9|1.4|0;Tomate, salada|21|5.1|0.8|0;Vagem, crua|25|5.3|1.8|0.2;Abacate, cru|96|6|1.2|8.4;Abacaxi, cru|48|12.3|0.9|0.1;Abacaxi, polpa, congelada|31|7.8|0.5|0.1;Abiu, cru|62|14.9|0.8|0.7;Açaí, polpa, com xarope de guaraná e glucose|110|21.5|0.7|3.7;Açaí, polpa, congelada|58|6.2|0.8|3.9;Acerola, crua|33|8|0.9|0.2;Acerola, polpa, congelada|22|5.5|0.6|0;Ameixa, calda, enlatada|183|46.9|0.4|0;Ameixa, crua|53|13.9|0.8|0;Ameixa, em calda, enlatada, drenada|177|47.7|1|0.3;Atemóia, crua|97|25.3|1|0.3;Banana, da terra, crua|128|33.7|1.4|0.2;Banana, doce em barra|280|75.7|2.2|0.1;Banana, figo, crua|105|27.8|1.1|0.1;Banana, maçã, crua|87|22.3|1.8|0.1;Banana, nanica, crua|92|23.8|1.4|0.1;Banana, ouro, crua|112|29.3|1.5|0.2;Banana, pacova, crua|78|20.3|1.2|0.1;Banana, prata, crua|98|26|1.3|0.1;Cacau, cru|74|19.4|1|0.1;Cajá-Manga, cru|46|11.4|1.3|0;Cajá, polpa, congelada|26|6.4|0.6|0.2;Caju, cru|43|10.3|1|0.3;Caju, polpa, congelada|37|9.4|0.5|0.2;Caju, suco concentrado, envasado|45|10.7|0.4|0.2;Caqui, chocolate, cru|71|19.3|0.4|0.1;Carambola, crua|46|11.5|0.9|0.2;Ciriguela, crua|76|18.9|1.4|0.4;Cupuaçu, cru|49|10.4|1.2|1;Cupuaçu, polpa, congelada|49|11.4|0.8|0.6;Figo, cru|41|10.2|1|0.2;Figo, enlatado, em calda|184|50.3|0.6|0.2;Fruta-pão, crua|67|17.2|1.1|0.2;Goiaba, branca, com casca, crua|52|12.4|0.9|0.5;Goiaba, doce em pasta|269|74.1|0.6|0;Goiaba, doce, cascão|286|78.7|0.4|0.1;Goiaba, vermelha, com casca, crua|54|13|1.1|0.4;Graviola, crua|62|15.8|0.8|0.2;Graviola, polpa, congelada|38|9.8|0.6|0.1;Jabuticaba, crua|58|15.3|0.6|0.1;Jaca, crua|88|22.5|1.4|0.3;Jambo, cru|27|6.5|0.9|0.1;Jamelão, cru|41|10.6|0.5|0.1;Kiwi, cru|51|11.5|1.3|0.6;Laranja, baía, crua|45|11.5|1|0.1;Laranja, baía, suco|37|8.7|0.7|0;Laranja, da terra, crua|51|12.9|1.1|0.2;Laranja, da terra, suco|41|9.6|0.7|0.1;Laranja, lima, crua|46|11.5|1.1|0.1;Laranja, lima, suco|39|9.2|0.7|0.1;Laranja, pêra, crua|37|8.9|1|0.1;Laranja, pêra, suco|33|7.6|0.7|0.1;Laranja, valência, crua|46|11.7|0.8|0.2;Laranja, valência, suco|36|8.6|0.5|0.1;Limão, cravo, suco|14|5.2|0.3|0;Limão, galego, suco|22|7.3|0.6|0.1;Limão, tahiti, cru|32|11.1|0.9|0.1;Maçã, Argentina, com casca, crua|63|16.6|0.2|0.2;Maçã, Fuji, com casca, crua|56|15.2|0.3|0;Macaúba, crua|404|13.9|2.1|40.7;Mamão, doce em calda, drenado|196|54|0.2|0.1;Mamão, Formosa, cru|45|11.6|0.8|0.1;Mamão, Papaia, cru|40|10.4|0.5|0.1;Mamão verde, doce em calda, drenado|209|57.6|0.3|0.1;Manga, Haden, crua|64|16.7|0.4|0.3;Manga, Palmer, crua|72|19.4|0.4|0.2;Manga, polpa, congelada|48|12.5|0.4|0.2;Manga, Tommy Atkins, crua|51|12.8|0.9|0.2;Maracujá, cru|68|12.3|2|2.1;Maracujá, polpa, congelada|39|9.6|0.8|0.2;Maracujá, suco concentrado, envasado|42|9.6|0.8|0.2;Melancia, crua|33|8.1|0.9|0;Melão, cru|29|7.5|0.7|0;Mexerica, Murcote, crua|58|14.9|0.9|0.1;Mexerica, Rio, crua|37|9.3|0.7|0.1;Morango, cru|30|6.8|0.9|0.3;Nêspera, crua|43|11.5|0.3|0;Pequi, cru|205|13|2.3|18;Pêra, Park, crua|61|16.1|0.2|0.2;Pêra, Williams, crua|53|14|0.6|0.1;Pêssego, Aurora, cru|36|9.3|0.8|0;Pêssego, enlatado, em calda|63|16.9|0.7|0;Pinha, crua|88|22.4|1.5|0.3;Pitanga, crua|41|10.2|0.9|0.2;Pitanga, polpa, congelada|19|4.8|0.3|0.1;Romã, crua|56|15.1|0.4|0;Tamarindo, cru|276|72.5|3.2|0.5;Tangerina, Poncã, crua|38|9.6|0.8|0.1;Tangerina, Poncã, suco|36|8.8|0.5|0;Tucumã, cru|262|26.5|2.1|19.1;Umbu, cru|37|9.4|0.8|0;Umbu, polpa, congelada|34|8.8|0.5|0.1;Uva, Itália, crua|53|13.6|0.7|0.2;Uva, Rubi, crua|49|12.7|0.6|0.2;Uva, suco concentrado, envasado|58|14.7|0|0;Azeite, de dendê|884|0|0|100;Azeite, de oliva, extra virgem|884|0|0|100;Manteiga, com sal|726|0.1|0.4|82.4;Manteiga, sem sal|758|0|0.4|86;Margarina, com óleo hidrogenado, com sal (65% de lipídeos)|596|0|0|67.4;Margarina, com óleo hidrogenado, sem sal (80% de lipídeos)|723|0|0|81.7;Margarina, com óleo interesterificado, com sal (65%de lipídeos)|594|0|0|67.2;Margarina, com óleo interesterificado, sem sal (65% de lipídeos)|593|0|0|67.1;Óleo, de babaçu|884|0|0|100;Óleo, de canola|884|0|0|100;Óleo, de girassol|884|0|0|100;Óleo, de milho|884|0|0|100;Óleo, de pequi|884|0|0|100;Óleo, de soja|884|0|0|100;Abadejo, filé, congelado, assado|112|0|23.5|1.2;Abadejo, filé, congelado,cozido|91|0|19.3|0.9;Abadejo, filé, congelado, cru|59|0|13.1|0.4;Abadejo, filé, congelado, grelhado|130|0|27.6|1.3;Atum, conserva em óleo|166|0|26.2|6;Atum, fresco, cru|118|0|25.7|0.9;Bacalhau, salgado, cru|136|0|29|1.3;Bacalhau, salgado, refogado|140|1.2|24|3.6;Cação, posta, com farinha de trigo, frita|208|3.1|25|10;Cação, posta, cozida|116|0|25.6|0.7;Cação, posta, crua|83|0|17.9|0.8;Camarão, Rio Grande, grande, cozido|90|0|19|1;Camarão, Rio Grande, grande, cru|47|0|10|0.5;Camarão, Sete Barbas, sem cabeça, com casca, frito|231|2.9|18.4|15.6;Caranguejo, cozido|83|0|18.5|0.4;Corimba, cru|128|0|17.4|6;Corimbatá, assado|261|0|19.9|19.6;Corimbatá, cozido|239|0|20.1|16.9;Corvina de água doce, crua|101|0|18.9|2.2;Corvina do mar, crua|94|0|18.6|1.6;Corvina grande, assada|147|0|26.8|3.6;Corvina grande, cozida|100|0|23.4|2.6;Dourada de água doce, fresca|131|0|18.8|5.6;Lambari, congelado, cru|131|0|16.8|6.5;Lambari, congelado, frito|327|0|28.4|22.8;Lambari, fresco, cru|152|0|15.7|9.4;Manjuba, com farinha de trigo, frita|344|10.2|23.5|22.6;Manjuba, frita|349|0|30.1|24.5;Merluza, filé, assado|122|0|26.6|0.9;Merluza, filé, cru|89|0|16.6|2;Merluza, filé, frito|192|0|26.9|8.5;Pescada, branca, crua|111|0|16.3|4.6;Pescada, branca, frita|223|0|27.4|11.8;Pescada, filé, com farinha de trigo, frito|283|5|21.4|19.1;Pescada, filé, cru|107|0|16.7|4;Pescada, filé, frito|154|0|28.6|3.6;Pescada, filé, molho escabeche|142|5|11.8|8;Pescadinha, crua|76|0|15.5|1.1;Pintado, assado|192|0|36.5|4;Pintado, cru|91|0|18.6|1.3;Pintado, grelhado|152|0|30.8|2.3;Porquinho, cru|93|0|20.5|0.6;Salmão, filé, com pele, fresco, grelhado|229|0|23.9|14;Salmão, sem pele, fresco, cru|170|0|19.3|9.7;Salmão, sem pele, fresco, grelhado|243|0|26.1|14.5;Sardinha, assada|164|0|32.2|3;Sardinha, conserva em óleo|285|0|15.9|24;Sardinha, frita|257|0|33.4|12.7;Sardinha, inteira, crua|114|0|21.1|2.7;Tucunaré, filé, congelado, cru|88|0|18|1.2;Apresuntado|129|2.9|13.5|6.7;Caldo de carne, tablete|241|15.1|7.8|16.6;Caldo de galinha, tablete|251|10.6|6.3|20.4;Carne, bovina, acém, moído, cozido|212|0|26.7|10.9;Carne, bovina, acém, moído, cru|137|0|19.4|5.9;Carne, bovina, acém, sem gordura, cozido|215|0|27.3|10.9;Carne, bovina, acém, sem gordura, cru|144|0|20.8|6.1;Carne, bovina, almôndegas, cruas|189|9.8|12.3|11.2;Carne, bovina, almôndegas, fritas|272|14.3|18.2|15.8;Carne, bovina, bucho, cozido|133|0|21.6|4.5;Carne, bovina, bucho, cru|137|0|20.5|5.5;Carne, bovina, capa de contra-filé, com gordura, crua|217|0|19.2|15;Carne, bovina, capa de contra-filé, com gordura, grelhada|312|0|30.7|20;Carne, bovina, capa de contra-filé, sem gordura, crua|131|0|21.5|4.3;Carne, bovina, capa de contra-filé, sem gordura, grelhada|239|0|35.1|10;Carne, bovina, charque, cozido|263|0|36.4|11.9;Carne, bovina, charque, cru|249|0|22.7|16.8;Carne, bovina, contra-filé, à milanesa|352|12.2|20.6|24;Carne, bovina, contra-filé de costela, cru|202|0|19.8|13.1;Carne, bovina, contra-filé de costela, grelhado|275|0|29.9|16.3;Carne, bovina, contra-filé, com gordura, cru|206|0|21.2|12.8;Carne, bovina, contra-filé, com gordura, grelhado|278|0|32.4|15.5;Carne, bovina, contra-filé, sem gordura, cru|157|0|24|6;Carne, bovina, contra-filé, sem gordura, grelhado|194|0|35.9|4.5;Carne, bovina, costela, assada|373|0|28.8|27.7;Carne, bovina, costela, crua|358|0|16.7|31.8;Carne, bovina, coxão duro, sem gordura, cozido|217|0|31.9|8.9;Carne, bovina, coxão duro, sem gordura, cru|148|0|21.5|6.2;Carne, bovina, coxão mole, sem gordura, cozido|219|0|32.4|8.9;Carne, bovina, coxão mole, sem gordura, cru|169|0|21.2|8.7;Carne, bovina, cupim, assado|330|0|28.6|23;Carne, bovina, cupim, cru|221|0|19.5|15.3;Carne, bovina, fígado, cru|141|1.1|20.7|5.4;Carne, bovina, fígado, grelhado|225|4.2|29.9|9;Carne, bovina, filé mingnon, sem gordura, cru|143|0|21.6|5.6;Carne, bovina, filé mingnon, sem gordura, grelhado|220|0|32.8|8.8;Carne, bovina, flanco, sem gordura, cozido|196|0|29.4|7.8;Carne, bovina, flanco, sem gordura, cru|141|0|20|6.2;Carne, bovina, fraldinha, com gordura, cozida|338|0|24.2|26;Carne, bovina, fraldinha, com gordura, crua|221|0|17.6|16.1;Carne, bovina, lagarto, cozido|222|0|32.9|9.1;Carne, bovina, lagarto, cru|135|0|20.5|5.2;Carne, bovina, língua, cozida|315|0|21.4|24.8;Carne, bovina, língua, crua|215|0|17.1|15.8;Carne, bovina, maminha, crua|153|0|20.9|7;Carne, bovina, maminha, grelhada|153|0|30.7|2.4;Carne, bovina, miolo de alcatra, sem gordura, cru|163|0|21.6|7.8;Carne, bovina, miolo de alcatra, sem gordura, grelhado|241|0|31.9|11.6;Carne, bovina, músculo, sem gordura, cozido|194|0|31.2|6.7;Carne, bovina, músculo, sem gordura, cru|142|0|21.6|5.5;Carne, bovina, paleta, com gordura, crua|159|0|21.4|7.5;Carne, bovina, paleta, sem gordura, cozida|194|0|29.7|7.4;Carne, bovina, paleta, sem gordura, crua|141|0|21|5.7;Carne, bovina, patinho, sem gordura, cru|133|0|21.7|4.5;Carne, bovina, patinho, sem gordura, grelhado|219|0|35.9|7.3;Carne, bovina, peito, sem gordura, cozido|338|0|22.2|27;Carne, bovina, peito, sem gordura, cru|259|0|17.6|20.4;Carne, bovina, picanha, com gordura, crua|213|0|18.8|14.7;Carne, bovina, picanha, com gordura, grelhada|289|0|26.4|19.5;Carne, bovina, picanha, sem gordura, crua|134|0|21.3|4.7;Carne, bovina, picanha, sem gordura, grelhada|238|0|31.9|11.3;Carne, bovina, seca, cozida|313|0|26.9|21.9;Carne, bovina, seca, crua|313|0|19.7|25.4;Coxinha de frango, frita|283|34.5|9.6|11.8;Croquete, de carne, cru|246|13.9|12|15.6;Croquete, de carne, frito|347|18.1|16.9|22.7;Empada de frango, pré-cozida, assada|358|47.5|6.9|15.6;Empada, de frango, pré-cozida|377|35.5|7.3|22.9;Frango, asa, com pele, crua|213|0|18.1|15.1;Frango, caipira, inteiro, com pele, cozido|243|0|23.9|15.6;Frango, caipira, inteiro, sem pele, cozido|196|0|29.6|7.7;Frango, coração, cru|222|0|12.6|18.6;Frango, coração, grelhado|207|0.6|22.4|12.1;Frango, coxa, com pele, assada|215|0.1|28.5|10.4;Frango, coxa, com pele, crua|161|0|17.1|9.8;Frango, coxa, sem pele, cozida|167|0|26.9|5.8;Frango, coxa, sem pele, crua|120|0|17.8|4.9;Frango, fígado, cru|106|0|17.6|3.5;Frango, filé, à milanesa|221|7.5|28.5|7.8;Frango, inteiro, com pele, cru|226|0|16.4|17.3;Frango, inteiro, sem pele, assado|187|0|28|7.5;Frango, inteiro, sem pele, cozido|170|0|25|7.1;Frango, inteiro, sem pele, cru|129|0|20.6|4.6;Frango, peito, com pele, assado|212|0|33.4|7.6;Frango, peito, com pele, cru|149|0|20.8|6.7;Frango, peito, sem pele, cozido|163|0|31.5|3.2;Frango, peito, sem pele, cru|119|0|21.5|3;Frango, peito, sem pele, grelhado|159|0|32|2.5;Frango, sobrecoxa, com pele, assada|260|0|28.7|15.2;Frango, sobrecoxa, com pele, crua|255|0|15.5|20.9;Frango, sobrecoxa, sem pele, assada|233|0|29.2|12;Frango, sobrecoxa, sem pele, crua|162|0|17.6|9.6;Hambúrguer, bovino, cru|215|4.2|13.2|16.2;Hambúrguer, bovino, frito|258|6.3|20|17;Hambúrguer, bovino, grelhado|210|11.3|13.2|12.4;Lingüiça, frango, crua|218|0|14.2|17.4;Lingüiça, frango, frita|245|0|18.3|18.5;Lingüiça, frango, grelhada|244|0|18.2|18.4;Lingüiça, porco, crua|227|0|16.1|17.6;Lingüiça, porco, frita|280|0|20.5|21.3;Lingüiça, porco, grelhada|296|0|23.2|21.9;Mortadela|269|5.8|12|21.6;Peru, congelado, assado|163|0|26.2|5.7;Peru, congelado, cru|94|0|18.1|1.8;Porco, bisteca, crua|164|0|21.5|8;Porco, bisteca, frita|311|0|33.7|18.5;Porco, bisteca, grelhada|280|0|28.9|17.4;Porco, costela, assada|402|0|30.2|30.3;Porco, costela, crua|256|0|18|19.8;Porco, lombo, assado|210|0|35.7|6.4;Porco, lombo, cru|176|0|22.6|8.8;Porco, orelha, salgada, crua|258|0|18.5|19.9;Porco, pernil, assado|262|0|32.1|13.9;Porco, pernil, cru|186|0|20.1|11.1;Porco, rabo, salgado, cru|377|0|15.6|34.5;Presunto, com capa de gordura|128|1.4|14.4|6.8;Presunto, sem capa de gordura|94|2.1|14.3|2.7;Quibe, assado|136|12.9|14.6|2.7;Quibe, cru|109|10.8|12.4|1.7;Quibe, frito|254|12.3|14.9|15.8;Salame|398|2.9|25.8|30.6;Toucinho, cru|593|0|11.5|60.3;Toucinho, frito|697|0|27.3|64.3;Bebida láctea, pêssego|55|7.6|2.1|1.9;Creme de Leite|221|4.5|1.5|22.5;Iogurte, natural|51|1.9|4.1|3;Iogurte, natural, desnatado|41|5.8|3.8|0.3;Iogurte, sabor morango|70|9.7|2.7|2.3;Iogurte, sabor pêssego|68|9.4|2.5|2.3;Leite, condensado|313|57|7.7|6.7;Leite, de cabra|66|5.2|3.1|3.8;Leite, de vaca, achocolatado|83|14.2|2.1|2.2;Leite, de vaca, desnatado, pó|362|53|34.7|0.9;Leite, de vaca, integral, pó|497|39.2|25.4|26.9;Leite, fermentado|70|15.7|1.9|0.1;Queijo, minas, frescal|264|3.2|17.4|20.2;Queijo, minas, meia cura|321|3.6|21.2|24.6;Queijo, mozarela|330|3|22.6|25.2;Queijo, parmesão|453|1.7|35.6|33.5;Queijo, pasteurizado|303|5.7|9.4|27.4;Queijo, petit suisse, morango|121|18.5|5.8|2.8;Queijo, prato|360|1.9|22.7|29.1;Queijo, requeijão, cremoso|257|2.4|9.6|23.4;Queijo, ricota|140|3.8|12.6|8.1;Bebida isotônica, sabores variados|26|6.4|0|0;Café, infusão 10%|9|1.5|0.7|0.1;Cana, aguardente 1|216|0|0|0;Cana, caldo de|65|18.2|0|0;Cerveja, pilsen 2|41|3.3|0.6|0;Chá, erva-doce, infusão 5%|1|0.4|0|0;Chá, mate, infusão 5%|3|0.6|0|0.1;Chá, preto, infusão 5%|2|0.6|0|0;Coco, água de|22|5.3|0|0;Refrigerante, tipo água tônica|31|8|0|0;Refrigerante, tipo cola|34|8.7|0|0;Refrigerante, tipo guaraná|39|10|0|0;Refrigerante, tipo laranja|46|11.8|0|0;Refrigerante, tipo limão|40|10.3|0|0;Omelete, de queijo|268|0.4|15.6|22;Ovo, de codorna, inteiro, cru|177|0.8|13.7|12.7;Ovo, de galinha, clara, cozida/10minutos|59|0|13.4|0.1;Ovo, de galinha, gema, cozida/10minutos|353|1.6|15.9|30.8;Ovo, de galinha, inteiro, cozido/10minutos|146|0.6|13.3|9.5;Ovo, de galinha, inteiro, cru|143|1.6|13|8.9;Ovo, de galinha, inteiro, frito|240|1.2|15.6|18.6;Achocolatado, pó|401|91.2|4.2|2.2;Açúcar, cristal|387|99.6|0.3|0;Açúcar, mascavo|369|94.5|0.8|0.1;Açúcar, refinado|387|99.5|0.3|0;Chocolate, ao leite|540|59.6|7.2|30.3;Chocolate, ao leite, com castanha do Pará|559|55.4|7.4|34.2;Chocolate, ao leite, dietético|557|56.3|6.9|33.8;Chocolate, meio amargo|475|62.4|4.9|29.9;Cocada branca|449|81.4|1.1|13.6;Doce, de abóbora, cremoso|199|54.6|0.9|0.2;Doce, de leite, cremoso|306|59.5|5.5|6;Geléia, mocotó, natural|106|24.2|2.1|0.1;Glicose de milho|292|79.4|0|0;Maria mole|301|73.6|3.8|0.2;Maria mole, coco queimado|307|75.1|3.9|0.1;Marmelada|257|70.8|0.4|0.1;Mel, de abelha|309|84|0|0;Melado|297|76.6|0|0;Quindim|411|46.3|4.7|24.4;Rapadura|352|90.8|1|0.1;Café, pó, torrado|419|65.8|14.7|11.9;Capuccino, pó|417|73.6|11.3|8.6;Fermento em pó, químico|90|43.9|0.5|0.1;Fermento, biológico, levedura, tablete|90|7.7|17|1.5;Gelatina, sabores variados, pó|380|89.2|8.9|0;Shoyu|61|11.6|3.3|0.3;Tempero a base de sal|21|2.1|2.7|0.3;Azeitona, preta, conserva|194|5.5|1.2|20.3;Azeitona, verde, conserva|137|4.1|0.9|14.2;Chantilly, spray, com gordura vegetal|315|16.9|0.5|27.3;Leite, de coco|166|2.2|1|18.4;Maionese, tradicional com ovos|302|7.9|0.6|30.5;Acarajé|289|19.1|8.3|19.9;Arroz carreteiro|154|11.6|10.8|7.1;Baião de dois, arroz e feijão-de-corda|136|20.4|6.2|3.2;Barreado|165|0.2|18.3|9.5;Bife à cavalo, com contra filé|291|0|23.7|21.1;Bolinho de arroz|274|41.7|8|8.3;Camarão à baiana|101|3.2|7.9|6;Charuto, de repolho|78|10.1|6.8|1.1;Cuscuz, de milho, cozido com sal|113|25.3|2.2|0.7;Cuscuz, paulista|142|22.5|2.6|4.6;Cuxá, molho|80|5.7|5.6|3.6;Dobradinha|125|0|19.8|4.4;Estrogonofe de carne|173|3|15|10.8;Estrogonofe de frango|157|2.6|17.6|8;Feijão tropeiro mineiro|152|19.6|10.2|6.8;Feijoada|117|11.6|8.7|6.5;Frango, com açafrão|113|4.1|9.7|6.2;Macarrão, molho bolognesa|120|22.5|4.9|0.9;Maniçoba|134|3.4|10|8.7;Quibebe|86|6.6|8.6|2.7;Salada, de legumes, com maionese|96|8.9|1.1|7;Salada, de legumes, cozida no vapor|35|7.1|2|0.3;Salpicão, de frango|148|4.6|13.9|7.8;Sarapatel|123|1.1|18.5|4.4;Tabule|57|10.6|2|1.2;Tacacá|47|3.4|7|0.4;Tapioca, com manteiga|348|63.6|0.1|10.9;Tucupi, com pimenta-de-cheiro|27|4.7|2.1|0.3;Vaca atolada|145|10.1|5.1|9.3;Vatapá|255|9.7|6|23.2;Virado à paulista|307|14.1|10.2|25.6;Yakisoba|113|18.3|7.5|2.6;Amendoim, grão, cru|544|20.3|27.2|43.9;Amendoim, torrado, salgado|606|18.7|22.5|54;Ervilha, em vagem|88|14.2|7.5|0.5;Ervilha, enlatada, drenada|74|13.4|4.6|0.4;Feijão, carioca, cozido|76|13.6|4.8|0.5;Feijão, carioca, cru|329|61.2|20|1.3;Feijão, fradinho, cozido|78|13.5|5.1|0.6;Feijão, fradinho, cru|339|61.2|20.2|2.4;Feijão, jalo, cozido|93|16.5|6.1|0.5;Feijão, jalo, cru|328|61.5|20.1|0.9;Feijão, preto, cozido|77|14|4.5|0.5;Feijão, preto, cru|324|58.8|21.3|1.2;Feijão, rajado, cozido|85|15.3|5.5|0.4;Feijão, rajado, cru|326|62.9|17.3|1.2;Feijão, rosinha, cozido|68|11.8|4.5|0.5;Feijão, rosinha, cru|337|62.2|20.9|1.3;Feijão, roxo, cozido|77|12.9|5.7|0.5;Feijão, roxo, cru|331|60|22.2|1.2;Grão-de-bico, cru|355|57.9|21.2|5.4;Guandu, cru|344|64|19|2.1;Lentilha, cozida|93|16.3|6.3|0.5;Lentilha, crua|339|62|23.2|0.8;Paçoca, amendoim|487|52.4|16|26.1;Pé-de-moleque, amendoim|503|54.7|13.2|28;Soja, farinha|404|38.4|36|14.6;Soja, extrato solúvel, natural, fluido|39|4.3|2.4|1.6;Soja, extrato solúvel, pó|459|28.5|35.7|26.2;Soja, queijo (tofu)|64|2.1|6.6|4;Tremoço, cru|381|43.8|33.6|10.3;Tremoço, em conserva|121|12.4|11.1|3.8;Amêndoa, torrada, salgada|581|29.5|18.6|47.3;Castanha-de-caju, torrada, salgada|570|29.1|18.5|46.3;Castanha-do-Brasil, crua|643|15.1|14.5|63.5;Coco, cru|406|10.4|3.7|42;Farinha, de mesocarpo de babaçu, crua|329|79.2|1.4|0.2;Gergelim, semente|584|21.6|21.2|50.4;Linhaça, semente|495|43.3|14.1|32.3;Pinhão, cozido|174|43.9|3|0.7;Pupunha, cozida|219|29.6|2.5|12.8;Noz, crua|620|18.4|14|59.4;Leite, de vaca, integral, líquido (IBGE)|60|4.5|3.2|3.3;Leite, de vaca, semidesnatado, líquido (IBGE)|42|5|3.4|1;Leite, de vaca, desnatado, líquido (IBGE)|34|5|3.4|0.1';
+
+  // Voltou para esta página: busca antes o que foi registrado em outro aparelho, para não gravar por cima
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && isLoggedIn()) pullFromCloud(true); });
 
   window.renderAllSaude = function () {
     const db = ensureSaudeDB(loadDB());
