@@ -1,227 +1,127 @@
-IMOVEIS
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Imóveis • Mirante Amay</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
-  <style>
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      background: #fff; color: var(--text); font-size: 0.9rem;
-    }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bg-soft); vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
-    .empty-state {
-      text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem;
-      background: var(--bg); border: 1px dashed var(--border); border-radius: 14px;
-    }
-  </style>
 </head>
 <body class="guest-mode">
 
-<header>
-  <a class="brand-bar" href="index.html">
-    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
-    <div class="brand-text">
-      <h1>MIRANTE AMAY</h1>
-      <span>Refúgio • Serra João do Vale • RN</span>
-    </div>
-  </a>
-  <nav class="header-nav auth-only">
-    <a class="header-link" href="index.html">Início</a>
-    <a class="header-link" href="obras.html">Obras</a>
-    <a class="header-link" href="pomar.html">Pomar</a>
-    <a class="header-link" href="agua.html">Água</a>
-    <a class="header-link" href="equipe.html">Equipe</a>
-    <a class="header-link active" href="imoveis.html">Imóveis</a>
-    <a class="header-link" href="frota.html">Frota</a>
-    <a class="header-link" href="saude.html">Saúde</a>
-    <a class="header-link" href="financeiro.html">Financeiro</a>
-  </nav>
-  <div class="header-actions">
-    <span id="session-badge" class="user-pill hidden"></span>
-    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
-    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
-    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
-    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
-  </div>
-</header>
+<header></header>
 
-<div class="container">
+<main class="container">
   <div class="page-top-bar">
     <div>
       <h2>🏠 Imóveis</h2>
-      <p>Manutenção patrimonial, energia, internet e taxas por propriedade</p>
+      <p>Contas fixas, internet, taxas e reparos de cada propriedade</p>
     </div>
-    <button class="btn-new-toggle admin-only" onclick="abrirNovoImovelLanc()">+ Novo Lançamento</button>
+    <div class="acoes perm-create"><button type="button" class="btn btn-pri" id="cs-novo">+ Novo lançamento</button></div>
   </div>
 
   <div class="kpi-grid" id="imoveis-kpis"></div>
 
-  <div id="box-form-imovel" class="card collapsible-form hidden admin-only">
-    <div class="card-header">
-      <h2 id="cs-form-title">Novo Lançamento Patrimonial</h2>
-      <button class="action-btn del-link" onclick="toggleFormBox('box-form-imovel', false)">Fechar ✕</button>
-    </div>
-    <input type="hidden" id="cs-edit-id">
-    <div class="form-grid">
-      <div>
-        <label>Imóvel / Propriedade</label>
-        <div class="select-add-wrap">
-          <select id="cs-imovel"></select>
-          <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: 'Imóveis', label: 'Nome do imóvel', listKey: 'imoveisLista', selectId: 'cs-imovel', onAfterRender: renderAllImoveis })">+</button>
-        </div>
+  <div class="colunas">
+    <section class="card">
+      <div class="card-header"><h2>Lançamentos</h2></div>
+      <div class="filtros">
+        <input type="search" id="cs-busca" placeholder="Buscar descrição" aria-label="Buscar">
+        <select id="cs-f-imovel" aria-label="Filtrar por imóvel"></select>
+        <select id="cs-f-tipo" aria-label="Filtrar por categoria"></select>
+        <select id="cs-f-ano" aria-label="Filtrar por ano"></select>
       </div>
-      <div><label>Data</label><input type="date" id="cs-data"></div>
-      <div>
-        <label>Categoria</label>
-        <div class="select-add-wrap">
-          <select id="cs-tipo"></select>
-          <button type="button" class="btn-select-add" onclick="abrirQuickAdd({ title: 'Categorias', label: 'Categoria', listKey: 'casaTipos', selectId: 'cs-tipo', onAfterRender: renderAllImoveis })">+</button>
-        </div>
-      </div>
-      <div><label>Valor (R$)</label><input type="number" id="cs-valor" step="0.01" placeholder="0,00"></div>
-    </div>
-    <div style="margin-bottom:10px;"><label>Descrição</label><input type="text" id="cs-desc" placeholder="Ex.: Fatura Starlink / Energia Cosern / Manutenção cerca"></div>
-    <button class="btn-primary" id="btn-salvar-cs" onclick="salvarDespesaCasa()">Salvar Lançamento</button>
-  </div>
-
-  <div class="row">
-    <div class="card">
-      <div class="card-header"><h2>Gastos por Imóvel</h2></div>
+      <div class="total-lista" id="cs-total"></div>
+      <div id="tabela-casa"></div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Gasto por imóvel</h2></div>
       <div id="chart-imoveis"></div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <h2>Registros Patrimoniais</h2>
-        <select id="filtro-imovel-sel" style="max-width:220px;" onchange="renderTabelaCasa()"><option value="ALL">Todos os Imóveis</option></select>
-      </div>
-      <div class="table-wrap" id="tabela-casa"></div>
-    </div>
+    </section>
   </div>
+</main>
+
+<div id="pop-casa" class="modal-backdrop hidden">
+  <form class="modal-card">
+      <div class="card-header"><h2></h2><button type="button" class="btn btn-txt" data-fechar>Fechar ✕</button></div>
+      <div class="form-grid">
+        <div><label for="cs-imovel">Imóvel</label>
+          <div class="select-add-wrap"><select id="cs-imovel" name="imovel" required></select>
+            <button type="button" class="btn-select-add" id="cs-mais-imovel" title="Editar a lista de imóveis" aria-label="Editar a lista de imóveis">+</button></div></div>
+        <div><label for="cs-data">Data</label><input type="date" id="cs-data" name="data" required></div>
+        <div><label for="cs-tipo">Categoria</label>
+          <div class="select-add-wrap"><select id="cs-tipo" name="tipo" required></select>
+            <button type="button" class="btn-select-add" id="cs-mais-tipo" title="Editar a lista de categorias" aria-label="Editar a lista de categorias">+</button></div></div>
+        <div><label for="cs-valor">Valor (R$)</label><input type="number" id="cs-valor" name="valor" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></div>
+        <div class="campo-largo"><label for="cs-desc">Descrição</label><input type="text" id="cs-desc" name="desc" placeholder="Ex.: Fatura Starlink, energia, conserto da cerca"></div>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-perigo" data-excluir>Excluir</button>
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-pri">Salvar</button>
+      </div>
+  </form>
 </div>
 
-<nav class="bottom-nav auth-only">
-  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
-  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
-  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
-  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
-  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
-  <a class="b-nav-item active" href="imoveis.html">🏠<span>Imóveis</span></a>
-  <a class="b-nav-item" href="frota.html">🚙<span>Frota</span></a>
-  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
-  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
-</nav>
+<nav class="bottom-nav auth-only"></nav>
 
 <script src="app.js"></script>
 <script>
-  function abrirNovoImovelLanc() {
-    document.getElementById('cs-edit-id').value = '';
-    document.getElementById('cs-data').value = new Date().toISOString().slice(0, 10);
-    ['cs-valor', 'cs-desc'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('cs-form-title').innerText = 'Novo Lançamento Patrimonial';
-    document.getElementById('btn-salvar-cs').innerText = 'Salvar Lançamento';
-    toggleFormBox('box-form-imovel', true);
-  }
+  const $ = id => document.getElementById(id);
 
-  function salvarDespesaCasa() {
-    const editId = document.getElementById('cs-edit-id').value;
-    const imovel = document.getElementById('cs-imovel').value;
-    const data = document.getElementById('cs-data').value;
-    const tipo = document.getElementById('cs-tipo').value;
-    const valor = parseFloat(document.getElementById('cs-valor').value) || 0;
-    const desc = document.getElementById('cs-desc').value.trim();
-    if (!data || valor <= 0) return alert('Informe data e valor.');
+  const popCasa = UI.popup('pop-casa', {
+    titulo: c => c ? `Lançamento de ${formatDate(c.data)}` : 'Novo lançamento',
+    salvar: (dados, id) => UI.gravar('casa', id, dados) && (renderAllImoveis(), true),
+    excluir: id => UI.apagar('casa', id) && (renderAllImoveis(), true)
+  });
+  $('cs-novo').onclick = () => popCasa.novo({ data: UI.hoje(), imovel: $('cs-f-imovel').value || undefined });
+  $('cs-mais-imovel').onclick = () => abrirQuickAdd({ title: 'Imóveis', label: 'Nome do imóvel', listKey: 'imoveisLista', selectId: 'cs-imovel', onAfterRender: renderAllImoveis });
+  $('cs-mais-tipo').onclick = () => abrirQuickAdd({ title: 'Categorias', label: 'Categoria', listKey: 'casaTipos', selectId: 'cs-tipo', onAfterRender: renderAllImoveis });
+  ['cs-busca', 'cs-f-imovel', 'cs-f-tipo', 'cs-f-ano'].forEach(id => $(id).oninput = renderListaCasa);
 
-    const db = loadDB();
-    if (editId) {
-      const idx = db.casa.findIndex(x => String(x.id) === String(editId));
-      if (idx > -1) db.casa[idx] = { ...db.casa[idx], imovel, data, tipo, valor, desc };
-    } else {
-      db.casa.unshift({ id: Date.now(), imovel, data, tipo, valor, desc });
-    }
-    if (saveDB(db)) { toggleFormBox('box-form-imovel', false); renderAllImoveis(); }
-  }
+  const soma = lista => lista.reduce((t, c) => t + (Number(c.valor) || 0), 0);
 
-  function editarCasa(id) {
-    const db = loadDB();
-    const c = db.casa.find(x => String(x.id) === String(id));
-    if (!c) return;
-    document.getElementById('cs-edit-id').value = c.id;
-    document.getElementById('cs-imovel').value = c.imovel;
-    document.getElementById('cs-data').value = c.data;
-    document.getElementById('cs-tipo').value = c.tipo;
-    document.getElementById('cs-valor').value = c.valor || 0;
-    document.getElementById('cs-desc').value = c.desc || '';
-    document.getElementById('cs-form-title').innerText = 'Editando (' + formatDate(c.data) + ')';
-    document.getElementById('btn-salvar-cs').innerText = 'Salvar Alterações';
-    toggleFormBox('box-form-imovel', true);
-  }
-
-  function removerCasa(id) {
-    if (!confirm('Excluir registro?')) return;
-    const db = loadDB();
-    db.casa = db.casa.filter(c => c.id !== id);
-    if (saveDB(db)) renderAllImoveis();
-  }
-
-  function renderTabelaCasa() {
-    const db = loadDB();
-    const filtro = document.getElementById('filtro-imovel-sel')?.value || 'ALL';
-    const list = db.casa.filter(c => filtro === 'ALL' || c.imovel === filtro);
-    const el = document.getElementById('tabela-casa');
-    if (!list.length) { el.innerHTML = '<div class="empty-state">Nenhum registro patrimonial.</div>'; return; }
-    el.innerHTML = `
-      <table>
-        <thead><tr><th>Data</th><th>Imóvel</th><th>Categoria / Descrição</th><th>Valor</th><th class="admin-only"></th></tr></thead>
-        <tbody>
-          ${list.map(c => `
-            <tr>
-              <td>${formatDate(c.data)}</td>
-              <td><strong>${c.imovel}</strong></td>
-              <td>${c.tipo}${c.desc ? `<div style="font-size:0.75rem;color:var(--muted)">${c.desc}</div>` : ''}</td>
-              <td style="font-weight:700; color:var(--primary)">${fmtBRL(c.valor)}</td>
-              <td class="admin-only"><button class="action-btn edit-link" onclick="editarCasa(${c.id})">✏️ Editar</button> <button class="action-btn del-link" onclick="removerCasa(${c.id})">✕</button></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
+  function renderListaCasa() {
+    const busca = normalizarChaveCadastro($('cs-busca').value), imovel = $('cs-f-imovel').value, tipo = $('cs-f-tipo').value, ano = $('cs-f-ano').value;
+    const itens = loadDB().casa
+      .filter(c => (!imovel || c.imovel === imovel) && (!tipo || c.tipo === tipo) && (!ano || (c.data || '').startsWith(ano)) && normalizarChaveCadastro(`${c.tipo} ${c.desc || c.descricao || ''}`).includes(busca))
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    $('cs-total').innerHTML = UI.html`<span>${itens.length} lançamento(s)</span><span>${fmtBRL(soma(itens))}</span>`;
+    UI.tabela('tabela-casa', {
+      itens, vazio: 'Nenhum lançamento encontrado.', abrir: popCasa.editar,
+      colunas: [
+        ['Data', c => formatDate(c.data)],
+        ['Categoria', c => UI.html`<strong>${c.tipo}</strong>${(c.desc || c.descricao) && UI.html`<small>${c.desc || c.descricao}</small>`}`, 'princ'],
+        ['Imóvel', c => c.imovel],
+        ['Valor', c => fmtBRL(c.valor), 'num']
+      ]
+    });
   }
 
   function renderAllImoveis() {
-    const db = loadDB();
-    const imovs = db.imoveisLista && db.imoveisLista.length ? db.imoveisLista : ['Mirante Amay'];
-    document.getElementById('cs-imovel').innerHTML = imovs.map(v => `<option value="${v}">${v}</option>`).join('');
-    document.getElementById('cs-tipo').innerHTML = (db.casaTipos || []).map(v => `<option value="${v}">${v}</option>`).join('');
-
-    const fSel = document.getElementById('filtro-imovel-sel');
-    const prev = fSel.value;
-    fSel.innerHTML = '<option value="ALL">Todos os Imóveis</option>' + imovs.map(v => `<option value="${v}">${v}</option>`).join('');
-    if ([...fSel.options].some(o => o.value === prev)) fSel.value = prev;
-
-    const total = db.casa.reduce((s, c) => s + (Number(c.valor) || 0), 0);
-    document.getElementById('imoveis-kpis').innerHTML = `
-      <div class="kpi-box"><span>Imóveis Mapeados</span><strong>${imovs.length}</strong><small>Propriedades ativas</small></div>
-      <div class="kpi-box"><span>Manutenção &amp; Contas</span><strong style="color:var(--corten)">${fmtBRL(total)}</strong><small>${db.casa.length} lançamento(s)</small></div>
-    `;
-
-    const mapIm = {};
-    db.casa.forEach(c => { mapIm[c.imovel] = (mapIm[c.imovel] || 0) + (Number(c.valor) || 0); });
-    renderBars('chart-imoveis', mapIm, fmtBRL, 'var(--corten)', 'Sem lançamentos.');
-    renderTabelaCasa();
+    const db = loadDB(), casa = db.casa, imoveis = db.imoveisLista?.length ? db.imoveisLista : ['Mirante Amay'], ano = UI.hoje().slice(0, 4);
+    const usados = campo => casa.map(c => c[campo]).filter(Boolean);
+    UI.opcoes('cs-imovel', imoveis);
+    UI.opcoes('cs-tipo', db.casaTipos || [], 'Selecione a categoria');
+    UI.opcoes('cs-f-imovel', [...new Set([...imoveis, ...usados('imovel')])], 'Todos os imóveis');
+    UI.opcoes('cs-f-tipo', [...new Set([...(db.casaTipos || []), ...usados('tipo')])], 'Todas as categorias');
+    UI.opcoes('cs-f-ano', [...new Set(usados('data').map(d => d.slice(0, 4)))].sort().reverse(), 'Todos os anos');
+    const doAno = casa.filter(c => (c.data || '').startsWith(ano));
+    UI.resumo('imoveis-kpis', [
+      ['Imóveis', imoveis.length, 'Propriedades na lista'],
+      ['Total gasto', fmtBRL(soma(casa)), `${casa.length} lançamento(s)`, 'corten'],
+      [`Gasto em ${ano}`, fmtBRL(soma(doAno)), `${doAno.length} lançamento(s)`]
+    ]);
+    const porImovel = {};
+    casa.forEach(c => { const i = c.imovel || 'Sem imóvel'; porImovel[i] = (porImovel[i] || 0) + (Number(c.valor) || 0); });
+    renderBars('chart-imoveis', porImovel, fmtBRL, 'var(--corten)', 'Sem lançamentos.');
+    renderListaCasa();
   }
 
-  if (checkAuthSession(true, false)) { renderAllImoveis(); }
+  if (checkAuthSession(true, false)) renderAllImoveis();
 </script>
 </body>
 </html>
