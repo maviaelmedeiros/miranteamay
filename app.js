@@ -907,6 +907,12 @@ const UI = {
     return ir;
   },
 
+  // Este popup é o que está por cima? Serve para o Esc fechar um de cada vez
+  porCima(fundo) {
+    if ([...document.querySelectorAll(".visor, .editor")].some(v => v.getClientRects().length)) return false;
+    return [...document.querySelectorAll(".modal-backdrop:not(.hidden)")].filter(m => m.getClientRects().length).pop() === fundo;
+  },
+
   /* Popup de cadastro sobre um <form class="modal-card"> dentro de um .modal-backdrop.
      Os campos são lidos pelo atributo name. salvar(dados, id) devolve true para fechar; excluir(id) idem. */
   popup(id, { titulo, salvar, excluir, aoAbrir }) {
@@ -948,10 +954,11 @@ const UI = {
     fundo.onclick = e => { if (e.target === fundo || e.target.closest("[data-fechar]")) fechar(); };
     if (btnExcluir) btnExcluir.onclick = () => { if (excluir(atual)) fechar(); };
     document.addEventListener("keydown", e => {
-      if (e.key !== "Escape" || fundo.classList.contains("hidden")) return;
-      const maisOpcoes = document.getElementById("modal-quick-add");
-      if (maisOpcoes && !maisOpcoes.classList.contains("hidden")) return fecharQuickAdd();
-      fechar();
+      if (e.key !== "Escape" || e.defaultPrevented || fundo.classList.contains("hidden")) return;
+      const maisOpcoes = document.getElementById("modal-quick-add"), naLista = maisOpcoes && !maisOpcoes.classList.contains("hidden");
+      if (!naLista && !UI.porCima(fundo)) return;
+      e.preventDefault();
+      if (naLista) fecharQuickAdd(); else fechar();
     });
     return { novo: (valores = {}) => abrir(valores, true), editar: registro => registro && abrir(registro, false), fechar };
   },
@@ -969,8 +976,9 @@ const UI = {
       document.body.appendChild(fundo);
       fundo.onclick = e => { if (e.target.closest("[data-fechar]") || (e.target === fundo && !fundo.querySelector("form"))) UI.fecharJanela(); };
       document.addEventListener("keydown", e => {
-        const porCima = [...document.querySelectorAll(".modal-backdrop:not(.hidden), .visor, .editor")].some(m => m !== fundo && m.getClientRects().length);
-        if (e.key === "Escape" && !porCima) UI.fecharJanela();
+        if (e.key !== "Escape" || e.defaultPrevented || !UI.porCima(fundo)) return;
+        e.preventDefault();
+        UI.fecharJanela();
       });
     }
     fundo._podeFechar = podeFechar;
