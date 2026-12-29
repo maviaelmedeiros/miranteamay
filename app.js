@@ -727,7 +727,7 @@ function checkAuthSession(requireAuth = false, requireAdmin = false) {
     btnLogout?.classList.add("hidden");
   } else {
     body.classList.add(canWrite() ? "admin-mode" : "viewer-mode");
-    const pwr = currentUser.poderes || {};
+    const pwr = isAdmin() ? { criar: true, editar: true, excluir: true } : currentUser.poderes || {};
     if (!pwr.criar) body.classList.add("no-create");
     if (!pwr.editar) body.classList.add("no-edit");
     if (!pwr.excluir) body.classList.add("no-delete");
@@ -858,8 +858,9 @@ const UI = {
   },
 
   // Tabela padrão. colunas: [título, registro => conteúdo, classe ("princ", "num")]. No celular vira lista.
-  tabela(alvo, { colunas, itens, vazio, abrir, limite = 60 }) {
-    const caixa = document.getElementById(alvo), clicavel = abrir && canWrite();
+  // leitura: a linha abre também para quem só consulta (use quando "abrir" não edita nada)
+  tabela(alvo, { colunas, itens, vazio, abrir, leitura = false, limite = 60 }) {
+    const caixa = document.getElementById(alvo), clicavel = abrir && (leitura || canWrite());
     if (!itens.length) { caixa.innerHTML = UI.html`<div class="empty-state">${vazio}</div>`; return; }
     const max = caixa._chave === itens.length ? caixa._max || limite : limite;
     caixa._chave = itens.length;
@@ -867,8 +868,8 @@ const UI = {
       ${itens.slice(0, max).map(x => UI.html`<tr data-id="${x.id}" ${new UI.Html(clicavel ? 'tabindex="0" title="Toque para abrir"' : "")}>${colunas.map(([, conteudo, c]) => UI.html`<td class="${c || ""}">${conteudo(x)}</td>`)}</tr>`)}
       </tbody></table></div>${itens.length > max ? UI.html`<div style="text-align:center; margin-top:12px;"><button type="button" class="btn" data-mais>Mostrar mais (${itens.length - max})</button></div>` : ""}`;
     caixa.onclick = e => {
-      if (e.target.closest("[data-mais]")) { caixa._max = max + 100; return UI.tabela(alvo, { colunas, itens, vazio, abrir, limite }); }
-      const linha = !e.target.closest("button, a") && e.target.closest("tr[tabindex]");
+      if (e.target.closest("[data-mais]")) { caixa._max = max + 100; return UI.tabela(alvo, { colunas, itens, vazio, abrir, leitura, limite }); }
+      const linha = !e.target.closest("button, a, input, summary") && e.target.closest("tr[tabindex]");
       if (linha) abrir(itens.find(x => String(x.id) === linha.dataset.id));
     };
     caixa.onkeydown = e => { if (e.key === "Enter" && e.target.matches("tr[tabindex]")) e.target.click(); };
@@ -880,6 +881,7 @@ const UI = {
     const ir = nome => {
       barra.querySelectorAll(".aba").forEach(b => b.setAttribute("aria-selected", b.dataset.aba === nome));
       document.querySelectorAll("[data-painel]").forEach(p => p.classList.toggle("hidden", p.dataset.painel !== nome));
+      UI.centralizar(barra, barra.querySelector('[aria-selected="true"]'));
       if (aoTrocar) aoTrocar(nome);
     };
     barra.onclick = e => { const b = e.target.closest(".aba"); if (b) ir(b.dataset.aba); };
@@ -891,8 +893,8 @@ const UI = {
      Os campos são lidos pelo atributo name. salvar(dados, id) devolve true para fechar; excluir(id) idem. */
   popup(id, { titulo, salvar, excluir, aoAbrir }) {
     const fundo = document.getElementById(id), form = fundo.querySelector("form"), btnExcluir = form.querySelector("[data-excluir]");
-    let atual = null;
-    const fechar = () => fundo.classList.add("hidden");
+    let atual = null, salvando = false;
+    const fechar = () => { if (!salvando) fundo.classList.add("hidden"); };
     const abrir = (registro, novo) => {
       if (!canWrite()) return alert("Seu perfil é apenas de visualização.");
       form.reset();
@@ -903,6 +905,7 @@ const UI = {
         // valor antigo que saiu da lista de opções continua aparecendo
         if (c.tagName === "SELECT" && ![...c.options].some(o => o.value === String(v))) c.add(new Option(String(v), String(v)));
         c.value = v;
+        if (c.type === "number") { c.step = c.dataset.passo ||= c.step || "1"; if (c.validity.stepMismatch) c.step = "any"; }
       });
       form.querySelector("h2").textContent = titulo(novo ? null : registro);
       if (btnExcluir) btnExcluir.classList.toggle("hidden", novo || !canDelete());
@@ -910,11 +913,19 @@ const UI = {
       fundo.classList.remove("hidden");
       form.scrollTop = 0;
     };
-    form.onsubmit = e => {
+    form.onsubmit = async e => {
       e.preventDefault();
-      const dados = {};
+      if (salvando) return;
+      const dados = {}, botao = form.querySelector("[type=submit]"), rotulo = botao.textContent;
       [...form.elements].filter(c => c.name).forEach(c => { dados[c.name] = c.type === "number" ? Number(c.value) || 0 : c.value.trim(); });
-      if (salvar(dados, atual)) fechar();
+      // salvar pode demorar (envio de foto): o botão espera e o popup só fecha se deu certo
+      salvando = true;
+      let ok = false;
+      try {
+        ok = salvar(dados, atual, botao);
+        if (ok instanceof Promise) { botao.disabled = true; botao.textContent = "Salvando..."; ok = await ok; }
+      } finally { salvando = false; botao.disabled = false; botao.textContent = rotulo; }
+      if (ok) fechar();
     };
     fundo.onclick = e => { if (e.target === fundo || e.target.closest("[data-fechar]")) fechar(); };
     if (btnExcluir) btnExcluir.onclick = () => { if (excluir(atual)) fechar(); };
@@ -926,6 +937,59 @@ const UI = {
     });
     return { novo: (valores = {}) => abrir(valores, true), editar: registro => registro && abrir(registro, false), fechar };
   },
+
+  /* Janela montada na hora: detalhes, listas e formulários simples. Só existe uma; abrir outra troca o conteúdo.
+     Com um <form> dentro, tocar fora não fecha, para não perder o que foi digitado.
+     podeFechar: função que segura a janela aberta enquanto algo está sendo enviado. */
+  janela(titulo, corpo, { larga = false, podeFechar = () => true } = {}) {
+    let fundo = document.getElementById("ui-janela");
+    if (!fundo) {
+      fundo = document.createElement("div");
+      fundo.id = "ui-janela";
+      fundo.className = "modal-backdrop janela hidden";
+      fundo.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true"><div class="card-header"><h2></h2><button type="button" class="btn btn-txt" data-fechar>Fechar ✕</button></div><div id="ui-janela-corpo"></div></div>';
+      document.body.appendChild(fundo);
+      fundo.onclick = e => { if (e.target.closest("[data-fechar]") || (e.target === fundo && !fundo.querySelector("form"))) UI.fecharJanela(); };
+      document.addEventListener("keydown", e => {
+        const porCima = [...document.querySelectorAll(".modal-backdrop:not(.hidden), .visor, .editor")].some(m => m !== fundo && m.getClientRects().length);
+        if (e.key === "Escape" && !porCima) UI.fecharJanela();
+      });
+    }
+    fundo._podeFechar = podeFechar;
+    fundo.firstChild.classList.toggle("larga", larga);
+    fundo.querySelector("h2").textContent = titulo;
+    document.getElementById("ui-janela-corpo").innerHTML = corpo;
+    fundo.classList.remove("hidden");
+    fundo.firstChild.scrollTop = 0;
+  },
+  janelaAberta: () => !!document.querySelector("#ui-janela:not(.hidden)"),
+  fecharJanela() {
+    const fundo = document.getElementById("ui-janela");
+    if (!fundo || fundo.classList.contains("hidden") || !fundo._podeFechar()) return;
+    fundo.classList.add("hidden");
+    document.getElementById("ui-janela-corpo").innerHTML = ""; // para vídeo que esteja tocando
+  },
+
+  // Cartões com foto: Enter ou toque abre; botões, links e seletores de dentro funcionam sozinhos
+  cartoes(alvo, abrir) {
+    const caixa = typeof alvo === "string" ? document.getElementById(alvo) : alvo;
+    caixa.onclick = e => { const c = !e.target.closest("button, a, select, label, input") && e.target.closest("[data-id]"); if (c) abrir(c.dataset.id); };
+    caixa.onkeydown = e => { if (e.key === "Enter" && e.target.matches("[data-id]")) abrir(e.target.dataset.id); };
+  },
+
+  // Numa barra que desliza de lado, deixa o botão escolhido à vista
+  centralizar(barra, botao) { if (botao) barra.scrollLeft = botao.offsetLeft - barra.offsetLeft - (barra.clientWidth - botao.offsetWidth) / 2; },
+
+  // Botões de escolha rápida: lista de [valor, texto]
+  pilulas(alvo, lista, atual, aoEscolher) {
+    const caixa = document.getElementById(alvo);
+    caixa.innerHTML = lista.map(([v, t]) => UI.html`<button type="button" class="pilula" data-v="${v}" aria-pressed="${String(v === atual)}">${t}</button>`).join("");
+    caixa.onclick = e => { const b = e.target.closest(".pilula"); if (b) aoEscolher(b.dataset.v); };
+    UI.centralizar(caixa, caixa.querySelector('[aria-pressed="true"]'));
+  },
+
+  // Anos que aparecem numa lista, do mais novo para o mais antigo
+  anos: lista => [...new Set(lista.map(x => (x.data || "").slice(0, 4)).filter(Boolean))].sort().reverse(),
 
   // Grava ou atualiza um registro numa lista do banco
   gravar(lista, id, dados) {
@@ -1254,6 +1318,7 @@ function compressImageFile(file, maxW = 1920, quality = 0.90) {
         canvas.getContext("2d").drawImage(img, 0, 0, w, h);
         resolve(await uploadDataUrlToR2(canvas.toDataURL("image/jpeg", quality)));
       };
+      img.onerror = () => { alert(`Não consegui abrir a foto ${file.name}. Salve como JPG ou PNG e tente de novo.`); resolve(""); };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
@@ -1368,7 +1433,7 @@ function refreshActivePageViews() {
   [
     "renderHomePage", "renderAllObras", "renderAllCadastros", "renderAllAgua",
     "renderAllEquipe", "renderAllImoveis", "renderAllPomar", "renderAllFrota",
-    "renderAllSaude", "renderAllFinanceiro", "renderAllIdeias"
+    "renderAllSaude", "renderAllFinanceiro", "renderAllIdeias", "renderAllEnergia"
   ].forEach(fn => { if (typeof window[fn] === "function") window[fn](); });
 }
 
