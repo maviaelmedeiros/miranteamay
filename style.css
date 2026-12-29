@@ -3,7 +3,7 @@
    1. Cores e medidas      5. Formulários e tabelas     9. Capa e cartões do Início
    2. Base e acesso        6. Números de resumo        10. Barra inferior
    3. Cabeçalho            7. Popups, busca e nuvem    11. PEÇAS PADRÃO (páginas já padronizadas)
-   4. Estrutura e abas     8. Clima e avisos
+   4. Estrutura e abas     8. Clima e avisos           12. Painéis, cartões e fichas  13. Fotos  14. Nota fiscal
    Cor de ação: terracota. Navegação: marrom. Verde = certo, vermelho = atenção, azul = água.
    ===================================================================== */
 
@@ -216,7 +216,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
 .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); }
 .kpi-box span { display: block; font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-.kpi-box strong { display: block; font-size: 1.28rem; color: var(--primary); margin-top: 4px; }
+.kpi-box strong { display: block; font-size: 1.28rem; color: var(--primary); margin-top: 4px; overflow-wrap: anywhere; }
 .kpi-box small { font-size: 0.75rem; color: var(--muted); }
 .kpi-link { text-decoration: none; color: inherit; display: block; transition: transform 0.15s, border-color 0.15s; }
 .kpi-link:hover { transform: translateY(-2px); border-color: var(--corten); }
@@ -431,7 +431,7 @@ body.viewer-mode .btn-select-add, body.guest-mode .btn-select-add { display: non
 .tabela tr[tabindex] { cursor: pointer; }
 .tabela tr[tabindex]:hover td { background: var(--bg); }
 
-form.modal-card .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
+:is(form.modal-card, .janela) .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
 .modal-acoes { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 .modal-acoes .btn-perigo { margin-right: auto; }
 
@@ -455,7 +455,215 @@ form.modal-card .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); m
   .tabela td.princ { order: 1; flex: 1 1 calc(100% - 130px); min-width: 0; font-size: 0.92rem; color: var(--text); }
   .tabela td.num { order: 2; font-size: 0.92rem; color: var(--text); }
   .tabela td:empty { display: none; }
-  .modal-backdrop:has(> form.modal-card) { align-items: flex-end; padding: 0; }
-  form.modal-card .form-grid { grid-template-columns: minmax(0, 1fr); }
-  form.modal-card { max-height: 92dvh; border-radius: 18px 18px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .modal-backdrop:has(> form.modal-card), .janela { align-items: flex-end; padding: 0; }
+  :is(form.modal-card, .janela) .form-grid { grid-template-columns: minmax(0, 1fr); }
+  form.modal-card, .janela > .modal-card { max-height: 92dvh; border-radius: 18px 18px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+}
+
+/* =====================================================================
+   12. PAINÉIS, CARTÕES E FICHAS
+   ===================================================================== */
+.pilha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.pilha > :is(.kpi-grid, .grade2, .aviso, .filtros) { margin-bottom: 0; }
+.grade2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+.lateral { display: grid; gap: 18px; }
+.card > .dica { margin-top: 10px; }
+
+/* Número do topo que também filtra ou abre a lista */
+button.kpi-box { display: flex; flex-direction: column; align-items: flex-start; font: inherit; color: inherit; text-align: left; cursor: pointer; min-width: 0; }
+button.kpi-box:hover { border-color: var(--corten); }
+button.kpi-box[aria-pressed="true"] { border-color: var(--corten); background: var(--corten-soft); }
+.kpi-grid.seis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+/* Escolha rápida dentro de uma aba (período, tipo de análise) */
+.pilulas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pilula { flex: 0 0 auto; min-height: 36px; padding: 6px 14px; background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.pilula:hover { border-color: var(--corten); color: var(--primary); }
+.pilula[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Gráficos */
+.grafico { width: 100%; height: auto; display: block; }
+.grafico text { font-size: 11px; fill: var(--muted); }
+.grafico [data-k] { cursor: pointer; }
+.grafico [data-k]:hover { opacity: 0.7; }
+.legenda { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 8px; font-size: 0.78rem; }
+.rosca-caixa { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.rosca-caixa > div:last-child { flex: 1; min-width: 190px; }
+.rosca { width: 140px; height: 140px; border-radius: 50%; position: relative; flex: none; }
+.rosca::after { content: ""; position: absolute; inset: 28px; border-radius: 50%; background: var(--surface); }
+button.bar-row { display: block; width: 100%; padding: 2px 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.bar-row:hover .bar-label { color: var(--corten); }
+.bar-label { gap: 10px; }
+.bar-label small { color: var(--muted); font-weight: 500; }
+.bar-label > :last-child { text-align: right; white-space: nowrap; }
+span:is(.bar-track, .bar-fill) { display: block; }
+
+/* Lista com ícone ou foto à esquerda e valor à direita */
+.grupo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 0 4px; font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.grupo:first-child { margin-top: 0; }
+.linha { display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px 4px; background: none; border: 0; border-bottom: 1px solid var(--bg-soft); font: inherit; color: var(--text); text-align: left; }
+button.linha { cursor: pointer; }
+button.linha:hover { background: var(--bg); }
+.linha-ico { width: 38px; height: 38px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: var(--bg-soft); }
+.linha-foto { position: relative; width: 44px; height: 44px; flex: none; }
+.linha-foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block; }
+.linha-foto small { position: absolute; right: -4px; bottom: -4px; padding: 0 5px; border-radius: 99px; background: var(--primary); color: #fff; font-size: 0.65rem; }
+.linha-txt { flex: 1; min-width: 0; }
+.linha-txt b { display: block; font-size: 0.9rem; color: var(--primary); overflow-wrap: anywhere; }
+.linha-txt > span { display: block; font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+.linha-val { font-weight: 700; font-size: 0.9rem; text-align: right; white-space: nowrap; }
+.linha-val small { display: block; font-weight: 500; font-size: 0.72rem; color: var(--muted); }
+.ponto { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 4px; background: none; border: 0; border-bottom: 1px solid var(--bg-soft); font: inherit; font-size: 0.86rem; color: var(--text); text-align: left; }
+.ponto:last-child { border-bottom: 0; }
+.ponto > b:last-child { margin-left: auto; white-space: nowrap; }
+:is(.ponto, .tabela, .linha, .dica) a { color: var(--water); font-weight: 600; }
+button.ponto { cursor: pointer; }
+button.ponto:hover { background: var(--bg); }
+
+/* Ficha: nome do campo à esquerda, conteúdo à direita */
+.dados { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 7px 16px; margin: 0; font-size: 0.87rem; }
+.dados dt { color: var(--muted); }
+.dados dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.ficha-topo { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 18px; align-items: center; }
+.ficha-topo h3 { margin: 0; font-size: 1.3rem; color: var(--primary); }
+.ficha-topo p { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
+.atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.atalhos button { padding: 10px 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-ctl); font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--primary); cursor: pointer; }
+.atalhos button:hover { border-color: var(--corten); }
+.atalhos button span { display: block; font-size: 1.35rem; margin-bottom: 2px; }
+
+/* Cartões com foto */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+.cartao { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); cursor: pointer; }
+.cartao:hover { border-color: var(--corten); }
+.cartao.apagado { opacity: 0.62; }
+.cartao-capa { position: relative; aspect-ratio: 16 / 10; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, var(--bg-soft), var(--corten-soft)); font-size: 3rem; }
+.cartao-capa > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cartao-capa > .selo { position: absolute; top: 10px; left: 10px; }
+.cartao-capa > .selo.dir { left: auto; right: 10px; }
+.cartao-capa > .selo.baixo { top: auto; bottom: 10px; left: auto; right: 10px; background: rgba(34, 24, 18, 0.8); color: #fff; }
+label.selo { margin: 0; cursor: pointer; }
+.cartao-corpo { flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 13px 16px; }
+.cartao-corpo h3 { margin: 0; font-size: 0.98rem; color: var(--primary); overflow-wrap: anywhere; }
+.cartao-corpo p { margin: 0; font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cartao-num { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: auto; padding-top: 8px; font-size: 0.72rem; color: var(--muted); }
+.cartao-num b { display: block; font-size: 0.85rem; color: var(--text); white-space: nowrap; }
+.cartao-pe { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 16px; border-top: 1px solid var(--bg-soft); font-size: 0.82rem; color: var(--muted); }
+.cartao-pe select { width: auto; max-width: 100%; padding: 6px 8px; font-size: 0.8rem; }
+
+/* Partes de formulário */
+.filtros.curtos { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.quadro { margin-top: 12px; padding: 13px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-ctl); }
+.form-grid > .quadro { margin-top: 0; }
+.quadro > b { display: block; margin-bottom: 8px; font-size: 0.86rem; color: var(--primary); }
+.quadro .dica { margin: 6px 0 0; }
+.marcar { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer; }
+.marcar input, .tabela input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 0; padding: 0; accent-color: var(--corten); }
+.marcas { display: flex; flex-wrap: wrap; gap: 6px; }
+.marcas .marcar { padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; }
+.linha-form { display: grid; grid-template-columns: minmax(0, 1fr) 110px 40px; gap: 6px; margin-bottom: 6px; }
+.btn-x { min-width: 36px; min-height: 36px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-ctl); color: var(--danger); cursor: pointer; }
+.soltar { display: block; margin: 0; padding: 26px 16px; background: var(--corten-soft); border: 2px dashed var(--corten); border-radius: var(--radius); text-align: center; font-size: 0.86rem; cursor: pointer; }
+.soltar b { display: block; color: var(--primary); }
+.tabela td.marca { width: 34px; padding-right: 0; }
+.conferir { max-height: 50vh; overflow-y: auto; }
+.lote { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; font-size: 0.8rem; color: var(--muted); }
+:is(form.modal-card, .janela) textarea { min-height: 70px; resize: vertical; }
+details > summary { cursor: pointer; }
+
+/* Tabela só de números: a primeira coluna à esquerda, o resto à direita. No celular desliza de lado. */
+.tabela-num :is(th, td) { padding: 8px 9px; text-align: right; white-space: nowrap; }
+.tabela-num :is(th, td):first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+.tabela-num tr[onclick] { cursor: pointer; }
+.tabela-num tr[onclick]:hover td { background: var(--bg); }
+
+.modal-card.larga { max-width: 860px; }
+.modal-acoes .btn-txt { margin-right: auto; }
+
+/* 13. Fotos */
+.fotos { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.foto { position: relative; width: 88px; height: 88px; padding: 0; background: none; border: 0; cursor: pointer; }
+.foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); display: block; }
+.foto.atual img { border: 2px solid var(--corten); }
+.foto em, .album em, .compara em { position: absolute; left: 5px; bottom: 5px; padding: 2px 8px; border-radius: 99px; background: rgba(34, 24, 18, 0.82); color: #fff; font-style: normal; font-size: 0.66rem; font-weight: 700; }
+.foto > button { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(34, 24, 18, 0.8); color: #fff; cursor: pointer; }
+.foto > button.capa { right: auto; left: 3px; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.album button { position: relative; padding: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font: inherit; text-align: left; cursor: pointer; }
+.album img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.album em { top: 6px; bottom: auto; }
+.album span { display: block; min-height: 1.6em; padding: 5px 8px; font-size: 0.74rem; overflow-wrap: anywhere; }
+.compara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.compara button { position: relative; padding: 0; border: 0; background: none; cursor: pointer; }
+.compara img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
+.palco { overflow: hidden; background: #140e0a; border-radius: 12px; }
+.palco img { width: 100%; max-height: 62vh; object-fit: contain; display: block; }
+.palco iframe { width: 100%; height: min(72vh, 680px); border: 0; display: block; background: #fff; }
+.palco iframe.largo { height: auto; aspect-ratio: 16 / 9; }
+/* Capa do reel: a janela do Instagram tem 500 px de largura, com 54 px de cabeçalho e o vídeo centrado logo abaixo */
+.capa-ig { position: absolute; left: 50%; top: 50%; width: 500px; height: 720px; margin: -366px 0 0 -250px; transform-origin: 250px 366px; border: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.capa-ig.pronta { opacity: 1; }
+.play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; padding-left: 4px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--corten); font-size: 1.2rem; }
+
+.visor, .editor { position: fixed; inset: 0; z-index: 900; display: none; flex-direction: column; color: #fff; background: rgba(12, 8, 5, 0.95); }
+.visor { align-items: center; justify-content: center; gap: 12px; padding: 14px; }
+.visor img { max-width: 100%; max-height: 68vh; object-fit: contain; border-radius: 8px; }
+.visor p { margin: 0; max-width: 640px; text-align: center; font-size: 0.86rem; }
+.visor div { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+:is(.visor, .editor) button { padding: 9px 14px; background: rgba(255, 255, 255, 0.15); color: #fff; border: 0; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.editor { z-index: 920; background: #140f0b; overflow-y: auto; }
+.editor button:is(.on, .ok) { background: var(--corten); }
+.editor .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; }
+.editor .tela { display: flex; justify-content: center; padding: 4px 12px; }
+.editor canvas { touch-action: none; max-width: 100%; border-radius: 6px; }
+.editor .barra { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 8px 12px; }
+.editor .campos { width: 100%; max-width: 640px; margin: 0 auto; padding: 4px 12px 24px; }
+.recado { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 950; display: none; padding: 10px 18px; border-radius: 99px; background: var(--primary); color: #fff; font-size: 0.85rem; }
+
+/* 14. Nota fiscal na tela e na impressão */
+.nf-folha { font-size: 0.82rem; color: #000; background: #fff; }
+.nf-quadro { border: 1px solid #999; padding: 8px 10px; margin-bottom: 8px; }
+.nf-chave { font-family: monospace; word-break: break-all; }
+.cupom { max-width: 80mm; margin: 0 auto; padding: 8px; background: #fff; color: #000; font: 11px/1.35 "Courier New", monospace; border: 1px solid #ccc; overflow-wrap: anywhere; }
+.cupom hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
+.cupom .cp-centro { text-align: center; }
+.cupom .cp-linha { display: flex; justify-content: space-between; gap: 8px; }
+.cupom .cp-forte { font-weight: bold; font-size: 13px; }
+@media print {
+  body.nf-imprimindo > *:not(#modal-nf), body.nf-imprimindo .nf-nao-imprime { display: none !important; }
+  body.nf-cupom .cupom { border: 0; max-width: 76mm; padding: 0; }
+  body.nf-cupom #modal-nf .modal-card { width: 76mm; max-width: 76mm; margin: 0; padding: 0; }
+  body.nf-cupom .nf-folha, body.nf-cupom .nf-folha * { font-size: 10px !important; font-family: monospace; }
+  body.nf-cupom .nf-folha :is(th, td) { padding: 2px; white-space: normal; }
+  body.nf-cupom .nf-folha :is(th, td):is(:nth-child(1), :nth-child(4)) { display: none; }
+  body.nf-imprimindo #modal-nf { position: static; background: none; padding: 0; }
+  body.nf-imprimindo #modal-nf .modal-card { max-height: none; overflow: visible; border: 0; box-shadow: none; }
+}
+
+@media (max-width: 860px) { .grade2 { grid-template-columns: minmax(0, 1fr); } .kpi-grid.seis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .pilha, .grade2 { gap: 14px; }
+  .filtros > .marcar { grid-column: 1 / -1; }
+  .filtros.curtos { grid-template-columns: minmax(0, 1fr); }
+  .grafico text { font-size: 13px; }
+  .kpi-grid.seis > .kpi-box { padding: 10px 12px; }
+  .ficha-topo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .atalhos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .paste-photo-hint { display: none; }
+  .tabela td.marca { order: 0; align-self: center; }
+  .tabela tr:has(td.marca) td.princ { flex-basis: calc(100% - 165px); }
+  /* Cartão vira linha, com a foto à esquerda. Na galeria a foto manda: duas por linha. */
+  .cartoes { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cartoes:not(.galeria) .cartao { display: grid; grid-template-columns: 116px minmax(0, 1fr); }
+  .cartoes:not(.galeria) .cartao-capa { grid-row: 1 / span 2; aspect-ratio: auto; min-height: 116px; font-size: 2.2rem; }
+  .cartoes:not(.galeria) .cartao-capa > .selo { top: 6px; left: 6px; padding: 2px 8px; font-size: 0.66rem; }
+  .cartoes:not(.galeria) .cartao-capa > .selo.baixo { top: auto; bottom: 6px; left: 6px; right: auto; }
+  .cartoes:not(.galeria) .cartao-corpo { padding: 10px 12px; }
+  .cartoes:not(.galeria) .cartao-pe { grid-column: 2; padding: 7px 12px; }
+  .cartoes.galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .galeria .cartao-corpo { padding: 10px 11px; }
+  .galeria .cartao-corpo h3 { font-size: 0.88rem; }
+  .galeria .cartao-corpo p:not(.sempre) { display: none; }
+  .galeria .cartao-pe { padding: 8px 10px; }
+  .galeria .cartao-pe select { width: 100%; }
 }
