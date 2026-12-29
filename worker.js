@@ -301,7 +301,8 @@ async function buscarNFe(env, chave) {
 const LISTAS_SAUDE = ["saudeRegistros", "saudeExames", "saudeConsultas", "saudeMedicacoes", "saudeCotacoesMed",
   "saudeInternacoes", "saudeEspecialistas", "saudeAgenda", "saudeBiometria", "saudeDoacoes",
   "saudeAtestados", "saudeOdontologia", "saudeArquivos",
-  "saudeAvaliacoes", "saudeTreinos", "saudeTreinoLog", "saudeDietas", "saudePsico", "saudeCrise"];
+  "saudeAvaliacoes", "saudeTreinos", "saudeTreinoLog", "saudeDietas", "saudePsico", "saudeCrise",
+  "saudeAlimentacao", "saudeCpap", "saudeExMidias", "saudeMetas"];
 const SO_PROPRIO = ["saudeArquivos", "saudeEspecialistas", "saudeCotacoesMed", "saudePsico", "saudeCrise"];
 const CAMPOS_FICHA = ["sangue", "alergias", "plano", "cronicas", "doacoesSangue", "sexoDoacao", "internacoesResumo"];
 
@@ -452,12 +453,19 @@ export default {
     if (path.startsWith("/api/file/") && request.method === "GET") {
       if (!env.R2_BUCKET) return new Response("R2 não configurado", { status: 500 });
       const key = decodeURIComponent(path.replace("/api/file/", ""));
-      const obj = await env.R2_BUCKET.get(key);
+      const pediuTrecho = request.headers.has("Range");
+      const obj = await env.R2_BUCKET.get(key, pediuTrecho ? { range: request.headers } : undefined);
       if (!obj) return new Response("Arquivo não encontrado", { status: 404 });
       const headers = new Headers();
       obj.writeHttpMetadata(headers);
       headers.set("etag", obj.httpEtag);
       headers.set("Cache-Control", "private, max-age=31536000, immutable");
+      if (pediuTrecho && obj.range) {
+        const inicio = obj.range.offset ?? (obj.range.suffix ? obj.size - obj.range.suffix : 0);
+        const tamanho = obj.range.length ?? obj.size - inicio;
+        headers.set("Content-Range", `bytes ${inicio}-${inicio + tamanho - 1}/${obj.size}`);
+        return new Response(obj.body, { status: 206, headers });
+      }
       return new Response(obj.body, { headers });
     }
 
