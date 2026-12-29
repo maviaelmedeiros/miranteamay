@@ -28,7 +28,9 @@
 
   <div class="abas" id="fr-abas" role="tablist">
     <button type="button" class="aba" role="tab" data-aba="veic" aria-selected="true">Veículos</button>
+    <button type="button" class="aba" role="tab" data-aba="oficina">Oficina</button>
     <button type="button" class="aba" role="tab" data-aba="hist">Lançamentos</button>
+    <button type="button" class="aba" role="tab" data-aba="seguros">Seguros</button>
     <button type="button" class="aba" role="tab" data-aba="analise">Análises</button>
     <button type="button" class="aba" role="tab" data-aba="lemb">Lembretes</button>
     <button type="button" class="aba" role="tab" data-aba="locais">Locais</button>
@@ -181,6 +183,9 @@
     const emAnalise = aba === 'analise', custom = $('f-per').value === 'custom';
     $('f-de').classList.toggle('hidden', !custom); $('f-ate').classList.toggle('hidden', !custom);
     $('busca-frota').classList.toggle('hidden', aba !== 'hist');
+    const semPeriodo = aba === 'oficina' || aba === 'seguros';       // mostram tudo, sem recorte de data
+    $('f-per').classList.toggle('hidden', semPeriodo); $('f-capital').parentElement.classList.toggle('hidden', semPeriodo);
+    if (semPeriodo) ['f-de', 'f-ate'].forEach(id => $(id).classList.add('hidden'));
     $('fr-analises').classList.toggle('hidden', !emAnalise);
     if (emAnalise) UI.pilulas('fr-analises', Object.entries(ANALISES).map(([k, [n]]) => [k, n]), analise, k => { analise = k; renderAllFrota(); });
 
@@ -191,11 +196,12 @@
     if (aba === 'ficha' && sel.value === 'ALL') aba = 'veic';
     document.querySelectorAll('#fr-abas .aba').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === (aba === 'ficha' ? 'veic' : aba))));
 
-    const fn = { hist: verHistorico, analise: ANALISES[analise][1], lemb: verLembretes, veic: verVeiculos, locais: verLocais }[aba];
+    const fn = { hist: verHistorico, analise: ANALISES[analise][1], lemb: verLembretes, veic: verVeiculos, locais: verLocais, oficina: verOficina, seguros: verSeguros }[aba];
     $('fr-conteudo').innerHTML = aba === 'ficha' ? verFicha(sel.value) : (aba !== 'veic' && sel.value !== 'ALL' ? faixaVeiculo(sel.value) : '') + fn();
+    pintarCotacoes();
   }
   function abrirAba(k) { irAba(k); }
-  function mudarFiltro() { limite = 80; renderAllFrota(); }
+  function mudarFiltro() { limite = 80; consertoAberto = ''; renderAllFrota(); }
 
   const vazio = t => `<div class="empty-state">${t || 'Nenhum registro neste filtro.'}${DADOS.todos.length < 50 && canWrite() ? '<br><button type="button" class="btn" style="margin-top:10px;" onclick="abrirImportar()">Importar histórico do Drivvo</button>' : ''}</div>`;
   const card = (titulo, corpo) => `<section class="card"><div class="card-header"><h2>${titulo}</h2></div>${corpo}</section>`;
@@ -475,6 +481,11 @@
         ${card('Últimos lançamentos', l.slice(0, 6).map(x => linha(x, false)).join('') || vazio())}`;
     } else if (fichaSec === 'hist') {
       corpo = verHistorico();
+    } else if (fichaSec === 'oficina') {
+      consertoAberto = '';
+      corpo = verOficina();
+    } else if (fichaSec === 'seguros') {
+      corpo = verSeguros();
     } else if (fichaSec === 'fotos') {
       const etapas = [...new Set(album.map(a => a.foto.etapa).filter(Boolean))];
       const vis = album.map((a, i) => ({ ...a, i })).filter(a => !filtroEtapa || a.foto.etapa === filtroEtapa);
@@ -495,11 +506,11 @@
       <div class="atalhos perm-create" style="margin-top:14px">
         ${comb ? acao('⛽', 'Abastecer', `novoAbast('${esc(ultComb)}')`) : ''}${ele ? acao('⚡', 'Recarregar', "novoAbast('Elétrico')") : ''}
         ${acao('🔧', 'Serviço', "formulario('serv')")}${acao('💸', 'Despesa', "formulario('desp')")}${acao('💰', 'Receita', "formulario('rec')")}${acao('🛣️', 'Percurso', "formulario('perc')")}${acao('⏰', 'Lembrete', "formulario('lemb')")}</div></div></div></section>
-      <div class="pilulas">${[['resumo','Resumo'],['hist','Lançamentos'],['fotos',`Fotos (${album.length})`],['dados','Ficha técnica']].map(([k, n]) => `<button type="button" class="pilula" aria-pressed="${fichaSec === k}" onclick="secaoFicha('${k}')">${n}</button>`).join('')}</div>${corpo}`;
+      <div class="pilulas">${[['resumo','Resumo'],['hist','Lançamentos'],['oficina','Oficina'],['seguros','Seguro'],['fotos',`Fotos (${album.length})`],['dados','Ficha técnica']].map(([k, n]) => `<button type="button" class="pilula" aria-pressed="${fichaSec === k}" onclick="secaoFicha('${k}')">${n}</button>`).join('')}</div>${corpo}`;
   }
 
   /* ---------- excluir / ocultar veículo ---------- */
-  const LISTAS_VEIC = ['abastecimentos', 'frotaReceitas', 'frotaPercursos', 'frotaLembretes', 'frotaManutencoes'];
+  const LISTAS_VEIC = ['abastecimentos', 'frotaReceitas', 'frotaPercursos', 'frotaLembretes', 'frotaManutencoes', 'frotaSeguros', 'frotaConsertos', 'frotaDiario'];
   const contarDoVeiculo = (db, id) => ['abastecimentos', 'frotaReceitas', 'frotaPercursos'].reduce((s, k) => s + (db[k] || []).filter(r => r.veiculoId === id).length, 0);
 
   function removerVeiculo(id) {
@@ -554,6 +565,7 @@
   function fotosDoVeiculo(id) {
     const out = [], c = DADOS.db.carros.find(x => x.id === id);
     DADOS.todos.filter(r => r.veiculoId === id).forEach(r => (r.fotos || []).forEach(f => out.push({ foto: fObj(f), lista: r.lista, id: r.id, data: r.data, titulo: `${dataBR(r.data)} • ${r.sub}${r.local ? ' • ' + r.local : ''}` })));
+    (DADOS.db.frotaDiario || []).filter(d => d.veiculoId === id).forEach(d => fotosDe(d).forEach(foto => out.push({ foto, lista: 'frotaDiario', id: d.id, data: d.data, titulo: `${dataBR(d.data)} • Oficina • ${d.titulo || 'Atualização'}` })));
     fotosDe(c).forEach(f => out.push({ foto: f, lista: 'carros', id, data: f.data || '', titulo: 'Fotos do veículo' }));
     return out.sort((a, b) => (a.lista === 'carros') - (b.lista === 'carros') || (b.data || '').localeCompare(a.data || ''));
   }
@@ -563,6 +575,7 @@
   const fecharModal = () => UI.fecharJanela();
 
   function detalhar(lista, id) {
+    if (lista === 'frotaDiario') { const d = (DADOS.db.frotaDiario || []).find(x => x.id === id); return d && abrirConserto(d.consertoId); }
     const r = DADOS.todos.find(x => x.lista === lista && String(x.id) === String(id));
     if (!r) return;
     const e = r.tipo === 'abast' && ehEletrico(r), u = e ? 'kWh' : 'L';
@@ -571,7 +584,7 @@
       ['Valor', r.tipo === 'perc' ? '' : fmtBRL(r.valor)], ['Volume', num(r.vol) && r.tipo === 'abast' ? nf(r.vol, 2) + ' ' + u : ''], ['Preço', r.tipo === 'abast' && num(r.unit) ? fmtBRL(r.unit) + '/' + u : ''],
       ['Consumo do trecho', r.media ? `${nf(r.media, 2)} km/${u} (${nf(r.kmTrecho)} km)` : ''], ['Tanque/bateria cheia', r.tipo === 'abast' && r.cheio !== undefined ? (r.cheio ? 'Sim' : 'Não') : ''],
       ['Bateria', r.bat1 ? `${r.bat0}% → ${r.bat1}%` : ''], ['Duração', r.dur ? r.dur + ' min' : ''], ['Local', r.local], ['Trajeto', r.tipo === 'perc' ? r.sub : ''], ['Distância', r.tipo === 'perc' ? nf(r.km - r.km0) + ' km' : ''],
-      ['Motorista', r.motorista], ['Observação', r.obs]
+      ['Motorista', r.motorista], ['Conserto', acharConserto(r.consertoId)?.titulo], ['Observação', r.obs]
     ].filter(c => c[1]);
     abrirModal(`${TIPOS[r.tipo].ico} ${r.sub}`, `<dl class="dados">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
       ${blocoItens(r)}${blocoNotas(r)}${blocoFotos(r, lista)}
@@ -604,7 +617,7 @@
     formFotos = fotosDe(r);
     formNotas = (r.notas || []).map(n => ({ ...n }));
     formItens = (r.itens || []).map(n => ({ ...n }));
-    const veic = r.veiculoId || (fv !== 'ALL' ? fv : (DADOS.todos[0] || {}).veiculoId);
+    const veic = r.veiculoId || acharConserto(pre.conserto)?.veiculoId || (fv !== 'ALL' ? fv : (DADOS.todos[0] || {}).veiculoId);
     const carros = db.carros.filter(c => !c.oculto || c.id === r.veiculoId).sort((a, b) => (a.ativo === false) - (b.ativo === false)).map(c => [c.id, c.nome]);
     let h = '';
     if (tipo === 'veic') {
@@ -625,7 +638,7 @@
           campoLocal(r.local, 'Posto / eletroposto / local') + campo('bat0', 'Bateria inicial %', 'number', r.bat0 || '') + campo('bat1', 'Bateria final %', 'number', r.bat1 || '') + obs;
       } else if (tipo === 'serv' || tipo === 'desp' || tipo === 'rec') {
         h += comum + campo('sub', 'Tipo', 'text', r.subtipo || (r.id && tipo !== 'rec' ? r.categoria : ''), 'list="l-sub" placeholder="' + (tipo === 'serv' ? 'Troca de óleo' : tipo === 'desp' ? 'Seguro' : 'Venda') + '"') +
-          campo('total', 'Valor (R$)', 'number', r.id ? r.total : '') + campoLocal(r.local, 'Local / oficina / lava-jato') + obs +
+          campo('total', 'Valor (R$)', 'number', r.id ? r.total : '') + campoLocal(r.local || acharConserto(pre.conserto)?.oficina, 'Local / oficina / lava-jato') + (tipo === 'rec' ? '' : campoConserto(db, r, pre.conserto)) + obs +
           sugestoes('l-sub', DADOS.todos.filter(x => x.tipo === tipo).map(x => x.sub));
       } else if (tipo === 'perc') {
         h += campo('data', 'Data', 'date', r.data || hoje()) + campo('km0', 'Odômetro inicial', 'number', r.km0 || kmAtual(veic) || '') + campo('km', 'Odômetro final', 'number', r.km || '') +
@@ -641,6 +654,10 @@
     if (tipo !== 'lemb') h += campoFotos(tipo === 'veic' ? 'Fotos do veículo (a primeira é a capa)' : 'Fotos', tipo === 'serv' ? ['Antes','Durante','Depois','Geral'] : tipo === 'veic' ? ['Geral'] : ['Geral','Comprovante']);
     abrirModal((id ? 'Editar ' : (tipo === 'desp' || tipo === 'rec' ? 'Nova ' : 'Novo ')) + (TIPOS[tipo]?.nome || (tipo === 'lemb' ? 'lembrete' : 'veículo')).toLowerCase(),
       `<form onsubmit="salvar('${tipo}','${id || ''}'); return false"><div class="form-grid">${h}</div><div class="modal-acoes">${id && (tipo === 'lemb') ? `<button type="button" class="btn btn-perigo perm-delete" onclick="excluir('frotaLembretes','${id}')">Excluir</button>` : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="btn-salvar">Salvar</button></div></form>`);
+  }
+  function campoConserto(db, r, pre) {
+    const l = (db.frotaConsertos || []).filter(c => c.situacao !== 'Pronto' || c.id === r.consertoId || c.id === pre);
+    return l.length ? selecao('conserto', 'Faz parte do conserto', [['', 'Nenhum'], ...l.map(c => [c.id, `${c.titulo} (${nomeVeic(c.veiculoId)})`])], r.consertoId || pre || '') : '';
   }
   function calc(origem) {
     const v = num($('c-vol').value), u = num($('c-unit').value), t = num($('c-total').value);
@@ -683,6 +700,8 @@
             if (!val('sub') || r.total <= 0) return alert('Informe o tipo e o valor.');
             Object.assign(r, { subtipo: val('sub'), capital: ehCapital(val('sub')) });
             if (tipo !== 'rec') Object.assign(r, { tipo, vol: 0, unit: 0, categoria: categoriaDe(tipo, val('sub')) });
+            const con = $('c-conserto') && (db.frotaConsertos || []).find(c => c.id === val('conserto') && c.veiculoId === r.veiculoId);
+            if (con) r.consertoId = con.id; else if ($('c-conserto') || r.veiculoId !== ant.veiculoId) delete r.consertoId;
           }
         }
       }
@@ -806,6 +825,7 @@
   async function processarPacote(f) {
     let d;
     try { d = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch { return alert('Este arquivo .json está incompleto ou corrompido.'); }
+    if (d.tipo === 'MIRANTE_AMAY_PACOTE_FROTA') return prepararPacote(d);
     if (d.tipo !== 'MIRANTE_AMAY_ADD_FROTA') return alert('Este não é um arquivo de inclusão da frota.');
     planejar(d.veiculos, d.registros, 1, []);
   }
@@ -842,7 +862,7 @@
 
   function verImportar() {
     const temDrivvo = DADOS.todos.filter(r => r.origem === 'drivvo').length;
-    let h = `<label class="soltar"><b>Selecione os arquivos CSV do Drivvo ou o .json da frota</b>
+    let h = `<label class="soltar"><b>Selecione os arquivos CSV do Drivvo ou um arquivo .json preparado</b>
       Pode selecionar todos de uma vez (Ctrl+A). Arquivos repetidos são ignorados.
       <input type="file" data-paste-enhanced="1" accept=".csv,text/csv,.json,application/json" multiple class="hidden" onchange="processarArquivos(this.files); this.value=''"></label>`;
     if (importacao) {
@@ -976,7 +996,7 @@
       if (novas.length === 1) editarSalva(lista, id, novas[0].url);
     }
   }
-  const reabrirDetalhe = (lista, id) => { if (lista !== 'carros' && lista !== 'frotaLocais' && UI.janelaAberta()) detalhar(lista, id); };
+  const reabrirDetalhe = (lista, id) => { if (lista !== 'carros' && lista !== 'frotaLocais' && lista !== 'frotaDiario' && UI.janelaAberta()) detalhar(lista, id); };
   function aviso(t) {
     let a = $('fr-aviso');
     if (!a) { a = document.createElement('div'); a.id = 'fr-aviso'; a.className = 'recado'; document.body.appendChild(a); }
@@ -1247,6 +1267,18 @@
       pintarItens();
     }
   }
+  /* PDF vai como está; foto é reduzida. Devolve o endereço ou '' se não deu */
+  async function enviarDocumento(f) {
+    try {
+      if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+        const fd = new FormData(); fd.append('file', f);
+        const d = await (await fetch('/api/upload', { method: 'POST', body: fd })).json();
+        return d.ok ? d.url : '';
+      }
+      const u = await uploadDataUrlToR2(await reduzir(f));
+      return u.startsWith('data:') ? '' : u;
+    } catch { return ''; }
+  }
   async function notasForm(input) {
     const files = [...input.files];
     input.value = '';
@@ -1254,17 +1286,7 @@
     const alvo = formNotas;
     ocupado(1);
     for (const f of files) {
-      let url = '';
-      try {
-        if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
-          const fd = new FormData(); fd.append('file', f);
-          const d = await (await fetch('/api/upload', { method: 'POST', body: fd })).json();
-          url = d.ok ? d.url : '';
-        } else {
-          const u = await uploadDataUrlToR2(await reduzir(f));
-          url = u.startsWith('data:') ? '' : u;
-        }
-      } catch {}
+      const url = await enviarDocumento(f);
       if (url) alvo.push({ url, nome: f.name, fornecedor: $('c-local')?.value || '', numero: '', valor: num($('c-total')?.value), data: $('c-data')?.value || hoje() });
       else alert('Não foi possível enviar ' + f.name + '.');
     }
@@ -1278,6 +1300,404 @@
       <span class="linha-txt"><b>${esc(n.fornecedor || n.nome || 'Nota')}</b><span>${esc([n.numero ? 'nº ' + n.numero : '', n.data ? dataBR(n.data) : ''].filter(Boolean).join(' • '))}</span>
       <span>${linkSeguro(n.url) ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir arquivo</a>` : ''} ${n.portal ? (existe(n.portal) ? `<a href="financeiro.html#nota=${encodeURIComponent(n.portal)}">Ver no Financeiro</a>` : 'nota removida do Financeiro') : ''}</span></span>
       <span class="linha-val">${n.valor ? fmtBRL(n.valor) : ''}</span></div>`).join('');
+  }
+
+  /* ===================== SEGUROS =====================
+     Cotações e contratos ficam em frotaSeguros. Cada parcela paga é uma despesa comum da frota
+     (seguroId + parcela), então o Financeiro soma uma vez só. */
+  const dinheiro = v => num(v) ? fmtBRL(v) : '—';
+  const mil = v => num(v) ? 'R$ ' + nf(v) : '—';
+  const segurosDoFiltro = () => { const v = $('f-veic').value; return (DADOS.db.frotaSeguros || []).filter(s => (v === 'ALL' || s.veiculoId === v) && !DADOS.db.carros.some(c => c.id === s.veiculoId && c.oculto)); };
+  const seguroVigente = s => s.situacao === 'Contratado' && (!s.fim || s.fim >= hoje());
+  function parcelasDe(s) {
+    const n = num(s.nParcelas), pagas = new Map(DADOS.db.abastecimentos.filter(r => r.seguroId === s.id).map(r => [num(r.parcela), r]));
+    return Array.from({ length: n }, (_, i) => {
+      let venc = '';
+      if (s.venc1) {
+        const [a, m, d] = s.venc1.split('-').map(Number), ultimo = new Date(Date.UTC(a, m + i, 0)).getUTCDate();
+        venc = new Date(Date.UTC(a, m - 1 + i, Math.min(d, ultimo))).toISOString().slice(0, 10);
+      }
+      const pg = pagas.get(i + 1);
+      return { n: i + 1, venc, valor: i === 0 && num(s.valorPrimeira) ? num(s.valorPrimeira) : num(s.valorParcela), pg, atrasada: !pg && !!venc && venc <= hoje() };
+    });
+  }
+  const linksDocs = docs => (docs || []).filter(d => linkSeguro(d.url)).map(d => `<a class="elo" href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 ${esc(d.nome || 'Documento')}</a>`).join('');
+  const terceiros = s => num(s.materiais) || num(s.corporais) ? `${mil(s.materiais)} materiais, ${mil(s.corporais)} corporais` : '—';
+
+  function cartaoSeguro(s) {
+    const ps = parcelasDe(s), pagas = ps.filter(p => p.pg), atras = ps.filter(p => p.atrasada), vig = seguroVigente(s);
+    const dias = s.fim ? Math.round((new Date(s.fim) - new Date(hoje())) / 864e5) : null;
+    const selo = !vig ? `<span class="selo">${s.situacao === 'Encerrado' ? 'Encerrado' : 'Vencido'}</span>` : `<span class="selo ${dias !== null && dias <= 30 ? 'atencao' : 'ok'}">${s.fim ? 'Vale até ' + dataBR(s.fim) : 'Em vigor'}</span>`;
+    const caixa = (r, v, d) => `<div class="kpi-box"><span>${r}</span><strong>${v}</strong><small>${esc(d || '')}</small></div>`;
+    return `<article class="registro">
+      <div class="registro-topo"><h3>${esc(nomeVeic(s.veiculoId))} ${selo}</h3><small class="dica">${esc([s.seguradora, s.apolice && 'apólice ' + s.apolice, s.tipo, s.inicio && 'desde ' + dataBR(s.inicio)].filter(Boolean).join(' • '))}</small></div>
+      <div class="kpi-grid miudo cheio" style="margin-top:12px">
+        ${caixa('Prêmio', dinheiro(s.premio), ps.length ? `${ps.length}x de ${fmtBRL(s.valorParcela)}` : 'parcelas não informadas')}
+        ${caixa('Franquia', dinheiro(s.franquia), s.franquiaTipo)}
+        ${caixa('Indenização', num(s.fipe) ? num(s.fipe) + '% da FIPE' : '—', 'perda total, roubo')}
+        ${caixa('Danos a terceiros', mil(s.materiais), num(s.corporais) ? `materiais, mais ${mil(s.corporais)} corporais` : 'materiais')}</div>
+      ${s.vidros || s.assistencia || num(s.morais) ? `<p class="texto">${esc([num(s.morais) && `Danos morais ${mil(s.morais)}.`, s.vidros && `Vidros: ${s.vidros}.`, s.assistencia && `Assistência: ${s.assistencia}.`].filter(Boolean).join(' '))}</p>` : ''}
+      ${s.obs ? `<p class="texto">${esc(s.obs)}</p>` : ''}
+      ${ps.length ? `<div class="bar-track"><div class="bar-fill" style="width:${pagas.length / ps.length * 100}%"></div></div><p class="dica" style="margin:6px 0 0">${pagas.length} de ${ps.length} parcelas lançadas • ${fmtBRL(pagas.reduce((t, p) => t + num(p.pg.total), 0))} de ${fmtBRL(ps.reduce((t, p) => t + p.valor, 0))}${atras.length ? ` • <b style="color:var(--amber)">${atras.length} já ${atras.length > 1 ? 'venceram' : 'venceu'} sem lançamento</b>` : ''}</p>` : ''}
+      <div class="elos">${linksDocs(s.docs)}</div>
+      <div class="acoes" style="margin-top:10px">${ps.length ? `<button type="button" class="btn" onclick="verParcelas('${esc(s.id)}')">Ver parcelas</button>` : ''}<button type="button" class="btn perm-edit" onclick="formSeguro('${esc(s.id)}')">${ps.length || !vig ? 'Editar' : 'Informar parcelas'}</button></div></article>`;
+  }
+
+  function verSeguros() {
+    const l = segurosDoFiltro(), v = $('f-veic').value;
+    const vig = l.filter(seguroVigente), antigos = l.filter(s => s.situacao !== 'Cotação' && !seguroVigente(s)).sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
+    const sem = DADOS.db.carros.filter(c => !c.oculto && c.ativo !== false && (v === 'ALL' || c.id === v) && !vig.some(s => s.veiculoId === c.id));
+    return `<section class="card"><div class="card-header"><h2>Seguro em vigor</h2><button type="button" class="btn perm-create" onclick="formSeguro()">+ Seguro ou cotação</button></div>
+      ${vig.map(cartaoSeguro).join('') || '<div class="empty-state">Nenhum seguro em vigor registrado.</div>'}
+      ${sem.length ? `<p class="dica" style="margin:12px 0 0">Sem seguro registrado aqui: ${esc(sem.map(c => c.nome).join(', '))}.</p>` : ''}</section>
+      <section class="card"><div class="card-header"><h2>Cotações comparadas</h2></div><div id="fr-cotacoes"></div></section>
+      ${antigos.length ? `<section class="card"><div class="card-header"><h2>Seguros anteriores</h2></div>${antigos.map(cartaoSeguro).join('')}</section>` : ''}`;
+  }
+  /* o contrato entra na tabela junto das cotações do mesmo dia, para mostrar qual foi a escolhida */
+  function pintarCotacoes() {
+    if (!$('fr-cotacoes')) return;
+    const l = segurosDoFiltro(), cot = l.filter(s => s.situacao === 'Cotação');
+    const itens = [...cot, ...l.filter(s => s.situacao !== 'Cotação' && cot.some(c => c.veiculoId === s.veiculoId && c.data === s.data))]
+      .sort((a, b) => (b.data || '').localeCompare(a.data || '') || (a.situacao === 'Cotação') - (b.situacao === 'Cotação') || String(a.tipo || '').localeCompare(String(b.tipo || '')) || num(a.premio) - num(b.premio));
+    const cel = (t, sub) => UI.html`<div>${t}</div>${sub ? UI.html`<small class="dica">${sub}</small>` : ''}`;
+    UI.tabela('fr-cotacoes', {
+      itens, vazio: 'Nenhuma cotação registrada.', leitura: true, abrir: s => verSeguro(s.id),
+      colunas: [
+        ['Opção', s => UI.html`<b>${s.titulo || s.seguradora || 'Cotação'}</b> ${s.situacao !== 'Cotação' ? UI.html`<span class="selo ok">Escolhida</span>` : ''}<br><small class="dica">${[$('f-veic').value === 'ALL' && nomeVeic(s.veiculoId), s.tipo, dataBR(s.data)].filter(Boolean).join(' • ')}</small>`, 'princ'],
+        ['Franquia', s => cel(dinheiro(s.franquia), s.franquiaTipo)],
+        ['Indenização', s => num(s.fipe) ? num(s.fipe) + '% FIPE' : '—'],
+        ['Danos a terceiros', s => cel(mil(s.materiais), num(s.corporais) ? `mais ${nf(s.corporais)} corporais` : '')],
+        ['Vidros', s => s.vidros ? 'Com vidros' : 'Sem vidros'],
+        ['Prêmio', s => cel(dinheiro(s.premio), s.fim ? 'até ' + dataBR(s.fim) : ''), 'num']
+      ]
+    });
+  }
+  function verSeguro(id) {
+    const s = DADOS.db.frotaSeguros.find(x => x.id === id);
+    if (!s) return;
+    const campos = [['Veículo', nomeVeic(s.veiculoId)], ['Situação', s.situacao], ['Tipo', s.tipo], ['Seguradora', s.seguradora], ['Apólice', s.apolice], ['Cotação ou proposta', s.numero], ['Data', s.data ? dataBR(s.data) : ''], ['Vigência', s.inicio || s.fim ? `${dataBR(s.inicio)} a ${dataBR(s.fim)}` : ''],
+      ['Indenização', num(s.fipe) ? num(s.fipe) + '% da FIPE' : ''], ['Danos a terceiros', num(s.materiais) ? terceiros(s) : ''], ['Danos morais', num(s.morais) ? mil(s.morais) : ''], ['Franquia', num(s.franquia) ? fmtBRL(s.franquia) + (s.franquiaTipo ? ` (${s.franquiaTipo})` : '') : ''], ['Vidros', s.vidros], ['Assistência', s.assistencia],
+      ['Prêmio total', num(s.premio) ? fmtBRL(s.premio) : ''], ['Pagamento', [num(s.nParcelas) && `${s.nParcelas}x de ${fmtBRL(s.valorParcela)}`, s.forma].filter(Boolean).join(', ')], ['Observação', s.obs]].filter(c => c[1]);
+    abrirModal(s.titulo || 'Seguro', `<dl class="dados">${campos.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="elos">${linksDocs(s.docs)}</div>
+      <div class="modal-acoes"><button type="button" class="btn btn-perigo perm-delete" onclick="excluirSeguro('${esc(s.id)}')">Excluir</button><button type="button" class="btn btn-pri perm-edit" onclick="formSeguro('${esc(s.id)}')">Editar</button></div>`);
+  }
+  function excluirSeguro(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    const db = loadDB(), n = db.abastecimentos.filter(r => r.seguroId === id).length;
+    if (!confirm('Excluir este registro de seguro?' + (n ? ` As ${n} parcela(s) já lançadas continuam na Frota e no Financeiro.` : ''))) return;
+    db.frotaSeguros = (db.frotaSeguros || []).filter(s => s.id !== id);
+    db.abastecimentos.forEach(r => { if (r.seguroId === id) { delete r.seguroId; delete r.parcela; } });
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+
+  let formDocs = [];
+  const linhasDocs = () => formDocs.map((d, i) => `<div class="linha-form"><input value="${esc(d.nome || '')}" aria-label="Nome do documento" oninput="formDocs[${i}].nome=this.value"><a class="btn btn-txt" href="${esc(d.url)}" target="_blank" rel="noopener">Abrir</a><button type="button" class="btn" title="Remover" onclick="formDocs.splice(${i},1); pintarDocs()">✕</button></div>`).join('');
+  const pintarDocs = () => { const el = $('c-docs'); if (el) el.innerHTML = linhasDocs(); };
+  async function docsForm(input) {
+    const files = [...input.files], alvo = formDocs;
+    input.value = '';
+    if (!files.length) return;
+    ocupado(1);
+    for (const f of files) {
+      const url = await enviarDocumento(f);
+      if (url) alvo.push({ url, nome: f.name.replace(/\.[a-z0-9]+$/i, '') }); else alert('Não foi possível enviar ' + f.name + '.');
+    }
+    ocupado(-1);
+    if (alvo === formDocs) pintarDocs();
+  }
+  const SIT_SEGURO = ['Cotação', 'Contratado', 'Encerrado'];
+  const LISTA_SEG = ['titulo', 'tipo', 'seguradora', 'apolice', 'numero', 'data', 'validade', 'inicio', 'fim', 'franquiaTipo', 'vidros', 'assistencia', 'forma', 'venc1', 'obs'];
+  const NUM_SEG = ['premio', 'franquia', 'fipe', 'materiais', 'corporais', 'morais', 'nParcelas', 'valorParcela', 'valorPrimeira'];
+  function formSeguro(id) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const db = loadDB(), s = (db.frotaSeguros || []).find(x => x.id === id) || {}, fv = $('f-veic').value;
+    formDocs = (s.docs || []).map(d => ({ ...d }));
+    const carros = db.carros.filter(c => !c.oculto || c.id === s.veiculoId).sort((a, b) => (a.ativo === false) - (b.ativo === false)).map(c => [c.id, c.nome]);
+    if (!carros.length) return formulario('veic');
+    const n = (k, rot) => campo(k, rot, 'number', num(s[k]) || ''), t = (k, rot, extra) => campo(k, rot, 'text', s[k], extra), d = (k, rot, v) => campo(k, rot, 'date', s[k] || v || '');
+    abrirModal(id ? 'Editar seguro' : 'Novo seguro ou cotação', `<form onsubmit="salvarSeguro('${esc(id || '')}'); return false"><div class="form-grid">
+      ${selecao('veic', 'Veículo', carros, s.veiculoId || (fv !== 'ALL' ? fv : ''))}${selecao('situacao', 'Situação', SIT_SEGURO.map(x => [x, x]), s.situacao || 'Cotação')}
+      ${t('titulo', 'Nome desta opção', 'full')}${campo('tipo', 'Tipo', 'text', s.tipo, 'list="l-tseg"')}${campo('seguradora', 'Seguradora', 'text', s.seguradora, 'list="l-seg"')}${t('numero', 'Nº da cotação ou proposta')}${t('apolice', 'Nº da apólice')}
+      ${d('data', 'Data da cotação', hoje())}${d('inicio', 'Vale desde')}${d('fim', 'Vale até')}
+      ${n('premio', 'Prêmio total (R$)')}${n('franquia', 'Franquia (R$)')}${t('franquiaTipo', 'Tipo da franquia')}${n('fipe', 'Indenização (% da FIPE)')}
+      ${n('materiais', 'Terceiros: danos materiais')}${n('corporais', 'Terceiros: danos corporais')}${n('morais', 'Terceiros: danos morais')}
+      ${t('vidros', 'Vidros (o que cobre)', 'full')}${t('assistencia', 'Assistência e reboque', 'full')}
+      <div class="campo-largo quadro"><b>Pagamento</b><div class="form-grid">${t('forma', 'Forma')}${n('nParcelas', 'Nº de parcelas')}${n('valorParcela', 'Valor da parcela')}${n('valorPrimeira', '1ª parcela, se for diferente')}${d('venc1', 'Vencimento da 1ª')}</div></div>
+      ${area('obs', 'Observação', s.obs)}
+      <div class="campo-largo quadro"><b>Documentos</b><div class="acoes"><label class="btn" style="margin:0">+ PDF ou foto<input type="file" data-paste-enhanced="1" accept="application/pdf,image/*" multiple class="hidden" onchange="docsForm(this)"></label></div><div id="c-docs" style="margin-top:8px">${linhasDocs()}</div></div>
+      ${sugestoes('l-tseg', ['Seguro novo', 'Renovação', 'Endosso (troca de veículo)', ...(db.frotaSeguros || []).map(x => x.tipo)])}${sugestoes('l-seg', (db.frotaSeguros || []).map(x => x.seguradora))}
+      </div><div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="btn-salvar">Salvar</button></div></form>`);
+  }
+  function salvarSeguro(id) {
+    const val = k => ($('c-' + k)?.value || '').trim(), db = loadDB();
+    db.frotaSeguros ||= [];
+    const i = db.frotaSeguros.findIndex(x => x.id === id);
+    if (id && i < 0) return alert('Este registro foi excluído em outro aparelho.');
+    if (!val('titulo') && !val('seguradora')) return alert('Informe o nome da opção ou a seguradora.');
+    if (val('inicio') && val('fim') && val('fim') < val('inicio')) return alert('A data final da vigência é anterior à inicial.');
+    const s = { ...(db.frotaSeguros[i] || {}), id: id || novoIdCadastro('seg'), veiculoId: val('veic'), situacao: val('situacao'), docs: formDocs };
+    LISTA_SEG.forEach(k => { if ($('c-' + k)) s[k] = val(k); });
+    NUM_SEG.forEach(k => s[k] = parseFloat(val(k)) || 0);
+    if (i > -1) db.frotaSeguros[i] = s; else db.frotaSeguros.push(s);
+    const c = db.carros.find(x => x.id === s.veiculoId);
+    if (c && seguroVigente(s)) Object.assign(c, { seguradora: [s.seguradora, s.apolice && 'apólice ' + s.apolice].filter(Boolean).join(', ') || c.seguradora, seguroVence: s.fim || c.seguroVence });   // ficha técnica
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+
+  function verParcelas(id) {
+    const s = DADOS.db.frotaSeguros.find(x => x.id === id);
+    if (!s) return;
+    const ps = parcelasDe(s), atras = ps.filter(p => p.atrasada);
+    abrirModal('Parcelas do seguro', `<p style="margin-top:0">${esc(nomeVeic(s.veiculoId))} • ${esc([s.seguradora, s.forma].filter(Boolean).join(' • '))}</p>
+      ${s.venc1 ? '' : '<p class="quadro atencao">Informe o vencimento da 1ª parcela em Editar para o portal calcular as datas.</p>'}
+      ${ps.map(p => `<div class="linha"><span class="linha-ico">${p.pg ? '✅' : p.atrasada ? '⚠️' : '🗓️'}</span><span class="linha-txt"><b>Parcela ${p.n} de ${ps.length}</b><span>${p.pg ? 'Lançada em ' + dataBR(p.pg.data) : p.venc ? 'Vence em ' + dataBR(p.venc) : 'Sem data'}</span></span><span class="linha-val">${fmtBRL(p.pg ? p.pg.total : p.valor)}</span>
+        ${p.pg ? `<button type="button" class="btn btn-txt" onclick="detalhar('abastecimentos','${p.pg.id}')">Abrir</button>` : p.venc ? `<button type="button" class="btn perm-create" onclick="lancarParcelas('${esc(id)}',[${p.n}])">Lançar</button>` : ''}</div>`).join('')}
+      <p class="dica">Lançar uma parcela cria uma despesa de Seguro no veículo, que também entra no Financeiro.</p>
+      ${atras.length > 1 ? `<div class="modal-acoes"><button type="button" class="btn btn-pri perm-create" onclick="lancarParcelas('${esc(id)}',[${atras.map(p => p.n)}])">Lançar as ${atras.length} vencidas</button></div>` : ''}`);
+  }
+  function lancarParcelas(id, ns) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const db = loadDB(), s = (db.frotaSeguros || []).find(x => x.id === id);
+    if (!s) return;
+    const ps = parcelasDe(s).filter(p => ns.includes(p.n) && !p.pg && p.venc);
+    if (!ps.length || !confirm(`Lançar ${ps.length} parcela(s), no total de ${fmtBRL(ps.reduce((t, p) => t + p.valor, 0))}, como despesa de ${nomeVeic(s.veiculoId)}?`)) return;
+    ps.forEach((p, i) => db.abastecimentos.push({ id: Date.now() + i, veiculoId: s.veiculoId, tipo: 'desp', data: p.venc, km: 0, vol: 0, unit: 0, total: p.valor, subtipo: 'Seguro', local: s.seguradora || '', obs: `Parcela ${p.n} de ${s.nParcelas}`, categoria: categoriaDe('desp', 'Seguro'), capital: false, fotos: [], notas: [], itens: [], seguroId: s.id, parcela: p.n }));
+    if (saveDB(db)) { renderAllFrota(); verParcelas(id); }
+  }
+
+  /* ===================== OFICINA =====================
+     Conserto ou reforma de um veículo, no estilo do diário das obras.
+     frotaConsertos: o serviço contratado. frotaDiario: o que foi feito em cada dia, com fotos.
+     Os gastos são os lançamentos comuns da frota marcados com consertoId, por isso nunca contam em dobro. */
+  const SIT_CONSERTO = { 'Em andamento': 'atencao', 'Parado': 'perigo', 'Pronto': 'ok' }, SIT_SERVICO = { 'A fazer': '', 'Fazendo': 'atencao', 'Pronto': 'ok' };
+  let consertoAberto = '', proximoConserto = '', secConserto = 'diario';
+  const acharConserto = id => (DADOS.db.frotaConsertos || []).find(c => c.id === id);
+  const gastosDo = c => DADOS.todos.filter(r => r.lista === 'abastecimentos' && r.consertoId === c.id);
+  const diarioDo = c => (DADOS.db.frotaDiario || []).filter(d => d.consertoId === c.id).sort((a, b) => (b.data || '').localeCompare(a.data || '') || String(b.id).localeCompare(String(a.id)));
+  const fotosDoConserto = c => [
+    ...diarioDo(c).flatMap(d => fotosDe(d).map(foto => ({ foto, lista: 'frotaDiario', id: d.id, data: d.data, titulo: `${dataBR(d.data)} • ${d.titulo || 'Atualização'}` }))),
+    ...gastosDo(c).flatMap(r => fotosDe(r).map(foto => ({ foto, lista: 'abastecimentos', id: r.id, data: r.data, titulo: `${dataBR(r.data)} • ${r.sub}` })))
+  ].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  function contasDo(c) {
+    const g = gastosDo(c), total = g.reduce((t, r) => t + r.valor, 0), k = chaveLocal(c.oficina);
+    const oficina = k ? g.filter(r => chaveLocal(r.local) === k).reduce((t, r) => t + r.valor, 0) : 0;
+    const serv = c.servicos || [];
+    return { g, total, oficina, outros: total - oficina, falta: num(c.combinado) ? num(c.combinado) - oficina : null, serv, prontos: serv.filter(s => s.situacao === 'Pronto').length };
+  }
+  function abrirConserto(id, sec = 'diario') { proximoConserto = id; secConserto = sec; irAba('oficina'); window.scrollTo(0, 0); }
+  function secaoConserto(s) { secConserto = s; renderAllFrota(); }
+
+  function verOficina() {
+    if (consertoAberto) { const c = acharConserto(consertoAberto); if (c) return verConserto(c); consertoAberto = ''; }
+    const v = $('f-veic').value, l = (DADOS.db.frotaConsertos || []).filter(c => v === 'ALL' || c.veiculoId === v);
+    const ordem = c => ({ 'Em andamento': 0, 'Parado': 1 }[c.situacao] ?? 2);
+    const cartao = c => {
+      const x = contasDo(c), fs = fotosDoConserto(c), ult = [diarioDo(c)[0]?.data, x.g[0]?.data].filter(Boolean).sort().pop();
+      const capa = fs[0]?.foto || fotosDe(DADOS.db.carros.find(k => k.id === c.veiculoId))[0];
+      return `<article class="cartao" tabindex="0" onclick="abrirConserto('${esc(c.id)}')" onkeydown="if(event.key==='Enter') abrirConserto('${esc(c.id)}')">
+        <div class="cartao-capa">${capa ? `<img src="${esc(capa.url)}" alt="" loading="lazy">` : '🔧'}<span class="selo ${SIT_CONSERTO[c.situacao] || ''}">${esc(c.situacao)}</span>${fs.length ? `<span class="selo baixo">📷 ${fs.length}</span>` : ''}</div>
+        <div class="cartao-corpo"><h3>${esc(c.titulo)}</h3><p>${esc([nomeVeic(c.veiculoId), c.oficina, c.inicio && 'desde ' + dataBR(c.inicio)].filter(Boolean).join(' • '))}</p>
+          <div class="cartao-num"><div>Gasto<b>${fmtBRL(x.total)}</b></div><div>Serviços<b>${x.serv.length ? `${x.prontos} de ${x.serv.length}` : '—'}</b></div><div>Última notícia<b>${ult ? dataBR(ult) : '—'}</b></div></div></div></article>`;
+    };
+    return `<section class="card"><div class="card-header"><h2>Consertos e reformas</h2><button type="button" class="btn perm-create" onclick="formConserto()">+ Novo conserto</button></div>
+      ${l.length ? `<div class="cartoes">${l.sort((a, b) => ordem(a) - ordem(b) || (b.inicio || '').localeCompare(a.inicio || '')).map(cartao).join('')}</div>` : '<div class="empty-state">Nenhum conserto registrado. Cadastre o veículo que está na oficina para acompanhar serviços, fotos e gastos.</div>'}</section>`;
+  }
+
+  function verConserto(c) {
+    const x = contasDo(c), dia = diarioDo(c), album = fotosDoConserto(c), id = esc(c.id);
+    const acao = (ico, nome, fn, perm) => `<button type="button" class="${perm}" onclick="${fn}"><span>${ico}</span>${nome}</button>`;
+    const caixa = (r, v, d, cor) => `<div class="kpi-box"><span>${r}</span><strong${cor ? ` style="color:var(--${cor})"` : ''}>${v}</strong><small>${esc(d || '')}</small></div>`;
+    let corpo = '';
+    if (secConserto === 'diario') {
+      let mes = '';
+      corpo = `<section class="card"><div class="card-header"><h2>Diário</h2><button type="button" class="btn btn-pri perm-create" onclick="formDiario('','${id}')">+ Atualização</button></div>${dia.map(d => {
+        const m = (d.data || '').slice(0, 7), cab = m !== mes ? `<div class="grupo"><span>${m ? mesBR(m) : 'Sem data'}</span></div>` : '', fs = fotosDe(d), did = esc(d.id);
+        mes = m;
+        const gastos = x.g.filter(r => r.data === d.data);
+        return `${cab}<article class="registro"><div class="registro-topo"><h3>${esc(d.titulo || 'Atualização')} ${d.servico ? `<span class="selo">${esc(d.servico)}</span>` : ''}</h3><small class="dica">${dataBR(d.data)}</small><div class="linha-val"><button type="button" class="btn btn-txt perm-edit" onclick="formDiario('${did}','${id}')">Editar</button></div></div>
+          ${d.texto ? `<p class="texto">${esc(d.texto)}</p>` : ''}
+          ${fs.length ? `<div class="fotos">${fs.slice(0, fs.length > 6 ? 5 : 6).map((f, i) => `<button type="button" class="foto" onclick="abrirFotosDe('frotaDiario','${did}',${i})"><img src="${esc(f.url)}" alt="${esc(f.legenda || '')}" loading="lazy">${f.etapa ? `<em>${esc(f.etapa)}</em>` : ''}</button>`).join('')}${fs.length > 6 ? `<button type="button" class="foto mais" onclick="abrirFotosDe('frotaDiario','${did}',5)">+${fs.length - 5}</button>` : ''}</div>` : ''}
+          ${gastos.length ? `<div class="elos">${gastos.map(r => `<button type="button" class="elo" onclick="detalhar('abastecimentos','${r.id}')">${esc(r.sub)} • ${fmtBRL(r.valor)}</button>`).join('')}</div>` : ''}</article>`;
+      }).join('') || '<div class="empty-state">Nenhuma atualização ainda. Registre o que foi feito, com as fotos que a oficina mandar.</div>'}</section>`;
+    } else if (secConserto === 'servicos') {
+      corpo = `<section class="card"><div class="card-header"><h2>Serviços combinados</h2><button type="button" class="btn perm-edit" onclick="formConserto('${id}')">Editar lista</button></div>
+        ${x.serv.map((s, i) => `<div class="linha"><span class="linha-ico">${s.situacao === 'Pronto' ? '✅' : s.situacao === 'Fazendo' ? '🔧' : '⏳'}</span><span class="linha-txt"><b>${esc(s.nome)}</b><span>${num(s.valor) ? fmtBRL(s.valor) : ''}</span></span>
+          <select class="perm-edit" style="width:auto" aria-label="Situação de ${esc(s.nome)}" onchange="mudarServico('${id}',${i},this.value)">${Object.keys(SIT_SERVICO).map(k => `<option ${k === (s.situacao || 'A fazer') ? 'selected' : ''}>${k}</option>`).join('')}</select></div>`).join('') || '<div class="empty-state">Nenhum serviço na lista. Ex.: elétrica, lanternagem, pintura, suspensão.</div>'}</section>`;
+    } else if (secConserto === 'gastos') {
+      const porLocal = {};
+      x.g.forEach(r => (porLocal[r.local || 'Sem local'] ||= { nome: r.local || 'Sem local', v: 0, n: 0 }, porLocal[r.local || 'Sem local'].v += r.valor, porLocal[r.local || 'Sem local'].n++));
+      const locais = Object.values(porLocal).filter(l => l.v > 0).sort((a, b) => b.v - a.v);
+      corpo = `<section class="card"><div class="card-header"><h2>Gastos</h2><div class="acoes"><button type="button" class="btn perm-edit" onclick="ligarGastos('${id}')">Escolher lançamentos</button><button type="button" class="btn btn-pri perm-create" onclick="formulario('serv',undefined,{conserto:'${id}'})">+ Gasto</button></div></div>
+        ${locais.length > 1 ? `<div class="grupo"><span>Onde o dinheiro foi gasto</span></div>${locais.slice(0, 6).map(l => `<div class="bar-row"><span class="bar-label"><span>${esc(l.nome)}</span><span><b>${fmtBRL(l.v)}</b> <small>${l.n} lançamento${l.n > 1 ? 's' : ''}</small></span></span><div class="bar-track"><div class="bar-fill" style="width:${l.v / locais[0].v * 100}%"></div></div></div>`).join('')}<div class="grupo"><span>Lançamentos</span></div>` : ''}
+        ${x.g.map(r => linha(r, false)).join('') || '<div class="empty-state">Nenhum gasto ligado a este conserto. Use "Escolher lançamentos" para marcar os que já estão na Frota.</div>'}</section>`;
+    } else {
+      corpo = `<section class="card"><div class="card-header"><h2>Fotos</h2></div><div class="album">${album.map((a, i) => `<button type="button" onclick="albumConserto('${id}',${i})"><img src="${esc(a.foto.url)}" alt="" loading="lazy">${a.foto.etapa ? `<em>${esc(a.foto.etapa)}</em>` : ''}<span>${esc(a.foto.legenda || dataBR(a.data))}</span></button>`).join('') || '<div class="empty-state">As fotos do diário e dos gastos aparecem aqui.</div>'}</div></section>`;
+    }
+    const pront = x.serv.length ? `${x.prontos} de ${x.serv.length}` : '—';
+    return `<section class="card"><button type="button" class="btn btn-txt" style="margin:0 0 10px -10px" onclick="abrirConserto('')">‹ Todos os consertos</button>
+      <div class="registro-topo"><h3 style="margin:0;font-size:1.2rem;color:var(--primary)">${esc(c.titulo)} <span class="selo ${SIT_CONSERTO[c.situacao] || ''}">${esc(c.situacao)}</span></h3><small class="dica">${esc([nomeVeic(c.veiculoId), c.oficina && 'oficina ' + c.oficina, c.inicio && 'desde ' + dataBR(c.inicio), c.previsao && 'previsão ' + dataBR(c.previsao)].filter(Boolean).join(' • '))}</small></div>
+      ${c.obs ? `<p class="texto">${esc(c.obs)}</p>` : ''}
+      <div class="kpi-grid miudo cheio" style="margin:14px 0">${caixa('Gasto até agora', fmtBRL(x.total), `${x.g.length} lançamento(s)`)}${caixa(c.oficina ? 'Pago à oficina' : 'Na oficina', fmtBRL(x.oficina), c.oficina || 'oficina não informada')}${caixa('Peças e outros', fmtBRL(x.outros), 'fora da oficina')}${num(c.combinado) ? caixa('Falta pagar', fmtBRL(Math.max(0, x.falta)), `combinado ${fmtBRL(c.combinado)}`, x.falta > 0 ? 'amber' : '') : caixa('Serviços prontos', pront, 'valor combinado não informado')}</div>
+      <div class="atalhos">${acao('📝', 'Atualização', `formDiario('','${id}')`, 'perm-create')}${acao('💸', 'Gasto', `formulario('serv',undefined,{conserto:'${id}'})`, 'perm-create')}${acao('🔗', 'Escolher lançamentos', `ligarGastos('${id}')`, 'perm-edit')}${acao('✏️', 'Editar', `formConserto('${id}')`, 'perm-edit')}${acao('🚙', 'Ficha do veículo', `abrirFicha('${esc(c.veiculoId)}')`, '')}</div></section>
+      <div class="pilulas">${[['diario', `Diário (${dia.length})`], ['servicos', `Serviços (${x.serv.length ? pront.replace(' de ', '/') : 0})`], ['gastos', `Gastos (${x.g.length})`], ['fotos', `Fotos (${album.length})`]].map(([k, n]) => `<button type="button" class="pilula" aria-pressed="${secConserto === k}" onclick="secaoConserto('${k}')">${n}</button>`).join('')}</div>${corpo}`;
+  }
+  function albumConserto(id, i) { const c = acharConserto(id); if (!c) return; galeria = fotosDoConserto(c); gi = i; if (galeria.length) mostrarFoto(); }
+  function mudarServico(id, i, situacao) {
+    const db = loadDB(), c = (db.frotaConsertos || []).find(x => x.id === id);
+    if (!c?.servicos?.[i]) return;
+    c.servicos = c.servicos.map((s, n) => n === i ? { ...s, situacao } : s);
+    if (saveDB(db)) renderAllFrota();
+  }
+
+  let formServicos = [];
+  const linhasServicos = () => formServicos.map((s, i) => `<div class="linha-campos"><input class="maior" placeholder="Serviço. Ex.: elétrica" value="${esc(s.nome)}" aria-label="Serviço" oninput="formServicos[${i}].nome=this.value"><select aria-label="Situação" onchange="formServicos[${i}].situacao=this.value">${Object.keys(SIT_SERVICO).map(k => `<option ${k === (s.situacao || 'A fazer') ? 'selected' : ''}>${k}</option>`).join('')}</select><input type="number" step="any" min="0" placeholder="R$" value="${num(s.valor) || ''}" aria-label="Valor" oninput="formServicos[${i}].valor=parseFloat(this.value)||0"><button type="button" class="btn" title="Remover" onclick="formServicos.splice(${i},1); pintarServicos()">✕</button></div>`).join('');
+  const pintarServicos = () => { const el = $('c-servicos'); if (el) el.innerHTML = linhasServicos(); };
+  function formConserto(id) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const db = loadDB(), c = (db.frotaConsertos || []).find(x => x.id === id) || {}, fv = $('f-veic').value;
+    formServicos = (c.servicos || []).map(s => ({ ...s }));
+    const carros = db.carros.filter(k => !k.oculto || k.id === c.veiculoId).sort((a, b) => (a.ativo === false) - (b.ativo === false)).map(k => [k.id, k.nome]);
+    if (!carros.length) return formulario('veic');
+    abrirModal(id ? 'Editar conserto' : 'Novo conserto', `<form onsubmit="salvarConserto('${esc(id || '')}'); return false"><div class="form-grid">
+      ${selecao('veic', 'Veículo', carros, c.veiculoId || (fv !== 'ALL' ? fv : ''))}${selecao('situacao', 'Situação', Object.keys(SIT_CONSERTO).map(x => [x, x]), c.situacao || 'Em andamento')}
+      ${campo('titulo', 'Nome do conserto', 'text', c.titulo, 'full')}${campoLocal(c.oficina, 'Oficina')}
+      ${campo('inicio', 'Começou em', 'date', c.inicio || (id ? '' : hoje()))}${campo('previsao', 'Previsão de entrega', 'date', c.previsao)}${campo('combinado', 'Valor combinado com a oficina (R$)', 'number', num(c.combinado) || '')}
+      <div class="campo-largo quadro"><b>Serviços combinados</b><div id="c-servicos" style="margin-top:8px">${linhasServicos()}</div><button type="button" class="btn" onclick="formServicos.push({ nome: '', situacao: 'A fazer', valor: 0 }); pintarServicos()">+ Serviço</button></div>
+      ${area('obs', 'Observação', c.obs)}</div>
+      <div class="modal-acoes">${id ? `<button type="button" class="btn btn-perigo perm-delete" onclick="excluirConserto('${esc(id)}')">Excluir</button>` : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="btn-salvar">Salvar</button></div></form>`);
+  }
+  function salvarConserto(id) {
+    const val = k => ($('c-' + k)?.value || '').trim(), db = loadDB();
+    db.frotaConsertos ||= [];
+    const i = db.frotaConsertos.findIndex(x => x.id === id);
+    if (id && i < 0) return alert('Este registro foi excluído em outro aparelho.');
+    if (!val('titulo')) return alert('Dê um nome ao conserto. Ex.: Elétrica e pintura.');
+    const ant = db.frotaConsertos[i] || {};
+    const c = { ...ant, id: id || novoIdCadastro('con'), veiculoId: val('veic'), situacao: val('situacao'), titulo: val('titulo'), oficina: val('local'), inicio: val('inicio'), previsao: val('previsao'), combinado: parseFloat(val('combinado')) || 0, obs: val('obs'), servicos: formServicos.filter(s => s.nome.trim()).map(s => ({ ...s, nome: s.nome.trim() })) };
+    if (i > -1) db.frotaConsertos[i] = c; else db.frotaConsertos.push(c);
+    if (ant.veiculoId && ant.veiculoId !== c.veiculoId) soltarDoConserto(db, c.id, r => r.veiculoId !== c.veiculoId);
+    if (saveDB(db)) { fecharModal(); if (id) renderAllFrota(); else abrirConserto(c.id); }
+  }
+  function soltarDoConserto(db, id, quais = () => true) { db.abastecimentos.forEach(r => { if (r.consertoId === id && quais(r)) delete r.consertoId; }); }
+  function excluirConserto(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    const db = loadDB(), n = (db.frotaDiario || []).filter(d => d.consertoId === id).length;
+    if (!confirm(`Excluir este conserto${n ? ` e as ${n} atualização(ões) do diário` : ''}? Os gastos continuam nos lançamentos do veículo.`)) return;
+    db.frotaConsertos = db.frotaConsertos.filter(c => c.id !== id);
+    db.frotaDiario = (db.frotaDiario || []).filter(d => d.consertoId !== id);
+    soltarDoConserto(db, id);
+    if (saveDB(db)) { fecharModal(); abrirConserto(''); }
+  }
+
+  function formDiario(id, consertoId) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const db = loadDB(), d = (db.frotaDiario || []).find(x => x.id === id) || {}, c = (db.frotaConsertos || []).find(x => x.id === consertoId);
+    if (!c) return;
+    formFotos = fotosDe(d); formNotas = []; formItens = [];
+    const nomes = [...new Set([...(c.servicos || []).map(s => s.nome), d.servico].filter(Boolean))];
+    abrirModal(id ? 'Editar atualização' : 'Nova atualização', `<form onsubmit="salvarDiario('${esc(id || '')}','${esc(consertoId)}'); return false"><div class="form-grid">
+      ${campo('data', 'Data', 'date', d.data || hoje())}${nomes.length ? selecao('servico', 'Serviço', [['', 'Geral'], ...nomes.map(n => [n, n])], d.servico || '') : ''}
+      ${campo('titulo', 'O que aconteceu', 'text', d.titulo, 'full')}${area('texto', 'Detalhes', d.texto)}
+      ${campoFotos('Fotos', ['Antes', 'Durante', 'Depois', 'Geral'])}</div>
+      <div class="modal-acoes">${id ? `<button type="button" class="btn btn-perigo perm-delete" onclick="excluirDiario('${esc(id)}')">Excluir</button>` : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="btn-salvar">Salvar</button></div></form>`);
+  }
+  function salvarDiario(id, consertoId) {
+    const val = k => ($('c-' + k)?.value || '').trim(), db = loadDB(), c = (db.frotaConsertos || []).find(x => x.id === consertoId);
+    if (!c) return alert('Este conserto foi excluído em outro aparelho.');
+    if (!val('data')) return alert('Informe a data.');
+    if (!val('titulo') && !val('texto') && !formFotos.length) return alert('Escreva o que aconteceu ou adicione uma foto.');
+    db.frotaDiario ||= [];
+    const i = db.frotaDiario.findIndex(x => x.id === id);
+    if (id && i < 0) return alert('Este registro foi excluído em outro aparelho.');
+    const d = { ...(db.frotaDiario[i] || {}), id: id || novoIdCadastro('dia'), consertoId, veiculoId: c.veiculoId, data: val('data'), titulo: val('titulo'), texto: val('texto'), servico: val('servico'), fotos: formFotos };
+    if (i > -1) db.frotaDiario[i] = d; else db.frotaDiario.push(d);
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+  function excluirDiario(id) {
+    if (!canDelete()) return alert('Sem permissão para excluir.');
+    if (!confirm('Excluir esta atualização e as fotos dela?')) return;
+    const db = loadDB();
+    db.frotaDiario = db.frotaDiario.filter(d => d.id !== id);
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+
+  /* marca quais lançamentos que já existem fazem parte do conserto */
+  function ligarGastos(id) {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    const c = acharConserto(id);
+    if (!c) return;
+    const l = DADOS.todos.filter(r => r.lista === 'abastecimentos' && r.veiculoId === c.veiculoId && (r.tipo === 'serv' || r.tipo === 'desp') && !r.capital && (!r.consertoId || r.consertoId === id));
+    abrirModal('Gastos deste conserto', `<p style="margin-top:0">Marque os lançamentos de ${esc(nomeVeic(c.veiculoId))} que fazem parte. Nada é duplicado: o gasto continua sendo um só.</p>
+      <div class="filtros" style="margin-bottom:10px"><input type="search" placeholder="Buscar" aria-label="Buscar" oninput="filtrarLigar(this.value)"><button type="button" class="btn" onclick="marcarLigar(true)">Marcar os que aparecem</button><button type="button" class="btn" onclick="marcarLigar(false)">Desmarcar</button></div>
+      <div class="lista-marcar" id="lg-lista" style="max-height:46vh" onchange="somarLigar()">${l.map(r => `<div data-busca="${esc(semAcento([r.sub, r.local, r.obs, dataBR(r.data)].join(' ')))}"><label class="marcar"><input type="checkbox" value="${esc(r.id)}" data-v="${r.valor}" ${r.consertoId === id ? 'checked' : ''}><span>${esc(r.sub)}<small>${esc([dataBR(r.data), r.local, r.obs && r.obs.split('\n')[0].slice(0, 70)].filter(Boolean).join(' • '))}</small></span></label><b>${fmtBRL(r.valor)}</b></div>`).join('') || '<div>Nenhum serviço ou despesa deste veículo.</div>'}</div>
+      <div class="modal-acoes"><span id="lg-soma" style="margin-right:auto;font-weight:700"></span><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-pri" onclick="salvarLigar('${esc(id)}')">Salvar</button></div>`);
+    somarLigar();
+  }
+  const marcasLigar = () => [...document.querySelectorAll('#lg-lista input')];
+  function somarLigar() { const m = marcasLigar().filter(i => i.checked); $('lg-soma').textContent = `${m.length} marcado(s), ${fmtBRL(m.reduce((t, i) => t + num(i.dataset.v), 0))}`; }
+  function filtrarLigar(t) { const q = semAcento(t); document.querySelectorAll('#lg-lista > div[data-busca]').forEach(d => d.classList.toggle('hidden', !d.dataset.busca.includes(q))); }
+  function marcarLigar(sim) { marcasLigar().forEach(i => { if (!i.closest('.hidden')) i.checked = sim; }); somarLigar(); }
+  function salvarLigar(id) {
+    const ids = new Set(marcasLigar().filter(i => i.checked).map(i => i.value)), vistos = new Set(marcasLigar().map(i => i.value)), db = loadDB();
+    db.abastecimentos.forEach(r => { if (!vistos.has(String(r.id))) return; if (ids.has(String(r.id))) r.consertoId = id; else if (r.consertoId === id) delete r.consertoId; });
+    if (saveDB(db)) { fecharModal(); renderAllFrota(); }
+  }
+
+  /* ===================== ARQUIVO PREPARADO =====================
+     .json com seguros, consertos, diário, gastos e documentos. Mostra tudo antes e só grava com a confirmação.
+     O que já existe (mesmo id) é pulado, então importar duas vezes não duplica. */
+  const LISTAS_PACOTE = { frotaSeguros: 'Seguros e cotações', frotaConsertos: 'Consertos', frotaDiario: 'Diário da oficina', abastecimentos: 'Gastos', frotaLembretes: 'Lembretes' };
+  let pacote = null;
+  function prepararPacote(d) {
+    const db = loadDB(), novos = {}, faltam = new Set();
+    Object.keys(LISTAS_PACOTE).forEach(k => {
+      const ja = new Set((db[k] || []).map(x => String(x.id)));
+      novos[k] = (d[k] || []).filter(x => !ja.has(String(x.id)));
+      novos[k].forEach(x => { if (!db.carros.some(c => c.id === x.veiculoId)) faltam.add(x.veiculoId); });
+    });
+    if (faltam.size) return alert('Este arquivo é de um veículo que não está mais no portal. Nada foi gravado.');
+    const ligar = (d.ligar || []).filter(l => (db.abastecimentos.find(r => String(r.id) === String(l.id)) || { consertoId: l.consertoId }).consertoId !== l.consertoId);
+    const fichas = (d.carros || []).filter(c => { const a = db.carros.find(x => x.id === c.id); return a && Object.keys(c).some(k => a[k] !== c[k]); });
+    pacote = { d, novos, ligar, fichas, total: Object.values(novos).reduce((t, l) => t + l.length, 0) + ligar.length + fichas.length };
+    abrirModal(d.titulo || 'Arquivo para o portal', verPacote());
+  }
+  function verPacote() {
+    const { d, novos, ligar, fichas, total } = pacote, docs = (d.arquivos || []).length;
+    if (!total) return '<p><b>✅ Tudo deste arquivo já está no portal.</b></p>';
+    const linhaP = (k, x) => ({
+      frotaSeguros: [`${x.titulo || x.seguradora}`, [nomeVeic(x.veiculoId), x.situacao, num(x.franquia) && 'franquia ' + fmtBRL(x.franquia)], x.premio],
+      frotaConsertos: [x.titulo, [nomeVeic(x.veiculoId), x.oficina, x.inicio && dataBR(x.inicio)], x.combinado],
+      frotaDiario: [x.titulo || 'Atualização', [dataBR(x.data), nomeVeic(x.veiculoId), (x.fotos || []).length && `${x.fotos.length} foto(s)`], 0],
+      abastecimentos: [x.subtipo, [dataBR(x.data), nomeVeic(x.veiculoId), x.local], x.total],
+      frotaLembretes: [x.titulo, [nomeVeic(x.veiculoId), x.dataAlvo && dataBR(x.dataAlvo)], 0]
+    }[k]);
+    return `${d.aviso ? `<p style="margin-top:0">${esc(d.aviso)}</p>` : ''}
+      ${Object.entries(novos).filter(([, l]) => l.length).map(([k, l]) => `<div class="grupo"><span>${LISTAS_PACOTE[k]} (${l.length})</span></div>${l.map(x => { const [t, det, v] = linhaP(k, x); return `<div class="linha"><span class="linha-txt"><b>${esc(t)}</b><span>${esc(det.filter(Boolean).join(' • '))}</span></span><span class="linha-val">${num(v) ? fmtBRL(v) : ''}</span></div>`; }).join('')}`).join('')}
+      ${ligar.length ? `<p class="dica">${ligar.length} lançamento(s) que já existem serão ligados ao conserto, sem mudar valor nem data.</p>` : ''}
+      ${fichas.length ? `<p class="dica">Atualiza o seguro na ficha técnica: ${esc(fichas.map(c => nomeVeic(c.id)).join(', '))}.</p>` : ''}
+      ${docs ? `<p class="dica">${docs} arquivo(s) serão guardados na nuvem do portal.</p>` : ''}
+      <div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-pri" id="btn-salvar" onclick="gravarPacote()">Gravar no portal</button></div>`;
+  }
+  async function gravarPacote() {
+    if (!pacote || !canWrite()) return;
+    const { d, novos, ligar, fichas } = pacote, urls = {}, arquivos = d.arquivos || [], botao = $('btn-salvar');
+    botao.disabled = true;
+    const usados = JSON.stringify(novos), precisa = arquivos.filter(a => usados.includes(`"arquivo":"${a.id}"`));
+    for (const [i, a] of precisa.entries()) {
+      botao.textContent = `Enviando ${i + 1} de ${precisa.length}…`;
+      const u = await uploadDataUrlToR2(a.dados);
+      if (u.startsWith('data:')) { botao.disabled = false; botao.textContent = 'Gravar no portal'; return alert(`Não consegui enviar "${a.nome}". Nada foi gravado. Confira a internet, entre de novo no portal e repita.`); }
+      urls[a.id] = u;
+    }
+    const trocar = l => (l || []).map(({ arquivo, ...x }) => arquivo ? { ...x, url: urls[arquivo] } : x);
+    const db = loadDB();
+    Object.entries(novos).forEach(([k, l]) => {
+      db[k] ||= [];
+      l.filter(x => !db[k].some(a => String(a.id) === String(x.id))).forEach(x => db[k].push({ ...x, ...(x.docs ? { docs: trocar(x.docs) } : {}), ...(x.fotos ? { fotos: trocar(x.fotos) } : {}) }));
+    });
+    ligar.forEach(l => { const r = db.abastecimentos.find(x => String(x.id) === String(l.id)); if (r) r.consertoId = l.consertoId; });
+    fichas.forEach(c => Object.assign(db.carros.find(x => x.id === c.id) || {}, c));
+    if (saveDB(db)) { pacote = null; fecharModal(); irAba(novos.frotaConsertos.length || novos.frotaDiario.length ? 'oficina' : 'seguros'); }
   }
 
   /* ===================== LOCAIS ===================== */
@@ -1376,6 +1796,7 @@
   function trocarNomeLocal(db, de, para) {
     const k = chaveLocal(de);
     ['abastecimentos', 'frotaReceitas'].forEach(lista => (db[lista] || []).forEach(r => { if (r.local && chaveLocal(r.local) === k) r.local = para; }));
+    (db.frotaConsertos || []).forEach(c => { if (c.oficina && chaveLocal(c.oficina) === k) c.oficina = para; });
   }
   function salvarLocal() {
     const val = k => ($('c-' + k)?.value || '').trim();
@@ -1425,7 +1846,7 @@
   ['f-veic', 'f-per', 'f-de', 'f-ate', 'f-capital'].forEach(id => $(id).onchange = mudarFiltro);
   $('busca-frota').oninput = buscar;
   let irAba = k => { aba = k; };
-  if (checkAuthSession(true, false)) irAba = UI.abas('fr-abas', k => { aba = k; limite = 80; renderAllFrota(); });
+  if (checkAuthSession(true, false)) irAba = UI.abas('fr-abas', k => { aba = k; limite = 80; consertoAberto = proximoConserto; proximoConserto = ''; renderAllFrota(); });
 </script>
 </body>
 </html>
