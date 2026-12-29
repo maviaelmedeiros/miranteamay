@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestão de Energia • Mirante Amay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Energia • Mirante Amay</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
@@ -12,99 +12,45 @@
 </head>
 <body class="guest-mode">
 
-<header>
-  <a class="brand-bar" href="index.html">
-    <div class="brand-mark"><img src="icon-192.png" alt="Mirante Amay"></div>
-    <div class="brand-text">
-      <h1>MIRANTE AMAY</h1>
-      <span>Refúgio • Serra João do Vale • RN</span>
+<header></header>
+
+<main class="container">
+  <div class="page-top-bar">
+    <div>
+      <h2>⚡ Energia</h2>
+      <p>Geração solar, créditos e contas da Cosern</p>
     </div>
-  </a>
-
-  <nav class="header-nav auth-only">
-    <a class="header-link" href="index.html">Início</a>
-    <a class="header-link" href="obras.html">Obras</a>
-    <a class="header-link" href="pomar.html">Pomar</a>
-    <a class="header-link" href="agua.html">Água</a>
-    <a class="header-link" href="equipe.html">Equipe</a>
-    <a class="header-link" href="imoveis.html">Imóveis</a>
-    <a class="header-link" href="frota.html">Frota</a>
-    <a class="header-link" href="saude.html">Saúde</a>
-    <a class="header-link" href="financeiro.html">Financeiro</a>
-  </nav>
-
-  <div class="header-actions">
-    <span id="session-badge" class="user-pill hidden"></span>
-    <a class="btn-top auth-only admin-only" href="cadastros.html">⚙️ Cadastros</a>
-    <button class="btn-top auth-only admin-only" onclick="exportBackup()">⬇ Backup</button>
-    <button class="btn-top auth-only admin-only" onclick="triggerGlobalRestore()">⬆ Restaurar</button>
-    <button id="btn-header-logout" class="btn-top hidden" onclick="fazerLogout()">Sair</button>
-  </div>
-</header>
-
-<div class="container">
-  <style>
-    .en-tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; padding-bottom:4px; }
-    .en-tabs button { flex:0 0 auto; border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:9px 14px; font:inherit; font-size:.82rem; font-weight:700; color:var(--muted); cursor:pointer; }
-    .en-tabs button.on { background:var(--corten); border-color:var(--corten); color:#fff; }
-    .en-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
-    .en-kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); min-width:0; }
-    .en-kpi span { display:block; font-size:.71rem; font-weight:800; text-transform:uppercase; color:var(--muted); }
-    .en-kpi strong { display:block; font-size:1.3rem; margin-top:5px; color:var(--primary); overflow-wrap:anywhere; }
-    .en-kpi small { display:block; font-size:.74rem; color:var(--muted); margin-top:4px; }
-    .en-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
-    .en-grid > .card { margin:0; min-width:0; } .en-largo { margin-bottom:14px; }
-    .en-svg { width:100%; height:auto; display:block; } .en-svg text { font-size:11px; fill:#7a6b60; }
-    .en-svg [data-k] { cursor:pointer; } .en-svg [data-k]:hover { opacity:.7; }
-    .en-leg { display:flex; gap:12px; flex-wrap:wrap; font-size:.76rem; margin-top:8px; }
-    .en-hint { font-size:.75rem; color:var(--muted); margin:8px 0 0; }
-    .en-alerta { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--border); background:#fff; border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:.85rem; }
-    .en-tab { width:100%; border-collapse:collapse; font-size:.82rem; }
-    .en-tab th, .en-tab td { padding:8px 7px; border-bottom:1px solid var(--bg-soft); text-align:right; white-space:nowrap; }
-    .en-tab th:first-child, .en-tab td:first-child { text-align:left; }
-    .en-tab th { font-size:.68rem; text-transform:uppercase; color:var(--muted); }
-    .en-scroll { overflow-x:auto; }
-    .en-filtro { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-    .en-filtro select, .en-in { padding:9px 11px; border:1px solid var(--border); border-radius:10px; background:#fff; font:inherit; font-size:.86rem; color:var(--text); box-sizing:border-box; }
-    .en-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .en-form label { display:block; font-size:.75rem; font-weight:700; color:var(--muted); }
-    .en-form .en-in { width:100%; }
-    .en-dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:.86rem; margin:0; } .en-dl dt { color:var(--muted); } .en-dl dd { margin:0; }
-    .en-vazio { text-align:center; padding:26px 14px; border:1px dashed var(--border); border-radius:14px; color:var(--muted); }
-    .en-drop { display:block; border:2px dashed var(--corten); background:var(--corten-soft); border-radius:16px; padding:24px 14px; text-align:center; cursor:pointer; }
-    @media (max-width:800px) { .en-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .en-grid { grid-template-columns:minmax(0,1fr); } .en-kpi strong { font-size:1.05rem; } }
-    @media (max-width:700px) { header { position:static; flex-wrap:wrap; height:auto; gap:8px; } header .header-actions { width:100%; flex-wrap:wrap; justify-content:flex-start; } .container { padding-bottom:120px; } }
-  </style>
-
-  <h2 style="margin:0 0 12px;color:var(--primary)">⚡ Gestão de Energia</h2>
-  <div class="en-tabs" id="en-tabs"></div>
-  <div id="en-conteudo"></div>
-
-  <div class="modal-backdrop hidden" id="en-modal" onclick="if(event.target===this && !document.getElementById('en-salvar')) fecharModal()">
-    <div class="modal-card" style="max-width:760px; max-height:90vh; overflow:auto;">
-      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:12px"><strong id="en-modal-titulo" style="color:var(--primary)"></strong><button class="action-btn" onclick="fecharModal()">✕ Fechar</button></div>
-      <div id="en-modal-corpo"></div>
+    <div class="acoes perm-create">
+      <button type="button" class="btn" onclick="formFatura()">+ Lançar mês</button>
+      <button type="button" class="btn btn-pri" onclick="abrirImportar()">Importar contas</button>
     </div>
   </div>
-</div>
 
-<!-- Barra Inferior Mobile -->
-<nav class="bottom-nav auth-only">
-  <a class="b-nav-item" href="index.html">🏡<span>Início</span></a>
-  <a class="b-nav-item" href="obras.html">🏗️<span>Obras</span></a>
-  <a class="b-nav-item" href="pomar.html">🌱<span>Pomar</span></a>
-  <a class="b-nav-item" href="agua.html">💧<span>Água</span></a>
-  <a class="b-nav-item" href="equipe.html">👷<span>Equipe</span></a>
-  <a class="b-nav-item" href="imoveis.html">🏠<span>Imóveis</span></a>
-  <a class="b-nav-item active" href="frota.html">🚙<span>Frota</span></a>
-  <a class="b-nav-item" href="saude.html">🩺<span>Saúde</span></a>
-  <a class="b-nav-item" href="financeiro.html">💰<span>Finanças</span></a>
-</nav>
+  <div class="abas" id="en-abas" role="tablist">
+    <button type="button" class="aba" role="tab" data-aba="painel" aria-selected="true">Painel</button>
+    <button type="button" class="aba" role="tab" data-aba="cred">Créditos</button>
+    <button type="button" class="aba" role="tab" data-aba="consumo">Consumo</button>
+    <button type="button" class="aba" role="tab" data-aba="retorno">Retorno</button>
+    <button type="button" class="aba" role="tab" data-aba="ucs">Unidades</button>
+    <button type="button" class="aba" role="tab" data-aba="faturas">Faturas</button>
+    <button type="button" class="aba" role="tab" data-aba="sistema">Sistema</button>
+  </div>
+
+  <div class="pilha">
+    <div class="filtros curtos hidden" id="en-filtros">
+      <select id="en-periodo" aria-label="Período"></select>
+      <select id="en-uc" aria-label="Unidade"></select>
+    </div>
+    <div class="pilha" id="en-conteudo"></div>
+  </div>
+</main>
+
+<nav class="bottom-nav auth-only"></nav>
 
 <script src="app.js"></script>
 <script>
   const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const esc = UI.esc;
   const num = v => Number(v) || 0;
   const nf = (v, d = 0) => num(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const kwh = v => nf(v) + ' kWh';
@@ -113,7 +59,6 @@
   const CORES = ['#b85d3b', '#2f6f95', '#6a8f3a', '#7a5c8e', '#d18a1f', '#5b4a3f'];
   /* numeração nova da distribuidora para as unidades antigas */
   const UC_NOVA = { '7020897850': '107185403250', '7010147063': '162846703267', '7018906290': '106615703281' };
-  const ABAS = [['painel','📊 Painel'],['cred','📒 Créditos'],['consumo','🔎 Consumo'],['retorno','💰 Retorno'],['ucs','🏠 Unidades'],['faturas','🧾 Faturas'],['sistema','☀️ Sistema'],['imp','📥 Importar']];
   let aba = 'painel', periodo = '12', ucFiltro = 'ALL', GRUPOS = [], D = null;
 
   function carregar() {
@@ -146,10 +91,10 @@
     const fech = mesFechado(), l = D.gd.map(u => ({ u, f: docSaldo(u.id) }));
     const fechado = u => doMes(fech).find(f => f.uc === u.id);
     const ruins = D.todas.filter(incompleta);
-    return cartao('Saldo de créditos por unidade', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Unidade</th><th>${mesBR(fech)}</th><th>Último documento</th></tr></thead><tbody>${l.map(x => `<tr><td>${esc(x.u.nome)}</td><td>${fechado(x.u) ? nf(fechado(x.u).cred) : '—'}</td><td><b>${nf(saldoDe(x.u.id))}</b> (${mesBR(x.f.mes)})</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${nf(saldoNoMes(fech))}</b></td><td><b>${nf(saldoAtual())}</b></td></tr></tbody></table></div>
-      <p class="en-hint" style="margin-top:10px">Valores em kWh informados pela Cosern. O total de ${mesBR(fech)} é a última posição com todas as unidades no mesmo mês; o "último documento" mistura meses diferentes.</p>
-      ${deveriaTer() - saldoAtual() > 100 ? `<div class="en-alerta"><span>⚠️</span><span><b>Conferir com a Cosern.</b> Pelas leituras o saldo deveria ser de <b>${kwh(deveriaTer())}</b>; os documentos mais recentes somam <b>${kwh(saldoAtual())}</b>. Detalhe na aba 📒 Créditos.</span></div>` : ''}
-      ${ruins.length ? `<p class="en-hint">⚠️ Leitura incompleta ignorada: ${ruins.map(f => mesBR(f.mes)).join(', ')} da geradora. Importe o demonstrativo desses meses de novo.</p>` : ''}`, 'en-largo');
+    return cartao('Saldo de créditos por unidade', `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Unidade</th><th>${mesBR(fech)}</th><th>Último documento</th></tr></thead><tbody>${l.map(x => `<tr><td>${esc(x.u.nome)}</td><td>${fechado(x.u) ? nf(fechado(x.u).cred) : '—'}</td><td><b>${nf(saldoDe(x.u.id))}</b> (${mesBR(x.f.mes)})</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${nf(saldoNoMes(fech))}</b></td><td><b>${nf(saldoAtual())}</b></td></tr></tbody></table></div>
+      <p class="dica" style="margin-top:10px">Valores em kWh informados pela Cosern. O total de ${mesBR(fech)} é a última posição com todas as unidades no mesmo mês; o "último documento" mistura meses diferentes.</p>
+      ${deveriaTer() - saldoAtual() > 100 ? `<div class="aviso" style="margin:12px 0 0"><b>Conferir com a Cosern.</b> Pelas leituras o saldo deveria ser de <b>${kwh(deveriaTer())}</b>; os documentos mais recentes somam <b>${kwh(saldoAtual())}</b>. Detalhe na aba Créditos.</div>` : ''}
+      ${ruins.length ? `<p class="dica">⚠️ Leitura incompleta ignorada: ${ruins.map(f => mesBR(f.mes)).join(', ')} da geradora. Importe o demonstrativo desses meses de novo.</p>` : ''}`);
   }
   /* energia que os créditos precisam cobrir: o mínimo da fase é cobrado de qualquer forma */
   const necessario = m => doMes(m).reduce((t, f) => t + Math.max(0, num(f.cons) - minUC(f.uc)), 0);
@@ -185,8 +130,8 @@
     const marca = { conta: '✅', demo: '📄', falta: '❌' };
     return cartao('Falta alguma fatura?', cobertura().map(({ u, meses }) => {
       const q = st => meses.filter(x => x.st === st).length, anos = [...new Set(meses.map(x => x.k.slice(0, 4)))].reverse();
-      return `<details style="margin-bottom:8px"><summary style="cursor:pointer"><b>${esc(u.nome)}</b>: ${q('conta')} com conta, ${q('demo')} só no demonstrativo, ${q('falta')} sem nada</summary><div class="en-scroll"><table class="en-tab"><thead><tr><th>Ano</th>${MESES.map(m => `<th>${m}</th>`).join('')}</tr></thead><tbody>${anos.map(a => `<tr><td>${a}</td>${MESES.map((_, i) => { const x = meses.find(x => x.k === a + '-' + String(i + 1).padStart(2, '0')); return `<td style="text-align:center">${x ? marca[x.st] : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></details>`;
-    }).join('') + '<p class="en-hint">✅ conta importada (tem o preço do mês) • 📄 só o demonstrativo (kWh sem preço) • ❌ falta</p>', 'en-largo');
+      return `<details style="margin-bottom:8px"><summary style="cursor:pointer"><b>${esc(u.nome)}</b>: ${q('conta')} com conta, ${q('demo')} só no demonstrativo, ${q('falta')} sem nada</summary><div class="table-wrap"><table class="tabela-num"><thead><tr><th>Ano</th>${MESES.map(m => `<th>${m}</th>`).join('')}</tr></thead><tbody>${anos.map(a => `<tr><td>${a}</td>${MESES.map((_, i) => { const x = meses.find(x => x.k === a + '-' + String(i + 1).padStart(2, '0')); return `<td style="text-align:center">${x ? marca[x.st] : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+    }).join('') + '<p class="dica">✅ conta importada (tem o preço do mês) • 📄 só o demonstrativo (kWh sem preço) • ❌ falta</p>');
   }
   const economiaMes = m => soma(doMes(m), 'comp') * tarifaMes(m).v;
   const nomeUC = id => (D.ucs.find(u => u.id === id) || {}).nome || id;
@@ -198,31 +143,36 @@
   function render() {
     carregar();
     GRUPOS = [];
-    $('en-tabs').innerHTML = ABAS.filter(a => a[0] !== 'imp' || canWrite()).map(([k, n]) => `<button class="${k === aba ? 'on' : ''}" onclick="abrir('${k}')">${n}</button>`).join('');
-    const vazio = `<div class="en-vazio">Ainda não há faturas no portal.<br>${canWrite() ? '<button class="btn-primary" style="width:auto;margin-top:10px" onclick="abrir(\'imp\')">📥 Importar</button>' : ''}</div>`;
-    $('en-conteudo').innerHTML = aba === 'imp' ? verImportar() : aba === 'sistema' ? verSistema() : !D.todas.length ? vazio : { painel: verPainel, cred: verCreditos, consumo: verConsumo, retorno: verRetorno, ucs: verUCs, faturas: verFaturas }[aba]();
+    $('en-filtros').classList.toggle('hidden', !['painel', 'faturas'].includes(aba) || !D.todas.length);
+    $('en-periodo').classList.toggle('hidden', aba !== 'painel');
+    $('en-uc').classList.toggle('hidden', aba !== 'faturas');
+    UI.opcoes('en-periodo', [['12', 'Últimos 12 meses'], ['24', 'Últimos 24 meses'], ...[...new Set(D.meses.map(m => m.slice(0, 4)))].reverse().map(a => [a, 'Ano ' + a]), ['tudo', 'Todo o histórico']]);
+    UI.opcoes('en-uc', [['ALL', 'Todas as unidades'], ...D.ucs.map(u => [u.id, u.nome])]);
+    const vazio = `<div class="empty-state">Ainda não há contas no portal.${canWrite() ? '<br><button type="button" class="btn btn-pri" style="margin-top:10px" onclick="abrirImportar()">Importar contas</button>' : ''}</div>`;
+    $('en-conteudo').innerHTML = aba === 'sistema' ? verSistema() : !D.todas.length ? vazio : { painel: verPainel, cred: verCreditos, consumo: verConsumo, retorno: verRetorno, ucs: verUCs, faturas: verFaturas }[aba]();
   }
-  function abrir(k) { aba = k; render(); }
+  // Nome que o app.js chama quando chegam dados novos da nuvem
+  function renderAllEnergia() { if (currentUser) render(); }
 
   /* ---------- modal e detalhes ---------- */
-  function abrirModal(t, h) { $('en-modal-titulo').textContent = t; $('en-modal-corpo').innerHTML = h; $('en-modal').classList.remove('hidden'); }
-  function fecharModal() { $('en-modal').classList.add('hidden'); $('en-modal-corpo').innerHTML = ''; }
+  const abrirModal = (t, h) => UI.janela(t, h, { larga: true });
+  const fecharModal = () => UI.fecharJanela();
   const guardar = (titulo, regs) => GRUPOS.push({ titulo, regs }) - 1;
   function detalhar(k) { const g = GRUPOS[k]; if (g) abrirModal(g.titulo, tabela(g.regs, true)); }
   function tabela(regs, comUC) {
     const l = [...regs].sort((a, b) => b.mes.localeCompare(a.mes) || nomeUC(a.uc).localeCompare(nomeUC(b.uc)));
-    return `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Mês</th>${comUC ? '<th>Unidade</th>' : ''}<th>Consumo</th><th>Injetado</th><th>Compensado</th><th>Cobrado</th><th>Saldo</th></tr></thead><tbody>${l.map(f =>
-      `<tr ${canWrite() ? `style="cursor:pointer" onclick="formFatura('${esc(f.uc)}','${f.mes}')"` : ''}><td>${mesBR(f.mes)}</td>${comUC ? `<td>${esc(nomeUC(f.uc))}</td>` : ''}<td>${nf(f.cons)}</td><td>${f.inj ? nf(f.inj) : '—'}</td><td>${nf(f.comp)}</td><td><b>${nf(f.fat)}</b></td><td>${nf(f.cred)}</td></tr>`).join('')}</tbody></table></div><p class="en-hint">Valores em kWh.${canWrite() ? ' Toque numa linha para corrigir.' : ''}</p>`;
+    return `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Mês</th>${comUC ? '<th>Unidade</th>' : ''}<th>Consumo</th><th>Injetado</th><th>Compensado</th><th>Cobrado</th><th>Saldo</th></tr></thead><tbody>${l.map(f =>
+      `<tr ${canWrite() ? `style="cursor:pointer" onclick="formFatura('${esc(f.uc)}','${f.mes}')"` : ''}><td>${mesBR(f.mes)}</td>${comUC ? `<td>${esc(nomeUC(f.uc))}</td>` : ''}<td>${nf(f.cons)}</td><td>${f.inj ? nf(f.inj) : '—'}</td><td>${nf(f.comp)}</td><td><b>${nf(f.fat)}</b></td><td>${nf(f.cred)}</td></tr>`).join('')}</tbody></table></div><p class="dica">Valores em kWh.${canWrite() ? ' Toque numa linha para corrigir.' : ''}</p>`;
   }
 
   /* ---------- gráficos ---------- */
   function grafico(meses, series, linha, meia) {
-    if (!meses.length) return '<p class="en-hint">Sem dados neste período.</p>';
+    if (!meses.length) return '<p class="dica">Sem dados neste período.</p>';
     const fino = window.innerWidth < 700 || meia, W = fino ? 440 : 900, H = 250, L = 46, B = 22, T = 14, alt = H - B - T;
     const cols = meses.map(m => series.map(s => ({ s, regs: D.faturas.filter(f => f.mes === m && s.filtro(f)) })).map(x => ({ ...x, v: soma(x.regs, x.s.campo) })));
     const max = Math.max(1, ...cols.map(c => c.reduce((a, x) => a + x.v, 0)), ...(linha ? meses.map(m => linha.valor(m)) : []));
     const gw = (W - L) / meses.length, bw = Math.min(40, gw * .66);
-    let s = `<svg class="en-svg" viewBox="0 0 ${W} ${H}">`;
+    let s = `<svg class="grafico" viewBox="0 0 ${W} ${H}">`;
     [0, .5, 1].forEach(p => { const y = H - B - p * alt; s += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe3d9"/><text x="${L - 5}" y="${y + 4}" text-anchor="end">${nf(max * p)}</text>`; });
     meses.forEach((m, i) => {
       let y = H - B;
@@ -239,10 +189,10 @@
       s += `<polyline fill="none" stroke="${linha.cor}" stroke-width="2.5" points="${p.join(' ')}"/>`;
       p.forEach(([x, y], i) => s += `<circle data-k cx="${x}" cy="${y}" r="${fino ? 3 : 4}" fill="${linha.cor}" onclick="detalhar(${guardar(linha.nome + ' • ' + mesBR(meses[i]), linha.regs(meses[i]))})"><title>${linha.nome} ${mesBR(meses[i])}: ${kwh(linha.valor(meses[i]))}</title></circle>`);
     }
-    return s + `</svg><div class="en-leg">${series.map(x => `<span><span style="color:${x.cor}">■</span> ${esc(x.nome)}</span>`).join('')}${linha ? `<span><span style="color:${linha.cor}">●</span> ${linha.nome}</span>` : ''}</div>`;
+    return s + `</svg><div class="legenda">${series.map(x => `<span><span style="color:${x.cor}">■</span> ${esc(x.nome)}</span>`).join('')}${linha ? `<span><span style="color:${linha.cor}">●</span> ${linha.nome}</span>` : ''}</div>`;
   }
-  const cartao = (t, c, cls = '') => `<div class="card ${cls}"><div class="card-header"><h2>${t}</h2></div>${c}</div>`;
-  const kpi = (r, v, s, cor) => `<div class="en-kpi"><span>${r}</span><strong style="color:${cor || 'var(--primary)'}">${v}</strong><small>${s || '&nbsp;'}</small></div>`;
+  const cartao = (t, c) => `<section class="card"><div class="card-header"><h2>${t}</h2></div>${c}</section>`;
+  const kpi = (r, v, s, cor) => `<div class="kpi-box"><span>${r}</span><strong style="color:${cor || 'var(--primary)'}">${v}</strong><small>${s || ''}</small></div>`;
 
   /* ---------- painel ---------- */
   const doMes = m => D.faturas.filter(f => f.mes === m);
@@ -262,7 +212,7 @@
     const st = ant.length < 3 ? 'novo' : at.v > base + folga ? 'alto' : at.v < base - folga ? 'baixo' : 'normal';
     return { u, s, at, base, anoAnt, st, dif: base ? (at.v / base - 1) * 100 : 0 };
   }
-  const SELO = { alto: ['🔺 Acima do padrão', '#a3341f'], baixo: ['🔻 Abaixo do padrão', '#2f6f95'], normal: ['✅ Dentro do padrão', '#2e6f4e'], novo: ['🕓 Pouco histórico', '#7a6b60'] };
+  const SELO = { alto: ['Acima do padrão', 'perigo'], baixo: ['Abaixo do padrão', 'atencao'], normal: ['Dentro do padrão', 'ok'], novo: ['Pouco histórico', ''] };
   /* o sistema dá conta? usa os 3 últimos meses de cada unidade contra a injeção média de 12 meses */
   function projecao() {
     const linhas = D.gd.map(u => { const l = serie(u).slice(-3); const media = l.reduce((t, x) => t + x.v, 0) / (l.length || 1); return { u, media, precisa: Math.max(0, media - minUC(u.id)) }; });
@@ -312,18 +262,18 @@
   function verConsumo() {
     const p = projecao(), ok = p.inj >= p.precisa;
     const meses = D.meses.filter(m => m <= mesFechado()).slice(-12);
-    const cab = `<div class="en-kpis">
+    const cab = `<div class="kpi-grid">
       ${kpi('A geração é suficiente?', ok ? 'Sim' : 'Não', `cobre ${nf(Math.min(p.cob, 999))}% do consumo recente`, ok ? 'var(--forest)' : '#a3341f')}
       ${kpi('Precisa por mês', kwh(p.precisa), 'já descontado o mínimo de cada conta')}
       ${kpi('Injeta por mês', kwh(p.inj), 'média de 12 meses')}
       ${kpi(ok ? 'Sobra por mês' : 'Falta por mês', kwh(Math.abs(p.inj - p.precisa)), ok ? 'vira crédito' : 'sai do saldo ou é cobrado')}</div>`;
     const cartoes = D.ucs.map(u => padrao(u)).filter(Boolean).map(x => cartao(`<span style="color:${corUC(x.u.id)}">■</span> ${esc(x.u.nome)}`,
-      `<p style="margin:0 0 8px;font-weight:800;color:${SELO[x.st][1]}">${SELO[x.st][0]}</p>
-      <dl class="en-dl"><dt>${mesBR(x.at.mes)}</dt><dd><b>${kwh(x.at.kwh)}</b> em ${x.at.dias} dias</dd><dt>Habitual (30 dias)</dt><dd>${x.st === 'novo' ? '—' : kwh(x.base)}</dd><dt>Mesmo mês, ano anterior</dt><dd>${x.anoAnt ? kwh(x.anoAnt.kwh) : '—'}</dd></dl>
-      <div class="en-scroll"><table class="en-tab" style="margin-top:8px"><tr>${x.s.slice(-6).map(i => `<th style="text-align:right">${mesBR(i.mes)}</th>`).join('')}</tr><tr>${x.s.slice(-6).map(i => `<td style="text-align:right">${nf(i.kwh)}</td>`).join('')}</tr></table></div>${x.u.gd === false ? '<p class="en-hint">Fora da compensação solar.</p>' : ''}`)).join('');
+      `<p style="margin:0 0 10px"><span class="selo ${SELO[x.st][1]}">${SELO[x.st][0]}</span></p>
+      <dl class="dados"><dt>${mesBR(x.at.mes)}</dt><dd><b>${kwh(x.at.kwh)}</b> em ${x.at.dias} dias</dd><dt>Habitual (30 dias)</dt><dd>${x.st === 'novo' ? '—' : kwh(x.base)}</dd><dt>Mesmo mês, ano anterior</dt><dd>${x.anoAnt ? kwh(x.anoAnt.kwh) : '—'}</dd></dl>
+      <div class="table-wrap"><table class="tabela-num" style="margin-top:8px"><tr>${x.s.slice(-6).map(i => `<th style="text-align:right">${mesBR(i.mes)}</th>`).join('')}</tr><tr>${x.s.slice(-6).map(i => `<td style="text-align:right">${nf(i.kwh)}</td>`).join('')}</tr></table></div>${x.u.gd === false ? '<p class="dica">Fora da compensação solar.</p>' : ''}`)).join('');
     return cab
-      + cartao('Injetado x necessário', grafico(meses, [{ nome: 'Injetado', campo: 'inj', cor: '#d18a1f', filtro: () => true }], { nome: 'Necessário', cor: '#221812', valor: necessario, regs: doMes }) + '<p class="en-hint">Linha acima da barra: o mês gastou crédito ou foi cobrado.</p>', 'en-largo')
-      + `<div class="en-grid">${cartoes}</div><p class="en-hint">"Habitual" é a mediana dos 6 meses anteriores. O alerta aparece quando a diferença passa de 25% e de 50 kWh.</p>`;
+      + cartao('Injetado x necessário', grafico(meses, [{ nome: 'Injetado', campo: 'inj', cor: '#d18a1f', filtro: () => true }], { nome: 'Necessário', cor: '#221812', valor: necessario, regs: doMes }) + '<p class="dica">Linha acima da barra: o mês gastou crédito ou foi cobrado.</p>')
+      + `<div class="grade2">${cartoes}</div><p class="dica">"Habitual" é a mediana dos 6 meses anteriores. O alerta aparece quando a diferença passa de 25% e de 50 kWh.</p>`;
   }
 
   /* ---------- custo-benefício ---------- */
@@ -331,21 +281,21 @@
     const custo = num(D.sis.custo), fech = mesFechado();
     let ac = 0;
     const l = D.meses.filter(m => m <= fech).map(m => { const t = tarifaMes(m), comp = soma(doMes(m), 'comp'), dir = direto(m), eco = (comp + dir) * t.v; ac += eco; return { m, comp, dir, t, eco, ac, fat: soma(doMes(m), 'fat') }; });
-    if (!l.length) return '<div class="en-vazio">Sem meses para calcular.</div>';
+    if (!l.length) return '<div class="empty-state">Sem meses para calcular.</div>';
     const ult12 = l.slice(-12), media = ult12.reduce((s, x) => s + x.eco, 0) / ult12.length;
     const falta = Math.max(0, custo - ac), nMeses = media ? Math.ceil(falta / media) : 0;
     const quando = () => { const d = new Date(Number(fech.slice(0, 4)), Number(fech.slice(5, 7)) - 1 + nMeses, 1); return MESES[d.getMonth()] + '/' + d.getFullYear(); };
-    const kpis = `<div class="en-kpis">
+    const kpis = `<div class="kpi-grid">
       ${kpi('Investimento', custo ? fmtBRL(custo) : 'Não informado', custo ? 'custo inicial do sistema' : 'informe abaixo')}
       ${kpi('Economia acumulada', fmtBRL(ac), `${mesBR(l[0].m)} a ${mesBR(fech)}`, 'var(--forest)')}
       ${kpi('Média mensal', fmtBRL(media), 'últimos 12 meses', 'var(--forest)')}
       ${kpi(custo && falta === 0 ? 'Já se pagou' : 'Retorno', !custo ? '—' : falta === 0 ? 'Lucro de ' + fmtBRL(ac - custo) : quando(), !custo ? 'depende do investimento' : falta === 0 ? '' : `recuperado ${nf(ac / custo * 100)}% • faltam ${fmtBRL(falta)}`)}</div>`;
-    const form = !canWrite() ? '' : cartao('Custo inicial', `<div class="en-form"><label>Valor total pago (equipamentos + instalação)<input class="en-in" id="r-custo" type="number" step="0.01" value="${custo || ''}"></label></div><button class="btn-primary" style="width:auto;margin-top:10px" onclick="salvarRetorno()">Salvar</button>`, 'en-largo');
+    const form = !canWrite() ? '' : cartao('Custo inicial', `<div class="filtros" style="align-items:end; margin:0"><label style="margin:0">Valor total pago (equipamentos e instalação)<input id="r-custo" type="number" step="0.01" inputmode="decimal" value="${custo || ''}"></label><div><button type="button" class="btn btn-pri" onclick="salvarRetorno()">Salvar</button></div></div>`);
     const anos = [...new Set(l.map(x => x.m.slice(0, 4)))].reverse().map(a => { const r = l.filter(x => x.m.startsWith(a)); return `<tr><td>${a}</td><td>${r.length}</td><td>${nf(r.reduce((s, x) => s + x.comp, 0))}</td><td>${nf(r.reduce((s, x) => s + x.dir, 0))}</td><td><b>${fmtBRL(r.reduce((s, x) => s + x.eco, 0))}</b></td></tr>`; }).join('');
     const passo = window.innerWidth < 700 ? 4 : 2;
     return kpis + form
-      + cartao('Economia por ano', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Ano</th><th>Meses</th><th>kWh abatidos</th><th>kWh usados direto</th><th>Economia</th></tr></thead><tbody>${anos}</tbody></table></div>`, 'en-largo')
-      + cartao('Economia mês a mês (todo o período)', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Mês</th><th>Abatido (kWh)</th><th>Direto (kWh)</th><th>R$/kWh</th><th>Economia</th><th>Acumulado</th></tr></thead><tbody>${[...l].reverse().map(x => `<tr><td>${mesBR(x.m)}</td><td>${nf(x.comp)}</td><td>${x.dir ? nf(x.dir) : '—'}</td><td>${nf(x.t.v, 2)}${x.t.real ? '' : ' *'}</td><td><b>${fmtBRL(x.eco)}</b></td><td>${fmtBRL(x.ac)}</td></tr>`).join('')}</tbody></table></div><p class="en-hint">Sem * o preço veio da conta do mês. Com * foi calculado entre as contas mais próximas. "Direto" é a geração do aplicativo menos o injetado. É aproximado, porque o aplicativo arredonda e fecha por mês do calendário.</p>`);
+      + cartao('Economia por ano', `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Ano</th><th>Meses</th><th>kWh abatidos</th><th>kWh usados direto</th><th>Economia</th></tr></thead><tbody>${anos}</tbody></table></div>`)
+      + cartao('Economia mês a mês (todo o período)', `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Mês</th><th>Abatido (kWh)</th><th>Direto (kWh)</th><th>R$/kWh</th><th>Economia</th><th>Acumulado</th></tr></thead><tbody>${[...l].reverse().map(x => `<tr><td>${mesBR(x.m)}</td><td>${nf(x.comp)}</td><td>${x.dir ? nf(x.dir) : '—'}</td><td>${nf(x.t.v, 2)}${x.t.real ? '' : ' *'}</td><td><b>${fmtBRL(x.eco)}</b></td><td>${fmtBRL(x.ac)}</td></tr>`).join('')}</tbody></table></div><p class="dica">Sem * o preço veio da conta do mês. Com * foi calculado entre as contas mais próximas. "Direto" é a geração do aplicativo menos o injetado. É aproximado, porque o aplicativo arredonda e fecha por mês do calendário.</p>`);
   }
   function salvarRetorno() {
     const db = loadDB(); db.energiaSistema = { ...(db.energiaSistema || {}), custo: num($('r-custo').value) };
@@ -358,19 +308,18 @@
     const anos = [...new Set(D.meses.map(m => m.slice(0, 4)))].reverse();
     const al = alertas();
     const porAno = anos.map(a => { const m = D.meses.filter(x => x.startsWith(a) && x <= mesFechado()), r = D.faturas.filter(f => m.includes(f.mes)); return { a, n: m.length, inj: soma(r, 'inj') / m.length, cons: soma(r, 'cons') / m.length, fat: soma(r, 'fat') }; });
-    return `<div class="en-filtro"><select onchange="periodo=this.value; render()">${[['12','Últimos 12 meses'],['24','Últimos 24 meses'],...anos.map(a => [a, 'Ano ' + a]),['tudo','Todo o histórico']].map(([v, n]) => `<option value="${v}" ${v === periodo ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="en-kpis">
+    return `      <div class="kpi-grid">
         ${kpi('Saldo de créditos', kwh(saldo), `último documento de cada unidade • ${mesBR(mesFechado())}: ${kwh(saldoNoMes(mesFechado()))}`, 'var(--forest)')}
         ${kpi('Injetado na rede', kwh(inj), `média ${kwh(inj / (meses.length || 1))}/mês`)}
         ${kpi('Consumido da rede', kwh(cons), `${kwh(comp)} abatidos por créditos`)}
         ${kpi('Economia estimada', fmtBRL(meses.reduce((t, m) => t + economiaMes(m), 0)), `detalhe na aba Retorno • cobrados ${kwh(fat)}`, 'var(--forest)')}
       </div>
       ${cartaoSaldo()}
-      ${al.length ? cartao('Precisa da sua atenção', al.map(([i, t]) => `<div class="en-alerta"><span>${i}</span><span>${t}</span></div>`).join(''), 'en-largo') : ''}
-      ${cartao('Injetado x consumido', grafico(meses, [{ nome: 'Injetado', campo: 'inj', cor: '#d18a1f', filtro: () => true }], { nome: 'Consumido (todas as unidades)', cor: '#221812', valor: m => soma(doMes(m), 'cons'), regs: doMes }) + '<p class="en-hint">Toque numa barra ou ponto para ver as unidades. O que o sistema gera e a própria casa consome na hora não aparece na fatura.</p>', 'en-largo')}
-      ${cartao('Consumo por unidade', grafico(meses, D.gd.map(u => ({ nome: u.nome, campo: 'cons', cor: corUC(u.id), filtro: f => f.uc === u.id }))), 'en-largo')}
-      <div class="en-grid">${cartao('Saldo informado pela Cosern', grafico(meses, [{ nome: 'Saldo', campo: 'cred', cor: '#2e6f4e', filtro: () => true }], null, true))}${cartao('Energia cobrada', grafico(meses, D.gd.map(u => ({ nome: u.nome, campo: 'fat', cor: corUC(u.id), filtro: f => f.uc === u.id })), null, true))}</div>
-      ${cartao('Ano a ano', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Ano</th><th>Meses</th><th>Injetado/mês</th><th>Consumo/mês</th><th>Cobrado no ano</th></tr></thead><tbody>${porAno.map(p => `<tr><td>${p.a}</td><td>${p.n}</td><td>${nf(p.inj)}</td><td>${nf(p.cons)}</td><td>${nf(p.fat)}</td></tr>`).join('')}</tbody></table></div>`)}`;
+      ${al.length ? cartao('Precisa da sua atenção', al.map(([i, t]) => `<div class="ponto"><span>${i}</span><span>${t}</span></div>`).join('')) : ''}
+      ${cartao('Injetado x consumido', grafico(meses, [{ nome: 'Injetado', campo: 'inj', cor: '#d18a1f', filtro: () => true }], { nome: 'Consumido (todas as unidades)', cor: '#221812', valor: m => soma(doMes(m), 'cons'), regs: doMes }) + '<p class="dica">Toque numa barra ou ponto para ver as unidades. O que o sistema gera e a própria casa consome na hora não aparece na fatura.</p>')}
+      ${cartao('Consumo por unidade', grafico(meses, D.gd.map(u => ({ nome: u.nome, campo: 'cons', cor: corUC(u.id), filtro: f => f.uc === u.id }))))}
+      <div class="grade2">${cartao('Saldo informado pela Cosern', grafico(meses, [{ nome: 'Saldo', campo: 'cred', cor: '#2e6f4e', filtro: () => true }], null, true))}${cartao('Energia cobrada', grafico(meses, D.gd.map(u => ({ nome: u.nome, campo: 'fat', cor: corUC(u.id), filtro: f => f.uc === u.id })), null, true))}</div>
+      ${cartao('Ano a ano', `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Ano</th><th>Meses</th><th>Injetado/mês</th><th>Consumo/mês</th><th>Cobrado no ano</th></tr></thead><tbody>${porAno.map(p => `<tr><td>${p.a}</td><td>${p.n}</td><td>${nf(p.inj)}</td><td>${nf(p.cons)}</td><td>${nf(p.fat)}</td></tr>`).join('')}</tbody></table></div>`)}`;
   }
 
   /* ---------- acompanhamento dos créditos ---------- */
@@ -393,25 +342,25 @@
     const atual = saldoAtual(), falta = ult.calc - atual;
     const rec = h.slice(-14).map(x => x.m).reverse();
     const cel = (u, m) => { const f = D.todas.find(y => y.uc === u.id && y.mes === m); if (!f) return '<td>—</td>'; const e = f.conta?.exc; return `<td><b>${nf(f.cred)}</b>${e != null ? `<br><small>exced. ${nf(e)}</small>` : ''}</td>`; };
-    return `<div class="en-kpis">${kpi('Deveria ter', kwh(ult.calc), 'injetado menos abatido, até ' + mesBR(ult.m), 'var(--forest)')}${kpi('Cosern informa', kwh(atual), 'documento mais recente de cada unidade')}${kpi('Diferença', kwh(falta), falta > 100 ? 'cobrar explicação' : 'dentro do normal', falta > 100 ? '#b3261e' : 'var(--forest)')}</div>
-      ${cartao('Maior saldo que cada unidade já teve', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Unidade</th><th>Maior saldo</th><th>Quando</th><th>Hoje</th></tr></thead><tbody>${D.gd.map(u => { const top = D.todas.filter(f => f.uc === u.id).reduce((a, f) => num(f.cred) > num(a.cred) ? f : a, {}); return `<tr><td>${esc(u.nome)}</td><td><b>${nf(top.cred)}</b></td><td>${mesBR(top.mes)}</td><td>${nf(saldoDe(u.id))}</td></tr>`; }).join('')}</tbody></table></div>`, 'en-largo')}
-      ${cartao('Saldo por unidade, mês a mês', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Mês</th>${D.gd.map(u => `<th>${esc(u.nome)}</th>`).join('')}</tr></thead><tbody>${rec.map(m => `<tr><td>${mesBR(m)}</td>${D.gd.map(u => cel(u, m)).join('')}</tr>`).join('')}</tbody></table></div><p class="en-hint">Em negrito, o saldo informado (kWh). "exced." é o excedente do mês que vem impresso na conta, que não entra no saldo.</p>`, 'en-largo')}
-      ${cartao('Todo o histórico', `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Mês</th><th>Injetado</th><th>Abatido</th><th>Deveria ter</th><th>Cosern informou</th><th>Diferença</th></tr></thead><tbody>${[...h].reverse().map(x => { const d = x.inf == null ? null : x.calc - x.inf; return `<tr><td>${mesBR(x.m)}${x.est ? ' *' : ''}</td><td>${nf(x.inj)}</td><td>${nf(x.comp)}</td><td><b>${nf(x.calc)}</b></td><td>${x.inf == null ? '—' : nf(x.inf)}</td><td style="${d > 100 ? 'color:#b3261e;font-weight:600' : ''}">${d == null ? '—' : nf(d)}</td></tr>`; }).join('')}</tbody></table></div><p class="en-hint">"Deveria ter" soma o injetado e tira o abatido desde o início, sem deixar o saldo ficar negativo. Diferença positiva é crédito que não aparece no informado. Meses com * têm leitura incompleta da geradora, e o valor é aproximado.</p>`, 'en-largo')}`;
+    return `<div class="kpi-grid">${kpi('Deveria ter', kwh(ult.calc), 'injetado menos abatido, até ' + mesBR(ult.m), 'var(--forest)')}${kpi('Cosern informa', kwh(atual), 'documento mais recente de cada unidade')}${kpi('Diferença', kwh(falta), falta > 100 ? 'cobrar explicação' : 'dentro do normal', falta > 100 ? '#b3261e' : 'var(--forest)')}</div>
+      ${cartao('Maior saldo que cada unidade já teve', `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Unidade</th><th>Maior saldo</th><th>Quando</th><th>Hoje</th></tr></thead><tbody>${D.gd.map(u => { const top = D.todas.filter(f => f.uc === u.id).reduce((a, f) => num(f.cred) > num(a.cred) ? f : a, {}); return `<tr><td>${esc(u.nome)}</td><td><b>${nf(top.cred)}</b></td><td>${mesBR(top.mes)}</td><td>${nf(saldoDe(u.id))}</td></tr>`; }).join('')}</tbody></table></div>`)}
+      ${cartao('Saldo por unidade, mês a mês', `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Mês</th>${D.gd.map(u => `<th>${esc(u.nome)}</th>`).join('')}</tr></thead><tbody>${rec.map(m => `<tr><td>${mesBR(m)}</td>${D.gd.map(u => cel(u, m)).join('')}</tr>`).join('')}</tbody></table></div><p class="dica">Em negrito, o saldo informado (kWh). "exced." é o excedente do mês que vem impresso na conta, que não entra no saldo.</p>`)}
+      ${cartao('Todo o histórico', `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Mês</th><th>Injetado</th><th>Abatido</th><th>Deveria ter</th><th>Cosern informou</th><th>Diferença</th></tr></thead><tbody>${[...h].reverse().map(x => { const d = x.inf == null ? null : x.calc - x.inf; return `<tr><td>${mesBR(x.m)}${x.est ? ' *' : ''}</td><td>${nf(x.inj)}</td><td>${nf(x.comp)}</td><td><b>${nf(x.calc)}</b></td><td>${x.inf == null ? '—' : nf(x.inf)}</td><td style="${d > 100 ? 'color:#b3261e;font-weight:600' : ''}">${d == null ? '—' : nf(d)}</td></tr>`; }).join('')}</tbody></table></div><p class="dica">"Deveria ter" soma o injetado e tira o abatido desde o início, sem deixar o saldo ficar negativo. Diferença positiva é crédito que não aparece no informado. Meses com * têm leitura incompleta da geradora, e o valor é aproximado.</p>`)}`;
   }
 
   /* ---------- unidades ---------- */
   function verUCs() {
     const doze = D.meses.slice(-12), ult = D.meses[D.meses.length - 1];
-    return `${cartaoSaldo()}<div class="en-grid">${D.ucs.map(u => {
+    return `${cartaoSaldo()}<div class="grade2">${D.ucs.map(u => {
       const l = D.todas.filter(f => f.uc === u.id), r = l.filter(f => doze.includes(f.mes)), at = l[l.length - 1] || {}, c = at.conta;
-      return cartao(`<span style="color:${corUC(u.id)}">■</span> ${esc(u.nome)}`, `<p class="en-hint" style="margin:0 0 8px">UC ${esc(u.id)}${u.geradora ? ' • geradora' : ''}${u.prioridade ? ' • prioridade ' + esc(u.prioridade) : ''}</p>
-        <dl class="en-dl"><dt>Consumo médio (12 meses)</dt><dd><b>${kwh(soma(r, 'cons') / (r.length || 1))}</b></dd><dt>Cobrado em 12 meses</dt><dd>${kwh(soma(r, 'fat'))}</dd><dt>Saldo de créditos</dt><dd><b>${kwh(saldoDe(u.id))}</b> em ${mesBR(docSaldo(u.id).mes)}</dd><dt>Último mês</dt><dd>${mesBR(at.mes)}</dd>${c ? `<dt>Valor da última conta</dt><dd><b>${fmtBRL(c.valor)}</b></dd><dt>Iluminação pública</dt><dd>${fmtBRL(c.cip)}</dd>` : ''}</dl>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn-top btn-new-toggle" onclick="abrirModal(nomeUC('${esc(u.id)}'), tabela(D.todas.filter(f => f.uc === '${esc(u.id)}'), false))">Ver histórico</button>${canWrite() ? `<button class="btn-top btn-outline-corten" onclick="formUC('${esc(u.id)}')">✏️ Nome e prioridade</button>` : ''}</div>`);
+      return cartao(`<span style="color:${corUC(u.id)}">■</span> ${esc(u.nome)}`, `<p class="dica" style="margin:0 0 8px">UC ${esc(u.id)}${u.geradora ? ' • geradora' : ''}${u.prioridade ? ' • prioridade ' + esc(u.prioridade) : ''}</p>
+        <dl class="dados"><dt>Consumo médio (12 meses)</dt><dd><b>${kwh(soma(r, 'cons') / (r.length || 1))}</b></dd><dt>Cobrado em 12 meses</dt><dd>${kwh(soma(r, 'fat'))}</dd><dt>Saldo de créditos</dt><dd><b>${kwh(saldoDe(u.id))}</b> em ${mesBR(docSaldo(u.id).mes)}</dd><dt>Último mês</dt><dd>${mesBR(at.mes)}</dd>${c ? `<dt>Valor da última conta</dt><dd><b>${fmtBRL(c.valor)}</b></dd><dt>Iluminação pública</dt><dd>${fmtBRL(c.cip)}</dd>` : ''}</dl>
+        <div class="modal-acoes"><button type="button" class="btn" onclick="abrirModal(nomeUC('${esc(u.id)}'), tabela(D.todas.filter(f => f.uc === '${esc(u.id)}'), false))">Ver histórico</button>${canWrite() ? `<button type="button" class="btn" onclick="formUC('${esc(u.id)}')">Editar</button>` : ''}</div>`);
     }).join('')}</div>`;
   }
   function formUC(id) {
     const u = D.ucs.find(x => x.id === id);
-    abrirModal('Unidade ' + id, `<div class="en-form"><label>Nome<input class="en-in" id="u-nome" value="${esc(u.nome)}"></label><label>Prioridade dos créditos<input class="en-in" id="u-pri" type="number" value="${esc(u.prioridade || '')}"></label><label>É a geradora?<select class="en-in" id="u-ger"><option value="0">Não</option><option value="1" ${u.geradora ? 'selected' : ''}>Sim</option></select></label></div><button class="btn-primary" id="en-salvar" onclick="salvarUC('${esc(id)}')">Salvar</button>`);
+    abrirModal('Unidade ' + id, `<form onsubmit="salvarUC('${esc(id)}'); return false"><div class="form-grid"><label>Nome<input id="u-nome" value="${esc(u.nome)}" required></label><label>Prioridade dos créditos<input id="u-pri" type="number" value="${esc(u.prioridade || '')}"></label><label>É a geradora?<select id="u-ger"><option value="0">Não</option><option value="1" ${u.geradora ? 'selected' : ''}>Sim</option></select></label></div>${acoesForm()}</form>`);
   }
   function salvarUC(id) {
     const db = loadDB(); db.energiaUCs ||= [];
@@ -424,14 +373,15 @@
   /* ---------- faturas ---------- */
   function verFaturas() {
     const l = D.todas.filter(f => ucFiltro === 'ALL' || f.uc === ucFiltro);
-    return `<div class="en-filtro"><select onchange="ucFiltro=this.value; render()"><option value="ALL">Todas as unidades</option>${D.ucs.map(u => `<option value="${esc(u.id)}" ${u.id === ucFiltro ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select>${canWrite() ? '<button class="btn-primary" style="width:auto;margin:0" onclick="formFatura()">+ Lançar mês</button>' : ''}</div>${verCobertura()}${cartao(`${l.length} registro(s)`, tabela(l, ucFiltro === 'ALL'))}`;
+    return `${verCobertura()}${cartao(`${l.length} registro(s)`, tabela(l, ucFiltro === 'ALL'))}`;
   }
+  const acoesForm = excluir => `<div class="modal-acoes">${excluir && canDelete() ? `<button type="button" class="btn btn-perigo" onclick="${excluir}">Excluir</button>` : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Salvar</button></div>`;
   function formFatura(uc, mes) {
     if (!canWrite()) return;
     const f = D.todas.find(x => x.uc === uc && x.mes === mes) || { uc: uc || (D.ucs[0] || {}).id, mes: mes || '' };
-    const c = (k, r) => `<label>${r}<input class="en-in" id="f-${k}" type="number" step="any" value="${f[k] ?? ''}"></label>`;
-    abrirModal(mes ? 'Corrigir ' + mesBR(mes) : 'Lançar mês', `<div class="en-form"><label>Unidade<select class="en-in" id="f-uc">${D.ucs.map(u => `<option value="${esc(u.id)}" ${u.id === f.uc ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></label><label>Mês<input class="en-in" id="f-mes" type="month" value="${f.mes}"></label>
-      ${c('cons','Consumo da rede (kWh)')}${c('inj','Injetado (kWh)')}${c('comp','Compensado (kWh)')}${c('fat','Cobrado (kWh)')}${c('cred','Saldo de créditos (kWh)')}</div><button class="btn-primary" id="en-salvar" onclick="salvarFatura('${esc(f.id || '')}')">Salvar</button>${f.id && canDelete() ? `<button class="action-btn del-link" style="margin-top:10px" onclick="excluirFatura('${esc(f.id)}')">Excluir</button>` : ''}`);
+    const c = (k, r) => `<label>${r}<input id="f-${k}" type="number" step="any" value="${f[k] ?? ''}"></label>`;
+    abrirModal(mes ? 'Corrigir ' + mesBR(mes) : 'Lançar mês', `<form onsubmit="salvarFatura('${esc(f.id || '')}'); return false"><div class="form-grid"><label>Unidade<select id="f-uc">${D.ucs.map(u => `<option value="${esc(u.id)}" ${u.id === f.uc ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></label><label>Mês<input id="f-mes" type="month" value="${f.mes}"></label>
+      ${c('cons','Consumo da rede (kWh)')}${c('inj','Injetado (kWh)')}${c('comp','Compensado (kWh)')}${c('fat','Cobrado (kWh)')}${c('cred','Saldo de créditos (kWh)')}</div>${acoesForm(f.id ? `excluirFatura('${esc(f.id)}')` : '')}</form>`);
   }
   function salvarFatura(idAnt) {
     const uc = $('f-uc').value, mes = $('f-mes').value;
@@ -454,15 +404,15 @@
   const CAMPOS = [['kwp','Potência dos módulos (kWp)'],['modulos','Quantidade de módulos'],['modelo','Modelo dos módulos'],['inversor','Inversor'],['potInversor','Potência do inversor (kW)'],['area','Área dos módulos (m²)'],['distribuidora','Distribuidora'],['classe','Classificação GD'],['parecer','Parecer de acesso'],['aprovacao','Data de aprovação'],['custo','Custo inicial do sistema (R$)'],['tarifa','Tarifa usada só se não houver nenhuma conta (R$/kWh)'],['obs','Observações']];
   function verSistema() {
     const s = D.sis, orc = D.db.energiaOrcamentos || [], docs = D.db.energiaDocs || [];
-    return `<div class="en-grid">${cartao('Sistema fotovoltaico', `<dl class="en-dl">${CAMPOS.filter(([k]) => s[k]).map(([k, n]) => `<dt>${n}</dt><dd>${esc(s[k])}</dd>`).join('') || '<dd>Importe o arquivo de energia ou preencha os dados.</dd>'}</dl>${canWrite() ? '<button class="btn-top btn-outline-corten" style="margin-top:12px" onclick="formSistema()">✏️ Editar</button>' : ''}`)}
-      ${cartao('Documentos', `${docs.map(d => `<div class="en-alerta"><span>📄</span><span><a href="${String(d.url).startsWith('/api/file/') ? esc(d.url) : '#'}" target="_blank" rel="noopener">${esc(d.nome)}</a></span></div>`).join('') || '<p class="en-hint">Nenhum documento anexado.</p>'}${canWrite() ? '<label class="btn-top btn-outline-corten" style="display:inline-block;margin-top:8px;cursor:pointer">📎 Anexar documentos<input type="file" data-paste-enhanced="1" accept="application/pdf,image/*" multiple class="hidden" onchange="anexarDocs(this)"></label>' : ''}<p class="en-hint">Não anexe procurações ou documentos pessoais se outras pessoas usam o portal.</p>`)}</div>
+    return `<div class="grade2">${cartao('Sistema fotovoltaico', `<dl class="dados">${CAMPOS.filter(([k]) => s[k]).map(([k, n]) => `<dt>${n}</dt><dd>${esc(s[k])}</dd>`).join('') || '<dd>Importe o arquivo de energia ou preencha os dados.</dd>'}</dl>${canWrite() ? '<div class="modal-acoes"><button type="button" class="btn" onclick="formSistema()">Editar</button></div>' : ''}`)}
+      ${cartao('Documentos', `${docs.map(d => `<div class="ponto"><span>📄</span><span><a href="${String(d.url).startsWith('/api/file/') ? esc(d.url) : '#'}" target="_blank" rel="noopener">${esc(d.nome)}</a></span></div>`).join('') || '<p class="dica">Nenhum documento anexado.</p>'}${canWrite() ? '<label class="btn" style="margin-top:12px">Anexar documentos<input type="file" data-paste-enhanced="1" accept="application/pdf,image/*" multiple class="hidden" onchange="anexarDocs(this)"></label>' : ''}<p class="dica">Não anexe procurações ou documentos pessoais se outras pessoas usam o portal.</p>`)}</div>
       ${cartaoGeracao()}
-      ${orc.length ? cartao('Propostas de ampliação', orc.map(o => `<dl class="en-dl" style="margin-bottom:10px"><dt>Empresa</dt><dd><b>${esc(o.empresa)}</b> • proposta ${esc(o.numero)}</dd><dt>Potência</dt><dd>${esc(o.kwp)} kWp • ${esc(o.equipamentos)}</dd><dt>Valor</dt><dd><b>${fmtBRL(o.valor)}</b> (${fmtBRL(o.valor / o.kwp)} por kWp)</dd><dt>Observação</dt><dd>${esc(o.obs)}</dd></dl>`).join('')) : ''}`;
+      ${orc.length ? cartao('Propostas de ampliação', orc.map(o => `<dl class="dados" style="margin-bottom:14px"><dt>Empresa</dt><dd><b>${esc(o.empresa)}</b> • proposta ${esc(o.numero)}</dd><dt>Potência</dt><dd>${esc(o.kwp)} kWp • ${esc(o.equipamentos)}</dd><dt>Valor</dt><dd><b>${fmtBRL(o.valor)}</b> (${fmtBRL(o.valor / o.kwp)} por kWp)</dd><dt>Observação</dt><dd>${esc(o.obs)}</dd></dl>`).join('')) : ''}`;
   }
   function cartaoGeracao() {
     const g = geracao(), anos = [...new Set(Object.keys(g).map(m => m.slice(0, 4)))].sort().reverse();
-    return cartao('Geração do aplicativo (kWh)', `${anos.length ? `<div class="en-scroll"><table class="en-tab"><thead><tr><th>Ano</th>${MESES.map(m => `<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>${anos.map(a => { const v = MESES.map((_, i) => g[a + '-' + String(i + 1).padStart(2, '0')]); return `<tr><td>${a}</td>${v.map(x => `<td>${x ? nf(x) : ''}</td>`).join('')}<td><b>${nf(v.reduce((s, x) => s + num(x), 0))}</b></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="en-hint">Sem dados de geração.</p>'}
-      ${canWrite() ? '<div class="en-filtro" style="margin-top:10px"><input class="en-in" id="g-mes" type="month"><input class="en-in" id="g-kwh" type="number" placeholder="kWh gerados"><button class="btn-primary" style="width:auto;margin:0" onclick="salvarGeracao()">Salvar mês</button></div>' : ''}`, 'en-largo');
+    return cartao('Geração do aplicativo (kWh)', `${anos.length ? `<div class="table-wrap"><table class="tabela-num"><thead><tr><th>Ano</th>${MESES.map(m => `<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>${anos.map(a => { const v = MESES.map((_, i) => g[a + '-' + String(i + 1).padStart(2, '0')]); return `<tr><td>${a}</td>${v.map(x => `<td>${x ? nf(x) : ''}</td>`).join('')}<td><b>${nf(v.reduce((s, x) => s + num(x), 0))}</b></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="dica">Sem dados de geração.</p>'}
+      ${canWrite() ? '<div class="filtros" style="margin:14px 0 0"><input id="g-mes" type="month" aria-label="Mês"><input id="g-kwh" type="number" placeholder="kWh gerados" aria-label="kWh gerados"><div><button type="button" class="btn" onclick="salvarGeracao()">Salvar mês</button></div></div>' : ''}`);
   }
   function salvarGeracao() {
     const mes = $('g-mes').value, v = num($('g-kwh').value);
@@ -472,7 +422,7 @@
     if (saveDB(db)) render();
   }
   function formSistema() {
-    abrirModal('Dados do sistema', `<div class="en-form">${CAMPOS.map(([k, n]) => `<label>${n}<input class="en-in" id="s-${k}" value="${esc(D.sis[k] ?? '')}"></label>`).join('')}</div><button class="btn-primary" id="en-salvar" onclick="salvarSistema()">Salvar</button>`);
+    abrirModal('Dados do sistema', `<form onsubmit="salvarSistema(); return false"><div class="form-grid">${CAMPOS.map(([k, n]) => `<label>${n}<input id="s-${k}" value="${esc(D.sis[k] ?? '')}"></label>`).join('')}</div>${acoesForm()}</form>`);
   }
   function salvarSistema() {
     const db = loadDB(); db.energiaSistema = { ...(db.energiaSistema || {}) };
@@ -658,13 +608,17 @@
     const { n, a } = juntarFaturas(db, faturas);
     const txt = `${n} registro(s) novo(s), ${a} atualizado(s).${falhas.length ? '\nNão reconhecidos: ' + falhas.join(', ') : ''}`;
     if (!faturas.length && !pacote) { $('en-status').textContent = 'Nada lido. ' + txt; return; }
-    if (saveDB(db)) { alert(txt); aba = 'painel'; render(); }
+    if (saveDB(db)) { fecharModal(); alert(txt); irAba('painel'); }
   }
-  function verImportar() {
-    return `<label class="en-drop"><div style="font-size:2rem">📄</div><b style="color:var(--primary)">Contas e demonstrativos da Cosern (PDF) ou arquivo .json de energia</b><div class="en-hint">Pode selecionar vários. O que já existe não é duplicado.</div><input type="file" data-paste-enhanced="1" multiple class="hidden" onchange="importar(this)"></label><p class="en-hint" id="en-status"></p>`;
+  function abrirImportar() {
+    if (!canWrite()) return alert('Sem permissão para editar.');
+    abrirModal('Importar contas', `<label class="soltar"><b>Contas e demonstrativos da Cosern (PDF) ou arquivo .json de energia</b>Pode selecionar vários. O que já existe não é duplicado.<input type="file" data-paste-enhanced="1" accept="application/pdf,.pdf,.json,application/json" multiple class="hidden" onchange="importar(this)"></label><p class="dica" id="en-status"></p>`);
   }
 
-  if (checkAuthSession(true, false)) render();
+  $('en-periodo').onchange = e => { periodo = e.target.value; render(); };
+  $('en-uc').onchange = e => { ucFiltro = e.target.value; render(); };
+  let irAba = k => { aba = k; };
+  if (checkAuthSession(true, false)) irAba = UI.abas('en-abas', k => { aba = k; render(); });
 </script>
 </body>
 </html>
