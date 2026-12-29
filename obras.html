@@ -675,16 +675,6 @@
   function pendenciaVencida(p) {
     return p?.status !== 'Resolvida' && !!p?.prazo && p.prazo < hojeLocalISO();
   }
-  function calcularAvancoObra(etapas) {
-    const lista = etapas || [];
-    if (!lista.length) return { pct: 0, ponderado: false };
-    const pct = e => Math.min(100, Math.max(0, Number(e.pct) || 0));
-    if (lista.every(e => Number(e.orcamento) > 0)) {
-      const total = lista.reduce((s, e) => s + Number(e.orcamento), 0);
-      return { pct: Math.round(lista.reduce((s, e) => s + pct(e) * Number(e.orcamento), 0) / total), ponderado: true };
-    }
-    return { pct: Math.round(lista.reduce((s, e) => s + pct(e), 0) / lista.length), ponderado: false };
-  }
   function isRdoMarcoConcluido(db, r) {
     if (typeof r?.marcoConcluido === 'boolean') return r.marcoConcluido;
     const et = (db.etapas || []).find(e => e.nome === (r?.frente || r?.etapa));
@@ -819,7 +809,8 @@
     const orcado = db.etapas.reduce((s, e) => s + (Number(e.orcamento) || 0), 0), semOrc = db.etapas.filter(e => !(Number(e.orcamento) > 0)).length;
     const abertas = db.pendenciasObra.filter(p => p.status !== 'Resolvida').length, vencidas = db.pendenciasObra.filter(pendenciaVencida).length;
     $('obras-kpis').innerHTML = [
-      ['etapas', 'Avanço da obra', `${avanco.pct}%`, `${db.etapas.filter(e => (Number(e.pct) || 0) >= 100).length} de ${db.etapas.length} etapas prontas • ${avanco.ponderado ? 'pesado pelo orçamento' : 'média simples'}`],
+      avanco.pct === null ? ['etapas', 'Etapas prontas', `${avanco.prontas} de ${avanco.total}`, `${avanco.andamento} em andamento`]
+        : ['etapas', 'Avanço da obra', `${avanco.pct}%`, `${avanco.prontas} de ${avanco.total} etapas prontas • pesado pelo orçamento`],
       ['etapas', 'Orçamento previsto', fmtBRL(orcado), semOrc || !orcado ? `${semOrc} etapa(s) sem orçamento` : `${pct1(fin.total / orcado * 100)} usado`],
       ['todasCompras', 'Compras e serviços', fmtBRL(fin.total), junta([`Pago ${fmtBRL(fin.pago)}`, `A pagar ${fmtBRL(fin.aPagar)}`, solto > 0 && `Equipe sem etapa ${fmtBRL(solto)}`])],
       ['pendencias', 'Pendências', plural(abertas, 'aberta', 'abertas'), vencidas ? plural(vencidas, 'vencida', 'vencidas') : 'Nenhuma vencida', vencidas ? 'danger' : '']
