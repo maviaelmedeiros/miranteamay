@@ -1345,11 +1345,11 @@
 
     if (cfg.auth.kpis) {
       const fin = getConsolidatedFinancials(db);
-      const avanco = db.etapas.length ? Math.round(db.etapas.reduce((a, b) => a + b.pct, 0) / db.etapas.length) : 0;
+      const obra = calcularAvancoObra(db.etapas);
       const mudas = db.plantas.reduce((a, b) => a + (Number(b.qtd) || 0), 0);
       const litros = db.agua.reduce((a, b) => a + (Number(b.litros) || 0), 0);
       document.getElementById('home-kpis').innerHTML = `
-        <a class="kpi-box kpi-link" href="obras.html"><span>🏗️ Avanço da Obra</span><strong>${avanco}%</strong><small>${db.etapas.length} etapas • ${db.rdo.length} RDOs →</small></a>
+        <a class="kpi-box kpi-link" href="obras.html"><span>🏗️ ${obra.pct === null ? 'Etapas prontas' : 'Avanço da Obra'}</span><strong>${obra.pct === null ? `${obra.prontas} de ${obra.total}` : obra.pct + '%'}</strong><small>${obra.andamento} em andamento →</small></a>
         <a class="kpi-box kpi-link" href="pomar.html"><span>🌱 Pomar</span><strong>${mudas} mudas</strong><small>${db.plantas.length} talhões ativos →</small></a>
         <a class="kpi-box kpi-link" href="agua.html"><span>💧 Reserva de Água</span><strong>${litros.toLocaleString('pt-BR')} L</strong><small>Cisterna &amp; adutora →</small></a>
         <a class="kpi-box kpi-link" href="financeiro.html"><span>💰 Financeiro</span><strong>${fmtBRL(fin.saldo)}</strong><small>Saídas: ${fmtBRL(fin.totalSaidas)} →</small></a>
