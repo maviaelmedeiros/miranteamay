@@ -618,24 +618,25 @@
     const novas = chaves.filter(ch => (ch.slice(20, 22) !== '59' || ch.startsWith('23')) && !acharPorChave(loadDB(), ch)?.protocolo).length;
     if (chaves.length > 1 && novas && !confirm(`Buscar ${novas} nota(s)? Cada consulta nova é cobrada do seu saldo.`)) return;
     botao.disabled = true;
-    const sobras = [];
-    let ok = 0, seguidas = 0, ultimo = '', nota = null;
+    const falharam = [];
+    let resto = [], ok = 0, seguidas = 0, ultimo = '', erro = '', nota = null;
     for (const [k, chave] of chaves.entries()) {
       aviso(`Consultando ${k + 1} de ${chaves.length}...`);
       const r = await buscarUma(chave);
       ultimo = r.msg;
       if (r.ok) { ok++; seguidas = 0; nota = r.nota; continue; }
-      sobras.push(chave);
+      falharam.push(chave);
+      erro = r.msg;
       seguidas++;
-      if (r.parar || seguidas >= 3) { sobras.push(...chaves.slice(k + 1)); break; }
+      if (r.parar || seguidas >= 10) { resto = chaves.slice(k + 1); break; }
     }
     botao.disabled = false;
-    // O que não deu certo continua no campo para tentar de novo
-    campo.value = sobras.join('\n');
+    // Primeiro as que não foram tentadas; as que falharam vão para o fim, para não travar a próxima busca
+    campo.value = [...resto, ...falharam].join('\n');
     formatarChaves(campo);
     renderNotas();
     if (chaves.length === 1) { aviso(ultimo); if (nota) { fecharIncluirNotas(); verNota(nota); } return; }
-    aviso(`${ok} nota(s) no portal, ${sobras.length} sem sucesso.${sobras.length ? ' Último aviso: ' + ultimo : ''}`);
+    aviso(`${ok} nota(s) no portal, ${falharam.length} sem sucesso${resto.length ? `, ${resto.length} ainda não tentada(s). Clique em Buscar nota para continuar` : ''}.${falharam.length ? ' Último aviso: ' + erro : ''}`);
   }
 
   let camera = null;
@@ -766,7 +767,7 @@
         ok++; seguidas = 0;
       } else {
         falhas++; seguidas++; motivo = d.error || 'Falha na consulta.';
-        if (d.parar || seguidas >= 3) break;
+        if (d.parar || seguidas >= 10) break;
       }
     }
     completando = false;
