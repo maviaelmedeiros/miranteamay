@@ -9,6 +9,22 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* Aba Produtos: só esta página usa */
+    .pr-svg { display: block; width: 100%; overflow: visible; }
+    .pr-svg text { font-size: 11px; fill: var(--muted); }
+    .pr-svg .forte { font-weight: 700; fill: var(--text); }
+    .pr-svg [data-i] { cursor: pointer; outline: none; }
+    .pr-svg [data-i]:is(:hover, :focus-visible) .marca { opacity: 0.72; }
+    .pr-svg [data-i]:focus-visible .alvo { stroke: var(--corten); stroke-width: 2; }
+    .pr-dica { position: fixed; z-index: 980; max-width: 260px; padding: 8px 12px; border-radius: 10px; background: var(--primary); color: #fff; font-size: 0.78rem; line-height: 1.35; pointer-events: none; box-shadow: var(--shadow-lg); }
+    .pr-dica b { display: block; font-size: 0.95rem; }
+    .pr-dica span { display: block; opacity: 0.86; overflow-wrap: anywhere; }
+    #pr-lista td { white-space: normal; }
+    .pr-sobe { color: var(--danger); } .pr-desce { color: var(--forest); }
+    #pr-g-grupos .bar-row, #pr-g-lojas .bar-row { margin-bottom: 7px; }
+    @media (max-width: 720px) { #pr-kpis strong { font-size: 1rem; } }
+  </style>
 </head>
 <body class="guest-mode">
 
@@ -92,21 +108,42 @@
     </section>
   </div>
 
-  <section class="card hidden" data-painel="produtos">
-    <div class="card-header"><h2>Produtos comprados</h2></div>
-    <div class="filtros">
-      <input type="search" id="pr-busca" placeholder="Buscar produto ou loja" aria-label="Buscar">
-      <select id="pr-cat" aria-label="Categoria"></select>
+  <div class="pilha hidden" data-painel="produtos">
+    <section class="card">
+      <div class="pilulas" id="pr-periodos" role="group" aria-label="Período"></div>
+      <div class="filtros" style="align-items:end; margin:12px 0 0">
+        <input type="search" id="pr-busca" style="grid-column:1 / -1" placeholder="Buscar produto. Ex.: coca zero, café, fralda, diesel" aria-label="Buscar produto">
+        <label style="margin:0">Grupo<select id="pr-cat"></select></label>
+        <label style="margin:0">Loja<select id="pr-loja"></select></label>
+        <label style="margin:0">De<input type="date" id="pr-de"></label>
+        <label style="margin:0">Até<input type="date" id="pr-ate"></label>
+      </div>
+      <div class="acoes hidden" id="pr-limpar" style="margin-top:10px"><button type="button" class="btn btn-txt" onclick="prLimpar()">✕ Limpar filtros</button></div>
+    </section>
+    <div class="kpi-grid" id="pr-kpis"></div>
+    <section class="card hidden" id="pr-preco"></section>
+    <div class="grade2">
+      <section class="card"><div class="card-header"><h2>Gasto por grupo de produto</h2></div><div id="pr-g-grupos"></div></section>
+      <section class="card"><div class="card-header"><h2 id="pr-t-meses">Gasto por mês</h2></div><div id="pr-g-meses"></div></section>
     </div>
-    <div class="total-lista" id="pr-total"></div>
-    <div class="lote"><button type="button" class="btn btn-txt" onclick="selecionarProdutos()">Selecionar todos</button><span id="pr-qtd-sel"></span>
-      <span class="acoes hidden" id="pr-lote">
-        <button type="button" class="btn perm-edit" onclick="loteProdutos('unir')">Relacionar</button>
-        <button type="button" class="btn perm-edit" onclick="loteProdutos('separar')">Separar</button>
-        <button type="button" class="btn perm-edit" onclick="loteProdutos('categoria')">Categoria</button></span>
-      <button type="button" class="btn" onclick="loteProdutos('relatorio')">Relatório</button></div>
-    <div id="pr-lista"></div>
-  </section>
+    <div class="grade2">
+      <section class="card"><div class="card-header"><h2>Gasto por loja</h2></div><div id="pr-g-lojas"></div></section>
+      <section class="card"><div class="card-header"><h2>O que mais mudou de preço</h2></div><div id="pr-g-precos"></div></section>
+    </div>
+    <section class="card">
+      <div class="card-header"><h2>Produtos</h2>
+        <select id="pr-ordem" aria-label="Ordenar" style="width:auto"><option value="total">Maior gasto</option><option value="vezes">Mais comprados</option><option value="data">Compra mais recente</option><option value="nome">Nome</option></select></div>
+      <div class="total-lista" id="pr-total"></div>
+      <div class="lote"><button type="button" class="btn btn-txt" onclick="selecionarProdutos()">Selecionar todos</button><span id="pr-qtd-sel"></span>
+        <span class="acoes hidden" id="pr-lote">
+          <button type="button" class="btn" onclick="loteProdutos('juntos')">Comparar preços</button>
+          <button type="button" class="btn perm-edit" onclick="loteProdutos('grupo')">Mudar grupo</button>
+          <button type="button" class="btn perm-edit" onclick="loteProdutos('unir')">Unir como um só</button>
+          <button type="button" class="btn perm-edit" onclick="loteProdutos('separar')">Separar</button></span>
+        <button type="button" class="btn" onclick="loteProdutos('relatorio')">Baixar planilha</button></div>
+      <div id="pr-lista"></div>
+    </section>
+  </div>
 </main>
 
 <div id="pop-fin" class="modal-backdrop hidden">
@@ -1175,37 +1212,354 @@
     if (saveDB(db)) { renderNotas(); alert('Anotação salva.'); }
   }
 
+  /* ===== PRODUTOS: gasto por grupo, loja e período, e preço ao longo do tempo ===== */
   const prSel = new Set();
-  let prGrupos = [], prVisiveis = [];
+  let prProdutos = [], prLinhas = [], prVisiveis = [], prPeriodo = '12m', prAtrasado = true, prEspera = 0;
   const prNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  const prSoma = l => l.reduce((t, x) => t + x.total, 0);
+  const prPl = (n, nome, varios = nome + 's') => `${n.toLocaleString('pt-BR')} ${n === 1 ? nome : varios}`;
+  const prCor = 'var(--corten)', prApagado = '#d8cabb';
 
-  // Junta os itens de todas as notas: mesmo código de barras ou mesma descrição, mais o que foi relacionado à mão
+    /* Grupo de cada produto, pela descrição da nota. Vale a regra cuja palavra aparece primeiro
+       ("PAO DE QUEIJO" é padaria, "QUEIJO COALHO" é queijo); no empate, a que vem antes na lista.
+       As que começam com ^.* valem em qualquer lugar da descrição. Sem palavra conhecida, decide o tipo de loja.
+       O grupo escolhido à mão vale mais que tudo isto. */
+    const PR_REGRAS = [
+      ['Esporte e camping', /^.*\b(CAMPING|NAUTIKA|GUEPARDO)\b|\b(BARRACA|FOGAREIRO|COLCHONETE|HALTER|KIMONO|RAQUETE|SACO DE DORMIR|COZINHA PORTATIL)\b/],
+      ['Brinquedos, livros e escola', /^.*\b(DA ALEGRIA|BARBIE|HOT WHEELS|TILIBRA|GUACHE)\b|\b(BRINQ\w*|BONECA|LEGO|QUEBRA CABECA|MASSINHA|MASSA MODELAR|SUPER MASSA|MARCA TEXTO|SLIME|TRICICLO|QUADRICICLO|VELOBABY|PATINETE|PATINS|PISCINA|BOIA REDONDA|BOLA|CHUTE A GOL|PELUCIA|BICICLETA|BRISA 16|BICHINHOS|LIVRO|CADERNO|CAD (CADER\w*|DESENHO|UNIV\w*)|CANETA\w*|HIDROCOR|LAPIS|BORRACHA|APONTADOR|MOCHILA|LANCHEIRA|KIT (MOCHILA|ESCOLAR)|ESTOJO|PAPEL (A4|SULF\w*|CHAMEX|CREPOM|CARTAO)|SULFITE|PASTA (CATAL|ELAST)\w*|CARTOLINA|TESOURA ESC\w*|AGENDA|AG ESCOLAR|TILEMBRETE|FICHARIO|GIZ|BALOES|BALAO|CONFETE|VELA ANIV|FANTASIA|LOUSA|QUADRO MAGNETICO|GEL GLITTER|GELEINHA|MAIS DE 400 RECEITAS|COLA (BRANCA|ISOPOR|BASTAO)|MINI QUADRI\w*|TRIPE)\b/],
+      ['Carro e oficina', /^.*\b(PROAUTO|LAZZ\w*|CARRO|AUTOMOTIV\w*|VEICULAR|JIMNY|BANDEIRANTE|SAMURAI|60 000KM|LIMPADOR MTECH|LIMP VIDRO TRAS)\b|\b(PNEUS?|SHELL HELIX|HELIX|CASTROL|LUBRI|LUBRAX|MOTUL|\d+W ?\d\d|ARLA|ADITIVO RAD\w*|COOLANT|CORREIA|TENSOR|AMORTECEDOR|FLUIDO|ELEMENTO FILTRA\w*|FILTRO (DE |DO )?(OLEO|AR|COMB\w*|CABINE|MOTOR)|RETENTOR|EMBREAGEM|CAR DVD|ROTULA|PARA ?BRISA|FAROL|RETROVISOR|MILITEC|LIQUID3VEL|ROLAMENTO|CILINDROS DE IGNICAO|VELA DE IGNICAO|SILICONE AUTO|TQ IOX|BOIA TANQ\w*|MODULO AMPL\w*|SUBWOOFER|PRIMER|VERNIZ POLIURETANO|CONVERTEDOR DE FERRUGEM|CERA (CARN\w*|PROAUTO)|RENOVA PLASTICO|HIDRACOURO|HIGICOURO|LIMPA COURO|RESTAURAX|TAMPA BUZINA|FERRAMENTA AUTO\w*|RASTREADOR)\b/],
+      ['Serviços e taxas', /\b(FRETE|TAXA|HONORARIOS|SERV(ICOS?)? (DE|TECNICO|ESTAC\w*)|CONSERTO|REPARO|IMPERMEABILIZACAO|MANUTENCAO|RECON|AUTENTICACAO|GARANTIA ESTENDIDA|SEGURO|MAO DE OBRA|LIMPEZA INTERNA|COUVERT|ESTACIONAMENTO|GORJETA|SEDEX|EMBALAGEM GRANDE)\b/],
+      ['Combustível', /\b(GASOLINA|OLEO DIESELS?|DIESELS?|ETANOL|GNV|GAS (COMUM|ADITIV\w*))\b/],
+      ['Bebê', /^.*\b(FRALDAS?|FRAL|FRD|FDA|PAMPERS|PAMP|HUG|HUGG\w*|BABYSEC|MAMYPOKO|MAMADEIRA|MAMAD|ENFAGROW|ENFAMIL|MILNUTRI|PEDIASURE|APTAMIL|NINHO FASES|PAPINHA|MUCILON|DE BEBE|BABY|BEBE|BB|ASSADURAS?|JOHNSONS)\b|\b(FR (DESC|PANTS|PAMP)|FD PAMPERS|CHUPETA|CH NUK|PROTETOR P SEIOS|MORDEDOR|(TOALHAS?|TOALHINHAS|LENCOS?|LENCO|LEN O) ?UME\w*|TRAVEL SYSTEM|BERCO|BANHEIRA|CADEIRINHA|HIPOGLOS|BABADOR|SUPLEMENTO ASCENDA|NUTREN NESTLE|ABS SEIO|NEEDS AB SEIOS)\b/],
+      ['Farmácia e saúde', /^.*\b(\d+[.,]?\d* ?(MG|MCG|UI|EUG)|CPD|CPR|XAROPE|SOL (INJ|NASAL|ORAL)|EFERV|GEN|MIP|SPRAY NASAL|PROT(ETOR)? AURIC\w*)\b(?!.*\b(SABAO|AMAC\w*|CAFE)\b)|\b(OZEMPIC|MOUNJARO|CPAP|AIRSENSE|MASCARA NASAL|FIXADOR ARNES|TRAQUEIA|APLICACAO VACINA|VACINA|SERINGA|TERMOMETRO|OMRON|CURATIVO|BAND ?AID|GAZE|ESPARADRAPO|SORO|DIPIRONA|DORFLEX|NEOSALDINA|NASOAR|MARESIS|VITAMINA|OMEGA 3 CAPS|WHEY|CREATINA|COLAGENO|MELATONINA|FORMULA C|TESTOST\w*|ANDROGEL|MUST KIT|SUPLEVIT|DAYVIT|BIO C|PERLATTE|TYLENOL|REDOXON|BENZAC|ASEPXIA|SALONPAS|VICK|MERTHIOLATE|EPAREMA|RESSALIV|BENEGRIP|ESTOMAZIL|CLICK NEXTER|FIBER MAIS|MINILAX|TROK|BL LIPEX|LT VS|HIDROMASSAGEADOR|AGUA OXIG\w*|ALCOOL (EM )?GEL|HIG ANTISSEP|HIDROSTERIL|ULTRAPROTECT)\b/],
+      ['Celular, TV e informática', /\b(CELULAR|CEL SAMS|TELEFONE|SMARTPHONE|SMART (SAMS\w*|MOTO)|(APPLE )?IPHONE|SAMSUNG GALAXY|GALAXY|MOTOROLA|XIAOMI|NOTEBOOK|NOTEB|NOTE SAMSUNG|NTB|K NOTE|MICROCOMPUTADOR|TABLET|TAB SAMS|IPAD|TV|TVC|TV\d+\w*|MONITOR DE|IMPRESSORA|MULTIFUNCIONAL|CARTUCHO|TONER|ROTEADOR|ROT 4P|KIT (INTERNET|STARLINK|TECLADO)|STARLINK|(GOOGLE )?CHROMECAST|SSD|HD EXTERNO|PEN ?DRIVE|PEN \d+GB|CARTAO DE MEMORIA|CT SD|MOUSE|TECLADO|FONE|A15 TWS|HEADSET|(MINI )?CAIXA DE SOM|PARTYBOX|JBL|CAMERA|POWER ?BANK|BATERIA EXT\w*|CARREG\w* (USB|VEIC\w*|CEL\w*)|CARR VEICULAR|CABO (USB|HDMI|DADOS|REDE)|ADAPTADOR (USB|PS2|BLUE\w*)|CASE (PARA|IPH|SAM)\w*|CAPA (COM ENCAIXE|KIDS|PROTETORA|CEL\w*|IPHONE|SAMS\w*|TPU)|PELICULA|PEL TPU|BLU ?RAY|DVD|ELETRONICO DVD|MP3|WINDOWS|REC TV|CHIP|SIM CARD|TIM ?CHIP|K PACOTE|BASE RECEPTORA|SUPORTE RETRATIL)\b/],
+      ['Eletrodomésticos e clima', /\b(REFRIGERADOR|REFRIG BRAST|GELADEIRA|FREEZER|CERVEJEIRA|FOGAO|COOKTOP|FORNO (ELET\w*|MICRO\w*|DE EMB\w*)|MICRO ?ONDAS|M ELECTROLUX|LAVADORA|LAVAD (ALTA|DESOB)\w*|SECADORA|AR ?COND\w*|ARCON|COND ECO|CONDENSADORA|EVAP\w*|VENTILADOR|VENT \d+CM|CLIMATIZADOR|UMIDIFICADOR|AQUECEDOR|COIFA|DEPURADOR|PURIFICADOR|GELAGUA|FRITADEIRA|FRI MONDIAL|LIQUIDIFICADOR|BATEDEIRA|MIX WALITA|MIXER|JUICER|SANDUICHEIRA|TORRADEIRA|CAFETEIRA|MAQ ?CAF\w*|PIPOQUEIRA|FERRO (SECO|DE PASSAR)|PASSADEIRA|ASPIRADOR|DECAMATIC|COMP EMB|BALANCA|CHURRAS ELETR|GAS FREON|DISH WASHER)\b/],
+      ['Móveis, cama e decoração', /\b(COLCHAO|(MINI )?CAMA|CONJ(UNTO)? BOX|SOFA|ROUPEIRO|ARMARIO|COMODA|MESA|CADEIRAS?|POLTRONA|ESTANTE|PAINEL PARA TV|SAPATEIRA|PRATELEIRA|BANCADA|BASE BAU|TRAVESSEIRO|TRAV NASA|ALMOFADA|LENCOL|J(OGO|G) (DE )?(CAMA|LENCOL|TAPETE)|EDREDOM|COBERTOR|MANTA (CASAL|HOME|SOLT\w*)|COLCHA|FRONHA|TOALHA (DE )?(BANHO|ROSTO|JOHN)|T(OA)? BANHO|TOAL CONF|CORTINA|PERSIANA|TAPETE|TAP BANH|KIT (VARAO|MONTESSORIANO)|ESPELHOS?|MOLDURA|PENDENTE|LUMINARIA|LUSTRE|ABAJUR|VASO|PORTA RETRATO|ARARA|PROTETOR DE COLCHAO|DIFUSOR|BANDEJA \d+ CM|COLISEU PORTA|PESO DE PORTA|TRONINHO)\b/],
+      ['Construção e ferramentas', /^.*\b(ROMAZI|TIGRE|FORTLEV|AMANCO|VONDER|NORTON|BR AC2|P ELETRODUTO|FOSCO PAREDE)\b|\b(CIMENTO|ARGAMASSA|ARG (FORT\w*|QUARTZ\w*)|REJ(UNTE)?|TIJOLO|TELHA|PORC (62|HD|61)\w*|PORCELANATO|PISO|REV A|PAST VIDRO|MDF|COMPENSADO|PCL A|DURATEX|TINTA|VERNIZ|LACA|MASSA (CORRIDA|ACRILICA|PVA)|THINNER|LIXA|ROLO DE PINT\w*|PINCEL (?!SILIC)|ARAME|FARPADO|GRAMPO|TELA (GALV|MOSQ)\w*|PREGO|PARAFUS\w*|PA (SX|ALLEN)|PO (SX|REBITE)|AR LISA|PORCA|ARRUELA|BUCHA|TUBO|JOELHO|CURVA \d+|SPRAY|LUVA (PVC\w*|ROSC\w*|SOLD\w*|MARROM)|NIPLE|TEE|TORNEIRA|LINK TORN|TORN|DUCH|SIFAO|VALVULA|FITA (VEDA|ISOL\w*|CREPE|DUPLA|DE BORDA)|EMBALANDO FITA|CHUVEIRO|RESIST ELE|ASSENTO ALMOF\w*|PIA|ACES P BANHEIRO|FURADEIRA|PARAFUSADEIRA|SKIL|SERRA|ESMERIL\w*|MARTELO|ALICATE|LOTUS ALICATE|CHAVE|CHAVEIRO|TRENA|ESCADA|ENXADA|PICARETA|FACAO|BROCA|DREMEL|DISCO|SOLDA|SILICONE|COLA (CONTATO|INST\w*)|CABO|FIO (FLEX|RIG|PARAL)\w*|DISJUNTOR|TOMADA|INTER(RUPTOR)? \w+|PLUG(UE)?|BENJAMIN|EXTENSAO|LAMPADA|LAM(P)? LED|REFLETOR|ELETRODUTO|CAIXA (DE LUZ|PASSAGEM)|HASTE DE TERRA|CONECTOR|MULTIMEDIDOR|MULT (TRILHO|SUP)|STECK|BOMBA|MANGUEIRA|MANG|ENGATE|ADAPT MACHO|CADEADO|FECHADURA|DOBR(ADICA)?|PUX(ADOR)?|CORREDICA|JM CANTONEIRA|CORRENTE|ABRACADEIRA|LONA|VIDRO DA|PORTA CORRER|CILINDRO|REDUTOR DE PRESSAO|REFIL P PURIF|RALINHO|IMPERMEAB\w*|RELE|FUSIVEL|CONTROLES ROSSI|ESPATULA DE ACO|CAPA MANG|TESOURA DE PODA|LED|RENOVARE|SACOS BOPP|PO REB\w*|KIT CORPO DO|SUPORTE PARA MANG\w*)\b/],
+      ['Restaurante e lanche pronto', /\b(SELF ?SERVICE|BUFFET|\d? ?RODIZIOS?|CMB\d|SUSHI|TEMAKI|KONI|SASHIMI|YAKISOBA|ROLL (KONI|HOT)|(EL PASO )?COMBO|KOMBOS|QUARTETO LOKO|TO SOZINHO|KASHIMA|REFEICAO|REFEICOES|ALMOCO|MCLANCHE|MCL|BIG MAC|QUARTERAO|MILK SHAKE|CHOPP|MARGARITA ORIG\w*|(VENICE|ENGLISH) BURGER|HOT DOG FRANGO|MINI TACO|FICAEMCASA|1 (FICA|ESTAMOS)\w*|BRASILEIRAO|CLUBH? ?PIC|BAT (MVERDE|TASTY)|HOT WINGS|ENTRECORTE|FANTA P PR)\b/],
+      ['Roupas, calçados e acessórios', /\b(CAMISA|CAMISETA|BLUSA|BL BLUSAO|BLUSAO|CALCA|BERMUDA|SHORT|SAIA|VESTIDO|PIJAMA|CUECA|CALCINHA|PACK \d CALC\w*|SUTIA|(PAR DE )?MEIAS?|MOLETO[MN]|JAQUETA|CASACO|PALETO|BLAZER|TERNO|JALECO|GRAVATA|CINTO|TENIS|SAPATOS?|SANDALIA|SAND|CHINELO|HAVAIANAS?|BOTA|SAPATILHA|PANTUFA|BOLSA|CARTEIRA|MALA|RELOGIO|REL (DIG|ANA)\w*|OCULOS|BRINCO|COLAR|PULSEIRA|ANEL|BONE|CHAPEU|GUARDA ?CHUVA|MAIO|BIQUINI|SUNGA|BODY|MACACAO|CONJ(UNTO)? (LONGO|2 PECAS|INF\w*)|REGATA|POLO|JEANS|LEGGING|LINGERIE|TECIDO|TRICOLINE|ZIPER|NUGGET? (LIQ\w*|\d+ML)|NUGGET LIQ\w*|RICCA|SVEDA|PRENDEDOR DE CABELO|PACOTE DE PRENDEDOR)\b/],
+      ['Higiene e beleza', /^.*\b(CAREFREE|LISTERINE|LEITE DE ROSAS|GILLETTE|EAU DE|DES COL|SEMP(RE)? LIVRE|TENYS PE|SENSODYNE|CLOSEUP)\b|^ (SH|SAB|ED|ESC|CI|ABS) |\b(SHAMP\w*|COND (PALM\w*|DOVE|JOHN\w*)|CONDICIONADOR|PHYTO|SABON\w*|SAB (LIQ|DOVE|LUX)|DESOD\w*|DES (AER|REX\w*|LEITE)|D REXONA|REX(ONA)?|CREME (DENTAL|PENT\w*|FACIAL|DE BARB\w*)|CR (DENT\w*|DTL|D|COLG|ORAL|CONTRA)|CREM TRAT|GEL DENT\w*|PASTA DENT\w*|ESCOVA (DENT\w*)|ESCV DEN|ESC DENTAL|FIO DENT\w*|ENX(AG\w*)?|SOL BUCAL|KIT (COLGATE|GIORNO|ESCO)|COLGATE|ORAL ?B|ORAL KIDS|BITUFO|RASPADOR DE LINGUA|D CLEAN|PAPEL HIG\w*|P HIG|PH (PERS\w*|NEVE)|HIGIE|ABSORV\w*|INTIMUS|ALWAYS|PROT(ETOR)? (DIA\w*|CARE\w*|SOLAR|PELE)|DERMACYD|BRON|EPISOL|SUNDOWN|HIDRATANTE|LOCAO|PERFUME|LADY M|KAIAK|TODODIA|LAVANDA|COL CHEIR|BATOM|ESMALTE|REMOVEDOR DE ESM\w*|ALGODAO|COTONETE|HASTES? FLEX\w*|BASTONETE|BARBEAD\w*|AP DE BARB|CARGA (DE )?(BARB\w*|GIL\w*)|ESP (D )?BARB|APAR\w* PELOS|CORTADOR DE PELOS|KOLESTON|AMPOLAS|VICHY|REGENESIS|ACTINE|CONAIR|VCD|LENCO (DEMAQ\w*|PAPEL|DE PAPEL)|SBT|HIGIENIZADOR|LICIF|CARMED|HES MEN|TOUCA PARA BANHO|NEVE|DERMA\w*)\b/],
+      ['Limpeza da casa', /\b(SABAO|DETERG\w*|DET|IMPACT DET\w*|AMAC\w*|AM YPE|DESINF\w*|DESENG\w*|AGUA (SANIT\w*|DESMIN\w*)|ALV(EJANTE)?|VANISH|LIMP\w*|MULTIUSO|LAVA (ROUPAS?|R|LOU\w*)|LAVA LOU\w*|LAV ROUPAS|LV ROUPA|L (LOU|ROUPA)|LUSTRA ?MOVEIS|(?!BOB )ESPONJA|ESP (BOMBRIL|MAG|PET)|LA DE ACO|PANOS?|FLANELA|SACO LIXO|SCO LIXO|EMBA MEGA|VASSOURA|RODO|MOP|BALDE|PA DE LIXO|INSET?\w*|FORMICIDA|SBP|RAID|ALCOOL|PATO (PAST\w*|GEL|PUR\w*)|PURIF AR|ODORIZANTE|BOM AR|GLADE|(TOALHAS?|TOA) (DE )?(PAPEL|SCALA|KITCHEN|DELUXE|TOQUE)|PAPEL TOALHA|PAP TOA\w*|LUVA (CONDOR|LATEX|LIMP\w*)|TIXAN|YPE|COMFORT|DOWNY|VIDA MACIA|PASSA (FACIL|ROUPA)|FACILITADOR|CERA|SAPONACEO|POLIDOR|USECLOR|MM (TIRA|LAVA)|DESTAQUE SILIC\w*|DESENTUPIDOR|ESCOVA SANIL\w*|PAST (TRICLORO|MULTIACAO)|HARPIC|PEDRA SAN\w*|BLOCO SANIT\w*|VASS|PAST GEL|PAS ROU|LV L|ESPJ|ESPO|FOSFORO|CARVAO|GUARD(ANAPO)?|REMOV SUJ\w*)\b/],
+      ['Ração e pet', /\b(RACAO|PEDIGREE|WHISKAS|COLEIRA|ANTIPULGAS|NEXGARD|BRAVECTO|MILHO EM GRAO|FARELO)\b/],
+      ['Leite, queijos e frios', /\b(LEITE (?!COND|COCO|DE COCO)|LTE|LEI PO|L (PO|FER)|IOG\w*|RF|COALH\w*|REQ(UEIJ\w*)?|QUEIJO|QJO|QJ|QUEIX\w*|MUSS\w*|MUCARELA|PARMESAO|PROVOLONE|PAOVOLONE|RICOTA|CREAM ?CHEESE|MANT(EIGA)?|B MANT|MARG(ARINA)?|CREME (DE )?(LEITE|MINAS)|CR LEITE|CHAMY\w*|YAKULT|DANONINHO|DANONE|PETIT SUISSE|BEB(IDA)? ?(LAC\w*|PROT)|NINHO|NESCAU (?!CER)|ACHOC\w*|TODDY\w*|NESTLE FAST|OVOS?|OVO)\b/],
+      ['Carnes, aves e peixes', /\b(CARNE|CAR (CG|SU)|FILE|FILEZINHO|F (MIGNON|PEITO)|PICANHA|ALCATRA|MAMINHA|FRALDINHA|CONTRA ?FILE|PATINHO|ACEM|RG ACEM|BOV|MUSCULO|COST(ELA)?|CUPIM|CHAMBARIL|MATUR\w*|ENTRECOTE|BIFE|FRANGO|FGO|FG|GALINHA|SOBRECOXA|COXA|CXINHA ASA|COXINHA (DA |DE )?ASA|ASA|MEIO (DA )?ASA|PEITO|SASSAMI|TILAPIA|SALMAO|TOLETES SALM|LAKES FISH|PEIXE|PEIXITOS|CAMARAO|CAM CIN|ATUM|SARDINHA|BACALHAU|LING\w*|LI (SEARA|PERN|FGO)|L FGO|CALABRESA|SALS(ICHA)?|HAMB\w*|BURGUER|ALMONDEGA|STEAK|EMP(ANADO)? (NUG|CHIK)\w*|NUGGETS?|MINI CHIKEN|ISCAS?|PERNIL|LOMBO|BACON|PANCETA|CHARQUE|MORT(ADELA)?|MOELA|MOR FRISON|PRES(UNTO)?|SALAME|SALAMINHO|SALAM|P DESF|OSSO|BUCHO|ENSOPADO|CASQUINHA DE CARANG\w*|PD 3F)\b/],
+      ['Bebidas', /\b(CERV(EJA)?|CER (DEV|PILS)\w*|VINHO|VIN|VH|VHO|WHISK\w*|VODKA|GIN|CACHACA|CACH|CAJUINA|ESPUMANTE|HEILIGE|BADEN|BIRRA|BARCO AM\w*|BUXTON|FREIGEIST|THAI SINGHA|RIBEIRAO LAGER|CVJ|GLADIUS|SKOL|REFR\w*|REF|COCA|GUARANA|FANTA|SPRITE|SCHWEP\w*|PEPSI|CITRUS SCH\w*|AQ FRESH|AGUA|AG (MIN|ST|COCO)\w*|SUCO|SUC|SU NAT|NECTAR|DEL VALLE|KAPO|CHA|ICE TEA|ENERG\w*|RED ?BULL|GATORADE|KOMBUCHA|POLPA (?!DE TOM)|POLP|GELO)\b/],
+      ['Doces, biscoitos e salgadinhos', /\b(CHOC\w*|BOMB?(OM|ONS)?|KINDER|LACTA|TALENTO|KITKAT|SUFLAIR|TRUFAS?|CREME FERRERO|NUTELLA|BIS|BISC\w*|BOLACHAS?|COOKIE\w*|WAFER|WAFFLE|ROSC\w*|SEQUILHOS?|TARECO|BALAS?|CHICL\w*|MENTOS|BIG MENTOS|PASTILHA|PAST VALDA|PIRULITO|DIP LOKO|GOMA DORI|GOMETS|DOCES?|GELATINA|PUDIM|SORV\w*|GELATO|PICOLE|CASQUINHA|ACAI|SALG(AD\w*)?|DORIT\w*|RUFFLES|LAYS|CHEETOS|FAND\w*|CEBOLITOS|BAT RUF|BATATA (PALHA|LAYS|RUFF\w*|OND|PRING\w*)|PALHA|PRINGLES|PIPOCA|PIP|CREMITO|KARITOS|AMENDOIM|PASTA AMENDO|STA HELENA|CASTANHA|NOZES|MIXED NUTS|BAR(RA)?|PACOCA|BRIGADEIRO|BOL(O|INHO)|PANETONE|TORTA|CHURROS|MARSHMALLOW|CHAMALLOWS|GRANULADO|RICH RECHE|MMS|CARAMELO|TRIDENT|GOMA (DE )?MASC\w*|COBERTURA|CONFEITO|MIX CONFEITO|TORRONE|TORR MULT|GOIABADA|RAPAD\w*|PASSATEMPO|CROCANTISSIMO|TIC TAC|B FINI|CHANDELLE|DONUTS|MIL FOLHAS|SNACK|FAROFITA|CHIPS|ROCKS|T COMP|ALPINO)\b/],
+      ['Mercearia e padaria', /\b(ARROZ|FEIJAO (?!VERDE)|MACARRAO|MAC|MASSA|SPAGHETTI|FETTUCCINE|TALHARIM|ESPAG\w*|LASANHA|RONDELE|NHOQUE|MIOJO|LAMEN|FARINHA|FAR|FAROFA|FECULA|FUBA|FLOCAO|FLOCOS|CUSCUZ|KIMILHO|TAPIOCA|GOMA|MIST P|AVEIA|GRANOLA|CEREAL|CER NESC\w*|NESCAU CER\w*|ACUCAR|ADOC\w*|ZERO CAL|SAL|OLEO|AZEITES?|VINAGRE|MOLHO|PASSATA|POLPA DE TOM\w*|EXTRATO|CATCHUP|KETCHUP|MAION\w*|MOST\w*|SHOYU|TEMP\w*|DRY RUB|CALDO|CHUTNEY|SWEET CHILLI|PIMENTA|OREGANO|CANELA|FERMENTO|BICARB\w*|AMIDO|CAFE|CAPPU\w*|CF CAP\w*|CAPS(ULA)?|CAP (3C|DLC)|SOPA|PAPA PASTA|ERVILHA|MILHO (?!VERDE \w*UN|VERDE BDJ)|SELETA|AZEITONAS?|ALCAPARRA|CHAMP|PALMITO|LENTILHA|QUINOA|CHIA|CANJICA|PAO|PAES|BISNAG\w*|TORRADA|PALITO DE|CROISSANT|FOLHADO|ENROLADINHO|DADINHO|PIZZA|PASTEL|BURRITO|PACK BURRITO|SANDUICHE|MEL|NESCAFE|XYLITOL|MANJERIC\w*|QA ERVAS|ERVAS FINAS|AZ E|SHOYO|CHIMICHURRI|PAMONHA|ARR|FEIJ|ACUC|AC (DEM\w*|ORG)|CACAU|L COND|VINAG|FERM|PAPRICA|MACAR|DUETO|CERE MOCA|RAP 10|PAN PREM\w*|POPC|MIL VERD|CREPIOCA|T BAIANO|GELEIA|LEITE (COND\w*|COCO|DE COCO)|ALGA|TOFU|COXINHA|PT MISTO|B PA EX)\b/],
+      ['Frutas, verduras e legumes', /\b(BANANA|BAN PRATA|LARANJA|MACA|MAMAO|MANGA|UVA|QA UVA|MELAO|MELANCIA|ABACAXI|ABACATE|MORANGO|LIMAO|MEX[EI]RICA|TANGERINA|PERA|KIWI|GOIABA|MARACUJA|AMEIXA|PESSEGO|COCO|CAJU|JABUTICABA|PITAYA|MIRTILO|TOMATE|CEBOLA|CEB KITAN|ALHO|BATATA|BAT (BEM|CONG|QUAL\w*)|GREG BAT|CENOURA|BETERRABA|CHUCHU|ABOBORA|ABOBRINHA|JERIMUM|PEPINO|PIMENTAO|BERINJELA|MACAXEIRA|MANDIOCA|INHAME|QUIABO|VAGEM|MILHO VERDE|FEIJAO VERDE|ALFACE|RUCULA|COUVE|BROCOL\w*|REPOLHO|ESPINAFRE|COENTRO|CEBOLINHA|CHEIRO|SALSA|HORTELA|MANJERICAO|GENGIBRE|SALADA|COGUMELO|ABACX|TANGER|CARAMBOLA|AB JAPONESA|V BATATINHA|FRUTAS?|VERDURA\w*|LEGUMES?)\b/],
+      ['Cozinha e utilidades', /\b(COPOS?|TACAS?|JG 6|PRATOS?|TALHER\w*|JGO TALHER|FAQUEIRO|GARFO|FACA|COLHER|PANELAS?|FEIRA (DE )?PAN\w*|FEIRA ALE|CONJ (FRIG\w*|SANREMO\w*|2 (POTES|LIX\w*))|FRIGIDEIRA|ASSADEIRA|CUSCUZEIRA|TRAMONT\w*|POTE|CJ (POT|PT)|FK|ORGANIZADOR|CAIXA ORG\w*|PORTA (TALHERES|FRIOS|OVOS|SABONETE)|JOGO DE MARMITA|JOGO VIAGEM|SQUEEZE|SANREMO|JARRA|XICARA|CANECA|SALADEIRA|SALEIRO|TRAVESSA|BOWL|LUGAR AMERICANO|TABUA|CORTADOR|FATIADOR|DESCASCADOR|ESPREMEDOR|RALADOR|PENEIRA|ESCORREDOR|COQUETELEIRA|KIT PARA VINHO|(MINI )?VARAL|PRENDEDOR|CABIDE|SUPORTE|SUP FERRO|CESTO|LIXEIRA|FILME PVC|PAPEL ALUM\w*|PALITO|CANUDO|CAN ESF|VELA|PILHAS?|P DURACELL|DURACELL|CARREG PILHAS|SACOLAS?|SCO PIC\w*|SAC (INST|ASSA)|SACO (FREEZER|PIC\w*)|FILTRO PAPEL|PORTA LATA|EMBAFREEZER|EMBALAGEM POTE|PROTETOR (DE FOGAO|VEDA\w*|ANTI\w*)|FORRA FOGAO|FORRO TERMICO|PULVERIZADOR|ESPATULA|PINCEL SILIC|HASHI|CASTICAL|PORTA ESCOVA|PL PORTA|FERRINHO|APLICADOR|ESTEIRA)\b/]
+    ];
+    const PR_LOJAS = [
+      ['Farmácia e saúde', /DROG|FARMA|PAGUE MENOS|MEDIC|LUMIAR|HEALTH|DENTAL|AMI\b/], ['Combustível', /POSTO |COMBUSTIVE|CASCOL/], ['Carro e oficina', /AUTO ?PECAS|MOTORS|VEICULOS|OFICINA|AUTOMOTIV|CONNECT ?PARTS|TRACAO|VOLANTE|PLUG ACESS|GAS CAR/],
+      ['Roupas, calçados e acessórios', /PRIVALIA|RENNER|C&A|DEMOCRATA|CENTAURO|NETSHOES|DAFITI|VANGUARD|JAMAD|CALCADOS|MALHARIA|CONFECC|VESTUARIO|MORANA|MALAS|OTICA/],
+      ['Restaurante e lanche pronto', /BURGER|RESTAURANTE|SUSHI|MCDONALD|HOT ?DOG|GOURMET|RESTGREEN|EL PASO|JERIVA|SELF SERV|PIZZ|TOP SABOR|ESQUINA|ALIMENTACAO|CHURRASC|CAMARAO|NOKI|PIVOT/], ['Construção e ferramentas', /CONSTRUC|LEROY|PARAFUS|FERRAMENT|CARAJAS|LAMPADINHA|MARCENEIRO|GERDAU|FERRO|TINTAS|SUPPLEX|HOME CENTER|VIDR|ARMAZEM PARA/],
+      ['Brinquedos, livros e escola', /BRINQUED|SARAIVA|PAPELARIA/], ['Bebê', /BABY|INFANT/], ['Doces, biscoitos e salgadinhos', /CHOCOLATE|SORVET|STONIA|GLACE|CONFEITARIA|CLARISSE/], ['Mercearia e padaria', /PAES|PADARIA|SABORELLA/],
+      ['Frutas, verduras e legumes', /HORTI|SACOLAO|MALUNGA/], ['Carnes, aves e peixes', /CARNES|FRIGOR/], ['Higiene e beleza', /PERFUM|COSMET/], ['Celular, TV e informática', /SAMSUNG|DELL|IBYTE|MIRANDA|ALLIED|\bTIM\b|NAGEM|CELULAR/], ['Móveis, cama e decoração', /MOVEIS|COLCHOES|DECOR|ENXOVA/], ['Bebidas', /WBEER|LUSITANA/],
+      ['Serviços e taxas', /OFICIO DE NOTAS|CORREIOS|TRANSPORTE|SEGURADORA|TELECOM/]
+    ];
+    const prMemoGrupo = new Map();
+    function grupoAutomatico(desc, loja) {
+      const k = desc + '|' + loja;
+      if (!prMemoGrupo.has(k)) {
+        const d = ' ' + prNorm(desc).replace(/[^A-Z0-9%,]+/g, ' ').trim() + ' ', l = prNorm(loja);
+        let melhor = null, onde = Infinity;
+        PR_REGRAS.forEach(([g, r]) => { const p = d.search(r); if (p >= 0 && p < onde) { onde = p; melhor = g; } });
+        prMemoGrupo.set(k, melhor || (PR_LOJAS.find(r => r[1].test(l)) || ['Outros'])[0]);
+      }
+      return prMemoGrupo.get(k);
+    }
+  // Redes que saem na nota com a razão social, pelo começo do CNPJ
+  const PR_REDES = { '06057223': 'Assaí Atacadista', '75315333': 'Atacadão', '08030363': 'Nordestão', '01438784': 'Leroy Merlin', '47960950': 'Magazine Luiza', '61585865': 'Raia Drogasil', '06626253': 'Pague Menos', '04899316': 'Extrafarma', '63503007': 'Drogaria Globo', '61412110': 'Drogaria São Paulo', '03656804': 'Carajás', '04995526': 'Rebouças Supermercado', '45543915': 'Carrefour', '24073694': 'Nagem' };
+  // "SUPERMERCADO GUARA LTDA" vira "Supermercado Guara"
+  function prNomeLoja(nome) {
+    const t = String(nome || '').replace(/[\s,.-]+(LTDA|EIRELI|EPP|ME|CIA|S[\s./]*A)\b[\s.]*(?=$|[\s,.-])/gi, ' ').replace(/ & *-/g, ' -').replace(/ - [A-Z]{2}$/i, '').replace(/[\s.,&-]+$/, '').replace(/\s+/g, ' ').trim();
+    return t && t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s.&/-])([a-zà-ú])/g, (_, a, b) => a + b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E|Em|Com|Para) /g, p => p.toLowerCase()) : t;
+  }
+  // A mesma empresa (raiz do CNPJ) fica com um nome só, mesmo quando a nota não traz o nome fantasia
+  function prLojas(notas) {
+    const raiz = n => { const d = String(n.cnpj || '').replace(/\D/g, ''), c = String(n.chave || '').replace(/\D/g, ''); return (d.length === 14 ? d : c.length === 44 ? c.slice(6, 20) : '').slice(0, 8); };
+    const fant = {}, iguais = new Map();
+    notas.forEach(n => { const r = raiz(n); if (r && n.fantasia) { fant[r] ||= {}; fant[r][n.fantasia] = (fant[r][n.fantasia] || 0) + 1; } });
+    return n => {
+      const r = raiz(n), nomes = Object.entries(fant[r] || {}).sort((a, b) => b[1] - a[1]), qtos = nomes.reduce((t, x) => t + x[1], 0);
+      const nome = PR_REDES[r] || prNomeLoja(n.fantasia || (nomes[0]?.[1] > 1 && nomes[0][1] / qtos >= 0.75 ? nomes[0][0] : n.empresa)) || 'Loja não informada', k = prNorm(nome).replace(/[^A-Z0-9]/g, '');
+      if (!iguais.has(k)) iguais.set(k, nome);
+      return iguais.get(k);
+    };
+  }
+
+  // Junta os itens de todas as notas: mesmo código de barras ou mesma descrição, mais o que foi unido à mão
   function montarProdutos(db) {
-    const notas = db.notasFiscais || [], ajustes = db.produtosNotas || {}, ean = {}, grupos = new Map();
+    const notas = db.notasFiscais || [], ajustes = db.produtosNotas || {}, ean = {}, mapa = new Map(), nomeDe = prLojas(notas);
     notas.forEach(n => (n.itens || []).forEach(i => { if (i[5]) ean[prNorm(i[0])] = i[5]; }));
-    notas.forEach(n => (n.itens || []).forEach(i => {
-      const nome = prNorm(i[0]);
-      if (!nome) return;
-      const base = ean[nome] ? 'ean:' + ean[nome] : 'nm:' + nome;
-      const aj = ajustes[base] || {};
-      const id = aj.grupo || base;
-      if (!grupos.has(id)) grupos.set(id, { id, nome: aj.nome || i[0], categoria: '', bases: new Set(), compras: [] });
-      const g = grupos.get(id);
-      g.bases.add(base);
-      g.categoria = g.categoria || aj.categoria || '';
-      const qtd = Number(i[1]) || 1, total = (Number(i[4]) || 0) - (Number(i[7]) || 0);
-      g.compras.push({ nota: n.id, data: n.data || '', loja: n.fantasia || n.empresa || '', desc: i[0], qtd, un: i[2] || '', unit: (i[7] ? 0 : Number(i[3])) || total / qtd, total });
-    }));
-    return [...grupos.values()].map(g => {
-      g.compras.sort((a, b) => b.data.localeCompare(a.data));
-      const precos = g.compras.map(x => x.unit).filter(v => v > 0);
-      g.total = g.compras.reduce((t, x) => t + x.total, 0);
-      g.qtd = g.compras.reduce((t, x) => t + x.qtd, 0);
-      g.ultimo = g.compras.find(x => x.unit > 0)?.unit || 0;
-      g.menor = precos.length ? Math.min(...precos) : 0;
-      g.maior = precos.length ? Math.max(...precos) : 0;
-      return g;
-    }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
+    prLinhas = [];
+    notas.forEach(n => {
+      const itens = (n.itens || []).filter(i => prNorm(i[0])), valor = i => (Number(i[4]) || 0) - (Number(i[7]) || 0), bruto = itens.reduce((t, i) => t + valor(i), 0);
+      // O desconto (ou o frete) da nota é dividido entre os itens: a soma dos produtos bate com o que foi pago
+      const fator = bruto > 0 ? (Number(n.total) || 0) / bruto : 1;
+      const loja = nomeDe(n);
+      itens.forEach(i => {
+        const nome = prNorm(i[0]), base = ean[nome] ? 'ean:' + ean[nome] : 'nm:' + nome, aj = ajustes[base] || {}, id = aj.grupo || base;
+        if (!mapa.has(id)) mapa.set(id, { id, nome: aj.nome || i[0], escolhido: '', auto: '', bases: new Set(), todas: [] });
+        const p = mapa.get(id), qtd = Number(i[1]) || 1;
+        p.bases.add(base);
+        p.escolhido = p.escolhido || aj.categoria || '';
+        if (!p.auto || p.auto === 'Outros') p.auto = grupoAutomatico(i[0], `${n.fantasia || ''} ${n.empresa || ''}`);
+        const x = { prod: p, nota: n.id, data: n.data || '', loja, cidade: n.cidade || '', desc: String(i[0]), qtd, un: String(i[2] || ''), unit: valor(i) / qtd * Math.min(fator || 1, 1), total: valor(i) * fator };
+        p.todas.push(x);
+        prLinhas.push(x);
+      });
+    });
+    return [...mapa.values()].map(p => { p.grupo = p.escolhido || p.auto; p.todas.sort((a, b) => b.data.localeCompare(a.data)); return p; });
+  }
+
+  function renderProdutos() {
+    // Fora da aba não vale a pena calcular: fica para quando ela abrir
+    if (document.querySelector('[data-painel="produtos"]').classList.contains('hidden')) { prAtrasado = true; return; }
+    prAtrasado = false;
+    prProdutos = montarProdutos(loadDB());
+    [...prSel].forEach(id => { if (!prProdutos.some(p => p.id === id)) prSel.delete(id); });
+    UI.opcoes('pr-cat', [...new Set(prProdutos.map(p => p.grupo))].sort((a, b) => a.localeCompare(b, 'pt-BR')), 'Todos os grupos');
+    UI.opcoes('pr-loja', [...new Set(prLinhas.map(x => x.loja))].sort((a, b) => a.localeCompare(b, 'pt-BR')), 'Todas as lojas');
+    if (prPeriodo) prTrocarPeriodo(prPeriodo); else prAplicar();
+  }
+
+  const PR_PERIODOS = [['12m', 'Últimos 12 meses'], ['ano', 'Este ano'], ['anoant', 'Ano passado'], ['tudo', 'Todo o período']];
+  function prTrocarPeriodo(p) {
+    prPeriodo = p;
+    const [de, ate] = p === 'tudo' ? ['', ''] : pgIntervalo(p);
+    $('pr-de').value = de; $('pr-ate').value = ate;
+    prAplicar();
+  }
+  function prLimpar() { ['pr-busca', 'pr-cat', 'pr-loja'].forEach(id => $(id).value = ''); prTrocarPeriodo('12m'); }
+  function prEscolher(id, valor) { $(id).value = $(id).value === valor ? '' : valor; prAplicar(); }
+
+  function prAplicar() {
+    const de = $('pr-de').value, ate = $('pr-ate').value, grupo = $('pr-cat').value, loja = $('pr-loja').value;
+    const letras = t => prNorm(t).replace(/[^A-Z0-9]+/g, ' ').trim(), palavras = letras($('pr-busca').value).split(' ').filter(Boolean);
+    const base = prLinhas.filter(x => (!de || x.data >= de) && (!ate || x.data <= ate) && (!palavras.length || (t => palavras.every(p => t.includes(p)))(x.texto ??= letras(`${x.prod.nome} ${x.desc} ${x.prod.grupo} ${x.loja}`))));
+    const naLoja = base.filter(x => !loja || x.loja === loja), noGrupo = base.filter(x => !grupo || x.prod.grupo === grupo), linhas = noGrupo.filter(x => !loja || x.loja === loja);
+
+    $('pr-periodos').innerHTML = PR_PERIODOS.map(([k, t]) => UI.html`<button type="button" class="pilula" aria-pressed="${String(prPeriodo === k)}" onclick="prTrocarPeriodo('${k}')">${t}</button>`).join('');
+    $('pr-limpar').classList.toggle('hidden', !(palavras.length || grupo || loja || prPeriodo !== '12m'));
+
+    const mapa = new Map();
+    linhas.forEach(x => { if (!mapa.has(x.prod)) mapa.set(x.prod, []); mapa.get(x.prod).push(x); });
+    prVisiveis = [...mapa].map(([p, l]) => {
+      l.sort((a, b) => b.data.localeCompare(a.data));
+      const precos = l.map(x => x.unit).filter(v => v > 0);
+      return { id: p.id, p, nome: p.nome, grupo: p.grupo, compras: l, total: prSoma(l), qtd: l.reduce((t, x) => t + x.qtd, 0), ultimo: l.find(x => x.unit > 0)?.unit || 0, menor: precos.length ? Math.min(...precos) : 0, maior: precos.length ? Math.max(...precos) : 0 };
+    });
+    const ordem = $('pr-ordem').value;
+    prVisiveis.sort((a, b) => (ordem === 'vezes' ? b.compras.length - a.compras.length : ordem === 'data' ? b.compras[0].data.localeCompare(a.compras[0].data) : ordem === 'nome' ? a.nome.localeCompare(b.nome) : 0) || b.total - a.total || a.nome.localeCompare(b.nome));
+
+    const total = prSoma(linhas), meses = new Set(linhas.map(x => x.data.slice(0, 7))).size, porGrupo = prAgrupar(linhas, x => x.prod.grupo), porLoja = prAgrupar(linhas, x => x.loja), maiorProduto = prVisiveis.reduce((a, b) => !a || b.total > a.total ? b : a, null);
+    const semItens = grupo || loja || palavras.length ? 0 : (loadDB().notasFiscais || []).filter(n => !(n.itens || []).length && (!de || n.data >= de) && (!ate || n.data <= ate)).length;
+    UI.resumo('pr-kpis', [
+      ['Gasto', fmtBRL(total), `${prPl(new Set(linhas.map(x => x.nota)).size, 'nota')}${semItens ? `, mais ${semItens} ainda sem itens` : ''}`],
+      ['Média por mês', fmtBRL(meses ? total / meses : 0), `em ${prPl(meses, 'mês', 'meses')} com compra`],
+      grupo && loja ? ['Produto que mais pesa', maiorProduto?.nome || '-', maiorProduto ? fmtBRL(maiorProduto.total) : ''] : grupo || porGrupo.length === 1 ? ['Loja em que mais gastou', porLoja[0]?.nome || '-', porLoja[0] ? fmtBRL(porLoja[0].total) : ''] : ['Grupo que mais pesa', porGrupo[0]?.nome || '-', porGrupo[0] && total ? `${Math.round(porGrupo[0].total / total * 100)}% do gasto` : ''],
+      ['Produtos diferentes', prVisiveis.length.toLocaleString('pt-BR'), prPl(linhas.length, 'compra')]
+    ]);
+
+    prBarras('pr-g-grupos', prAgrupar(naLoja, x => x.prod.grupo), grupo, v => prEscolher('pr-cat', v), 9);
+    prBarras('pr-g-lojas', prAgrupar(noGrupo, x => x.loja), loja, v => prEscolher('pr-loja', v), 8);
+    prColunas(linhas, de, ate);
+    prMudancas();
+
+    // Preço do que foi buscado: só o que tem a palavra no nome do produto e no grupo em que ela mais aparece
+    const card = $('pr-preco'), achou = palavras.length ? linhas.filter(x => x.unit > 0 && (t => palavras.every(p => t.includes(p)))(letras(`${x.prod.nome} ${x.desc}`))) : [], grupos = {};
+    achou.forEach(x => grupos[x.prod.grupo] = (grupos[x.prod.grupo] || 0) + 1);
+    const principal = Object.keys(grupos).sort((a, b) => grupos[b] - grupos[a])[0], doGrupo = achou.filter(x => x.prod.grupo === principal);
+    card.classList.toggle('hidden', doGrupo.length < 2);
+    if (doGrupo.length > 1) { card.innerHTML = UI.html`<div class="card-header"><h2>Preço de “${$('pr-busca').value.trim()}”</h2>${Object.keys(grupos).length > 1 && UI.html`<span class="dica">só em ${principal}</span>`}</div><div id="pr-preco-corpo"></div>`; prPrecos('pr-preco-corpo', doGrupo); }
+
+    prContarSel();
+    $('pr-total').innerHTML = UI.html`<span>${prPl(prVisiveis.length, 'produto')}</span><span>${fmtBRL(total)}</span>`;
+    UI.tabela('pr-lista', {
+      itens: prVisiveis, vazio: 'Nenhum produto com estes filtros. Os itens aparecem aqui quando uma nota com itens é salva.', abrir: g => fichaProduto([g.p]), leitura: true,
+      colunas: [
+        ['', g => UI.html`<input type="checkbox" data-prod="${g.id}" aria-label="Selecionar ${g.nome}" ${prSel.has(g.id) && 'checked'}>`, 'marca'],
+        ['Produto', g => UI.html`<strong>${g.nome}</strong><small>${g.grupo} • ${formatDate(g.compras[0].data)} em ${g.compras[0].loja}</small>`, 'princ'],
+        ['Compras', g => prPl(g.compras.length, 'compra')],
+        ['Quantidade', g => prQtd(g.qtd, g.compras[0].un)],
+        ['Último preço', g => fmtBRL(g.ultimo)],
+        ['Menor e maior', g => g.maior - g.menor < 0.01 ? '' : `${fmtBRL(g.menor)} a ${fmtBRL(g.maior)}`],
+        ['Total gasto', g => fmtBRL(g.total), 'num']
+      ]
+    });
+  }
+  const prQtd = (q, un) => `${q.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${/^KG|^QUILO/i.test(un) ? 'kg' : 'un.'}`;
+
+  function prAgrupar(linhas, chave) {
+    const m = new Map();
+    linhas.forEach(x => { const k = chave(x), g = m.get(k) || { nome: k, total: 0, n: 0 }; g.total += x.total; g.n++; m.set(k, g); });
+    return [...m.values()].filter(g => g.total > 0.005).sort((a, b) => b.total - a.total);
+  }
+
+  /* Barras deitadas, da maior para a menor. Tocar filtra; tocar de novo desfaz. */
+  function prBarras(alvo, dados, escolhido, aoTocar, max) {
+    const caixa = $(alvo), soma = prSoma(dados);
+    if (!dados.length) { caixa.innerHTML = '<p class="dica">Sem compras neste filtro.</p>'; return; }
+    const linha = (g, i) => UI.html`<button type="button" class="bar-row" data-b="${i}" aria-pressed="${String(g.nome === escolhido)}"><span class="bar-label"><span>${g.nome} <small>(${g.n.toLocaleString('pt-BR')})</small></span><b>${fmtBRL(g.total)}</b></span><span class="bar-track"><span class="bar-fill" style="width:${Math.max(0.6, g.total / dados[0].total * 100).toFixed(1)}%; background:${escolhido && g.nome !== escolhido ? prApagado : prCor}"></span></span></button>`;
+    const aberto = !!caixa.querySelector('details[open]') || dados.findIndex(g => g.nome === escolhido) >= max;
+    caixa.innerHTML = UI.html`${dados.slice(0, max).map(linha)}${dados.length > max && UI.html`<details ${aberto && 'open'}><summary class="dica">ver mais ${dados.length - max}</summary>${dados.slice(max).map((g, i) => linha(g, i + max))}</details>`}<p class="dica" style="margin:8px 0 0">Toque numa barra para filtrar tudo por ela.</p>`;
+    caixa.onclick = e => { const b = e.target.closest('[data-b]'); if (b) { prEsconder(); aoTocar(dados[b.dataset.b].nome); } };
+    prDicas(caixa, '[data-b]', el => { const g = dados[el.dataset.b]; return [fmtBRL(g.total), g.nome, `${(g.total / soma * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% do gasto • ${prPl(g.n, 'compra')}`]; });
+  }
+
+  /* Colunas por mês; quando o período passa de 2 anos, por ano */
+  function prColunas(linhas, de, ate) {
+    const caixa = $('pr-g-meses'), datas = linhas.filter(x => x.total > 0 && x.data).map(x => x.data).sort();
+    if (!datas.length) { caixa.innerHTML = '<p class="dica">Sem compras neste filtro.</p>'; return; }
+    const hoje = UI.hoje(), ini = (de || datas[0]).slice(0, 7), fim = (ate ? (ate < hoje ? ate : datas.at(-1) > hoje ? datas.at(-1) : hoje) : datas.at(-1)).slice(0, 7);
+    const indice = m => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1, porAno = indice(fim) - indice(ini) >= 24, chaves = [];
+    if (porAno) for (let a = Number(ini.slice(0, 4)); a <= Number(fim.slice(0, 4)); a++) chaves.push(String(a));
+    else for (let i = indice(ini); i <= indice(fim); i++) chaves.push(`${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`);
+    const soma = new Map(chaves.map(k => [k, { total: 0, notas: new Set() }]));
+    linhas.forEach(x => { const c = soma.get(x.data.slice(0, porAno ? 4 : 7)); if (c) { c.total += x.total; c.notas.add(x.nota); } });
+    const v = chaves.map(k => soma.get(k)), max = Math.max(...v.map(c => c.total)), { topo, passo } = prEscala(max);
+    $('pr-t-meses').textContent = porAno ? 'Gasto por ano' : 'Gasto por mês';
+    const W = Math.max(280, caixa.clientWidth || 480), H = W > 420 ? 320 : 230, L = 46, B = 24, T = 20, alt = H - B - T, gw = (W - L) / chaves.length, bw = Math.min(24, Math.max(3, gw - Math.max(2, gw * 0.34))), y = n => H - B - n / topo * alt, nome = k => porAno ? k : pgMes(k), cada = Math.ceil(chaves.length * (porAno ? 34 : 46) / (W - L));
+    let s = '';
+    for (let t = 0; t <= topo + 0.001; t += passo) s += UI.html`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--bg-soft)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${pgCurto(t)}</text>`;
+    v.forEach((c, i) => {
+      const x = L + i * gw + (gw - bw) / 2, h = c.total / topo * alt, r = Math.min(4, bw / 2, h);
+      s += UI.html`<g data-i="${i}" tabindex="${c.total > 0 ? 0 : -1}" role="button" aria-label="${nome(chaves[i])}: ${fmtBRL(c.total)}"><rect class="alvo" x="${L + i * gw}" y="${T - 10}" width="${gw}" height="${alt + 10}" fill="transparent"/>${h > 0.4 && UI.html`<path class="marca" fill="var(--corten)" d="M${x},${H - B}V${H - B - h + r}Q${x},${H - B - h} ${x + r},${H - B - h}H${x + bw - r}Q${x + bw},${H - B - h} ${x + bw},${H - B - h + r}V${H - B}Z"/>`}${c.total === max && UI.html`<text class="forte" x="${Math.min(W - 24, Math.max(L + 20, x + bw / 2))}" y="${H - B - h - 6}" text-anchor="middle">${pgCurto(c.total)}</text>`}</g>`;
+      if ((chaves.length - 1 - i) % cada === 0) s += UI.html`<text x="${Math.min(W - 18, L + i * gw + gw / 2)}" y="${H - 7}" text-anchor="middle">${nome(chaves[i])}</text>`;
+    });
+    caixa.innerHTML = `<svg class="pr-svg" viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="${porAno ? 'Gasto por ano' : 'Gasto por mês'}">${s}</svg><p class="dica" style="margin:8px 0 0">Toque numa coluna para ver só ${porAno ? 'aquele ano' : 'aquele mês'}.</p>`;
+    const abrir = i => { if (!v[i].total) return; prEsconder(); prPeriodo = ''; const k = chaves[i], [a, m] = k.split('-').map(Number); $('pr-de').value = porAno ? `${k}-01-01` : `${k}-01`; $('pr-ate').value = porAno ? `${k}-12-31` : new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); prAplicar(); };
+    caixa.onclick = e => { const g = e.target.closest('[data-i]'); if (g) abrir(g.dataset.i); };
+    caixa.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-i]')) abrir(e.target.dataset.i); };
+    prDicas(caixa, '[data-i]', el => { const c = v[el.dataset.i]; return [fmtBRL(c.total), nome(chaves[el.dataset.i]), prPl(c.notas.size, 'nota')]; });
+  }
+  function prEscala(max) {
+    const bruto = max / 4 || 1, p = 10 ** Math.floor(Math.log10(bruto)), passo = [1, 2, 2.5, 5, 10].map(m => m * p).find(x => x >= bruto - 1e-9);
+    return { passo, topo: Math.max(passo, Math.ceil(max / passo - 1e-9) * passo) };
+  }
+
+  /* Mesmo produto, comprado em datas diferentes: primeira e última compra dentro do filtro */
+  function prMudancas() {
+    const l = prVisiveis.map(g => {
+      const c = g.compras.filter(x => x.unit > 0), b = c[0], a = c.at(-1);
+      if (c.length < 2 || prNorm(a.un).slice(0, 2) !== prNorm(b.un).slice(0, 2) || (new Date(b.data) - new Date(a.data)) / 864e5 < 15) return null;
+      return { g, a, b, pct: b.unit / a.unit - 1, peso: Math.abs(b.unit - a.unit) * g.qtd };
+    }).filter(m => m && Math.abs(m.pct) >= 0.03 && m.pct < 2 && m.pct > -0.67).sort((x, y) => y.peso - x.peso).slice(0, 7);
+    const caixa = $('pr-g-precos');
+    caixa.innerHTML = l.length ? UI.html`${l.map((m, i) => UI.html`<button type="button" class="linha" data-m="${i}"><span class="linha-txt"><b>${m.g.nome}</b><span>de ${fmtBRL(m.a.unit)} em ${formatDate(m.a.data)} para ${fmtBRL(m.b.unit)} em ${formatDate(m.b.data)}</span></span><span class="linha-val ${m.pct > 0 ? 'pr-sobe' : 'pr-desce'}">${m.pct > 0 ? '▲' : '▼'} ${Math.round(Math.abs(m.pct) * 100)}%<small>${m.pct > 0 ? 'subiu' : 'caiu'}</small></span></button>`)}` : '<p class="dica">Aparece aqui o que foi comprado mais de uma vez, com pelo menos 15 dias entre as compras. Aumente o período para comparar mais.</p>';
+    caixa.onclick = e => { const b = e.target.closest('[data-m]'); if (b) fichaProduto([l[b.dataset.m].g.p]); };
+  }
+
+  /* Tamanho escrito na descrição, para comparar embalagens diferentes por quilo ou por litro */
+  const PR_POR_MEDIDA = ['Mercearia e padaria', 'Leite, queijos e frios', 'Carnes, aves e peixes', 'Frutas, verduras e legumes', 'Bebidas', 'Doces, biscoitos e salgadinhos', 'Limpeza da casa', 'Higiene e beleza', 'Ração e pet', 'Combustível'];
+  function prMedida(x) {
+    if (!PR_POR_MEDIDA.includes(x.prod.auto)) return null;
+    const d = ' ' + prNorm(x.desc).replace(/(\d),(\d)/g, '$1.$2') + ' ';
+    if (/^(L|LT|LTS|LITROS?)$/.test(prNorm(x.un)) && x.prod.auto === 'Combustível') return { q: 1, u: 'litro' };
+    const m = d.match(/(?:\b(\d{1,2}) ?X ?)?(\d+(?:\.\d+)?) ?(KG|GRS?|G|ML|LTS?|LITROS?|L)\b/);
+    if (m) {
+      const kg = /^(KG|G)/.test(m[3]), q = (Number(m[1]) || 1) * Number(m[2]) * (/^(G|ML)/.test(m[3]) ? 0.001 : 1);
+      if (q >= 0.03 && q <= 60) return { q, u: kg ? 'quilo' : 'litro' };
+    }
+    return /^(KG|QUILO)/.test(prNorm(x.un)) || /\bKG\b/.test(d) ? { q: 1, u: 'quilo' } : null;
+  }
+
+  /* Preço ao longo do tempo e a loja mais barata, para um produto, uma busca ou uma seleção */
+  function prPrecos(alvo, linhas) {
+    const caixa = $(alvo), validas = linhas.filter(x => x.unit > 0 && x.data), med = validas.map(x => ({ x, m: prMedida(x) })), conta = u => med.filter(o => o.m?.u === u).length;
+    const u = conta('litro') > conta('quilo') ? 'litro' : 'quilo', umSo = new Set(validas.map(x => x.prod)).size === 1, usar = conta(u) >= Math.max(2, validas.length * 0.6) && !(umSo && med.every(o => o.m?.q === med[0].m?.q && o.m?.q !== 1));
+    const pontos = (usar ? med.filter(o => o.m?.u === u).map(o => ({ x: o.x, v: o.x.unit / o.m.q, q: o.x.qtd * o.m.q })) : validas.map(x => ({ x, v: x.unit, q: x.qtd }))).sort((a, b) => a.x.data.localeCompare(b.x.data));
+    if (!pontos.length) { caixa.innerHTML = '<p class="dica">Sem preço nestas compras.</p>'; return; }
+    // Lojas comparadas só nos 12 meses até a última compra: preço antigo não faz uma loja parecer mais barata
+    const rotulo = usar ? `por ${u}` : 'por unidade', corte = (d => `${Number(d.slice(0, 4)) - 1}${d.slice(4)}`)(pontos.at(-1).x.data), porLoja = new Map(), gasto = l => l.reduce((t, p) => t + p.v * p.q, 0), qtd = l => l.reduce((t, p) => t + p.q, 0);
+    pontos.filter(p => p.x.data >= corte).forEach(p => porLoja.set(p.x.loja, [...(porLoja.get(p.x.loja) || []), p]));
+    const lojas = [...porLoja].map(([loja, l]) => ({ loja, n: l.length, ultima: l.at(-1).x.data, media: gasto(l) / qtd(l) })).sort((a, b) => a.media - b.media), barato = pontos.reduce((a, b) => b.v < a.v ? b : a), ultimo = pontos.at(-1);
+    const notas = [!usar && !umSo ? 'São produtos de tamanhos diferentes: compare com cuidado.' : '', usar && pontos.length < validas.length ? `Fora da conta: ${prPl(validas.length - pontos.length, 'compra')} sem o tamanho na descrição.` : ''].filter(Boolean).join(' ');
+    caixa.innerHTML = UI.html`<div class="total-lista"><span>Preço ${rotulo}, em ${prPl(pontos.length, 'compra')}</span><span>Último ${fmtBRL(ultimo.v)} • média ${fmtBRL(gasto(pontos) / qtd(pontos))} • menor ${fmtBRL(barato.v)}, em ${barato.x.loja}, ${formatDate(barato.x.data)}</span></div>
+      <div class="colunas"><div data-g></div><div>${lojas.length > 1 ? UI.html`<table class="tabela-num"><thead><tr><th>Lojas, de ${pgMes(corte)} a ${pgMes(ultimo.x.data)}</th><th>Média</th></tr></thead><tbody>${lojas.slice(0, 6).map((l, i) => UI.html`<tr><td style="white-space:normal">${l.loja}<br><small style="color:var(--muted)">${prPl(l.n, 'compra')}, última em ${pgMes(l.ultima)}</small></td><td><b class="${i === 0 && 'pr-desce'}">${fmtBRL(l.media)}</b></td></tr>`)}</tbody></table>${lojas.length > 6 && UI.html`<p class="dica" style="margin:6px 0 0">Outras ${lojas.length - 6} saíram mais caras.</p>`}` : UI.html`<p class="dica">Nos 12 meses até ${pgMes(ultimo.x.data)}, as compras foram só em ${lojas[0].loja}.</p>`}</div></div>${notas && UI.html`<p class="dica" style="margin:8px 0 0">${notas}</p>`}`;
+    prPontos(caixa.querySelector('[data-g]'), pontos, umSo, rotulo);
+  }
+
+  function prPontos(caixa, pontos, ligar, rotulo) {
+    const dias = p => new Date(p.x.data + 'T12:00').getTime(), t0 = dias(pontos[0]), t1 = dias(pontos.at(-1));
+    if (pontos.length < 2 || t0 === t1) { caixa.innerHTML = '<p class="dica">O gráfico aparece quando houver compras em datas diferentes.</p>'; return; }
+    const { topo, passo } = prEscala(Math.max(...pontos.map(p => p.v)));
+    const W = Math.max(260, caixa.clientWidth || 460), H = 220, L = 52, R = 16, B = 24, T = 18, px = p => L + 8 + (dias(p) - t0) / (t1 - t0) * (W - L - R - 8), y = v => H - B - v / topo * (H - B - T), curto = v => v.toLocaleString('pt-BR', { minimumFractionDigits: passo < 1 ? 2 : 0, maximumFractionDigits: 2 });
+    let s = '';
+    for (let t = 0; t <= topo + passo / 100; t += passo) s += UI.html`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--bg-soft)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${curto(t)}</text>`;
+    const n = Math.min(4, Math.floor((W - L) / 90)), marcas = [...new Set(Array.from({ length: n + 1 }, (_, i) => new Date(t0 + (t1 - t0) * i / n).toISOString().slice(0, 7)))];
+    marcas.forEach((m, i) => s += UI.html`<text x="${L + 8 + (W - L - R - 8) * i / Math.max(1, marcas.length - 1)}" y="${H - 7}" text-anchor="${i === 0 ? 'start' : i === marcas.length - 1 ? 'end' : 'middle'}">${pgMes(m)}</text>`);
+    if (ligar) s += `<polyline fill="none" stroke="var(--corten)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pontos.map(p => `${px(p).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')}"/>`;
+    const fim = pontos.length - 1;
+    pontos.forEach((p, i) => s += UI.html`<g data-i="${i}" tabindex="0" role="button" aria-label="${formatDate(p.x.data)}, ${p.x.loja}: ${fmtBRL(p.v)}"><circle class="alvo" cx="${px(p)}" cy="${y(p.v)}" r="13" fill="transparent"/><circle class="marca" cx="${px(p)}" cy="${y(p.v)}" r="4.5" fill="var(--corten)" stroke="var(--surface)" stroke-width="2"/></g>`);
+    s += UI.html`<text class="forte" x="${px(pontos[fim])}" y="${Math.min(...pontos.filter(p => px(p) > px(pontos[fim]) - 60).map(p => y(p.v))) - 10}" text-anchor="end">${fmtBRL(pontos[fim].v)}</text>`;
+    caixa.innerHTML = `<svg class="pr-svg" viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="Preço ${UI.esc(rotulo)} ao longo do tempo">${s}</svg>`;
+    const abrir = i => prAbrirNota(pontos[i].x.nota);
+    caixa.onclick = e => { const g = e.target.closest('[data-i]'); if (g) abrir(g.dataset.i); };
+    caixa.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-i]')) abrir(e.target.dataset.i); };
+    prDicas(caixa, '[data-i]', el => { const p = pontos[el.dataset.i]; return [`${fmtBRL(p.v)} ${rotulo}`, p.x.desc, `${formatDate(p.x.data)} • ${p.x.loja}`]; });
+  }
+
+  /* Balão com os números, no mouse e no teclado */
+  const prBalao = Object.assign(document.createElement('div'), { className: 'pr-dica hidden' });
+  document.body.append(prBalao);
+  const prEsconder = () => prBalao.classList.add('hidden');
+  function prDicas(caixa, seletor, conteudo) {
+    const mostrar = (el, x, y) => {
+      const [valor, ...resto] = conteudo(el);
+      prBalao.replaceChildren(Object.assign(document.createElement('b'), { textContent: valor }), ...resto.map(t => Object.assign(document.createElement('span'), { textContent: t })));
+      prBalao.classList.remove('hidden');
+      const r = prBalao.getBoundingClientRect();
+      prBalao.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 14)) + 'px';
+      prBalao.style.top = (y - r.height - 12 < 8 ? y + 18 : y - r.height - 12) + 'px';
+    };
+    caixa.onpointermove = e => { const el = e.pointerType !== 'touch' && e.target.closest(seletor); el ? mostrar(el, e.clientX, e.clientY) : prEsconder(); };
+    caixa.onpointerleave = prEsconder;
+    caixa.onfocusin = e => { const el = e.target.closest(seletor); if (el && el.matches(':focus-visible')) { const r = el.getBoundingClientRect(); mostrar(el, r.left + r.width / 2, r.top + 10); } };
+    caixa.onfocusout = prEsconder;
+  }
+
+  function prAbrirNota(id) {
+    const n = (loadDB().notasFiscais || []).find(x => x.id === id);
+    if (!n) return;
+    prEsconder();
+    UI.fecharJanela();
+    verNota(n);
+  }
+
+  /* Ficha de um produto, ou de vários comparados juntos. Usa todo o período. */
+  function fichaProduto(prods) {
+    const linhas = prods.flatMap(p => p.todas).sort((a, b) => b.data.localeCompare(a.data)), um = prods.length === 1 && prods[0], total = prSoma(linhas), qtd = linhas.reduce((t, x) => t + x.qtd, 0);
+    UI.janela(um ? um.nome : `${prods.length} produtos comparados`, UI.html`
+      <div class="total-lista"><span>${um ? um.grupo : prods.map(p => p.nome).slice(0, 4).join(', ') + (prods.length > 4 ? '...' : '')}</span>${um && UI.html`<button type="button" class="btn btn-txt perm-edit" id="pr-f-grupo">Mudar grupo</button>`}</div>
+      <div class="kpi-grid" style="margin-bottom:16px; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr))">${[['Total gasto', fmtBRL(total)], ['Compras', linhas.length], ['Quantidade', prQtd(qtd, linhas[0].un)], ['Última compra', formatDate(linhas[0].data)]].map(([a, b]) => UI.html`<div class="kpi-box"><span>${a}</span><strong>${b}</strong></div>`)}</div>
+      <div id="pr-f-precos"></div>
+      <div class="grupo">Compras</div>
+      ${linhas.slice(0, 200).map(x => UI.html`<button type="button" class="linha" data-nota="${x.nota}"><span class="linha-txt"><b>${x.loja}</b><span>${formatDate(x.data)} • ${x.desc} • ${prQtd(x.qtd, x.un)}${x.qtd !== 1 && ` a ${fmtBRL(x.unit)}`}</span></span><span class="linha-val">${fmtBRL(x.total)}</span></button>`)}
+      <p class="dica" style="margin-top:10px">Toque numa compra para abrir a nota. O desconto da nota já está dividido entre os itens.</p>`, { larga: true });
+    prPrecos('pr-f-precos', linhas);
+    const corpo = $('pr-f-precos').parentElement;
+    corpo.onclick = e => { const b = e.target.closest('[data-nota]'); if (b) prAbrirNota(b.dataset.nota); };
+    if (um) $('pr-f-grupo').onclick = () => mudarGrupo([um]);
+  }
+
+  function mudarGrupo(prods) {
+    const nomes = [...new Set([...PR_REGRAS.map(r => r[0]), 'Outros', ...prProdutos.map(p => p.grupo)])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    UI.janela('Mudar grupo', UI.html`<form id="pr-form-grupo">
+      <p style="margin-top:0">${prods.length === 1 ? prods[0].nome : `${prods.length} produtos selecionados`}</p>
+      <label for="pr-novo">Grupo</label><select id="pr-novo" name="grupo">${nomes.map(g => UI.html`<option ${g === prods[0].grupo && 'selected'}>${g}</option>`)}</select>
+      <label for="pr-outro" style="margin-top:12px">Ou crie um grupo novo</label><input type="text" id="pr-outro" name="outro" placeholder="Ex.: Festa da Alice">
+      <div class="modal-acoes"><button type="button" class="btn btn-txt" id="pr-auto">Voltar ao automático</button><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Salvar</button></div></form>`);
+    const gravar = categoria => { if (prAjustar(prods, { categoria })) { UI.fecharJanela(); prSel.clear(); renderProdutos(); } };
+    $('pr-form-grupo').onsubmit = e => { e.preventDefault(); gravar(e.target.outro.value.trim() || e.target.grupo.value); };
+    $('pr-auto').onclick = () => gravar('');
+  }
+  function prAjustar(prods, dados) {
+    const db = loadDB();
+    db.produtosNotas = db.produtosNotas || {};
+    prods.forEach(p => p.bases.forEach(b => db.produtosNotas[b] = { ...db.produtosNotas[b], ...dados }));
+    return saveDB(db);
   }
 
   function prContarSel() {
@@ -1215,78 +1569,32 @@
   function selecionarProdutos() {
     const todos = prVisiveis.length && prVisiveis.every(g => prSel.has(g.id));
     prVisiveis.forEach(g => todos ? prSel.delete(g.id) : prSel.add(g.id));
-    renderProdutos();
-  }
-
-  function renderProdutos() {
-    prGrupos = montarProdutos(loadDB());
-    [...prSel].forEach(id => { if (!prGrupos.some(g => g.id === id)) prSel.delete(id); });
-    UI.opcoes('pr-cat', [['-', 'Sem categoria'], ...[...new Set(prGrupos.map(g => g.categoria).filter(Boolean))].sort()], 'Todas as categorias');
-    const cat = $('pr-cat').value, busca = prNorm($('pr-busca').value);
-    prVisiveis = prGrupos.filter(g => (!cat || (cat === '-' ? !g.categoria : g.categoria === cat)) &&
-      (!busca || prNorm([g.nome, ...g.compras.map(x => x.desc + ' ' + x.loja)].join(' ')).includes(busca)));
-    prContarSel();
-    $('pr-total').innerHTML = UI.html`<span>${prVisiveis.length} produto(s)</span><span>${fmtBRL(prVisiveis.reduce((t, g) => t + g.total, 0))}</span>`;
-    UI.tabela('pr-lista', {
-      itens: prVisiveis, vazio: 'Nenhum produto. Os itens aparecem aqui quando uma nota com itens é salva.', abrir: g => historicoProduto(g.id), leitura: true,
-      colunas: [
-        ['', g => UI.html`<input type="checkbox" data-prod="${g.id}" aria-label="Selecionar ${g.nome}" ${prSel.has(g.id) && 'checked'}>`, 'marca'],
-        ['Produto', g => UI.html`<strong>${g.nome}</strong> ${g.categoria && UI.html`<span class="selo">${g.categoria}</span>`}<small>${formatDate(g.compras[0].data)} • ${g.compras[0].loja}</small>`, 'princ'],
-        ['Compras', g => `${g.compras.length} compra(s)`],
-        ['Quantidade', g => g.qtd.toLocaleString('pt-BR') + ' un.'],
-        ['Último preço', g => fmtBRL(g.ultimo)],
-        ['Menor e maior', g => `${fmtBRL(g.menor)} a ${fmtBRL(g.maior)}`],
-        ['Total gasto', g => fmtBRL(g.total), 'num']
-      ]
-    });
-  }
-
-  function historicoProduto(id) {
-    const g = prGrupos.find(x => x.id === id);
-    if (!g) return;
-    $('nf-titulo').textContent = 'Histórico do produto';
-    document.querySelector('#nf-acoes [data-so-nota]').classList.add('hidden');
-    document.getElementById('nf-folha').innerHTML = `<div class="nf-folha">
-      <div class="nf-quadro"><strong>${nfEsc(g.nome)}</strong><div>${g.compras.length} compra(s) • total ${fmtBRL(g.total)}</div></div>
-      <div class="table-wrap"><table><thead><tr><th>Data</th><th>Loja e descrição na nota</th><th>Qtde.</th><th>Un.</th><th>Vl. unit.</th><th>Total</th></tr></thead><tbody>
-      ${g.compras.map(x => `<tr><td>${formatDate(x.data)}</td><td>${nfEsc(x.loja)}<div style="font-size:.75rem">${nfEsc(x.desc)}</div></td><td>${nfEsc(x.qtd.toLocaleString('pt-BR'))}</td><td>${nfEsc(x.un)}</td><td>${fmtBRL(x.unit)}</td><td>${fmtBRL(x.total)}</td></tr>`).join('')}
-      </tbody></table></div></div>`;
-    document.getElementById('modal-nf').classList.remove('hidden');
+    prAplicar();
   }
 
   function loteProdutos(acao) {
-    const escolhidos = prGrupos.filter(g => prSel.has(g.id));
+    const escolhidos = prProdutos.filter(p => prSel.has(p.id));
     if (acao === 'relatorio') {
-      const celula = v => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
-      const num = v => String(Math.round(v * 100) / 100).replace('.', ',');
-      const linhas = [['Produto', 'Categoria', 'Data', 'Loja', 'Descrição na nota', 'Qtde', 'Un', 'Vl. unit', 'Total'].map(celula).join(';')];
-      (escolhidos.length ? escolhidos : prVisiveis).forEach(g => g.compras.forEach(x => linhas.push(
-        [g.nome, g.categoria, formatDate(x.data), x.loja, x.desc, num(x.qtd), x.un, num(x.unit), num(x.total)].map(celula).join(';'))));
+      const celula = v => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`, num = (v, c = 2) => v.toLocaleString('pt-BR', { maximumFractionDigits: c, useGrouping: false });
+      const linhas = [['Grupo', 'Produto', 'Data', 'Loja', 'Cidade', 'Descrição na nota', 'Quantidade', 'Unidade', 'Preço pago', 'Total'].map(celula).join(';')];
+      prVisiveis.filter(g => !escolhidos.length || prSel.has(g.id)).forEach(g => g.compras.forEach(x => linhas.push([g.grupo, g.nome, formatDate(x.data), x.loja, x.cidade, x.desc, num(x.qtd, 3), x.un, num(x.unit), num(x.total)].map(celula).join(';'))));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv' }));
-      a.download = 'relatorio_produtos.csv';
+      a.download = 'produtos.csv';
       a.click();
       return;
     }
     if (!escolhidos.length) return alert('Selecione ao menos um produto.');
-    const db = loadDB();
-    db.produtosNotas = db.produtosNotas || {};
-    const ajustar = (g, dados) => g.bases.forEach(b => db.produtosNotas[b] = { ...db.produtosNotas[b], ...dados });
-    if (acao === 'categoria') {
-      const cat = prompt('Categoria (ex.: Climatização, Hidráulica, Limpeza). Em branco remove.');
-      if (cat === null) return;
-      escolhidos.forEach(g => ajustar(g, { categoria: cat.trim() }));
-    } else if (acao === 'unir') {
-      if (escolhidos.length < 2) return alert('Selecione dois ou mais produtos para relacionar.');
-      const nome = prompt('Nome do produto relacionado:', escolhidos[0].nome);
+    if (acao === 'juntos') return fichaProduto(escolhidos);
+    if (acao === 'grupo') return mudarGrupo(escolhidos);
+    let ok;
+    if (acao === 'unir') {
+      if (escolhidos.length < 2) return alert('Selecione dois ou mais produtos para unir.');
+      const nome = prompt('Nome do produto:', escolhidos[0].nome);
       if (!nome || !nome.trim()) return;
-      const grupo = 'g:' + Date.now();
-      const categoria = escolhidos.find(g => g.categoria)?.categoria || '';
-      escolhidos.forEach(g => ajustar(g, { grupo, nome: nome.trim(), categoria }));
-    } else {
-      escolhidos.forEach(g => ajustar(g, { grupo: '', nome: '' }));
-    }
-    if (saveDB(db)) { prSel.clear(); renderProdutos(); }
+      ok = prAjustar(escolhidos, { grupo: 'g:' + Date.now(), nome: nome.trim(), categoria: escolhidos.find(p => p.escolhido)?.escolhido || '' });
+    } else ok = prAjustar(escolhidos, { grupo: '', nome: '' });
+    if (ok) { prSel.clear(); renderProdutos(); }
   }
 
   function renderNotas() {
@@ -1329,7 +1637,13 @@
   $('nf-lista').addEventListener('change', e => { const id = e.target.dataset.sel; if (id) { e.target.checked ? nfSel.add(id) : nfSel.delete(id); nfContarSel(); } });
   $('pr-lista').addEventListener('change', e => { const id = e.target.dataset.prod; if (id) { e.target.checked ? prSel.add(id) : prSel.delete(id); prContarSel(); } });
   ['nf-busca', 'nf-ano', 'nf-tipo', 'nf-marcador', 'nf-de', 'nf-ate'].forEach(id => $(id).oninput = () => { nfSel.clear(); renderNotas(); });
-  ['pr-busca', 'pr-cat'].forEach(id => $(id).oninput = renderProdutos);
+  $('pr-busca').oninput = () => { clearTimeout(prEspera); prEspera = setTimeout(prAplicar, 200); };
+  ['pr-cat', 'pr-loja', 'pr-ordem'].forEach(id => $(id).onchange = prAplicar);
+  ['pr-de', 'pr-ate'].forEach(id => $(id).onchange = () => { prPeriodo = ''; prAplicar(); });
+  // Calcula ao abrir a aba e refaz os gráficos quando a largura da tela muda
+  new MutationObserver(() => { if (prAtrasado) renderProdutos(); }).observe(document.querySelector('[data-painel="produtos"]'), { attributes: true, attributeFilter: ['class'] });
+  let prLargura = innerWidth;
+  window.addEventListener('resize', () => { if (innerWidth === prLargura) return; prLargura = innerWidth; clearTimeout(prEspera); prEspera = setTimeout(() => { if (!prAtrasado) prAplicar(); }, 250); });
 
   // Correção: em consultas do RN o total do item vinha com o desconto da nota
   function consertarNotas() {
