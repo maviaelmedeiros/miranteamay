@@ -848,20 +848,26 @@
     ['fantasia', 'cnpj', 'ie', 'endereco', 'natureza', 'emissao', 'pagamento', 'anotacao'].forEach(c => { if (txt(n[c])) nota[c] = txt(n[c]); });
     ['produtos', 'frete', 'ipi', 'desconto'].forEach(c => { if (num(n[c])) nota[c] = num(n[c]); });
     if (/^https?:\/\/[a-z0-9.-]+\.gov\.br\//i.test(n.qr)) nota.qr = n.qr;
+    // Com o XML junto, entram também o protocolo e os pagamentos oficiais
+    if (chave && n.xml?.base64) {
+      ['protocolo', 'situacao'].forEach(c => { if (txt(n[c])) nota[c] = txt(n[c]); });
+      if (Array.isArray(n.pagamentos)) nota.pagamentos = n.pagamentos.map(p => [txt(p[0]), num(p[1])]);
+      if (num(n.troco)) nota.troco = num(n.troco);
+    }
     return nota;
   }
 
   // Compara com o que já está no portal: pela chave, pelo nome do arquivo e, por último, por data e valor
-  function situacaoDaNota(db, n, doc) {
+  function situacaoDaNota(db, n, doc, xml) {
     const notas = db.notasFiscais || [];
     const atual = notas.find(x => n.chave ? chaveDaNota(x) === n.chave : x.id === n.id) || notas.find(x => doc && x.nomeArquivo === doc.nome && !chaveDaNota(x));
     if (atual) {
-      const completar = !!atual.pendente && !n.pendente, anexar = !!doc && !String(atual.arquivo || '').startsWith('/api/file/');
-      return { atual, completar, anexar, texto: completar ? 'Completar' : anexar ? 'Anexar documento' : 'Já está no portal', pronta: !completar && !anexar };
+      const completar = (!!atual.pendente && !n.pendente) || (!!n.protocolo && !atual.protocolo), anexar = !!doc && !String(atual.arquivo || '').startsWith('/api/file/'), anexarXml = !!xml && !String(atual.xml || '').startsWith('/api/file/');
+      return { atual, completar, anexar, anexarXml, texto: completar ? 'Completar' : anexar || anexarXml ? 'Anexar documento' : 'Já está no portal', pronta: !completar && !anexar && !anexarXml };
     }
     // A planilha antiga soma só os itens, sem frete, IPI e desconto: por isso compara também com o valor dos produtos
     const igual = n.total > 0 && notas.find(x => x.data === n.data && [n.total, n.produtos].some(v => v && Math.abs((Number(x.total) || 0) - v) < 0.01));
-    return { anexar: !!doc, igual, texto: igual ? 'Parece repetida' : 'Nova' };
+    return { anexar: !!doc, anexarXml: !!xml, igual, texto: igual ? 'Parece repetida' : 'Nova' };
   }
 
   async function abrirPacote(ev) {
@@ -872,8 +878,8 @@
       const dados = JSON.parse(await arquivo.text()), db = loadDB();
       if (dados.tipo !== 'MIRANTE_AMAY_NOTAS_V1') throw new Error('tipo');
       pacote = dados.notas.map(n => {
-        const nota = notaDoPacote(n), doc = n.documento?.base64 ? n.documento : null;
-        return { nota, doc, s: situacaoDaNota(db, nota, doc) };
+        const nota = notaDoPacote(n), doc = n.documento?.base64 ? n.documento : null, xml = nota.chave && n.xml?.base64 ? n.xml : null;
+        return { nota, doc, xml, s: situacaoDaNota(db, nota, doc, xml) };
       }).sort((a, b) => b.nota.data.localeCompare(a.nota.data));
     } catch { return alert('Este arquivo não é um pacote de notas do portal, ou está incompleto.'); }
     fecharIncluirNotas();
@@ -894,12 +900,13 @@
     let novas = 0, atualizadas = 0;
     gravandoPacote = true;
     form.querySelector('[type=submit]').disabled = true;
-    for (const [k, { nota, doc }] of marcadas.entries()) {
+    const enviar = a => nfEnviar(a.nome, new Blob([Uint8Array.from(atob(a.base64), c => c.charCodeAt(0))], { type: a.tipo }));
+    for (const [k, { nota, doc, xml }] of marcadas.entries()) {
       $('pc-status').textContent = `Gravando ${k + 1} de ${marcadas.length}. Não feche a página.`;
       try {
-        const url = situacaoDaNota(loadDB(), nota, doc).anexar ? await nfEnviar(doc.nome, new Blob([Uint8Array.from(atob(doc.base64), c => c.charCodeAt(0))], { type: doc.tipo })) : '';
+        const antes = situacaoDaNota(loadDB(), nota, doc, xml), url = antes.anexar ? await enviar(doc) : '', urlXml = antes.anexarXml ? await enviar(xml) : '';
         // Lê o banco de novo depois do envio, porque ele pode ter mudado nesse intervalo
-        const db = loadDB(), { atual, completar } = situacaoDaNota(db, nota, doc), anexo = url ? { arquivo: url, nomeArquivo: doc.nome } : {};
+        const db = loadDB(), { atual, completar } = situacaoDaNota(db, nota, doc, xml), anexo = { ...(url ? { arquivo: url, nomeArquivo: doc.nome } : {}), ...(urlXml ? { xml: urlXml } : {}) };
         db.notasFiscais = db.notasFiscais || [];
         if (!atual) db.notasFiscais.push({ ...nota, ...anexo });
         else Object.assign(atual, completar ? { ...nota, id: atual.id, arquivo: atual.arquivo || '', anotacao: atual.anotacao || nota.anotacao || '' } : {}, anexo);
@@ -921,6 +928,7 @@
     const linha = (r, v, forte) => `<div class="cp-linha${forte ? ' cp-forte' : ''}"><span>${r}</span><span>${v}</span></div>`;
     const hora = String(n.emissao || '').match(/\d{2}:\d{2}(:\d{2})?/)?.[0] || '';
     const bruto = n.produtos || n.itens.reduce((t, i) => t + (Number(i[4]) || 0), 0);
+    const acrescimo = Math.round(((Number(n.total) || 0) - bruto + (Number(n.desconto) || 0)) * 100) / 100;
     const pagos = (n.pagamentos || []).filter(p => p[0] || p[1]);
     const sat = d.modelo === '59';
     const rua = [n.endereco, n.cidade, n.cidade ? n.uf : ''].filter(Boolean).join(', ');
@@ -936,8 +944,8 @@
       <div>#&nbsp;| COD | DESC | QTD | UN | VL UN R$ | VL ITEM R$</div><hr>
       ${n.itens.map((i, k) => `<div class="cp-linha cp-item"><span>${String(k + 1).padStart(3, '0')} ${nfEsc(i[6] || '')} ${nfEsc(i[0])} ${num(i[1], 0)} ${nfEsc(i[2] || 'UN')} X ${num(i[3])}</span><span>${num(i[4])}</span></div>${i[7] ? linha('desconto sobre item', '-' + num(i[7])) : ''}`).join('')}
       ${linha('QTD. TOTAL DE ITENS', n.itens.length)}
-      ${linha('VALOR TOTAL R$', num(bruto), !n.desconto)}
-      ${n.desconto ? linha('DESCONTO R$', num(n.desconto)) + linha('VALOR A PAGAR R$', num(n.total), true) : ''}
+      ${linha('VALOR TOTAL R$', num(bruto), !n.desconto && !(acrescimo > 0))}
+      ${n.desconto ? linha('DESCONTO R$', num(n.desconto)) : ''}${acrescimo > 0 ? linha('ACRÉSCIMOS R$', num(acrescimo)) : ''}${n.desconto || acrescimo > 0 ? linha('VALOR A PAGAR R$', num(n.total), true) : ''}
       ${pagos.map(p => linha(nfEsc(nomePag(p)), num(p[1]))).join('')}
       ${n.troco ? linha('TROCO R$', num(n.troco)) : ''}
       <div class="cp-centro" style="margin-top:6px">
