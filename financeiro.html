@@ -20,10 +20,34 @@
     .pr-dica { position: fixed; z-index: 980; max-width: 260px; padding: 8px 12px; border-radius: 10px; background: var(--primary); color: #fff; font-size: 0.78rem; line-height: 1.35; pointer-events: none; box-shadow: var(--shadow-lg); }
     .pr-dica b { display: block; font-size: 0.95rem; }
     .pr-dica span { display: block; opacity: 0.86; overflow-wrap: anywhere; }
-    #pr-lista td { white-space: normal; }
+    .pr-tipo { border-bottom: 1px solid var(--bg-soft); }
+    .pr-tipo > summary { display: grid; grid-template-columns: 24px minmax(0, 1fr) 110px 190px 110px 14px; gap: 12px; align-items: center; padding: 10px 4px; list-style: none; cursor: pointer; }
+    .pr-tipo > summary::-webkit-details-marker { display: none; }
+    .pr-tipo > summary::after { content: '›'; color: var(--muted); font-size: 1.1rem; transition: transform 0.15s; justify-self: center; }
+    .pr-tipo[open] > summary::after { transform: rotate(90deg); }
+    .pr-tipo > summary:hover { background: var(--bg); }
+    .pr-tipo[open] > summary { background: var(--corten-soft); border-radius: var(--radius-ctl); }
+    .pr-tipo input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--corten); }
+    .pr-nome b { display: block; color: var(--primary); }
+    .pr-tipo summary small { display: block; color: var(--muted); font-size: 0.76rem; font-weight: 400; overflow-wrap: anywhere; }
+    .pr-col { font-size: 0.85rem; }
+    .pr-val { text-align: right; font-weight: 700; white-space: nowrap; }
+    .pr-corpo { padding: 4px 0 14px 36px; }
+    .pr-corpo ol { list-style: none; margin: 0; padding: 0; }
+    .pr-corpo li { display: flex; align-items: center; gap: 8px; }
+    .pr-corpo .linha { flex: 1; min-width: 0; }
+    .pr-num { flex: none; min-width: 24px; text-align: right; color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    .pr-corpo em { font-style: normal; font-weight: 700; }
     .pr-sobe { color: var(--danger); } .pr-desce { color: var(--forest); }
     #pr-g-grupos .bar-row, #pr-g-lojas .bar-row { margin-bottom: 7px; }
-    @media (max-width: 720px) { #pr-kpis strong { font-size: 1rem; } }
+    @media (max-width: 720px) {
+      #pr-kpis strong { font-size: 1rem; }
+      .pr-tipo > summary { grid-template-columns: 24px minmax(0, 1fr) auto 12px; gap: 4px 10px; }
+      .pr-tipo > summary .pr-col { grid-column: 2 / 4; grid-row: 2; font-size: 0.78rem; color: var(--muted); }
+      .pr-tipo > summary .pr-col small { display: inline; margin-left: 4px; }
+      .pr-tipo > summary .pr-faixa { grid-row: 3; }
+      .pr-corpo { padding-left: 0; }
+    }
   </style>
 </head>
 <body class="guest-mode">
@@ -114,8 +138,9 @@
     <section class="card">
       <div class="pilulas" id="pr-periodos" role="group" aria-label="Período"></div>
       <div class="filtros" style="align-items:end; margin:12px 0 0">
-        <input type="search" id="pr-busca" style="grid-column:1 / -1" placeholder="Buscar produto. Ex.: coca zero, café, fralda, diesel" aria-label="Buscar produto">
+        <input type="search" id="pr-busca" style="grid-column:1 / -1" placeholder="Buscar produto. Ex.: arroz integral, coca zero, fralda, diesel" aria-label="Buscar produto">
         <label style="margin:0">Grupo<select id="pr-cat"></select></label>
+        <label style="margin:0">Produto<select id="pr-tipo"></select></label>
         <label style="margin:0">Loja<select id="pr-loja"></select></label>
         <label style="margin:0">De<input type="date" id="pr-de"></label>
         <label style="margin:0">Até<input type="date" id="pr-ate"></label>
@@ -125,7 +150,7 @@
     <div class="kpi-grid" id="pr-kpis"></div>
     <section class="card hidden" id="pr-preco"></section>
     <div class="grade2">
-      <section class="card"><div class="card-header"><h2>Gasto por grupo de produto</h2></div><div id="pr-g-grupos"></div></section>
+      <section class="card"><div class="card-header"><h2 id="pr-t-grupos">Gasto por grupo</h2><button type="button" class="btn btn-txt hidden" id="pr-volta">Ver todos os grupos</button></div><div id="pr-g-grupos"></div></section>
       <section class="card"><div class="card-header"><h2 id="pr-t-meses">Gasto por mês</h2></div><div id="pr-g-meses"></div></section>
     </div>
     <div class="grade2">
@@ -135,12 +160,13 @@
     <section class="card">
       <div class="card-header"><h2>Produtos</h2>
         <select id="pr-ordem" aria-label="Ordenar" style="width:auto"><option value="total">Maior gasto</option><option value="vezes">Mais comprados</option><option value="data">Compra mais recente</option><option value="nome">Nome</option></select></div>
+      <p class="dica" style="margin:0 0 10px">Toque no produto para ver as opções.</p>
       <div class="total-lista" id="pr-total"></div>
       <div class="lote"><button type="button" class="btn btn-txt" onclick="selecionarProdutos()">Selecionar todos</button><span id="pr-qtd-sel"></span>
         <span class="acoes hidden" id="pr-lote">
           <button type="button" class="btn" onclick="loteProdutos('juntos')">Comparar preços</button>
-          <button type="button" class="btn perm-edit" onclick="loteProdutos('grupo')">Mudar grupo</button>
-          <button type="button" class="btn perm-edit" onclick="loteProdutos('unir')">Unir como um só</button>
+          <button type="button" class="btn perm-edit" onclick="loteProdutos('grupo')">Mudar grupo ou produto</button>
+          <button type="button" class="btn perm-edit" onclick="loteProdutos('unir')">Unir numa opção só</button>
           <button type="button" class="btn perm-edit" onclick="loteProdutos('separar')">Separar</button></span>
         <button type="button" class="btn" onclick="loteProdutos('relatorio')">Baixar planilha</button></div>
       <div id="pr-lista"></div>
@@ -600,6 +626,16 @@
     verNota(nota);
   }
 
+  // Pedido ao servidor. Separa resposta da consulta de queda de conexão; "rapida" = falhou antes de haver consulta
+  async function pedirNota(chave) {
+    const inicio = Date.now(), queda = error => ({ ok: false, error, rede: true, rapida: Date.now() - inicio < 3000 });
+    let r;
+    try { r = await fetch('/api/nfe/' + chave, { method: 'POST' }); }
+    catch { return queda(navigator.onLine === false ? 'Este aparelho ficou sem internet.' : 'Sem conexão com o servidor.'); }
+    try { return await r.json(); }
+    catch { return queda(`O servidor respondeu com erro ${r.status}.`); }
+  }
+
   async function buscarUma(chave) {
     const gravar = dados => {
       const db = loadDB();
@@ -618,34 +654,34 @@
       const qr = satLidos.get(chave);
       if (atual && !atual.pendente) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
       const loja = (loadDB().notasFiscais || []).find(n => chaveDaNota(n).slice(6, 20) === chave.slice(6, 20) && n.empresa && !n.empresa.startsWith('CNPJ '));
-      let falha = '', parar = false;
+      let falha = '', parar = false, rede = null;
       if (chave.startsWith('23')) {
-        try {
-          const d = await (await fetch('/api/nfe/' + chave, { method: 'POST' })).json();
-          if (d.ok && d.nota) {
-            const cupom = gravar({ ...d.nota, chave, pendente: false });
-            return cupom ? { ok: true, nota: cupom, msg: 'Cupom SAT salvo no portal.' } : { msg: 'Não foi possível salvar.', parar: true };
-          }
-          falha = d.error || 'Não foi possível consultar.';
-          parar = d.parar;
-        } catch { falha = 'Sem conexão com o servidor.'; }
+        const d = await pedirNota(chave);
+        if (d.ok && d.nota) {
+          const cupom = gravar({ ...d.nota, chave, pendente: false });
+          return cupom ? { ok: true, nota: cupom, msg: 'Cupom SAT salvo no portal.' } : { msg: 'Não foi possível salvar.', parar: true };
+        }
+        falha = d.error || 'Não foi possível consultar.';
+        parar = d.parar;
+        rede = d.rede && { rapida: d.rapida };
       }
       const nota = gravar({ ...(loja ? { empresa: loja.empresa, cidade: loja.cidade } : {}), ...(qr || {}), ...(falha ? { motivo: falha, tentativa: Date.now() } : {}) });
       if (!nota) return { msg: 'Não foi possível salvar.', parar: true };
-      if (falha) return { msg: falha + ' A nota ficou salva como pendente.', parar };
+      if (falha) return { msg: falha + ' A nota ficou salva como pendente.', parar, rede };
       return { ok: true, nota, msg: qr ? 'Cupom SAT salvo com a data e o valor do QR Code. Edite para incluir os itens.' : 'Cupom SAT salvo como pendente. Edite para completar.' };
     }
     // Cupom gravado com dados de outra loja é consultado de novo
     const trocada = atual?.fonte === 'sefaz' && atual.cnpj !== chave.slice(6, 20);
     if (atual?.protocolo && !trocada) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
-    try {
-      const d = await (await fetch('/api/nfe/' + chave, { method: 'POST' })).json();
-      if (!d.ok) { gravar({ motivo: d.error || 'Não foi possível consultar.', tentativa: Date.now() }); return { msg: (d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.', parar: d.parar }; }
-      if (d.nota) return salva(gravar({ ...d.nota, chave, pendente: false }), 'Cupom salvo no portal.');
-      const lida = notaDoXML(d.xml);
-      if (!lida || lida.chave !== chave) return { msg: 'O XML recebido não corresponde a essa chave.' };
-      return salva(gravar({ ...lida, xml: d.urlXml, danfe: d.urlPdf, arquivo: d.urlPdf }), 'Nota salva no portal.');
-    } catch { return { msg: 'Sem conexão com o servidor.' }; }
+    const d = await pedirNota(chave);
+    if (!d.ok) {
+      gravar({ motivo: d.error || 'Não foi possível consultar.', tentativa: Date.now() });
+      return { msg: (d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.', parar: d.parar, rede: d.rede && { rapida: d.rapida } };
+    }
+    if (d.nota) return salva(gravar({ ...d.nota, chave, pendente: false }), 'Cupom salvo no portal.');
+    const lida = notaDoXML(d.xml);
+    if (!lida || lida.chave !== chave) return { msg: 'O XML recebido não corresponde a essa chave.' };
+    return salva(gravar({ ...lida, xml: d.urlXml, danfe: d.urlPdf, arquivo: d.urlPdf }), 'Nota salva no portal.');
   }
 
   async function buscarPelaChave() {
@@ -683,6 +719,7 @@
   }
   const grupoDaChave = ch => `${{ 55: 'NF-e', 59: 'SAT', 65: 'NFC-e' }[ch.slice(20, 22)] || 'nota'} de ${UFS[ch.slice(0, 2)]}`;
   let consultando = false;
+  const ESPERAS = [5, 15, 30, 60];
   // Consulta uma por uma. Se um tipo de nota falhar 5 vezes seguidas (site do estado fora do ar), pula esse tipo e segue com os outros.
   async function consultarFila(chaves, aviso) {
     const r = { ok: 0, falhas: 0, puladas: 0, ultimo: '', erro: '', nota: null, grupos: [] }, seguidas = {};
@@ -692,20 +729,28 @@
         const g = grupoDaChave(chave);
         if (seguidas[g] >= 5) { r.puladas++; continue; }
         aviso(`Consultando ${k + 1} de ${chaves.length}... ${r.ok} completa(s), ${r.falhas} sem sucesso.`);
-        const x = await buscarUma(chave);
+        let x = await buscarUma(chave);
+        // Caiu a conexão: espera e repete a mesma nota. Só quando a falha é imediata, para não pagar duas vezes a mesma consulta
+        for (const s of chaves.length > 1 ? ESPERAS : []) {
+          if (!x.rede?.rapida) break;
+          for (let f = s; f > 0; f--) { aviso(`A conexão caiu na nota ${k + 1} de ${chaves.length}. Tentando de novo em ${f} s... ${r.ok} completa(s) até aqui.`); await new Promise(ok => setTimeout(ok, 1000)); }
+          x = await buscarUma(chave);
+        }
         r.ultimo = x.msg;
         if (x.ok) { r.ok++; seguidas[g] = 0; r.nota = x.nota; continue; }
         r.falhas++;
         r.erro = x.msg;
         seguidas[g] = (seguidas[g] || 0) + 1;
-        if (seguidas[g] === 5) r.grupos.push(g);
-        if (x.parar) { r.puladas += chaves.length - k - 1; break; }
+        if (seguidas[g] === 5 && !x.rede?.rapida) r.grupos.push(g);
+        if (x.rede?.rapida) r.caiu = true;
+        if (x.parar || r.caiu) { r.puladas += chaves.length - k - 1; break; }
       }
     } finally { consultando = false; }
     return r;
   }
   const resumoFila = r => `${r.ok} nota(s) completa(s), ${r.falhas} sem sucesso${r.puladas ? `, ${r.puladas} ainda não tentada(s)` : ''}.` +
     (r.grupos.length ? ` Pulei ${r.grupos.join(' e ')}: 5 falhas seguidas.` : '') +
+    (r.caiu ? ' Parei porque a conexão caiu e não voltou. Quando voltar, toque em Completar cupons pendentes.' : '') +
     (r.falhas ? ` Último aviso: ${r.erro}` : '') + (r.falhas || r.puladas ? ' As que faltam estão guardadas como pendentes na aba Notas fiscais.' : '');
 
   // Pendentes que o portal consegue consultar: nunca tentadas primeiro, depois as de tentativa mais antiga
@@ -1253,7 +1298,8 @@
 
   /* ===== PRODUTOS: gasto por grupo, loja e período, e preço ao longo do tempo ===== */
   const prSel = new Set();
-  let prProdutos = [], prLinhas = [], prVisiveis = [], prPeriodo = '12m', prAtrasado = true, prEspera = 0;
+  const prAbertos = new Set();
+  let prProdutos = [], prLinhas = [], prVisiveis = [], prTipos = [], prLimite = 60, prPeriodo = '12m', prAtrasado = true, prEspera = 0;
   const prNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
   const prSoma = l => l.reduce((t, x) => t + x.total, 0);
   const prPl = (n, nome, varios = nome + 's') => `${n.toLocaleString('pt-BR')} ${n === 1 ? nome : varios}`;
@@ -1265,48 +1311,624 @@
        O grupo escolhido à mão vale mais que tudo isto. */
     const PR_REGRAS = [
       ['Esporte e camping', /^.*\b(CAMPING|NAUTIKA|GUEPARDO)\b|\b(BARRACA|FOGAREIRO|COLCHONETE|HALTER|KIMONO|RAQUETE|SACO DE DORMIR|COZINHA PORTATIL)\b/],
-      ['Brinquedos, livros e escola', /^.*\b(DA ALEGRIA|BARBIE|HOT WHEELS|TILIBRA|GUACHE)\b|\b(BRINQ\w*|BONECA|LEGO|QUEBRA CABECA|MASSINHA|MASSA MODELAR|SUPER MASSA|MARCA TEXTO|SLIME|TRICICLO|QUADRICICLO|VELOBABY|PATINETE|PATINS|PISCINA|BOIA REDONDA|BOLA|CHUTE A GOL|PELUCIA|BICICLETA|BRISA 16|BICHINHOS|LIVRO|CADERNO|CAD (CADER\w*|DESENHO|UNIV\w*)|CANETA\w*|HIDROCOR|LAPIS|BORRACHA|APONTADOR|MOCHILA|LANCHEIRA|KIT (MOCHILA|ESCOLAR)|ESTOJO|PAPEL (A4|SULF\w*|CHAMEX|CREPOM|CARTAO)|SULFITE|PASTA (CATAL|ELAST)\w*|CARTOLINA|TESOURA ESC\w*|AGENDA|AG ESCOLAR|TILEMBRETE|FICHARIO|GIZ|BALOES|BALAO|CONFETE|VELA ANIV|FANTASIA|LOUSA|QUADRO MAGNETICO|GEL GLITTER|GELEINHA|MAIS DE 400 RECEITAS|COLA (BRANCA|ISOPOR|BASTAO)|MINI QUADRI\w*|TRIPE)\b/],
-      ['Carro e oficina', /^.*\b(PROAUTO|LAZZ\w*|CARRO|AUTOMOTIV\w*|VEICULAR|JIMNY|BANDEIRANTE|SAMURAI|60 000KM|LIMPADOR MTECH|LIMP VIDRO TRAS|VONIXX)\b|\b(PNEUS?|SHELL HELIX|HELIX|CASTROL|LUBRI|LUBRAX|MOTUL|\d+W ?\d\d|ARLA|ADITIVO RAD\w*|COOLANT|CORREIA|TENSOR|AMORTECEDOR|FLUIDO|ELEMENTO FILTRA\w*|FILTRO (DE |DO )?(OLEO|AR|COMB\w*|CABINE|MOTOR)|RETENTOR|EMBREAGEM|CAR DVD|ROTULA|PARA ?BRISA|FAROL|RETROVISOR|MILITEC|LIQUID3VEL|ROLAMENTO|CILINDROS DE IGNICAO|VELA DE IGNICAO|SILICONE AUTO|TQ IOX|BOIA TANQ\w*|MODULO AMPL\w*|SUBWOOFER|PRIMER|VERNIZ POLIURETANO|CONVERTEDOR DE FERRUGEM|CERA (CARN\w*|PROAUTO)|RENOVA PLASTICO|HIDRACOURO|HIGICOURO|LIMPA COURO|LIMPA AR COND\w*|GLADIUS|SINTRA|SIO2|TOALHA MIC\w*|APLICADOR ESP|RESTAURAX|TAMPA BUZINA|FERRAMENTA AUTO\w*|RASTREADOR)\b/],
-      ['Serviços e taxas', /\b(FRETE|TAXA|HONORARIOS|SERV(ICOS?)? (DE|TECNICO|ESTAC\w*)|CONSERTO|REPARO|IMPERMEABILIZACAO|MANUTENCAO|RECON|AUTENTICACAO|GARANTIA ESTENDIDA|SEGURO|MAO DE OBRA|LIMPEZA INTERNA|COUVERT|ESTACIONAMENTO|GORJETA|SEDEX|EMBALAGEM GRANDE)\b/],
+      ['Educação', /^.*\b(PITAGORAS|SOMOS|CPP|EDUALL|TILIBRA|ACRILEX|GUACHE|ESCOLA|TINTA ESCOLAR|MATERIAL DOURADO|PASTEL C 6)\b|\b(LIVRO|LIV|LV COL|CADERNO|CAD (CADER\w*|DESENHO|UNIV\w*|CARTOGRAF|BROCH)|CANETA\w*|CANETINHA|KIT (MOCHILA|ESCOLAR|CANETINHA)|HIDROCOR|HIDROGRAF\w*|ACRILPEN|LAPIS|BORRACHA|APONTADOR|COMPACTOR|MOCHILA|LANCHEIRA|ESTOJO|PAPEL (A4|SULF\w*|CHAMEX|CHAMEQUINHO|CREPOM|CARTAO|REPORT|EMBORR\w*)|CHAMEQUINHO|SULFITE|FOLHA EVA|PASTA (CATAL|ELAST|AB|C ABA|POLIB)\w*|CARTOLINA|TESOURA ESC\w*|AGENDA|AG ESCOLAR|TILEMBRETE|FICHARIO|REGISTRADOR|CLIPS|CARTELA|GIZ|LOUSA|QUADRO MAGNETICO|COLA (BRANCA|ISOPOR|BASTAO|GLITTER)|MARCA TEXT\w*|MARCADOR|MARCADOR (PERM|TEXT)|CONJ DE MARCADOR|MASSA MODELAR|PINCEL (ESCOLAR|HIDROCOR)|PINCEIS|TINTA P CARIMB|TELA PINTURA|FORONI|SERTIC|SUMMIT|MOLIN|PRANCHETA|PORTA CANETA|FITA (DUREX|ADESIVA)|MAIS DE 400 RECEITAS|O GALINHEIRO)\b/],
+      ['Brinquedos e festa', /^.*\b(DA ALEGRIA|HOT WHEELS|HALLOWEEN|FRICCAO|Q CABECA)\b|\b(BRINQ\w*|BONECA|BARBIE|LOL|LEGO|QUEBRA CABECA|MASSINHA|SUPER MASSA|SLIME|TRICICLO|QUADRICICLO|MINI QUADRI\w*|VELOBABY|PATINETE|PATINS|CLORO PISCINA|PISCINA|BOIA REDONDA|FLUTUADOR|PRANCHA|BOLA|MINIBOLA|MINI BALL|CHUTE A GOL|PELUCIA|LUVA PELUCIA|BICICLETA|BRISA 16|BICHINHOS|BLOCOS PMONTAR|CONJ COROA|DADO MATRIX|FUNNY|BALOES|BALAO|GAS HELIO|SAO ROQUE|CONFETE|VELA ANIV|FANTASIA|REGINA FORMINHA|FORMINHA|GEL GLITTER|GELEINHA|ESPUMA MAGICA|SPUMINHA|3005 MAQUINA|CLONE SCOUT|PLASTOY)\b/],
+      ['Carro e oficina', /^.*\b(PROAUTO|LAZZ\w*|CARRO|AUTOMOTIV\w*|VEICULAR|JIMNY|BANDEIRANTE|SAMURAI|60 000KM|LIMPADOR MTECH|LIMP VIDRO TRAS|VONIXX)\b|\b(PNEUS?|SHELL HELIX|HELIX|CASTROL|LUBRI|LUBRAX|MOTUL|\d+W ?\d\d|ARLA|ADITIVO RAD\w*|COOLANT|CORREIA|TENSOR|AMORTECEDOR|FLUIDO|ELEMENTO FILTRA\w*|FILTRO (DE |DO )?(OLEO|AR|COMB\w*|CABINE|MOTOR)|RETENTOR|EMBREAGEM|CAR DVD|ROTULA|PARA ?BRISA|FAROL|RETROVISOR|MILITEC|LIQUID3VEL|ROLAMENTO|CILINDROS DE IGNICAO|VELA DE IGNICAO|SILICONE AUTO|TQ IOX|BOIA TANQ\w*|MODULO AMPL\w*|SUBWOOFER|PRIMER|VERNIZ POLIURETANO|CONVERTEDOR DE FERRUGEM|CERA (CARN\w*|PROAUTO)|RENOVA PLASTICO|HIDRACOURO|HIGICOURO|LIMPA COURO|LIMPA AR COND\w*|GLADIUS|SINTRA|SIO2|TOALHA MIC\w*|APLICADOR ESP|RESTAURAX|TAMPA BUZINA|FERRAMENTA AUTO\w*|RASTREADOR|FILT (AR|CAB|OLEO)|PALHETA|PROTETOR PRO AUTO|WATER OFF|OLEO (CASTROL|LUBR\w*|MOTOR)|ESTACAO REPARO|NATUAR|REDE BAGAGEIRO|CAPA BOTAO CHAVE)\b/],
+      ['Serviços e taxas', /\b(FRETE|TAXA|HONORARIOS|SERV(ICOS?)? (DE|TECNICO|ESTAC\w*)|CONSERTO|REPARO|IMPERMEABILIZACAO|MANUTENCAO|RECON|AUTENTICACAO|GARANTIA ESTENDIDA|SEGURO|MAO DE OBRA|LIMPEZA INTERNA|COUVERT|ESTACIONAMENTO|GORJETA|SEDEX|EMBALAGEM GRANDE|ROTATIVO)\b/],
       ['Combustível', /\b(GASOLINA|OLEO DIESELS?|DIESELS?|ETANOL|GNV|GAS (COMUM|ADITIV\w*))\b/],
-      ['Bebê', /^.*\b(FRALDAS?|FRAL|FRD|FDA|PAMPERS|PAMP|HUG|HUGG\w*|BABYSEC|MAMYPOKO|MAMADEIRA|MAMAD|ENFAGROW|ENFAMIL|MILNUTRI|PEDIASURE|APTAMIL|NINHO FASES|PAPINHA|MUCILON|DE BEBE|BABY|BEBE|BB|ASSADURAS?|JOHNSONS)\b|\b(FR (DESC|PANTS|PAMP)|FD PAMPERS|CHUPETA|CH NUK|PROTETOR P SEIOS|MORDEDOR|(TOALHAS?|TOALHINHAS|LENCOS?|LENCO|LEN O) ?UME\w*|TRAVEL SYSTEM|BERCO|BANHEIRA|CADEIRINHA|HIPOGLOS|BABADOR|SUPLEMENTO ASCENDA|NUTREN NESTLE|ABS SEIO|NEEDS AB SEIOS)\b/],
-      ['Farmácia e saúde', /^.*\b(\d+[.,]?\d* ?(MG|MCG|UI|EUG)|CPD|CPR|XAROPE|SOL (INJ|NASAL|ORAL)|EFERV|GEN|MIP|SPRAY NASAL|PROT(ETOR)? AURIC\w*)\b(?!.*\b(SABAO|AMAC\w*|CAFE)\b)|\b(OZEMPIC|MOUNJARO|CPAP|AIRSENSE|MASCARA NASAL|FIXADOR ARNES|TRAQUEIA|APLICACAO VACINA|VACINA|SERINGA|TERMOMETRO|OMRON|CURATIVO|BAND ?AID|GAZE|ESPARADRAPO|SORO|DIPIRONA|DORFLEX|NEOSALDINA|NASOAR|MARESIS|VITAMINA|OMEGA 3 CAPS|WHEY|CREATINA|COLAGENO|MELATONINA|FORMULA C|TESTOST\w*|ANDROGEL|MUST KIT|SUPLEVIT|DAYVIT|BIO C|PERLATTE|TYLENOL|REDOXON|BENZAC|ASEPXIA|SALONPAS|VICK|MERTHIOLATE|EPAREMA|RESSALIV|BENEGRIP|ESTOMAZIL|CLICK NEXTER|FIBER MAIS|MINILAX|TROK|BL LIPEX|LT VS|HIDROMASSAGEADOR|AGUA OXIG\w*|ALCOOL (EM )?GEL|HIG ANTISSEP|HIDROSTERIL|ULTRAPROTECT)\b/],
-      ['Celular, TV e informática', /\b(CELULAR|CEL SAMS|TELEFONE|SMARTPHONE|SMART (SAMS\w*|MOTO)|(APPLE )?IPHONE|SAMSUNG GALAXY|GALAXY|MOTOROLA|XIAOMI|NOTEBOOK|NOTEB|NOTE SAMSUNG|NTB|K NOTE|MICROCOMPUTADOR|TABLET|TAB SAMS|IPAD|TV|TVC|TV\d+\w*|MONITOR DE|IMPRESSORA|MULTIFUNCIONAL|CARTUCHO|TONER|ROTEADOR|ROT 4P|KIT (INTERNET|STARLINK|TECLADO)|STARLINK|(GOOGLE )?CHROMECAST|SSD|HD EXTERNO|PEN ?DRIVE|PEN \d+GB|CARTAO DE MEMORIA|CT SD|MOUSE|TECLADO|FONE|A15 TWS|HEADSET|(MINI )?CAIXA DE SOM|PARTYBOX|JBL|CAMERA|POWER ?BANK|BATERIA EXT\w*|CARREG\w* (USB|VEIC\w*|CEL\w*)|CARR VEICULAR|CABO (USB|HDMI|DADOS|REDE)|ADAPTADOR (USB|PS2|BLUE\w*)|CASE (PARA|IPH|SAM)\w*|CAPA (COM ENCAIXE|KIDS|PROTETORA|CEL\w*|IPHONE|SAMS\w*|TPU)|PELICULA|PEL TPU|BLU ?RAY|DVD|ELETRONICO DVD|MP3|WINDOWS|REC TV|CHIP|SIM CARD|TIM ?CHIP|K PACOTE|BASE RECEPTORA|SUPORTE RETRATIL)\b/],
-      ['Eletrodomésticos e clima', /\b(REFRIGERADOR|REFRIG BRAST|GELADEIRA|FREEZER|CERVEJEIRA|FOGAO|COOKTOP|FORNO (ELET\w*|MICRO\w*|DE EMB\w*)|MICRO ?ONDAS|M ELECTROLUX|LAVADORA|LAVAD (ALTA|DESOB)\w*|SECADORA|AR ?COND\w*|ARCON|COND ECO|CONDENSADORA|EVAP\w*|VENTILADOR|VENT \d+CM|CLIMATIZADOR|UMIDIFICADOR|AQUECEDOR|COIFA|DEPURADOR|PURIFICADOR|GELAGUA|FRITADEIRA|FRI MONDIAL|LIQUIDIFICADOR|BATEDEIRA|MIX WALITA|MIXER|JUICER|SANDUICHEIRA|TORRADEIRA|CAFETEIRA|MAQ ?CAF\w*|PIPOQUEIRA|FERRO (SECO|DE PASSAR)|PASSADEIRA|ASPIRADOR|DECAMATIC|COMP EMB|BALANCA|CHURRAS ELETR|GAS FREON|DISH WASHER)\b/],
-      ['Móveis, cama e decoração', /\b(COLCHAO|(MINI )?CAMA|CONJ(UNTO)? BOX|SOFA|ROUPEIRO|ARMARIO|COMODA|MESA|CADEIRAS?|POLTRONA|ESTANTE|PAINEL PARA TV|SAPATEIRA|PRATELEIRA|BANCADA|BASE BAU|TRAVESSEIRO|TRAV NASA|ALMOFADA|LENCOL|J(OGO|G) (DE )?(CAMA|LENCOL|TAPETE)|EDREDOM|COBERTOR|MANTA (CASAL|HOME|SOLT\w*)|COLCHA|FRONHA|TOALHA (DE )?(BANHO|ROSTO|JOHN)|T(OA)? BANHO|TOAL CONF|CORTINA|PERSIANA|TAPETE|TAP BANH|KIT (VARAO|MONTESSORIANO)|ESPELHOS?|MOLDURA|PENDENTE|LUMINARIA|LUSTRE|ABAJUR|VASO|PORTA RETRATO|ARARA|PROTETOR DE COLCHAO|DIFUSOR|BANDEJA \d+ CM|COLISEU PORTA|PESO DE PORTA|TRONINHO)\b/],
-      ['Construção e ferramentas', /^.*\b(ROMAZI|TIGRE|FORTLEV|AMANCO|VONDER|NORTON|BR AC2|P ELETRODUTO|FOSCO PAREDE)\b|\b(CIMENTO|ARGAMASSA|ARG (FORT\w*|QUARTZ\w*)|REJ(UNTE)?|TIJOLO|TELHA|PORC (62|HD|61)\w*|PORCELANATO|PISO|REV A|PAST VIDRO|MDF|COMPENSADO|PCL A|DURATEX|TINTA|VERNIZ|LACA|MASSA (CORRIDA|ACRILICA|PVA)|THINNER|LIXA|ROLO DE PINT\w*|PINCEL (?!SILIC)|ARAME|FARPADO|GRAMPO|TELA (GALV|MOSQ)\w*|PREGO|PARAFUS\w*|PA (SX|ALLEN)|PO (SX|REBITE)|AR LISA|PORCA|ARRUELA|BUCHA|TUBO|JOELHO|CURVA \d+|SPRAY|LUVA (PVC\w*|ROSC\w*|SOLD\w*|MARROM)|NIPLE|TEE|TORNEIRA|LINK TORN|TORN|DUCH|SIFAO|VALVULA|FITA (VEDA|ISOL\w*|CREPE|DUPLA|DE BORDA)|EMBALANDO FITA|CHUVEIRO|RESIST ELE|ASSENTO ALMOF\w*|PIA|ACES P BANHEIRO|FURADEIRA|PARAFUSADEIRA|SKIL|SERRA|ESMERIL\w*|MARTELO|ALICATE|LOTUS ALICATE|CHAVE|CHAVEIRO|TRENA|ESCADA|ENXADA|PICARETA|FACAO|BROCA|DREMEL|DISCO|SOLDA|SILICONE|COLA (CONTATO|INST\w*)|CABO|FIO (FLEX|RIG|PARAL)\w*|DISJUNTOR|TOMADA|INTER(RUPTOR)? \w+|PLUG(UE)?|BENJAMIN|EXTENSAO|LAMPADA|LAM(P)? LED|REFLETOR|ELETRODUTO|CAIXA (DE LUZ|PASSAGEM)|HASTE DE TERRA|CONECTOR|MULTIMEDIDOR|MULT (TRILHO|SUP)|STECK|BOMBA|MANGUEIRA|MANG|ENGATE|ADAPT MACHO|CADEADO|FECHADURA|DOBR(ADICA)?|PUX(ADOR)?|CORREDICA|JM CANTONEIRA|CORRENTE|ABRACADEIRA|LONA|VIDRO DA|PORTA CORRER|CILINDRO|REDUTOR DE PRESSAO|REFIL P PURIF|RALINHO|IMPERMEAB\w*|RELE|FUSIVEL|CONTROLES ROSSI|ESPATULA DE ACO|CAPA MANG|TESOURA DE PODA|LED|RENOVARE|SACOS BOPP|PO REB\w*|KIT CORPO DO|SUPORTE PARA MANG\w*)\b/],
-      ['Restaurante e lanche pronto', /\b(SELF ?SERVICE|BUFFET|\d? ?RODIZIOS?|CMB\d|SUSHI|TEMAKI|KONI|SASHIMI|YAKISOBA|ROLL (KONI|HOT)|(EL PASO )?COMBO|KOMBOS|QUARTETO LOKO|TO SOZINHO|KASHIMA|REFEICAO|REFEICOES|ALMOCO|MCLANCHE|MCL|BIG MAC|QUARTERAO|MILK SHAKE|CHOPP|MARGARITA ORIG\w*|(VENICE|ENGLISH) BURGER|HOT DOG FRANGO|MINI TACO|FICAEMCASA|1 (FICA|ESTAMOS)\w*|BRASILEIRAO|CLUBH? ?PIC|BAT (MVERDE|TASTY)|HOT WINGS|ENTRECORTE|FANTA P PR)\b/],
-      ['Roupas, calçados e acessórios', /\b(CAMISA|CAMISETA|BLUSA|BL BLUSAO|BLUSAO|CALCA|BERMUDA|SHORT|SAIA|VESTIDO|PIJAMA|CUECA|CALCINHA|PACK \d CALC\w*|SUTIA|(PAR DE )?MEIAS?|MOLETO[MN]|JAQUETA|CASACO|PALETO|BLAZER|TERNO|JALECO|GRAVATA|CINTO|TENIS|SAPATOS?|SANDALIA|SAND|CHINELO|HAVAIANAS?|BOTA|SAPATILHA|PANTUFA|BOLSA|CARTEIRA|MALA|RELOGIO|REL (DIG|ANA)\w*|OCULOS|BRINCO|COLAR|PULSEIRA|ANEL|BONE|CHAPEU|GUARDA ?CHUVA|MAIO|BIQUINI|SUNGA|BODY|MACACAO|CONJ(UNTO)? (LONGO|2 PECAS|INF\w*)|REGATA|POLO|JEANS|LEGGING|LINGERIE|TECIDO|TRICOLINE|ZIPER|NUGGET? (LIQ\w*|\d+ML)|NUGGET LIQ\w*|RICCA|SVEDA|PRENDEDOR DE CABELO|PACOTE DE PRENDEDOR)\b/],
-      ['Higiene e beleza', /^.*\b(CAREFREE|LISTERINE|LEITE DE ROSAS|GILLETTE|EAU DE|DES COL|SEMP(RE)? LIVRE|TENYS PE|SENSODYNE|CLOSEUP)\b|^ (SH|SAB|ED|ESC|CI|ABS) |\b(SHAMP\w*|COND (PALM\w*|DOVE|JOHN\w*)|CONDICIONADOR|PHYTO|SABON\w*|SAB (LIQ|DOVE|LUX)|DESOD\w*|DES (AER|REX\w*|LEITE)|D REXONA|REX(ONA)?|CREME (DENTAL|PENT\w*|FACIAL|DE BARB\w*)|CR (DENT\w*|DTL|D|COLG|ORAL|CONTRA)|CREM TRAT|GEL DENT\w*|PASTA DENT\w*|ESCOVA (DENT\w*)|ESCV DEN|ESC DENTAL|FIO DENT\w*|ENX(AG\w*)?|SOL BUCAL|KIT (COLGATE|GIORNO|ESCO)|COLGATE|ORAL ?B|ORAL KIDS|BITUFO|RASPADOR DE LINGUA|D CLEAN|PAPEL HIG\w*|P HIG|PH (PERS\w*|NEVE)|HIGIE|ABSORV\w*|INTIMUS|ALWAYS|PROT(ETOR)? (DIA\w*|CARE\w*|SOLAR|PELE)|DERMACYD|BRON|EPISOL|SUNDOWN|HIDRATANTE|LOCAO|PERFUME|LADY M|KAIAK|TODODIA|LAVANDA|COL CHEIR|BATOM|ESMALTE|REMOVEDOR DE ESM\w*|ALGODAO|COTONETE|HASTES? FLEX\w*|BASTONETE|BARBEAD\w*|AP DE BARB|CARGA (DE )?(BARB\w*|GIL\w*)|ESP (D )?BARB|APAR\w* PELOS|CORTADOR DE PELOS|KOLESTON|AMPOLAS|VICHY|REGENESIS|ACTINE|CONAIR|VCD|LENCO (DEMAQ\w*|PAPEL|DE PAPEL)|SBT|HIGIENIZADOR|LICIF|CARMED|HES MEN|TOUCA PARA BANHO|NEVE|DERMA\w*)\b/],
-      ['Limpeza da casa', /\b(SABAO|DETERG\w*|DET|IMPACT DET\w*|AMAC\w*|AM YPE|DESINF\w*|DESENG\w*|AGUA (SANIT\w*|DESMIN\w*)|ALV(EJANTE)?|VANISH|LIMP\w*|MULTIUSO|LAVA (ROUPAS?|R|LOU\w*)|LAVA LOU\w*|LAV ROUPAS|LV ROUPA|L (LOU|ROUPA)|LUSTRA ?MOVEIS|(?!BOB )ESPONJA|ESP (BOMBRIL|MAG|PET)|LA DE ACO|PANOS?|FLANELA|SACO LIXO|SCO LIXO|EMBA MEGA|VASSOURA|RODO|MOP|BALDE|PA DE LIXO|INSET?\w*|FORMICIDA|SBP|RAID|ALCOOL|PATO (PAST\w*|GEL|PUR\w*)|PURIF AR|ODORIZANTE|BOM AR|GLADE|(TOALHAS?|TOA) (DE )?(PAPEL|SCALA|KITCHEN|DELUXE|TOQUE)|PAPEL TOALHA|PAP TOA\w*|LUVA (CONDOR|LATEX|LIMP\w*)|TIXAN|YPE|COMFORT|DOWNY|VIDA MACIA|PASSA (FACIL|ROUPA)|FACILITADOR|CERA|SAPONACEO|POLIDOR|USECLOR|MM (TIRA|LAVA)|DESTAQUE SILIC\w*|DESENTUPIDOR|ESCOVA SANIL\w*|PAST (TRICLORO|MULTIACAO)|HARPIC|PEDRA SAN\w*|BLOCO SANIT\w*|VASS|PAST GEL|PAS ROU|LV L|ESPJ|ESPO|FOSFORO|CARVAO|GUARD(ANAPO)?|REMOV SUJ\w*)\b/],
-      ['Ração e pet', /\b(RACAO|PEDIGREE|WHISKAS|COLEIRA|ANTIPULGAS|NEXGARD|BRAVECTO|MILHO EM GRAO|FARELO)\b/],
-      ['Leite, queijos e frios', /\b(LEITE (?!COND|COCO|DE COCO)|LTE|LEI PO|L (PO|FER)|IOG\w*|RF|COALH\w*|REQ(UEIJ\w*)?|QUEIJO|QJO|QJ|QUEIX\w*|MUSS\w*|MUCARELA|PARMESAO|PROVOLONE|PAOVOLONE|RICOTA|CREAM ?CHEESE|MANT(EIGA)?|B MANT|MARG(ARINA)?|CREME (DE )?(LEITE|MINAS)|CR LEITE|CHAMY\w*|YAKULT|DANONINHO|DANONE|PETIT SUISSE|BEB(IDA)? ?(LAC\w*|PROT)|NINHO|NESCAU (?!CER)|ACHOC\w*|TODDY\w*|NESTLE FAST|OVOS?|OVO)\b/],
-      ['Carnes, aves e peixes', /\b(CARNE|CAR (CG|SU)|FILE|FILEZINHO|F (MIGNON|PEITO)|PICANHA|ALCATRA|MAMINHA|FRALDINHA|CONTRA ?FILE|PATINHO|ACEM|RG ACEM|BOV|MUSCULO|COST(ELA)?|CUPIM|CHAMBARIL|MATUR\w*|ENTRECOTE|BIFE|FRANGO|FGO|FG|GALINHA|SOBRECOXA|COXA|CXINHA ASA|COXINHA (DA |DE )?ASA|ASA|MEIO (DA )?ASA|PEITO|SASSAMI|TILAPIA|SALMAO|TOLETES SALM|LAKES FISH|PEIXE|PEIXITOS|CAMARAO|CAM CIN|ATUM|SARDINHA|BACALHAU|LING\w*|LI (SEARA|PERN|FGO)|L FGO|CALABRESA|SALS(ICHA)?|HAMB\w*|BURGUER|ALMONDEGA|STEAK|EMP(ANADO)? (NUG|CHIK)\w*|NUGGETS?|MINI CHIKEN|ISCAS?|PERNIL|LOMBO|BACON|PANCETA|CHARQUE|MORT(ADELA)?|MOELA|MOR FRISON|PRES(UNTO)?|SALAME|SALAMINHO|SALAM|P DESF|OSSO|BUCHO|ENSOPADO|CASQUINHA DE CARANG\w*|PD 3F)\b/],
-      ['Bebidas', /\b(CERV(EJA)?|CER (DEV|PILS)\w*|VINHO|VIN|VH|VHO|WHISK\w*|VODKA|GIN|CACHACA|CACH|CAJUINA|ESPUMANTE|HEILIGE|BADEN|BIRRA|BARCO AM\w*|BUXTON|FREIGEIST|THAI SINGHA|RIBEIRAO LAGER|CVJ|SKOL|REFR\w*|REF|COCA|GUARANA|FANTA|SPRITE|SCHWEP\w*|PEPSI|CITRUS SCH\w*|AQ FRESH|AGUA|AG (MIN|ST|COCO)\w*|SUCO|SUC|SU NAT|NECTAR|DEL VALLE|KAPO|CHA|ICE TEA|ENERG\w*|RED ?BULL|GATORADE|KOMBUCHA|POLPA (?!DE TOM)|POLP|GELO)\b/],
-      ['Doces, biscoitos e salgadinhos', /\b(CHOC\w*|BOMB?(OM|ONS)?|KINDER|LACTA|TALENTO|KITKAT|SUFLAIR|TRUFAS?|CREME FERRERO|NUTELLA|BIS|BISC\w*|BOLACHAS?|COOKIE\w*|WAFER|WAFFLE|ROSC\w*|SEQUILHOS?|TARECO|BALAS?|CHICL\w*|MENTOS|BIG MENTOS|PASTILHA|PAST VALDA|PIRULITO|DIP LOKO|GOMA DORI|GOMETS|DOCES?|GELATINA|PUDIM|SORV\w*|GELATO|PICOLE|CASQUINHA|ACAI|SALG(AD\w*)?|DORIT\w*|RUFFLES|LAYS|CHEETOS|FAND\w*|CEBOLITOS|BAT RUF|BATATA (PALHA|LAYS|RUFF\w*|OND|PRING\w*)|PALHA|PRINGLES|PIPOCA|PIP|CREMITO|KARITOS|AMENDOIM|PASTA AMENDO|STA HELENA|CASTANHA|NOZES|MIXED NUTS|BAR(RA)?|PACOCA|BRIGADEIRO|BOL(O|INHO)|PANETONE|TORTA|CHURROS|MARSHMALLOW|CHAMALLOWS|GRANULADO|RICH RECHE|MMS|CARAMELO|TRIDENT|GOMA (DE )?MASC\w*|COBERTURA|CONFEITO|MIX CONFEITO|TORRONE|TORR MULT|GOIABADA|RAPAD\w*|PASSATEMPO|CROCANTISSIMO|TIC TAC|B FINI|CHANDELLE|DONUTS|MIL FOLHAS|SNACK|FAROFITA|CHIPS|ROCKS|T COMP|ALPINO)\b/],
-      ['Mercearia e padaria', /\b(ARROZ|FEIJAO (?!VERDE)|MACARRAO|MAC|MASSA|SPAGHETTI|FETTUCCINE|TALHARIM|ESPAG\w*|LASANHA|RONDELE|NHOQUE|MIOJO|LAMEN|FARINHA|FAR|FAROFA|FECULA|FUBA|FLOCAO|FLOCOS|CUSCUZ|KIMILHO|TAPIOCA|GOMA|MIST P|AVEIA|GRANOLA|CEREAL|CER NESC\w*|NESCAU CER\w*|ACUCAR|ADOC\w*|ZERO CAL|SAL|OLEO|AZEITES?|VINAGRE|MOLHO|PASSATA|POLPA DE TOM\w*|EXTRATO|CATCHUP|KETCHUP|MAION\w*|MOST\w*|SHOYU|TEMP\w*|DRY RUB|CALDO|CHUTNEY|SWEET CHILLI|PIMENTA|OREGANO|CANELA|FERMENTO|BICARB\w*|AMIDO|CAFE|CAPPU\w*|CF CAP\w*|CAPS(ULA)?|CAP (3C|DLC)|SOPA|PAPA PASTA|ERVILHA|MILHO (?!VERDE \w*UN|VERDE BDJ)|SELETA|AZEITONAS?|ALCAPARRA|CHAMP|PALMITO|LENTILHA|QUINOA|CHIA|CANJICA|PAO|PAES|BISNAG\w*|TORRADA|PALITO DE|CROISSANT|FOLHADO|ENROLADINHO|DADINHO|PIZZA|PASTEL|BURRITO|PACK BURRITO|SANDUICHE|MEL|NESCAFE|XYLITOL|MANJERIC\w*|QA ERVAS|ERVAS FINAS|AZ E|SHOYO|CHIMICHURRI|PAMONHA|ARR|FEIJ|ACUC|AC (DEM\w*|ORG)|CACAU|L COND|VINAG|FERM|PAPRICA|MACAR|DUETO|CERE MOCA|RAP 10|PAN PREM\w*|POPC|MIL VERD|CREPIOCA|T BAIANO|GELEIA|LEITE (COND\w*|COCO|DE COCO)|ALGA|TOFU|COXINHA|PT MISTO|B PA EX)\b/],
-      ['Frutas, verduras e legumes', /\b(BANANA|BAN PRATA|LARANJA|MACA|MAMAO|MANGA|UVA|QA UVA|MELAO|MELANCIA|ABACAXI|ABACATE|MORANGO|LIMAO|MEX[EI]RICA|TANGERINA|PERA|KIWI|GOIABA|MARACUJA|AMEIXA|PESSEGO|COCO|CAJU|JABUTICABA|PITAYA|MIRTILO|TOMATE|CEBOLA|CEB KITAN|ALHO|BATATA|BAT (BEM|CONG|QUAL\w*)|GREG BAT|CENOURA|BETERRABA|CHUCHU|ABOBORA|ABOBRINHA|JERIMUM|PEPINO|PIMENTAO|BERINJELA|MACAXEIRA|MANDIOCA|INHAME|QUIABO|VAGEM|MILHO VERDE|FEIJAO VERDE|ALFACE|RUCULA|COUVE|BROCOL\w*|REPOLHO|ESPINAFRE|COENTRO|CEBOLINHA|CHEIRO|SALSA|HORTELA|MANJERICAO|GENGIBRE|SALADA|COGUMELO|ABACX|TANGER|CARAMBOLA|AB JAPONESA|V BATATINHA|FRUTAS?|VERDURA\w*|LEGUMES?)\b/],
-      ['Cozinha e utilidades', /\b(COPOS?|TACAS?|JG 6|PRATOS?|TALHER\w*|JGO TALHER|FAQUEIRO|GARFO|FACA|COLHER|PANELAS?|FEIRA (DE )?PAN\w*|FEIRA ALE|CONJ (FRIG\w*|SANREMO\w*|2 (POTES|LIX\w*))|FRIGIDEIRA|ASSADEIRA|CUSCUZEIRA|TRAMONT\w*|POTE|CJ (POT|PT)|FK|ORGANIZADOR|CAIXA ORG\w*|PORTA (TALHERES|FRIOS|OVOS|SABONETE)|JOGO DE MARMITA|JOGO VIAGEM|SQUEEZE|SANREMO|JARRA|XICARA|CANECA|SALADEIRA|SALEIRO|TRAVESSA|BOWL|LUGAR AMERICANO|TABUA|CORTADOR|FATIADOR|DESCASCADOR|ESPREMEDOR|RALADOR|PENEIRA|ESCORREDOR|COQUETELEIRA|KIT PARA VINHO|(MINI )?VARAL|PRENDEDOR|CABIDE|SUPORTE|SUP FERRO|CESTO|LIXEIRA|FILME PVC|PAPEL ALUM\w*|PALITO|CANUDO|CAN ESF|VELA|PILHAS?|P DURACELL|DURACELL|CARREG PILHAS|SACOLAS?|SCO PIC\w*|SAC (INST|ASSA)|SACO (FREEZER|PIC\w*)|FILTRO PAPEL|PORTA LATA|EMBAFREEZER|EMBALAGEM POTE|PROTETOR (DE FOGAO|VEDA\w*|ANTI\w*)|FORRA FOGAO|FORRO TERMICO|PULVERIZADOR|ESPATULA|PINCEL SILIC|HASHI|CASTICAL|PORTA ESCOVA|PL PORTA|FERRINHO|APLICADOR|ESTEIRA)\b/]
+      ['Bebê', /^(?! MELANCIA).*\b(FRALDAS?|FRAL|FRD|FDA|PAMPERS|PAMP|HUG|HUGG\w*|BABYSEC|MAMYPOKO|MAMADEIRA|MAMAD|ENFAGROW|ENFAMIL|MILNUTRI|PEDIASURE|APTAMIL|NINHO FASES|PAPINHA|MUCILON|DE BEBE|BABY|BEBE|BB|ASSADURAS?|JOHNSONS)\b|\b(FR (DESC|PANTS|PAMP)|FD PAMPERS|CHUPETA|CH NUK|PROTETOR P SEIOS|MORDEDOR|(TOALHAS?|TOALHINHAS|LENCOS?|LENCO|LEN O) ?UME\w*|TRAVEL SYSTEM|BERCO|BANHEIRA|CADEIRINHA|HIPOGLOS|BABADOR|SUPLEMENTO ASCENDA|NUTREN NESTLE|ABS SEIO|NEEDS AB SEIOS|FOR INFAN|NANLAC|NAN|PAP ORG|PALIT VEG|PAPAPA|PANTS)\b/],
+      ['Farmácia e saúde', /^.*\b(\d+[.,]?\d* ?(MG|MCG|UI|EUG)|CPD|CPR|XAROPE|SOL (INJ|NASAL|ORAL)|EFERV|GEN|MIP|SPRAY NASAL|PROT(ETOR)? AURIC\w*)\b(?!.*\b(SABAO|AMAC\w*|CAFE)\b)|\b(OZEMPIC|MOUNJARO|CPAP|AIRSENSE|MASCARA NASAL|FIXADOR ARNES|TRAQUEIA|APLICACAO VACINA|VACINA|SERINGA|TERMOMETRO|OMRON|CURATIVO|BAND ?AID|GAZE|ESPARADRAPO|SORO|DIPIRONA|DORFLEX|NEOSALDINA|NASOAR|MARESIS|VITAMINA|OMEGA 3 CAPS|WHEY|CREATINA|COLAGENO|MELATONINA|FORMULA C|TESTOST\w*|ANDROGEL|MUST KIT|SUPLEVIT|DAYVIT|BIO C|PERLATTE|TYLENOL|REDOXON|BENZAC|ASEPXIA|SALONPAS|VICK|MERTHIOLATE|EPAREMA|RESSALIV|BENEGRIP|ESTOMAZIL|CLICK NEXTER|FIBER MAIS|MINILAX|TROK|BL LIPEX|LT VS|HIDROMASSAGEADOR|AGUA OXIG\w*|ALCOOL (EM )?GEL|HIG ANTISSEP|HIDROSTERIL|ULTRAPROTECT|PROCTYL|HAMMER|STREPSILS|LENC UMED BEPANTOL)\b/],
+      ['Celular, TV e informática', /\b(CELULAR|CEL SAMS|TELEFONE|SMARTPHONE|SMART (SAMS\w*|MOTO)|(APPLE )?IPHONE|SAMSUNG GALAXY|GALAXY|MOTOROLA|XIAOMI|NOTEBOOK|NOTEB|NOTE SAMSUNG|NTB|K NOTE|MICROCOMPUTADOR|TABLET|TAB SAMS|IPAD|TV|TVC|TV\d+\w*|MONITOR DE|IMPRESSORA|MULTIFUNCIONAL|CARTUCHO (?!DBC)|TONER|ROTEADOR|ROT 4P|KIT (INTERNET|STARLINK|TECLADO)|STARLINK|(GOOGLE )?CHROMECAST|SSD|HD EXTERNO|PEN ?DRIVE|PEN \d+GB|CARTAO DE MEMORIA|CT SD|MOUSE|TECLADO|FONE|A15 TWS|HEADSET|(MINI )?CAIXA DE SOM|PARTYBOX|JBL|CAMERA|POWER ?BANK|BATERIA EXT\w*|CARREG\w* (USB|VEIC\w*|CEL\w*)|CARR VEICULAR|CABO (USB|HDMI|DADOS|REDE)|ADAPTADOR (USB|PS2|BLUE\w*)|CASE (PARA|IPH|SAM)\w*|CAPA (COM ENCAIXE|KIDS|PROTETORA|CEL\w*|IPHONE|SAMS\w*|TPU)|PELICULA|PEL TPU|BLU ?RAY|DVD|ELETRONICO DVD|MP3|WINDOWS|REC TV|CHIP|SIM CARD|TIM ?CHIP|K PACOTE|BASE RECEPTORA|SUPORTE RETRATIL|TEL VTECH|SIMCARD|LG PRE PAGO|MOBILE SUPORTE|TRIPE)\b/],
+      ['Eletrodomésticos e clima', /\b(REFRIGERADOR|REFRIG BRAST|GELADEIRA|FREEZER|CERVEJEIRA|FOGAO|COOKTOP|FORNO (ELET\w*|MICRO\w*|DE EMB\w*)|MICRO ?ONDAS|M ELECTROLUX|LAVADORA|LAVAD (ALTA|DESOB)\w*|SECADORA|AR ?COND\w*|ARCON|COND ECO|CONDENSADORA|EVAP\w*|VENTILADOR|VENT \d+CM|CLIMATIZADOR|UMIDIFICADOR|AQUECEDOR|COIFA|DEPURADOR|PURIFICADOR|GELAGUA|FRITADEIRA|FRI MONDIAL|LIQUIDIFICADOR|BATEDEIRA|MIX WALITA|MIXER|JUICER|SANDUICHEIRA|TORRADEIRA|CAFETEIRA|MAQ ?CAF\w*|PIPOQUEIRA|FERRO (SECO|DE PASSAR)|PASSADEIRA|ASPIRADOR|DECAMATIC|COMP EMB|BALANCA|CHURRAS ELETR|GAS FREON|DISH WASHER|PROCESSADOR)\b/],
+      ['Móveis, cama e decoração', /\b(COLCHAO|(MINI )?CAMA|CONJ(UNTO)? BOX|SOFA|ROUPEIRO|ARMARIO|COMODA|MESA|CADEIRAS?|POLTRONA|ESTANTE|PAINEL PARA TV|SAPATEIRA|PRATELEIRA|BANCADA|BASE BAU|TRAVESSEIRO|TRAV NASA|ALMOFADA|LENCOL|J(OGO|G) (DE )?(CAMA|LENCOL|TAPETE)|EDREDOM|COBERTOR|MANTA (CASAL|HOME|SOLT\w*)|COLCHA|FRONHA|TOALHA (DE )?(BANHO|ROSTO|JOHN)|T(OA)? BANHO|TOAL CONF|CORTINA|PERSIANA|TAPETE|TAP BANH|KIT (VARAO|MONTESSORIANO)|ESPELHOS?|MOLDURA|PENDENTE|LUMINARIA|LUSTRE|ABAJUR|VASO|PORTA RETRATO|ARARA|PROTETOR DE COLCHAO|DIFUSOR|BANDEJA \d+ CM|COLISEU PORTA|PESO DE PORTA|TRONINHO|P PISO)\b/],
+      ['Construção e ferramentas', /^.*\b(ROMAZI|TIGRE|FORTLEV|AMANCO|VONDER|NORTON|BR AC2|P ELETRODUTO|FOSCO PAREDE)\b|\b(CIMENTO|ARGAMASSA|ARG (FORT\w*|QUARTZ\w*)|REJ(UNTE)?|TIJOLO|TELHA|PORC (62|HD|61)\w*|PORCELANATO|PISO|REV A|PAST VIDRO|MDF|COMPENSADO|PCL A|DURATEX|TINTA|VERNIZ|LACA|MASSA (CORRIDA|ACRILICA|PVA)|THINNER|LIXA (?!P ?PE)|ROLO DE PINT\w*|PINCEL (?!SILIC)|ARAME|FARPADO|GRAMPO|TELA (GALV|MOSQ)\w*|PREGO|PARAFUS\w*|PA (SX|ALLEN)|PO (SX|REBITE)|AR LISA|PORCA|ARRUELA|BUCHA|TUBO|JOELHO|CURVA \d+|SPRAY (?!BUCAL|DESEMB)|LUVA (PVC\w*|ROSC\w*|SOLD\w*|MARROM)|NIPLE|TEE|TORNEIRA|LINK TORN|TORN|DUCH|SIFAO|VALVULA|FITA (VEDA|ISOL\w*|CREPE|DUPLA|DE BORDA)|EMBALANDO FITA|CHUVEIRO|RESIST ELE|ASSENTO ALMOF\w*|PIA|ACES P BANHEIRO|FURADEIRA|PARAFUSADEIRA|SKIL|SERRA|ESMERIL\w*|MARTELO|ALICATE|LOTUS ALICATE|CHAVE|CHAVEIRO|TRENA|ESCADA|ENXADA|PICARETA|FACAO|BROCA|DREMEL|DISCO|SOLDA|SILICONE|COLA (CONTATO|INST\w*)|CABO|FIO (FLEX|RIG|PARAL)\w*|DISJUNTOR|TOMADA|INTER(RUPTOR)? \w+|PLUG(UE)?|BENJAMIN|EXTENSAO|LAMPADA|LAM(P)? LED|REFLETOR|ELETRODUTO|CAIXA (DE LUZ|PASSAGEM)|HASTE DE TERRA|CONECTOR|MULTIMEDIDOR|MULT (TRILHO|SUP)|STECK|BOMBA|MANGUEIRA|MANG|ENGATE|ADAPT MACHO|CADEADO|FECHADURA|DOBR(ADICA)?|PUX(ADOR)?|CORREDICA|JM CANTONEIRA|CORRENTE|ABRACADEIRA|LONA|VIDRO DA|PORTA CORRER|CILINDRO|REDUTOR DE PRESSAO|REFIL P PURIF|RALINHO|IMPERMEAB\w*|RELE|FUSIVEL|CONTROLES ROSSI|ESPATULA DE ACO|CAPA MANG|TESOURA DE PODA|LED|RENOVARE|SACOS BOPP|PO REB\w*|KIT CORPO DO|SUPORTE PARA MANG\w*|BACIA MONOBLOCO|CUBA|PORCEL|REP MVS|CHAPA DE FERRO|ABRACAD\w*|ESCOVA (DE )?ACO|PINO|PISTOLA DE AR|ORING|FILTRO MOLEC|COLA LOCTITE|ADES FLEX\w*|RALO|TERMO|ESPAGUETE TERMO|NIPEL|TE ROSC|RH FITA|PARAF\w*|LUVA AG|CARTUCHO DBC|MOD TOM)\b/],
+      ['Restaurante e lanche pronto', /\b(SELF ?SERVICE|BUFFET|\d? ?RODIZIOS?|CMB\d|SUSHI|TEMAKI|KONI|SASHIMI|YAKISOBA|ROLL (KONI|HOT)|(EL PASO )?COMBO|KOMBOS|QUARTETO LOKO|TO SOZINHO|KASHIMA|REFEICAO|REFEICOES|ALMOCO|MCLANCHE|MCL|BIG MAC|QUARTERAO|MILK SHAKE|CHOPP|MARGARITA ORIG\w*|(VENICE|ENGLISH) BURGER|HOT DOG FRANGO|MINI TACO|FICAEMCASA|1 (FICA|ESTAMOS)\w*|BRASILEIRAO|CLUBH? ?PIC|BAT (MVERDE|TASTY)|HOT WINGS|ENTRECORTE|FANTA P PR|AC BARBECUE)\b/],
+      ['Roupas, calçados e acessórios', /\b(CAMISA|CAMISETA|BLUSA|BL BLUSAO|BLUSAO|CALCA|BERMUDA|SHORT|SAIA|VESTIDO|PIJAMA|CUECA|CALCINHA|PACK \d CALC\w*|SUTIA|(PAR DE )?MEIAS?|MOLETO[MN]|JAQUETA|CASACO|PALETO|BLAZER|TERNO|JALECO|GRAVATA|CINTO|TENIS|SAPATOS?|SANDALIA|SAND|CHINELO|HAVAIANAS?|BOTA|SAPATILHA|PANTUFA|BOLSA|CARTEIRA|MALA|RELOGIO|REL (DIG|ANA)\w*|OCULOS|BRINCO|COLAR|PULSEIRA|ANEL|BONE|CHAPEU|GUARDA ?CHUVA|MAIO|BIQUINI|SUNGA|BODY|MACACAO|CONJ(UNTO)? (LONGO|2 PECAS|INF\w*)|REGATA|POLO|JEANS|LEGGING|LINGERIE|TECIDO|TRICOLINE|ZIPER|NUGGET? (LIQ\w*|\d+ML)|NUGGET LIQ\w*|RICCA|SVEDA|PRENDEDOR DE CABELO|PACOTE DE PRENDEDOR|AGASALHO|AFC|AME AGASALHO|CLOG|CROCS|CLASSIC KIDS|CHERRIES|TSHIRT|NECESSAIRE|PORTA NIQUEL|INSIGNIA|ARGOLA|PASTA CALCADOS|SD IPAN|KIT BTW|MUTUAL|CAMISOLA|SOUTIEN)\b/],
+      ['Higiene e beleza', /^.*\b(CAREFREE|LISTERINE|LEITE DE ROSAS|GILLETTE|EAU DE|DES COL|SEMP(RE)? LIVRE|TENYS PE|SENSODYNE|CLOSEUP)\b|^ (SH|SAB|ED|ESC|CI|ABS) |\b(SHAMP\w*|COND (PALM\w*|DOVE|JOHN\w*)|CONDICIONADOR|PHYTO|SABON\w*|SAB (LIQ|DOVE|LUX)|DESOD\w*|DES (AER|REX\w*|LEITE)|D REXONA|REX(ONA)?|CREME (DENTAL|PENT\w*|FACIAL|DE BARB\w*)|CR (DENT\w*|DTL|D|COLG|ORAL|CONTRA)|CREM TRAT|GEL DENT\w*|PASTA DENT\w*|ESCOVA (DENT\w*)|ESCV DEN|ESC DENTAL|FIO DENT\w*|ENX(AG\w*)?|SOL BUCAL|KIT (COLGATE|GIORNO|ESCO)|COLGATE|ORAL ?B|ORAL KIDS|BITUFO|RASPADOR DE LINGUA|D CLEAN|PAPEL HIG\w*|P HIG|PH (PERS\w*|NEVE)|HIGIE|ABSORV\w*|INTIMUS|ALWAYS|PROT(ETOR)? (DIA\w*|CARE\w*|SOLAR|PELE)|DERMACYD|BRON|EPISOL|SUNDOWN|HIDRATANTE|LOCAO|PERFUME|LADY M|KAIAK|TODODIA|LAVANDA|COL CHEIR|BATOM|ESMALTE|REMOVEDOR DE ESM\w*|ALGODAO|COTONETE|HASTES? FLEX\w*|BASTONETE|BARBEAD\w*|AP DE BARB|CARGA (DE )?(BARB\w*|GIL\w*)|ESP (D )?BARB|APAR\w* PELOS|CORTADOR DE PELOS|KOLESTON|AMPOLAS|VICHY|REGENESIS|ACTINE|CONAIR|VCD|LENCO (DEMAQ\w*|PAPEL|DE PAPEL)|SBT|HIGIENIZADOR|LICIF|CARMED|HES MEN|TOUCA PARA BANHO|NEVE|DERMA\w*|LAMINA ONE\w*|COND (SALON|EUDORA|INF)|SENSOD\w*|KIT SAB|PT HERM|DES (ROLL|TEN)|ANTISSEPTICO|PENTE|ES DENTAL|DENTAL CASE|D LEIT ROSA|SB MINUA|COTONETES?|SPRAY (BUCAL|DESEMB\w*)|CREME DENT|BAB SAB|DOVE|LIXA P ?PE|TOUCA (DE )?BANHO|ESPUMA (GILLET|BARB)|PORTA ESCOVA DENTE|PALITOS P UNHA|HASTES? (BAST\w*|PALIN\w*)|PH VELUD)\b/],
+      ['Limpeza da casa', /\b(SABAO|DETERG\w*|DET|IMPACT DET\w*|AMAC\w*|AM YPE|DESINF\w*|DESENG\w*|AGUA (SANIT\w*|DESMIN\w*)|ALV(EJANTE)?|VANISH|LIMP\w*|MULTIUSO|LAVA (ROUPAS?|R|LOU\w*)|LAVA LOU\w*|LAV ROUPAS|LV ROUPA|L (LOU|ROUPA)|LUSTRA ?MOVEIS|(?!BOB )ESPONJA|ESP (BOMBRIL|MAG|PET)|LA DE ACO|PANOS?|FLANELA|SACO LIXO|SCO LIXO|EMBA MEGA|VASSOURA|RODO|MOP|BALDE|PA DE LIXO|INSET?\w*|FORMICIDA|SBP|RAID|ALCOOL|PATO (PAST\w*|GEL|PUR\w*)|PURIF AR|ODORIZANTE|BOM AR|GLADE|(TOALHAS?|TOA) (DE )?(PAPEL|SCALA|KITCHEN|DELUXE|TOQUE)|PAPEL TOALHA|PAP TOA\w*|LUVA (CONDOR|LATEX|LIMP\w*)|TIXAN|YPE|COMFORT|DOWNY|VIDA MACIA|PASSA (FACIL|ROUPA)|FACILITADOR|CERA|SAPONACEO|POLIDOR|USECLOR|MM (TIRA|LAVA)|DESTAQUE SILIC\w*|DESENTUPIDOR|ESCOVA SANIL\w*|PAST (TRICLORO|MULTIACAO)|HARPIC|PEDRA SAN\w*|BLOCO SANIT\w*|VASS|PAST GEL|PAS ROU|LV L|ESPJ|ESPO|FOSFORO|CARVAO|GUARD(ANAPO)?|REMOV SUJ\w*|FINSH|FINISH|ARIEL|OMO|PASSE BEM|PATO|TIRA LIM\w*|T PAP|TOALHA (ABSOL|ALTA|WIPES)|AROMATIZANTE|ODORIZ|VEJA|SAPON\w*|CIF|QUEROSENE|GEL ADES|PAST ADES|PAPEL TOAL|SACO (PARA |P )?LIXO|LUST MOV|INCENSO|ESP (3M|SCOTCH|BETT\w*)|ESPON|UAU|REMOVEDOR BEIRA|LIM ALU|LA ACO|RODINHO|DESENT|CARV|DESENGRIPANTE|SANIT|LAVA ROU|LA BOM BRIL|PROMO MR MUSC\w*|MR MUSC\w*|L R|PASTILHA (ADES|SANIT)|PASSA FACIL\w*)\b/],
+      ['Jardim e pomar', /^.*\b(P ?MUDA|MUDAS?)\b|\b(CALCARIO|SUPERFOSFATO|AGRAMIX|GESSO AGR\w*|BAGANA|SUBSTRATO|ADUBO|NPK|UREIA|ESTERCO|SEMENTES?|TERRA VEGETAL|HERBICIDA|GLIFOSATO|TESOURA DE PODA)\b/],
+      ['Ração e pet', /\b(RACAO|PEDIGREE|WHISKAS|COLEIRA|ANTIPULGAS|NEXGARD|BRAVECTO|MILHO EM GRAO)\b/],
+      ['Leite, queijos e frios', /\b(LEITE (?!COND|COCO|DE COCO)|LTE|LEI PO|L (PO|FER)|IOG\w*|RF|COALH\w*|REQ(UEIJ\w*)?|QUEIJO|QJO|QJ|QUEIX\w*|MUSS\w*|MUCARELA|PARMESAO|PROVOLONE|PAOVOLONE|RICOTA|CREAM ?CHEESE|MANT(EIGA)?|B MANT|MARG(ARINA)?|CREME (DE )?(LEITE|MINAS)|CR LEITE|CHAMY\w*|YAKULT|DANONINHO|DANONE|PETIT SUISSE|BEB(IDA)? ?(LAC\w*|PROT)|NINHO|NESCAU (?!CER)|ACHOC\w*|TODDY\w*|NESTLE FAST|OVOS?|OVO|COMP(OSTO)? LACT?E?O?|LT SEMI|SOBREMESA|SOBREM|CR NATA|COAL DESN|DANETTE|FL OVO|L FERM|ACTIVIA|QUEIXEIRA|POCKET DANUBIO)\b/],
+      ['Carnes, aves e peixes', /\b(CARNE|CAR (CG|SU)|FILE|FILEZINHO|F (MIGNON|PEITO)|PICANHA|ALCATRA|MAMINHA|FRALDINHA|CONTRA ?FILE|PATINHO|ACEM|RG ACEM|BOV|MUSCULO|COST(ELA)?|CUPIM|CHAMBARIL|MATUR\w*|ENTRECOTE|BIFE|FRANGO|FGO|FG|GALINHA|SOBRECOXA|COXA|CXINHA ASA|COXINHA (DA |DE )?ASA|ASA|MEIO (DA )?ASA|PEITO|SASSAMI|TILAPIA|SALMAO|TOLETES SALM|LAKES FISH|PEIXE|PEIXITOS|CAMARAO|CAM CIN|ATUM|SARDINHA|BACALHAU|LING\w*|LI (SEARA|PERN|FGO)|L FGO|CALABRESA|SALS(ICHA)?|HAMB\w*|BURGUER|ALMONDEGA|STEAK|EMP(ANADO)? (NUG|CHIK)\w*|NUGGETS?|MINI CHIKEN|ISCAS?|PERNIL|LOMBO|BACON|PANCETA|CHARQUE|MORT(ADELA)?|MOELA|MOR FRISON|PRES(UNTO)?|SALAME|SALAMINHO|SALAM|P DESF|OSSO|BUCHO|ENSOPADO|CASQUINHA DE CARANG\w*|PD 3F|CHAMBARIO|BUCHADA|COXAO|MEIO DAS ASAS|COSTELINHA|COXINHAS DAS ASAS|FILEZ|ESPETINHO|STROGONOF|KIT (P )?FEIJOADA|M(INI )?COX|TERRINE|SARAPATEL|SCOXA|F MIG|RABO|PEPPER|MORTAD|SALSI|MIGNONETO|TRIO HACIENDAS|LI (CHUR|CAL)|COX|BUCHO|PATE|BARRIGA|GALETO|CORACAO|TILAP)\b/],
+      ['Bebidas', /\b(CERV(EJA)?|CER (DEV|PILS)\w*|VINHO|VIN|VH|VHO|WHISK\w*|VODKA|GIN|CACHACA|CACH|CAJUINA|ESPUMANTE|HEILIGE|BADEN|BIRRA|BARCO AM\w*|BUXTON|FREIGEIST|THAI SINGHA|RIBEIRAO LAGER|CVJ|SKOL|REFR\w*|REF (?=[A-Z])|COCA|GUARANA|FANTA|SPRITE|SCHWEP\w*|PEPSI|CITRUS SCH\w*|AQ FRESH|AGUA|AG (MIN|ST|COCO)\w*|SUCO|SUC|SU NAT|NECTAR|DEL VALLE|KAPO|CHA|ICE TEA|ENERG\w*|RED ?BULL|GATORADE|KOMBUCHA|POLPA (?!DE TOM)|POLP|GELO|CERVEJ|NEC DEL|AG SOLARA|AG (INDAIA|C GAS|S JOANA|SOLARA)|BEB (SABORIZ|C GAS|VEG)|AGUARDENTE|BEB (MISTA|GASEIF)|BEBIDA (DE CAST\w*|VEG))\b/],
+      ['Doces, biscoitos e salgadinhos', /\b(CHOC\w*|BOMB(OM|ONS)?|KINDER|LACTA|TALENTO|KITKAT|SUFLAIR|TRUFAS?|CREME FERRERO|NUTELLA|BIS|BISC\w*|BOLACHAS?|COOKIE\w*|WAFER|WAFFLE|ROSC\w*|SEQUILHOS?|TARECO|BALAS?|CHICL\w*|MENTOS|BIG MENTOS|PASTILHA|PAST VALDA|PIRULITO|DIP LOKO|GOMA DORI|GOMETS|DOCES?|GELATINA|PUDIM|SORV\w*|GELATO|PICOLE|CASQUINHA|ACAI|SALG(AD\w*)?|DORIT\w*|RUFFLES|LAYS|CHEETOS|FAND\w*|CEBOLITOS|BAT RUF|BATATA (PALHA|LAYS|RUFF\w*|OND|PRING\w*)|PALHA|PRINGLES|PIPOCA|PIP|CREMITO|KARITOS|AMENDOIM|PASTA AMENDO|STA HELENA|CASTANHA|NOZES|MIXED NUTS|BAR(RA)?|PACOCA|BRIGADEIRO|BOL(O|INHO)|PANETONE|TORTA|CHURROS|MARSHMALLOW|CHAMALLOWS|GRANULADO|RICH RECHE|MMS|CARAMELO|TRIDENT|GOMA (DE )?MASC\w*|COBERTURA|CONFEITO|MIX CONFEITO|TORRONE|TORR MULT|GOIABADA|RAPAD\w*|PASSATEMPO|CROCANTISSIMO|TIC TAC|B FINI|CHANDELLE|DONUTS|MIL FOLHAS|SNACK|FAROFITA|CHIPS|ROCKS|T COMP|ALPINO|OREO|MINI OREO|PANETTONE|PANET|MACADAMIA|CREME (DE )?AVELA?|PASTA AMEND\w*|OVINHOS|PROTEIN CRISP|SUSPIRO|CLUB SOCIAL|MIX (CLASSICO|APERITIVO)|MINE PALETA|PIRUL|PAST LA MAISON|PACOQUITA|PA OQUINHA|CARAMELOS|WAF|TUBES|RING|BATAT|STIKSY|BOLAC|CANUDINHO|B MARILAN|SOBREMESA DAN\w*|MAXXI|NEWAFER|CH (NESTLE|BIS)|BAT PALH|CONF MAST\w*|DROPS|REGALIZ|MOUSSE\w*|BUBBALOO|KISS FRUIT|BARRAS|BOL|OVO (KINDER|KIDS)|GOMA SORT\w*|TRU|DRAGE?|TAB (?!SAMS)|LAFRUTTA|MOUSSEDE|G ROYAL|CASEIRINHO|SNACKS|TORRESMO|PAN PREMIUM|B PA EX|BATATA (EXTRA FINA|E CHIP|P VISCONTI)|EL NINO|QA GELAT)\b/],
+      ['Mercearia e padaria', /\b(ARROZ|FEIJAO (?!VERDE)|MACARRAO|MAC|MASSA|SPAGHETTI|FETTUCCINE|TALHARIM|ESPAG\w*|LASANHA|RONDELE|NHOQUE|MIOJO|LAMEN|FARINHA|FAR|FAROFA|FECULA|FUBA|FLOCAO|FLOCOS|CUSCUZ|KIMILHO|TAPIOCA|GOMA|MIST P|AVEIA|GRANOLA|CEREAL|CER NESC\w*|NESCAU CER\w*|ACUCAR|ADOC\w*|ZERO CAL|SAL|OLEO|AZEITES?|VINAGRE|MOLHO|PASSATA|POLPA DE TOM\w*|EXTRATO|CATCHUP|KETCHUP|MAION\w*|MOST\w*|SHOYU|TEMP\w*|DRY RUB|CALDO|CHUTNEY|SWEET CHILLI|PIMENTA|OREGANO|CANELA|FERMENTO|BICARB\w*|AMIDO|CAFE|CAPPU\w*|CF CAP\w*|CAPS(ULA)?|CAP (3C|DLC)|SOPA|PAPA PASTA|ERVILHA|MILHO (?!VERDE \w*UN|VERDE BDJ)|SELETA|AZEITONAS?|ALCAPARRA|CHAMP|PALMITO|LENTILHA|QUINOA|CHIA|CANJICA|PAO|PAES|BISNAG\w*|TORRADA|PALITO DE|CROISSANT|FOLHADO|ENROLADINHO|DADINHO|PIZZA|PASTEL|BURRITO|PACK BURRITO|SANDUICHE|MEL|NESCAFE|XYLITOL|MANJERIC\w*|QA ERVAS|ERVAS FINAS|AZ E|SHOYO|CHIMICHURRI|PAMONHA|ARR|FEIJ|ACUC|AC (DEM\w*|ORG)|CACAU|L COND|VINAG|FERM|PAPRICA|MACAR|DUETO|CERE MOCA|RAP 10|PAN PREM\w*|POPC|MIL VERD|CREPIOCA|T BAIANO|GELEIA|LEITE (COND\w*|COCO|DE COCO)|ALGA|TOFU|COXINHA|PT MISTO|B PA EX|BISN|FJAO|TOMATES|M (SALSARET|PIM|MADEIRA)|SUCRILHOS|CER MAT|TORT|TAGLIATELLE|AROMA|ACAFRAO|LEMON PEPPER|TA PRONTO|DA TERRINHA|FARIN|LAS|ORG ACU|CHINICHURRY|FOLHA DE LOURO|COLORIFICO|FOCACCIA|BROA|PASTEIS|STARBUCKS|BAIAO|FLOCOS|AZ RAIOLIT|BRIOCHE|QA ARROZ|BAG RECH|PAO|VINAGRETE|MOLH|PAPR|CAPELETTI|CANELONE|BAGUETE|L COCO|PRODUTOS DIVERSOS|CHAMPIGNON|CAP D GU\w*|FARELO|OAT BRAN|PACK AZT)\b/],
+      ['Frutas, verduras e legumes', /\b(BANANA|BAN PRATA|LARANJA|MACA|MAMAO|MANGA|UVA|QA UVA|MELAO|MELANCIA|ABACAXI|ABACATE|MORANGO|LIMAO|MEX[EI]RICA|TANGERINA|PERA|KIWI|GOIABA|MARACUJA|AMEIXA|PESSEGO|COCO|CAJU|JABUTICABA|PITAYA|MIRTILO|TOMATE|CEBOLA|CEB KITAN|ALHO|BATATA|BAT (BEM|CONG|QUAL\w*)|GREG BAT|CENOURA|BETERRABA|CHUCHU|ABOBORA|ABOBRINHA|JERIMUM|PEPINO|PIMENTAO|BERINJELA|MACAXEIRA|MANDIOCA|INHAME|QUIABO|VAGEM|MILHO VERDE|FEIJAO VERDE|ALFACE|RUCULA|COUVE|BROCOL\w*|REPOLHO|ESPINAFRE|COENTRO|CEBOLINHA|CHEIRO|SALSA|HORTELA|MANJERICAO|GENGIBRE|SALADA|COGUMELO|ABACX|TANGER|CARAMBOLA|AB JAPONESA|V BATATINHA|FRUTAS?|VERDURA\w*|LEGUMES?|PINHA|F (PINHA|TANJA|MORGOTH)|MANGABA|TAMARA|TOM|ROMA|CARA|V CARA|MORANGUITO|MIX (CONG|VEG\w*|DE VEG\w*)|TANJA|SERIGUELA|TOMATINHO|V TOMATINHO|PURE FRUT|BAN)\b/],
+      ['Cozinha e utilidades', /\b(COPOS?|TACAS?|JG 6|PRATOS?|TALHER\w*|JGO TALHER|FAQUEIRO|GARFO|FACA|COLHER|PANELAS?|FEIRA (DE )?PAN\w*|FEIRA ALE|CONJ (FRIG\w*|SANREMO\w*|2 (POTES|LIX\w*))|FRIGIDEIRA|ASSADEIRA|CUSCUZEIRA|TRAMONT\w*|POTE|CJ (POT|PT)|FK|ORGANIZADOR|CAIXA ORG\w*|PORTA (TALHERES|FRIOS|OVOS|SABONETE)|JOGO DE MARMITA|JOGO VIAGEM|SQUEEZE|SANREMO|JARRA|XICARA|CANECA|SALADEIRA|SALEIRO|TRAVESSA|BOWL|LUGAR AMERICANO|TABUA|CORTADOR|FATIADOR|DESCASCADOR|ESPREMEDOR|RALADOR|PENEIRA|ESCORREDOR|COQUETELEIRA|KIT PARA VINHO|(MINI )?VARAL|PRENDEDOR|CABIDE|SUPORTE|SUP FERRO|CESTO|LIXEIRA|FILME PVC|PAPEL ALUM\w*|PALITO|CANUDO|CAN ESF|VELA|PILHAS?|P DURACELL|DURACELL|CARREG PILHAS|SACOLAS?|SCO PIC\w*|SAC (INST|ASSA)|SACO (FREEZER|PIC\w*)|FILTRO PAPEL|PORTA LATA|EMBAFREEZER|EMBALAGEM POTE|PROTETOR (DE FOGAO|VEDA\w*|ANTI\w*)|FORRA FOGAO|FORRO TERMICO|PULVERIZADOR|ESPATULA|PINCEL SILIC|HASHI|CASTICAL|PORTA ESCOVA|PL PORTA|FERRINHO|APLICADOR|ESTEIRA|CACAROLA|CALDEIRAO|FRIGID|TIGELA|TAPIOQUEIRA|PANELINHAS|CHAIRA|TAMPA VIDRO|TRITURADOR|KIT 03 PECAS|FOLHA ALUM\w*|FILME|SACO (ENSACA|P)|ESPETO|AVENTAL|AP JANTAR|BEBID FILTRAD\w*|JOGO (6 PORTA|AMERICANO|DE MINI CANECOS)|PORTA (MEL|MANTIMENTO|FILTRO)|COADOR\w*|FILTRO MELITTA|PORTA MEL|FORMA (GELO|DE PLASTICO)|3377|AGULHA P ?FOGAO|RALO P ?PIA|BANDEJA|FORMA GELO|LANTERNA|SAC ASS|CAN|CPO|PROTETOR PORTA|CONJUNTO C12|EMBALAGEM|SACO LAVAR)\b/]
     ];
     const PR_LOJAS = [
       ['Farmácia e saúde', /DROG|FARMA|PAGUE MENOS|MEDIC|LUMIAR|HEALTH|DENTAL|AMI\b/], ['Combustível', /POSTO |COMBUSTIVE|CASCOL/], ['Carro e oficina', /AUTO ?PECAS|MOTORS|VEICULOS|OFICINA|AUTOMOTIV|CONNECT ?PARTS|TRACAO|VOLANTE|PLUG ACESS|GAS CAR/],
-      ['Roupas, calçados e acessórios', /PRIVALIA|RENNER|C&A|DEMOCRATA|CENTAURO|NETSHOES|DAFITI|VANGUARD|JAMAD|CALCADOS|MALHARIA|CONFECC|VESTUARIO|MORANA|MALAS|OTICA/],
-      ['Restaurante e lanche pronto', /BURGER|RESTAURANTE|SUSHI|MCDONALD|HOT ?DOG|GOURMET|RESTGREEN|EL PASO|JERIVA|SELF SERV|PIZZ|TOP SABOR|ESQUINA|ALIMENTACAO|CHURRASC|CAMARAO|NOKI|PIVOT/], ['Construção e ferramentas', /CONSTRUC|LEROY|PARAFUS|FERRAMENT|CARAJAS|LAMPADINHA|MARCENEIRO|GERDAU|FERRO|TINTAS|SUPPLEX|HOME CENTER|VIDR|ARMAZEM PARA/],
-      ['Brinquedos, livros e escola', /BRINQUED|SARAIVA|PAPELARIA/], ['Bebê', /BABY|INFANT/], ['Doces, biscoitos e salgadinhos', /CHOCOLATE|SORVET|STONIA|GLACE|CONFEITARIA|CLARISSE/], ['Mercearia e padaria', /PAES|PADARIA|SABORELLA/],
+      ['Roupas, calçados e acessórios', /PRIVALIA|RENNER|C&A|DEMOCRATA|CENTAURO|NETSHOES|DAFITI|PINK STAR|BIJOUT|ALFA COUROS|ANDRE S CARNEIRO|DIRETORIA DE ABAST|VANGUARD|JAMAD|CALCADOS|MALHARIA|CONFECC|VESTUARIO|MORANA|MALAS|OTICA/],
+      ['Restaurante e lanche pronto', /BURGER|RESTAURANTE|SUSHI|MCDONALD|HOT ?DOG|GOURMET|RESTGREEN|EL PASO|JERIVA|SELF SERV|PIZZ|TOP SABOR|ESQUINA|ALIMENTACAO|CHURRASC|CAMARAO|NOKI|PIVOT/], ['Construção e ferramentas', /MIGUEL BARTOLOMEU|EVC IND|J C SOARES|R A RAMOS|RAFLEX|REI DAS VALV|CONSTRUC|LEROY|PARAFUS|FERRAMENT|CARAJAS|LAMPADINHA|MARCENEIRO|GERDAU|FERRO|TINTAS|SUPPLEX|HOME CENTER|VIDR|ARMAZEM PARA/],
+      ['Educação', /SARAIVA|PAPELARIA|LIVRARIA|CIRNE|BECHARA|ISKISITA/], ['Brinquedos e festa', /BRINQUED|FESTA/], ['Bebê', /BABY|INFANT/], ['Doces, biscoitos e salgadinhos', /CHOCOLATE|SORVET|STONIA|GLACE|CONFEITARIA|CLARISSE/], ['Mercearia e padaria', /PAES|PADARIA|SABORELLA/],
       ['Frutas, verduras e legumes', /HORTI|SACOLAO|MALUNGA/], ['Carnes, aves e peixes', /CARNES|FRIGOR/], ['Higiene e beleza', /PERFUM|COSMET/], ['Celular, TV e informática', /SAMSUNG|DELL|IBYTE|MIRANDA|ALLIED|\bTIM\b|NAGEM|CELULAR/], ['Móveis, cama e decoração', /MOVEIS|COLCHOES|DECOR|ENXOVA/], ['Bebidas', /WBEER|LUSITANA/],
       ['Serviços e taxas', /OFICIO DE NOTAS|CORREIOS|TRANSPORTE|SEGURADORA|TELECOM/]
     ];
+    const PR_LOJAS_FIXAS = [['Educação', /HBL EDUC|ESCOLA|COLEGIO/], ['Restaurante e lanche pronto', /MCDONALD|ARCOS DOURADOS|SANTANA JUNIOR COM|\bAB COMERCIO DE ALIM/], ['Esporte e camping', /IGUASPORT|DECATHLON/], ['Bebê', /EMPORIO DA PAPINHA/]];
+    // Descrição sem acento, sem pontuação e sem os códigos longos que algumas lojas põem na frente
+    const prLimpa = t => ' ' + prNorm(t).replace(/[^A-Z0-9%,]+/g, ' ').replace(/\b\d{6,}\b/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
     const prMemoGrupo = new Map();
     function grupoAutomatico(desc, loja) {
       const k = desc + '|' + loja;
       if (!prMemoGrupo.has(k)) {
-        const d = ' ' + prNorm(desc).replace(/[^A-Z0-9%,]+/g, ' ').trim() + ' ', l = prNorm(loja);
+        const d = prLimpa(desc), l = prNorm(loja), fixa = PR_LOJAS_FIXAS.find(r => r[1].test(l));
         let melhor = null, onde = Infinity;
         PR_REGRAS.forEach(([g, r]) => { const p = d.search(r); if (p >= 0 && p < onde) { onde = p; melhor = g; } });
-        prMemoGrupo.set(k, melhor || (PR_LOJAS.find(r => r[1].test(l)) || ['Outros'])[0]);
+        prMemoGrupo.set(k, fixa?.[0] || melhor || (PR_LOJAS.find(r => r[1].test(l)) || ['Outros'])[0]);
       }
       return prMemoGrupo.get(k);
     }
+
+  /* Catálogo: dentro de cada grupo, o produto (Arroz) e as palavras que o identificam na nota.
+     As linhas com ^.* são procuradas primeiro, na ordem; depois vale a palavra que aparece antes. O * fica com o que sobrar. */
+  const PR_TIPOS = {};
+  String.raw`# Mercearia e padaria
+Arroz: ARROZ|ARR
+Feijão: FEIJAO|BAIAO|FEIJ|FJAO
+Macarrão instantâneo: ^.*(MIOJO|LAMEN|NISSIN|CUP NOODLES)
+Lasanha e massa recheada: ^.*(LASANHA|LAS|RONDELE|NHOQUE|CANELONE|CAPELETTI|RAVIOLI)
+Pizza: PIZZA|MASSA (DE |P )?PIZZA|DISCO PIZZA
+Tapioca e goma: ^.*(TAPIOCA|CREPIOCA)|GOMA|DADINHO
+Molho de tomate: ^.*(PASSATA|SALSARET\w*|POMAROLA|POMODORO|MOL\w* (DE )?TOM\w*)
+Molho de tomate: EXTRATO|POLPA (DE )?TOM\w*|DUETO|TOMATES?
+Macarrão: MACARRAO|MACAR|MAC|ESPAG\w*|SPAGHETTI|TALHARIM|TAGLIATELLE|FETTUCCINE|PENNE|PARAFUSO|BARILLA|MASSA
+Ketchup: CATCHUP|KETCHUP|CATCH
+Mostarda: MOSTARDA|MOST
+Maionese: MAIONESE|MAION\w*
+Molhos e condimentos: ^.*(M MADEIRA|CHUTNEY|SWEET CHILLI|BARBECUE|SHOYU|SHOYO|MOLHO|MOLH|VINAGRETE)
+Aveia: AVEIA|OAT|FLOCOS (DE )?AVEIA|FARELO|FAR\w* (DE )?AVEIA
+Granola e cereal: GRANOLA|FAR\w* LACT\w*|CEREAL|CER|CERE|SUCRILHOS|CHIA|LINHACA|QUINOA|LENTILHA|NESCAU
+Farinha de trigo: ^.*FARI?N?H?A? (DE )?TRIGO
+Farofa: FAROFA
+Farinha: FARINHA|FARIN|FAR|FECULA|AMIDO|FUBA|MAISENA
+Flocão e cuscuz: FLOCAO|FLOCOS|CUSCUZ|KIMILHO|VITAMILHO
+Açúcar: ACUCAR|ACUC|AC (DEM\w*|ORG|CRIST\w*|REF\w*)|DEMERARA|DA TERRINHA
+Adoçante: ADOC\w*|ZERO CAL|XYLITOL|STEVIA
+Óleo: OLEO
+Azeite: AZEITES?|PACK AZT|AZ (E V|EXT\w*|E)
+Vinagre: VINAGRE|VINAG
+Caldo e sopa: CALDO|SOPA
+Fermento e bicarbonato: AROMA|FERMENTO|FERM|BICARB\w*
+Café em cápsula: ^.*(CAPSULA|CAPS|CAP (3C|D GU\w*|DLC|DOLCE)|DOLCE GUSTO|D GUSTO)
+Cappuccino: ^.*(CAPPU\w*|CAPUC\w*|CAPP)
+Filtro de café: COADOR|FILTRO|PORTA FILTRO
+Café: CAFE|NESCAFE|STARBUCKS
+Milho e ervilha em conserva: MILHO (VERDE|VD|PRED)|MIL VERD|ERVILHA|SELETA|DUETO|MILHO (?!P?A?R?A? ?PIP)
+Milho de pipoca: ^.*(PIPOCA|POPC|MIC YOKI)
+Azeitona: AZEITONAS?|AZ RAIOLIT|ALCAPARRA
+Palmito: PALMITO
+Cogumelo: CHAMP\w*|COGUMELO
+Canjica e munguzá: CANJICA|MUNGUZA
+Pamonha: PAMONHA
+Pão de queijo: PA(O|ES) (DE )?QUEI?J?O?|P QUEIJO
+Pão francês: ^.*PAO (FRANCES|CARIOCA|FRANC\w*)
+Pão de forma: ^.*PAO (DE )?FORMA|PAO (FORMA|INT\w*|INTEGRAL|NUTR\w*|WICK\w*|PLUS ?VITA|PULLMAN|BAUD\w*|VISCONTI|LEVE|100|14|12|7|LIGHT)
+Bisnaguinha: ^.*(BISNAG\w*|BISN)
+Torrada: TORRADA|TA PRONTO|TORR
+Tortilha e wrap: RAP 10|BURRITO|PACK BURRITO|TORT|TORTILLA|TORTILHA|WRAP
+Salgado de padaria: COXINHA|FOLHADO|ENROLADINHO|ESFIRRA|PASTEL|PASTEIS|PT MISTO|MISTO|SANDUICHE|CROISSANT|EMPADA|QUICHE
+Pão: PAO|BAG RECH|PAES|BAGUETE|BRIOCHE|FOCACCIA|BROA|BROINHA|CIABATTA|PALITO DE
+Geleia: GELEIA
+Mel: MEL
+Leite condensado: LEITE COND\w*|L COND|LT COND
+Leite de coco: LEITE (DE )?COCO|L COCO
+Cacau em pó: CACAU|CIA DO CACAU
+Alga e tofu: ALGA|TOFU|HASHI
+Sal: SAL|SAL (GROSSO|ROSA|REF\w*|MARINHO)
+Tempero e especiaria: TEMPERO|TEMPER|TEMP|PAPRICA|PAPR|OREGANO|CANELA|MANJERIC\w*|CHIMICHURRI|CHINICHURRY|DRY RUB|LEMON PEPPER|PIMENTA|PIM|COLORIFICO|CORANTE|ACAFRAO|(FOLHA DE )?LOURO|T BAIANO|CURRY|ERVAS|QA ERVAS|COMINHO|CEBOLA|ALHO
+Outros de mercearia: *
+
+# Leite, queijos e frios
+Ovo: ^.*\b(OVOS?)\b
+Achocolatado: ^.*(ACHOC\w*|TODDY\w*|NESCAU|TODDYNHO)|NESTLE FAST
+Petit suisse e danoninho: DANONINHO|PETIT|CHAMBINHO
+Leite fermentado: ^.*(FERM\w*|FER|YAKULT|CHAMYTO)
+Iogurte: ^.*IOG\w*
+Leite: ^.*(LEITE.* 1 ?LT?|LEITE UHT)
+Leite em pó: ^.*(EM PO|LEI?T?E? PO|LEI PO|NINHO|L PO|INSTANTANEO|COMP\w* LACT?E?O?|MOLICO)
+Creme de leite: CREME (DE )?LEITE|CR (DE )?LEITE|CREME MINAS|NATA|CR NATA|MIST CREME LEITE|CHANTILLY
+Requeijão: ^.*(REQUEI?J?\w*|REQ)
+Cream cheese: ^.*(CREAM ?CHEESE|DANUBIO)
+Sobremesa láctea: ^.*(DANETTE|SOBREM\w*|CHANDELLE)
+Ricota: ^.*RICOTA
+Queijo muçarela: ^.*(MUSS\w*|MUCARELA|MOZ\w*)
+Queijo coalho: ^.*COAL(HO)?
+Queijo parmesão: ^.*(PARMESAO|PARM|GRANA|RALADO)
+Queijo prato: ^.*(QU?E?I?JO?|QJO?) PRATO
+Queijo minas: ^.*(MINAS|FRESCAL)
+Bebida láctea: BEB(IDA)? ?(LAC\w*|PROT\w*)|BEB
+Coalhada: COALHADA|COALH
+Iogurte: IOG\w*|DANONE|RF|ACTIVIA|CHAMY\w*
+Manteiga de garrafa: ^.*(DE GARRAFA|MANT\w* DA TERRA|B MANT)
+Manteiga: MANT(EIGA)?
+Margarina: MARG(ARINA)?
+Outros queijos: ^.*(QUEIXEIRA|QUARK|QUEIJO|QJO?|PROVOLONE|PAOVOLONE|GOUDA|GORGONZOLA|BRIE|REINO|CHEDDAR)
+Leite: LEITE|LTE|LT|LEI
+Outros laticínios: *
+
+# Carnes, aves e peixes
+Hambúrguer: ^.*(HAMB\w*|BURGUER|BURGER)
+Empanado e nuggets: ^.*(EMP(ANADO)?|NUGGETS?|CHIKEN\w*|STEAK|TEMPURA|PD 3F ESTROGONOFE)
+Linguiça: ^.*(LING\w*|LI|CALABRESA|L FGO)
+Salsicha: ^.*(SALS(ICHA|I)?|HOT DOGUINHO)
+Presunto e apresuntado: ^.*(PRES(UNTO)?|APRES\w*)
+Mortadela: MORT(ADELA|AD)?
+Salame e frios fatiados: SALAM\w*|PEPPER\w*|PASTRAMI|BLANQUET|PEITO (DE )?PERU|PATE
+Bacon e defumados: BACON|TORRESMO|PANCETA
+Charque e carne de sol: ^.*(CHARQUE|CARNE (DE |DO )?SOL|DE SOL|SOL BS|CO MOL SOL|JERKED|SECA)
+Carne moída: ^.*(MOID[AO])
+Camarão: ^.*(CAMARAO|CAM)
+Peixe: ^.*(TILAP\w*|SALMAO|SALM|PEIXE|PEIXITOS|FISH|BACALHAU|MERLUZA|PESCADA|SIRIGADO|DOURADO|ATLANTICO)
+Atum e sardinha: ATUM|SARDINHA
+Caranguejo: ^.*CARANG\w*
+Picanha: ^.*PICANHA
+Maminha: ^.*MAMINHA
+Alcatra: ^.*ALCATRA
+Contrafilé: ^.*(CONTRA ?FI?L?E?|CT FILE|CONT FILE|ENTRECOTE|ANCHO)
+Filé mignon: ^.*(MIGNON|F MIG|MIGNONETO)
+Patinho: ^.*PATINHO
+Coxão mole: ^.*COXAO MOLE
+Coxão duro: ^.*COXAO DURO
+Acém: ^.*ACEM
+Costela: ^.*(COSTELA|COSTELINHA|COST)
+Cupim: ^.*CUPIM
+Fraldinha: ^.*FRALD\w*
+Músculo: ^.*(MUSCULO|CHAMBARI[LO]|OSSO BUCO)
+Lombo suíno: ^.*LOMBO
+Pernil: ^.*PERNIL
+Coxinha da asa e asa: ^.*(ASAS?|ASS?AFACIL)
+Coxa e sobrecoxa: ^.*(SOBRECOXA|SCOXA|COXAS?|COX)
+Peito bovino: ^.*PEITO BOV\w*
+Filé e peito de frango: ^.*(P DESF|SASS?AMI?|FILEZ\w*|PEITO|PTO|F PEITO|FILE (DE )?(PEITO|FGO|FRANGO))
+Coração e miúdos: ^.*(CORACAO|MOELA|FIGADO|BUCHO|BUCHADA|SARAPATEL|RABO|LINGUA|DOBRADINHA)
+Frango: ^.*(FRANGO|FGO|GALINHA|GALETO|AVE)
+Suíno: ^.*(SUIN[AO]|PORCO|BARRIGA|BISTECA)
+Feijoada e pratos prontos: ^.*(FEIJOADA|STROGONOF\w*|RISOT|ALMONDEGA|ESPET\w*)
+Outras carnes: *
+
+# Frutas, verduras e legumes
+Batata congelada: ^.*(BAT\w* .*(CONG\w*|PALITO|FRITA|CHIC|MCCAIN|SURECRISP|PRE FRITA|NOISETTE|SMILES|BEM BRASIL|AIR ?FRYER|CORTE)|GREG|BAT (BEM|QUAL\w*))
+Polpa e fruta congelada: ^.*(POLPA|FRUTAS? (CONG\w*|PLUSS)|CREME DE CUPUACU|PURE FRUT)
+Anéis de cebola: ^.*ANEIS
+Batata-doce: ^.*BAT\w* DOCE
+Batata: BATATA|BATATINHA|BAT
+Banana: BANANA|BAN|F BANANA
+Tomate: TOMATE|TOM|TOMATINHO|V TOMATINHO|V TOMATE
+Uva: UVA
+Maçã: MACA
+Mamão: MAMAO
+Limão: LIMAO
+Laranja: LARANJA|LARAN
+Tangerina: TANGERINA|TANJA|MORGOT\w*|MURCOT\w*|TANGER|MEX[EI]RICA|PONKAN
+Morango: MORANGO|MORANGUITO
+Manga: MANGA
+Abacaxi: ABACAXI|ABACX
+Abacate: ABACATE
+Melancia: MELANCIA
+Melão: MELAO
+Pera: PERA
+Kiwi: KIWI
+Ameixa e pêssego: AMEIXA|PESSEGO|NECTARINA
+Goiaba: GOIABA
+Maracujá: MARACUJA
+Coco: COCO
+Cebola: CEBOLA|CEB
+Alho: ALHO
+Cenoura: CENOURA
+Beterraba: BETERRABA
+Abóbora e jerimum: ABOBORA|ABOBRINHA|JERIMUM|AB JAPONESA
+Macaxeira: MACAXEIRA|MANDIOCA|AIPIM
+Inhame e cará: INHAME|CARA
+Pimentão: PIMENTAO
+Pepino: PEPINO
+Chuchu: CHUCHU
+Quiabo, vagem e berinjela: QUIABO|VAGEM|BERINJELA
+Alface e folhas: ALFACE|RUCULA|COUVE(?! FLOR)|REPOLHO|ESPINAFRE|AGRIAO|ACELGA|MIX DE FOLHAS
+Brócolis e couve-flor: BROCOL\w*|COUVE FLOR
+Cheiro-verde e coentro: COENTRO|CEBOLINHA|CHEIRO|SALSA|HORTELA|MANJERICAO|MISTO DE COENTRO|HORT2?
+Gengibre: GENGIBRE
+Milho verde: MILHO
+Feijão-verde: FEIJAO
+Salada e legume pronto: SALADA|LEGUMES?|MIX|SELETA
+Cogumelo: COGUMELO|SHIMEJI|SHITAKE
+Caju, pinha e outras frutas: CAJU|PINHA|JABUTICABA|PITAYA|MIRTILO|CAQUI|CARAMBOLA|MANGABA|SERIGUELA|ROMA|TAMARA|FRUTA DO CONDE|FRUTAS?|CEREJA|FRAMBOESA|LICHIA|CIRIGUELA|FIGO|CAJA|ACEROLA|GRAVIOLA
+Outras frutas e verduras: *
+
+# Bebidas
+Água de coco: ^.*(AGUA (DE )?COCO|AG COCO|AG (DE )?COCO)
+Água tônica: ^.*(TONICA|SCHWEP\w*|CITRUS)
+Água saborizada: ^.*(H2OH?|AQ FRESH|AQUARIUS|SABORIZ\w*|FRESH)
+Refrigerante Coca-Cola: ^.*(COCA|COCACOLA)
+Refrigerante: REFR\w*|REF|GUARANA|FANTA|SPRITE|PEPSI|SODA|CAJUINA|SAO GERALDO|KUAT
+Cerveja: ^.*(CERV\w*|CER|HEIN\w*|BUDWEISER|EISEN\w*|HEILIGE|BADEN|BIRRA|BARCO|BUXTON|FREIGEIST|SINGHA|RIBEIRAO|CVJ|SKOL|LAGER|IPA|PILSNER)
+Chope: CHOPP
+Vinho: ^.*(VINHO|VIN|VH|VHO|ESPUMANTE|CABERNET|MERLOT|MALBEC)
+Cachaça: CACHACA|CACH|AGUARDENTE
+Destilados e licores: WHISK\w*|VODKA|GIN|RUM|LICOR|TEQUILA|CAMPARI
+Energético e isotônico: ^.*(ENERG\w*|RED ?BULL|MONSTER|GATORADE|POWERADE|ISOTONICO)
+Chá: ^.*(CHA|ICE TEA|KOMBUCHA|MATE)
+Polpa de fruta: POLPA|POLP
+Suco: SUCO|SUC|SU NAT|NECTAR|NEC|DEL VAL\w*|KAPO|REFRESCO|L COCO
+Bebida mista: ^.*(BEB MISTA|BEB GASEIF)
+Bebida vegetal: ^.*(VEG\w*|SOJA|ADES|AMENDOAS?|DE CAST\w*)
+Gelo: GELO
+Água mineral: AGUA|AG
+Outras bebidas: *
+
+# Doces, biscoitos e salgadinhos
+Ovo de Páscoa: ^.*(PASCOA|PASC|OVO)
+Panetone: ^.*(PANET\w*|PAN PREMIUM|CHOCOTTONE|CHOCOTONE)
+Creme de avelã: ^.*(NUTELLA|NUTELL|AVELA (NUT\w*|FERRERO)|CR(EME)? (DE )?AV\w*|CREME (FERRERO|AVELA))
+Pasta de amendoim: ^.*PASTA (DE )?AMEND\w*
+Paçoca: ^.*PA ?C?(OC|OQU)\w*
+Sorvete e picolé: ^.*(LAFRUTTA|SORV\w*|PICOLE|GELATO|PALETA|CASQUINHA|CASQ|PSORVETE|STERBOM)
+Barra de cereal, fruta e proteína: ^.*(BARRAS? (FR\w*|BAN\w*|KIDS|B BR|REI)|BAR (BANANA|YOPRO|Z)|PINCBAR|BARRA .*(CEREAL|PROT\w*|NUTS|FRUIT|NUTRY|TRIO|CASTANHA|INTEG\w*)|BAR(RA)? (DE )?(CER\w*|PROT\w*|NUTS)|BOLD|PROTEIN\w*|SUPINO|MIXED NUTS BAR|NUTRY|TRIO)
+Açaí: ^.*ACAI
+Gelatina e pudim: GELATINA|G ROYAL|PUDIM|QA GELAT|FLAN
+Sobremesa láctea: ^.*(DANETTE|CHANDELLE|SOBREM\w*|MOUSSE\w*)
+Pipoca: ^.*(PIPOCA|PIP|BOKUS|PIPOCAS)
+Salgadinho: ^.*(DORIT\w*|CHEETOS|FAND\w*|CEBOLITOS|KARITOS|STIKSY|CROCANTISSIMO|FAROFITA|TORRESMO|PIPPOS)
+Batata chips e palha: ^.*(B PA EX|BAT\w* (PALHA|PALH|LAYS|RUFF\w*|OND\w*|PRING\w*|CHIPS)|PALHA|PRINGLES|PRING|RUFFLES|LAYS|CHIPS|BAT RUF|BATATA)
+Castanha e amendoim: ^.*(CASTANHA|NOZES|NUTS|AMENDOI?M?|MACADAMIA|PISTACHE|AMENDOAS?|CROKISSIMO|MIX APERITIVO|MIX CLASSICO|OVINHOS|MANDUBIM)
+Salgadinho: ^.*(SALG\w*|SNACKS?|TORTILLA)
+Chiclete: ^.*(CHIC(LE|LETES?|L)?|TRIDENT|BUBBALOO|BIG BIG|GOMA (DE )?MASC\w*)
+Bala, goma e pirulito: ^.*(BALAS?|CARAMELOS|KISS FRUIT|GOMA|GOMETS|FINI|PIRUL\w*|MARSHMALLOW|CHAMALLOWS|REGALIZ|TUBES|MASTIGAVEL|CANUDINHO|DIP LOKO|HARIBO|DORI)
+Pastilha e drops: PASTILHAS?|PAST|TIC TAC|MENTOS|VALDA|HALLS|DROPS|CONF\w* MENTOS
+Rapadura, doce e goiabada: CASEIRINHO|RAPAD\w*|DOCES?|GOIABADA|COCADA|SUSPIRO|TORRONE|MIL FOLHAS|DONUTS|CHURROS|CARAMELO
+Bolo: BOLO|BOLINHO|TORTA|BROWNIE|CUPCAKE|MISTURA|BOL (?!B|JUC|SAL)|PETIT GATEAU|RING
+Confeitaria: GRANULADO|COBERTURA|CONFEITO|MIX CONFEITO|COB
+Chocolate: (?:TAB|TRU|DRAGE?|MILKSHAKE|CHOCOLATE|CHOCO|CHOC|BOMB\w*|KINDER|LACTA|TALENTO|KITKAT|SUFLAIR|TRUFAS?|BIS|MMS|M M|ALPINO|TORTUGUITA|SHK|SNICKERS|TWIX|OVOMALTINE|FERRERO|CLASSICOS BRIG\w*|LA BOM|CAIXA DE BOMBOM|SB BARRA|CH)
+Wafer: ^.*(BISC\w* .*BIS|WAFER|WAF|NEWAFER|TUBITTOS|TUBETES)
+Biscoito: BISC\w*|BOLACHAS?|BOLAC|BOL|COOKIES?|COOK|ROSC\w*|SEQUILHOS?|TARECO|OREO|MINI OREO|PASSATEMPO|RECHEADINHO|RICH|CLUB SOCIAL|WAFFLE|CJ BISC|MAXXI|B MARILAN|TORR|T COMP|CREMITO
+Outros doces: *
+
+# Limpeza da casa
+Passa-roupa: ^.*(PASSA|PASSE BEM|PAS ROU|FACILITADOR)
+Lava-roupas: ^.*(LAVA? ?(ROUPAS?|ROU|R)|LV ROU\w*|LV L OESTE|TIXAN|OMO|ARIEL|SABAO (EM |LIQ\w* )?(PO|LIQ\w*)|SAB PO|SABAO TIXAN|L ROUPA|L R)
+Sabão em barra: SABAO|YPE ATIVO
+Amaciante: ^.*(AMAC\w*|COMFORT|DOWNY|AM YPE|FOFO|VIDA MACIA)
+Tira-manchas e alvejante: ^.*(VANISH|TIRA ?MANCHA\w*|T MANCHA|ALVEJ\w*|ALV)
+Detergente: ^.*(DETERG\w*|DET|LIMPOL|L LOU|LAVA LOU\w*|YPE LIQ|FINSH|FINISH)
+Água sanitária: AGUA (SANIT\w*|DESMIN\w*)|QBOA
+Limpeza do banheiro: ^.*(PATO|HARPIC|BLOCO SANIT\w*|PEDRA SAN\w*|SANIT\w* PATO|TIRA LIMO|PAST\w* (ADES|SANIT))
+Limpeza de alimentos: ^.*(HORTIF\w*|USECLOR|VERDURAS)
+Desinfetante: ^.*(DESINF\w*|PINHO)
+Esponja e palha de aço: ^.*(ESPONJA|ESP\w*|LA (DE )?ACO|BOMBRIL|BOM BRIL|PALHA DE ACO|SCOTCH\w*)
+Pano e flanela: ^.*(PANOS?|FLANELA|FLAN|WIPES|FITA MULTIUSO)
+Desengordurante e multiuso: ^.*(LIM ALU|DESTAQUE|MULTIACAO|TRICLORO|DESENG\w*|MULTIUSO|LIMP\w*|VEJA|CIF|UAU|SAPON\w*|REMOV\w*|MR MUSC\w*|TIRA LIM|POLIDOR)
+Lustra-móveis e cera: LUST\w*|CERA|OLEO DE PEROBA
+Álcool: ALCOOL
+Papel-toalha: ^.*(PAPEL TOA\w*|PAP TOA\w*|T PAP|TOA\w* (DE )?(PAPEL|PAP|SCALA|KITCHEN|DELUXE|TOQUE|ABSOL|ALTA)|TOALHA)
+Guardanapo: GUARD\w*
+Saco de lixo: ^.*(SA?CO (P |PARA )?LIXO|EMBA MEGA)
+Inseticida: ^.*(INSET\w*|SBP|RAID|BAYGON|FORMICIDA|MOSQUITO|MATA BARATA)
+Aromatizante e purificador de ar: ^.*(BOM AR|GLADE|PURIF AR|ODORIZ\w*|AROMAT\w*|INCENSO)
+Vassoura, rodo e balde: VASSOURA|VASS|RODO|RODINHO|MOP|BALDE|PA|PA DE LIXO|ESCOVA|DESENTUPIDOR|DESENT
+Luva de limpeza: LUVAS?
+Fósforo, carvão e acendedor: FOSFORO|CARV\w*|QUEROSENE|CHURRASQ\w*|ACENDEDOR
+Outros de limpeza: *
+
+# Higiene e beleza
+Touca, pente e escova de cabelo: ^.*(TOUCA|PENTE|CONAIR|ESC JADE HEL|ESC BETT)
+Perfume e colônia: ^.*(PERFUME|DES COL|KAIAK|LAVANDA|COLONIA|EAU|TODODIA|LADY|COL CHEIR)
+Papel higiênico: ^.*(PAPEL HIG\w*|P HIG|PH|PAP HIG\w*|NEVE|PT HERM)
+Fio dental: ^.*(FIO DEN\w*|FIO DTL|FIO SUPER|SUPER FLOSS)
+Escova de dente: ^.*(ESC\w* (DE )?(DENT\w*|DTL|DEN)|ESC\w* (COLG\w*|ORAL|JOHN\w*|SENS\w*|CURA\w*|CONDOR|DENTAL\w*)|ESC\w* .*DENT\w*|D CLEAN|ES DENTAL|KIT ESCO|DENTAL CASE|BITUFO|RASPADOR)
+Enxaguante bucal: ^.*(ENX\w*|BUCAL|LISTERINE|ANTISSEPTICO)
+Creme dental: ^.*(CR\w* (DENT\w*|DTL|D|COLG\w*|ORAL|SENS\w*)|PASTA DENT\w*|GEL DENT\w*|ORAL KIDS|C DENTAL|SENSOD\w*|CLOSEUP|ED COLGATE|KIT COLGATE|COLGATE)
+Sabonete íntimo: ^.*(DERMACYD|INTIMO)
+Sabonete líquido: ^.*(SAB\w* (LIQ\w*|LQ)|ACTINE|LICIF|HIGIENIZADOR|KIT GIORNO)
+Sabonete: ^.*(SABON\w*|SAB|SBT|SB)
+Xampu: ^.*(SHAMP\w*|SH)
+Condicionador e creme de cabelo: ^.*(COND|CONDIC\w*|CREME? (DE )?PENT\w*|CREM TRAT|AMPOLAS|TRAT\w*|DESEMBARAC\w*|MASC\w*)
+Tintura de cabelo: KOLESTON|TINTURA|COLORACAO
+Desodorante: ^.*(DESOD\w*|D LEIT ROSA|DES|REX\w*|D REXONA|HERBISSIMO|AER)
+Absorvente: ^.*(ABS\w*|INTIMUS|ALWAYS|CAREFREE|SEMP\w* LIVRE|PROT\w* (DIA\w*|CARE\w*))
+Protetor solar: ^.*(PROT\w* (SOLAR|PELE)|EPISOL|SUNDOWN|BRON|FPS\w*)
+Hidratante: ^.*(HID\w*|LOCAO|LEITE DE ROSAS|CR(EME)? (NIVEA|HID\w*|CORPO)|BEPANTOL|REGENESIS|NIVEA CR\w*)
+Barbear: ^.*(BARB\w*|GILLET\w*|CORTADOR|TRIMER|CARGA|PRESTOBARBA|LAMINA|APAR\w*|AP DE BARB)
+Algodão e hastes flexíveis: ^.*(ALGODAO|COTONETES?|HASTES?|BASTONETE|PALINETES)
+Lenço de papel: ^.*(LENCO)
+Maquiagem, unha e rosto: BATOM|PALITOS|ESMALTE|REMOVEDOR|CARMED|VICHY|VCD|LIXA|ACETONA|HID LAB
+Talco para os pés: ^.*(TENYS|TALCO|PALTERM)
+Outros de higiene: *
+
+# Bebê
+Lenço umedecido: ^.*(LENCOS?|LEN O|TOALHINHAS|TOALHAS?|UMED\w*)
+Fralda: ^.*(FRALDAS?|HUGG S CARE MEG|FRAL|FRALD|FRD|FDA|FR|FD|PAMPERS|PANTS)
+Fórmula e leite infantil: ^.*(ENFAGROW|ENFAMIL|MILNUTRI|PEDIASURE|APTAMIL|NINHO|NAN\w*|LEITE|NUTREN|ASCENDA|INFAN NAN|COMPOSTO)
+Papinha e cereal infantil: ^.*(PAPINHA|MUCILON|CEREAL|PAPAPA|PALIT VEG|NICK|BELA)
+Pomada de assadura: ^.*(ASSADURAS?|HIPOGLOS|DESITIN|BEPANTOL)
+Sabonete de bebê: ^.*(SAB\w*)
+Xampu e condicionador de bebê: ^.*(SH\w*|COND\w*)
+Lava-roupas de bebê: ^.*(LAVA|AMAC\w*|LV ROU|FACILITADOR)
+Colônia e hidratante de bebê: ^.*(COL\w*|LAVANDA|DEO|CR|HID\w*|OLEO)
+Mamadeira, chupeta e mordedor: MAMAD\w*|CHUPETA|CH NUK|MORDEDOR|BICO
+Amamentação: ^.*SEIOS?
+Carrinho, cadeirinha e banheira: TRAVEL|BERCO|BANHEIRA|CADEIRINHA|BASE|CARRINHO|TRONINHO
+Escova e creme dental de bebê: ESCOVA|ESC|GEL DENT\w*
+Roupa e calçado de bebê: ^.*(SAND\w*|MEIAS|MANTA|TRAVESSEIRO|BODY)
+Outros itens de bebê: *
+
+# Farmácia e saúde
+CPAP e acessórios: ^.*(CPAP|AIRSENSE|AIRFIT|MASCARA NASAL|TRAQUEIA|FIXADOR ARNES)
+Vitamina e suplemento: ^.*(VITAMINA|LAVITAN|REDOXON|SUPLEVIT|DAYVIT|BIO C|ADDERA|WHEY|CREATINA|COLAGENO|OMEGA|SANY D|APEVITIN|MALVATRIKIDS|FIBER MAIS)
+Curativo e primeiros socorros: ^.*(CURAT\w*|BAND ?AID|GAZES?|ESPARADRAPO|MERTHIOLATE|AGUA OXIG\w*|SALONPAS|SORO|HIDROSTERIL|ALGODAO)
+Seringa: SERINGA
+Álcool e antisséptico: ALCOOL|HIG ANTISSEP
+Teste e aparelho de medir: ^.*(TESTE|TERMOMETRO|OMRON|BALANCA|CLICK NEXTER)
+Vacina e aplicação: ^.*(VACINA|APLIC\w*|SERV)
+Aparelho e massageador: HIDROMASSAGEADOR|HAMMER\w*|LT VS
+Pele e rosto: ^.*(ASEPXIA|BENZAC|DERCOS|BL LIPEX|VICHY)
+Pastilha e bala medicinal: ^.*(STREPSILS|VALDA|PIRULITO POPKINS|HALLS)
+Fio dental: FIO
+Remédio: *
+
+# Educação
+Material didático: ^.*(PITAGORAS|APT|EDUALL|KIT DO ALUNO\w*|LIV EF\w*|SOMOS|CPP|MATERIAL DOURADO|PRIME PROGRAMME)
+Uniforme escolar: ^.*(ESCOLA|UNIFORME)
+Livro: ^.*(LIVRO|LIV|MAIS DE 400 RECEITAS|O GALINHEIRO|LV COL\w*)
+Mochila, lancheira e estojo: ^.*(MOCHILA|LANCHEIRA|ESTOJO)
+Caderno e agenda: ^.*(CADERNO|CAD|AGENDA|AG ESCOLAR|TILEMBRETE|FICHARIO)
+Papel A4 e sulfite: ^.*(CHAMEX|CHAMEQUINHO|SULF\w*|A4|PAPEL REPORT)
+Papel, cartolina e EVA: ^.*(CARTOLINA|EVA|PAPEL|CREPOM|EMBORRACHADO)
+Lápis de cor e giz: ^.*(LAPIS (DE )?COR|GIZ|LAPIS COR)
+Canetinha e hidrocor: ^.*(CANETINHA|HIDROCOR|HIDROGRAF\w*|ACRILPEN)
+Marca-texto e marcador: ^.*(MARCA TEXT\w*|MARCADOR\w*|PILOT)
+Caneta: ^.*(CANETA\w*)
+Lápis, borracha e apontador: ^.*(LAPIS|BORRACHA|APONTADOR|LAPISEIRA|GRAFITE)
+Tinta, pincel e tela: ^.*(TINTA|TEMPERA|GUACHE|PINCEL|PINCEIS|TELA|GLITTER)
+Cola e fita: ^.*(COLA|FITA|DUREX)
+Tesoura: ^.*(TESOURA)
+Massa de modelar: ^.*(MASSA|MASSINHA|PLAYDOH)
+Pasta, clipe e arquivo: ^.*(PASTA|CLIPS|REGISTRADOR|GRAMPEADOR|PERCEVEJO|PRANCHETA|PORTA CANETA|QUADRO|LOUSA)
+Outro material escolar: *
+
+# Brinquedos e festa
+Balão e decoração de festa: ^.*(BALAO|BALOES|CONFETE|HELIO|FANTASIA|VELA|FORMINHA|FESTA|HALLOWEEN)
+Piscina e boia: ^.*(PISCINA|BOIA|FLUTUADOR|PRANCHA)
+Bicicleta, triciclo e patins: ^.*(BICICLETA|TRICICLO|QUADRICICLO|VELOBABY|PATINETE|PATINS|BRISA 16)
+Slime e massinha: ^.*(SLIME|GELEINHA|MASSA|SPUMINHA|TINTA DA ALEGRIA|GEL GLITTER|ESPUMA MAGICA)
+Boneca: ^.*(BONECA|BARBIE|LOL)
+Bola: ^.*(BOLA|MINIBOLA|MINI BALL)
+Quebra-cabeça e jogo: ^.*(QUEBRA|Q CABECA|JOGO|DADO|LEGO|BLOCOS)
+Brinquedo: *
+
+# Celular, TV e informática
+Cabo e carregador: ^.*(CABO|CARREG\w*|CARR VEICULAR|ADAP\w*)
+Capa e película: ^.*(CAPA|CASE|PELICULA|PEL TPU|PROTEGIDA|CARE)
+Chip e plano: ^.*(CHIP|SIM ?CARD|TIMCHIP|K PACOTE|LG PRE PAGO)
+Relógio inteligente: ^.*WATCH\w*
+Tablet: ^.*(TAB SAMS|TABLET|IPAD)
+Celular: ^.*(CELULAR|CEL SAMS|SMART SAMS\w*|SMARTPHONE|IPHONE|GALAXY|MOTOROLA)
+Bateria externa: ^.*(BATERIA EXT\w*|POWER BANK)
+Fone e caixa de som: ^.*(FONE|TWS|CAIXA DE SOM|PARTYBOX|HEADSET|MP3|PING PONG)
+Notebook e computador: ^.*(NOTEB\w*|NOTE SAMSUNG|NTB|K NOTE|MICROCOMPUTADOR|WINDOWS|MONITOR DE)
+TV: ^.*(TV|TVC|TV37LCD|CHROMECAST|BLU RAY|DVD|REC TV)
+Roteador e internet: ^.*(ROT\w*|STARLINK)
+Teclado, mouse e impressora: ^.*(TECLADO|MOUSE|IMPRESSORA|MULTIFUNCIONAL|CARTUCHO|TONER)
+Câmera: ^.*CAMERA
+Memória e HD: ^.*(CARTAO|CT SD|PEN|SSD|HD)
+Outros eletrônicos: *
+
+# Eletrodomésticos e clima
+Ar-condicionado: ^.*(AR COND\w*|ARCON|COND ECO|CONDENSADORA|EVAP\w*|GAS FREON)
+Geladeira, freezer e gelágua: ^.*(REFRIG\w*|GELADEIRA|FREEZER|CERVEJEIRA|GELAGUA|COMP EMB|PURIFICADOR)
+Fogão, forno e cooktop: ^.*(FOGAO|FORNO|COOKTOP|COIFA|DEPURADOR|MICRO ?ONDAS|M ELECTROLUX)
+Máquina de lavar: ^.*(LAVADORA|LAVAD|SECADORA|DISH WASHER)
+Ventilador, umidificador e aquecedor: ^.*(VENT\w*|UMIDIFICADOR|AQUECEDOR|CLIMATIZADOR)
+Cafeteira: ^.*(CAFETEIRA|MAQ ?CAF\w*)
+Fritadeira e sanduicheira: ^.*(FRI\w*|SANDUICHEIRA|TORRADEIRA|PIPOQUEIRA|CHURRAS\w*|TAPIOQUEIRA)
+Liquidificador, batedeira e processador: ^.*(LIQUIDIFICADOR|BATEDEIRA|MIX\w*|JUICER|PROCESSADOR)
+Ferro de passar: ^.*(FERRO|PASSADEIRA)
+Aspirador: ^.*ASPIRADOR
+Balança: ^.*BALANCA
+Outros eletrodomésticos: *
+
+# Móveis, cama e decoração
+Colchão e base: ^.*(COLCHAO|BASE BAU|CONJ\w* BOX|ENCOSTO)
+Cama: ^.*(MINI CAMA IMAZA|CAMA ACOPLADA|CAMA AUX\w*|KIT MONTESS\w*)
+Sofá e poltrona: SOFA|POLTRONA
+Guarda-roupa e armário: ROUPEIRO|ARMARIO|COMODA|SAPATEIRA|ESTANTE|PRATELEIRA|PAINEL|ARARA|BANCADA
+Mesa e cadeira: MESA|CADEIRAS?
+Jogo de cama e lençol: ^.*(J\w* (DE )?(CAMA|LENCOL)|LENCOL|FRONHA|EDREDOM|COBERTOR|MANTA|COLCHA)
+Travesseiro e almofada: ^.*(TRAV\w*|ALMOFADA)
+Toalha de banho: ^.*(TOA\w*|T BANHO)
+Tapete: ^.*(TAP\w*|P PISO)
+Cortina: ^.*(CORTINA|PERSIANA|VARAO)
+Luminária: PENDENTE|LUMINARIA|LUSTRE|ABAJUR
+Difusor e aroma: ^.*DIFUSOR
+Espelho e moldura: ^.*(ESPELHOS?|MOLDURA)
+Decoração: *
+
+# Construção e ferramentas
+Argamassa, cimento e rejunte: ^.*(CIMENTO|ARG\w*|REJ\w*)
+Piso e revestimento: ^.*(PISO|PORC|PORCEL\w*|REV|PAST VIDRO|PCL)
+Louça e banheiro: ^.*(BACIA|CUBA|PIA|ASSENTO|ACES P BANHEIRO|RALINHO|RALO|LAVABO|GRELHA)
+Torneira, chuveiro e registro: ^.*(TORN\w*|DUCH|CHUVEIRO|RESIST\w*|REGISTRO|GAVETA|ACAB GALI|REP MVS|BUJAO|VALVULA|CARTUCHO)
+Fio, cabo e disjuntor: ^.*(CABO FLEX\w*|CABO PARALELO|FIO|DISJUNTOR|ELETRODUTO|HASTE DE TERRA|MULTIMEDIDOR|CAIXA (DE LUZ|PASSAGEM)|TERMINAL|PRENSA CABO|STECK|RELE|FUSIVEL|TERMO RETRATIL|FITA ISOL\w*)
+Tubo e conexão: ^.*(TUBO|NIPEL|TE ROSC|JOELHO|LUVA|TEE|BUCHA RED|NIPLE|SIFAO|ADAPT\w*|CURVA|ORING|FITA VEDA|LIGACAO)
+Mangueira e jardim: ^.*(MANG\w*|ENGATE|PODA|JARDIM|BOMBA)
+Tomada, interruptor e plugue: ^.*(TOMADA|INTER\w*|PLUG\w*|PINO|BENJAMIN|EXTENSAO|MOD TOM|PLACA 4X2)
+Lâmpada: ^.*(LAMP\w*|LAM|FITA LED|HEADLAMP)
+Tinta, spray e verniz: ^.*(TINTA|SPRAY|LACA|THINNER|RENOVARE|VERNIZ|FERRUGEM|PINCEL|ROLO)
+Lixa e disco: ^.*(LIXA|DISCO|DREMEL)
+Cola, silicone e fita: ^.*(COLA|SILICONE|TEKBOND|FITA|FIXA FORTE|LOCTITE|ADES\w*|FELTRO|EMBALANDO)
+Parafuso, porca e arruela: ^.*(PARAF\w*|PA|PO|AR (LISA|PRESSAO)|PORCA|GRAMPO|ABRA\w*|PREGO|BUCHA)
+Ferramenta: ^.*(ALICATE|CHAVE|TRENA|ESCADA|PICARETA|SERRA|SOLDA|FURADEIRA|MARTELO|ESPATULA|ESCOVA|PISTOLA|CORTADOR|ESTILETE|SOLDA\w*)
+Ferragem e marcenaria: ^.*(DOBR|PUX|CORREDICA|JM|MULT|MDF|SARRAFO|PORTA CORRER|CORRENTE|CADEADO|FECHADURA|FITA DE BORDA|SUPORTE|FITA PVC|CHAPA|PERFIL)
+Arame e cerca: ^.*(ARAME|FARPADO)
+Telha: ^.*TELHA
+Outros materiais: *
+
+# Cozinha e utilidades
+Copo, taça e caneca: ^.*(COPOS?|TACAS?|CANECA|CANECOS|XICARA|JG 6|GARRAFA|SQUEEZE|JARRA|BEBID FILTRAD\w*)
+Prato, tigela e travessa: ^.*(PRATOS?|TIGELA|BOWL|TRAVESSA|SALADEIRA|AP JANTAR|LUGAR AMERICANO|JOGO AMERICANO|BANDEJA)
+Talher: ^.*(TALHER\w*|GARFO|FACA|COLHER(ES)?|FAQUEIRO|HASHI)
+Panela, frigideira e assadeira: ^.*(PANELAS?|PANELINHAS|FEIRA|FRIGID\w*|ASSADEIRA|CUSCUZEIRA|CACAROLA|CALDEIRAO|TAMPA VIDRO|FORMA|SANREMO GOLE|TAPIOQUEIRA)
+Pote e organizador: ^.*(POTES?|POT|PT TORN|FK|ORGANIZADOR\w*|PORTA|MARMITA|CESTO|CAIXA|SALEIRO|LIXEIRA|EMBALAGEM)
+Filtro de café: ^.*(FILTRO|COADOR|MELITTA)
+Pilha: ^.*(PILHAS?|DURACELL)
+Sacola e saco: ^.*(SACOLAS?|SACOS?|SAC|SCO|EMBAFREEZER)
+Filme, alumínio e papel-manteiga: ^.*(FILME|ALUM\w*|PAPEL MANTEIGA)
+Utensílio de cozinha: ^.*(AGULHA|RALO|BANDEJA|LANTERNA|PENEIRA|ESPATULA|ESPREMEDOR|RALADOR|DESCASCADOR|FATIADOR|CORTADOR|ESCORREDOR|PINCEL|TABUA|ABRIDOR|COQUETELEIRA|KIT PARA VINHO|CHAIRA|FORMA GELO|AVENTAL|PULVERIZADOR|TRITURADOR)
+Palito, canudo e descartável: ^.*(PALITO|CANUDO|CAN|DESC\w*|ESPETO)
+Varal, cabide e prendedor: ^.*(VARAL|CABIDE|PREND\w*|SUP FERRO|MARCADOR MIMO)
+Fogão e proteção: ^.*(FOGAO|PROTETOR|FORR[AO])
+Outras utilidades: *
+
+# Roupas, calçados e acessórios
+Tênis: ^.*(TENIS|CTA)
+Sandália, chinelo e sapato: ^.*(SAND\w*|CHINELO|HAVAIANAS?|SAPAT\w*|CROCS|CLOG|ESPADRILLE|BOTA|PANTUFA|CLASSIC KIDS|CHERRIES)
+Meia: ^.*(MEIAS?|SVEDA HAIR ELASTICO MEIA)
+Conjunto infantil: ^.*(CONJUNTO|CONJ|CJ|CJ3|BODY|MACACAO|KIT (BLUSA|CARDIGA|MACACAO))
+Vestido e saia: ^.*(VESTIDO|SAIA)
+Camisa, camiseta e polo: ^.*(CAMISA|CAMISETA|POLO|BLUSA|BL|REGATA|TSHIRT|TANK|FTS|CAM|TOP|CTA|RG|CMT)
+Calça, bermuda e short: ^.*(CALCA|BERMUDA|SHORT|LEGGING|PANT|JEANS)
+Agasalho e paletó: ^.*(AGASALHO|MOLETO\w*|JAQUETA|CASACO|PALETO|BLAZER|TERNO|JALECO|GRAV\w*|COL 02915)
+Pijama e roupa íntima: ^.*(PIJAMA|CAMISOLA|CALCINHAS?|CUECA|SUTIA|SOUTIEN|LINGERIE|MAIO|BIQUINI|SUNGA|SD IPAN)
+Bolsa, mala e carteira: ^.*(BOLSA|MALA|CARTEIRA|NECESSAIRE|PORTA NIQUEL|CINTO)
+Bijuteria e relógio: ^.*(RELOGIO|REL|BRINCO\w*|COLAR|PULSEIRA|ANEL|ARGOLA|BR|BASE TRAB\w*)
+Óculos: ^.*OCULOS
+Acessório de cabelo: ^.*(SVEDA|PRENDEDOR|RICCA|TOUCA)
+Graxa de sapato: ^.*(NUG\w*|GRAXA)
+Uniforme e insígnia: ^.*INSIGNIA
+Outros acessórios: *
+
+# Carro e oficina
+Filtro: ^.*(FILT\w*|ELEMENTO)
+Óleo do motor: ^.*(OLEO|OL|LUBR\w*|HELIX|CASTROL|\d+W\d+|MILITEC)(?!.*FILT)
+Pneu: ^.*PNEU
+Pintura e funilaria: ^.*(LAZZ\w*|PRIMER|MASSILLA|VERNIZ|FERRUGEM|SUPRA|PROTATIV|PROTMULTI\w*)
+Limpeza e estética do carro: ^.*(CERA|LIMP\w*|AROM\w*|ODOR\w*|NATUAR|RENOVA|SILICONE|TOALHA|SINTRA|SIO2|GLADIUS|HIGICOURO|HIDRACOURO|RESTAURAX|APLICADOR|ESP MAG|WATER OFF|PROTETOR PRO)
+Som e acessórios: ^.*(DVD|SUBWOOFER|SOM|AMPLIF\w*|CARR|RASTREADOR|TAMPA BUZINA|CHAVEIRO|REDE|CAPA)
+Revisão e serviço: ^.*(REVISAO|MANUTENCAO|SERVICO|PASTILHAS)
+Peça do carro: *
+
+# Serviços e taxas
+Estacionamento: ^.*(ESTAC\w*|ROTATIVO)
+Taxa de serviço e gorjeta: ^.*(TAXA|GORJETA|COUVERT)
+Cartório: ^.*(RECON|FIRMA|AUTENT\w*)
+Seguro e garantia: ^.*(SEGURO|GARANTIA)
+Conserto e manutenção: ^.*(CONSERTO|REPARO|LIMPEZA|IMPERM\w*|MANUT\w*)
+Honorário médico: ^.*(HONORARIOS)
+Outros serviços: *
+
+# Esporte e camping
+Roupa de esporte: ^.*(TSHIRT|TANK|FTS|CTA|RG|SHORT|PANT|DRY|LEGGING)
+Camping: ^.*(TALHERES|POLE|CAMPING|FOGAREIRO|COZINHA|BARRACA|SACO DE DORMIR|TOWEL|MF|HEADLAMP|CHUVEIRO)
+Suplemento e nutrição: ^.*(PROTEIN\w*|WHEY|GEL|BARRA)
+Outros esportes: *
+
+# Jardim e pomar
+Adubo e substrato: ^.*(CALCARIO|SUPERFOSFATO|AGRAMIX|GESSO|BAGANA|SUBSTRATO|ADUBO|NPK|UREIA|ESTERCO|TERRA)
+Ferramenta de jardim: ^.*(TESOURA|PODA)
+Vaso, muda e semente: *
+
+# Ração e pet
+Ração: *
+
+# Combustível
+Diesel: ^.*DIESELS?
+Gasolina: ^.*(GASOLINA|GAS)
+Etanol: ^.*ETANOL
+Arla: ^.*ARLA
+
+# Restaurante e lanche pronto
+McDonald's: ^.*(BATATA|S UVA|SH MO|MC\w*|BIG MAC|QUARTERAO|TASTY\w*|BRABO\w*|CLUBH?\w*|BR\d|BAT|DUBIGMAC|FLC\w*|CASQ|BRACLU|FANTA P)
+Comida japonesa: ^.*(SUSHI|TEMAKI|KONI|SASHIMI|YAKISOBA|ROLL|KASHIMA|SHIMEJI|HOT PHIL\w*)
+Self-service e refeição: ^.*(SELF|BUFFET|REFEIC\w*|ALMOCO|RODIZIOS?|FEIJOADA|PRODUTO REFEICAO)
+Hambúrguer e lanche: ^.*(BURGER|HOT|TACO|COMBO|KOMBOS|LANCHE|QUARTETO)
+Milk-shake e sobremesa: ^.*(SHAKE|SHK)
+Bebida no restaurante: ^.*(COCACOLA|CHOPP|MARGARITA|SUCO|REFRI\w*)
+Outros pratos: *`.split('\n').forEach((l, _, todas) => {
+    if (l.startsWith('# ')) { PR_TIPOS.atual = PR_TIPOS[l.slice(2)] = []; return; }
+    const i = l.indexOf(': '), r = l.slice(i + 2);
+    if (i > 0) PR_TIPOS.atual.push([l.slice(0, i), r === '*' ? null : new RegExp(r.startsWith('^.*') ? `^.*\\b(?:${r.slice(3)})\\b` : `\\b(?:${r})\\b`)]);
+  });
+  delete PR_TIPOS.atual;
+  const prMemoTipo = new Map();
+  function tipoAutomatico(desc, grupo) {
+    const k = grupo + '|' + desc;
+    if (!prMemoTipo.has(k)) {
+      const d = prLimpa(desc);
+      let melhor = null, onde = Infinity;
+      (PR_TIPOS[grupo] || []).forEach(([t, r]) => { const p = r ? d.search(r) : 9999; if (p >= 0 && p < onde) { onde = p; melhor = t; } });
+      prMemoTipo.set(k, melhor || 'Sem classificação');
+    }
+    return prMemoTipo.get(k);
+  }
+
+  /* Nome padrão da opção: abreviações por extenso, características primeiro, depois a marca e o tamanho.
+     "ARROZ BCO CAMIL T1 1KG" vira "Arroz branco Camil 1 kg". Descrições que dão no mesmo nome viram uma opção só. */
+  const PR_PALAVRAS = new Map();
+  `arroz:ARR branco:BCO,BRANCOS branca:BCA parboilizado:PARB,PARBOLIZADO agulhinha:AGUL integral:INT,INTEG,INTEGRA arbório:ARB,ARBO orgânico:ORG,ORGANIC feijão:FEIJ,FJAO preto:PTO preta:PTA carioca: corda: fradinho: macassar:
+macarrão:MAC,MACAR espaguete:ESPAG,SPAG,ESPAGUET,SPAGHETTI parafuso:PARAF,FUSILLI penne: talharim: instantâneo:INST massa: farinha:FAR,FARIN trigo: mandioca:MAND,MANDIOQ,MANDI rosca: milho: láctea:LACT,LAC açúcar:ACUC,ACU,ZACUCA cristal:CRIST refinado:REFIN,REFI demerara:DEM,DEME,DEMARARA mascavo: adoçante:ADOC,ADOCA sal: grosso: rosa: marinho: óleo: soja: girassol:GIRAS,GIRASS canola: azeite:AZ oliva: extravirgem: vinagre:VINAG álcool:ALC maçã: tomate:TOM molho:MOL,MOLH extrato: passata: pomodoro: tradicional:TRAD,TRADIC,TRADICI,TRADICIO,TRADICIONA,TRADICONAL original:ORIG,ORIGI,ORIGIN,ORIGINA,ORIGINALE clássico:CLAS,CLASS clássica: temperado:TEMP,TEMPER temperada: caseiro: caseira: maionese:MAION mostarda:MOST ketchup:CATCHUP,CATCH pimenta:PIM,PIMEN orégano: canela:CINA,CANEL páprica:PAPR defumado:DEF,DEFUM defumada:DEFUMA doce: picante: ervas:ERV erva: finas: caldo: carne:CAR costela:COST galinha:GAL,GALIN legumes:LEG,LEGUM bacon: sopa: creme:CR,CREM fermento: pó:PO bicarbonato:BICARB sódio: café:CAF torrado:TOR,TORR moído:MOI,MOID forte: extraforte: descafeinado:DESCAF solúvel:SOLU,SOLUV cápsula:CAPS,CAPSULAS,CAP cappuccino:CAPP,CAPPU,CAPPUC,CAPUCCINO vácuo:VAC,VACUA,AVAC,VP almofada:ALM,ALMOF família:FAM coador: filtro:FILT ervilha: conserva: pipoca:PIP,PIPOC azeitona: verde:VDE,VERD verdes: fatiado:FAT,FT,FATI fatiada: caroço: palmito: pupunha: picado: rodela: canjica: pamonha: pão:PAES queijo:QJ,QJO,QUEIJ,QUEI francês:FRANC forma: bisnaguinha:BISNAG,BISN,BISNAGA torrada: geleia:GELE goiaba:GOI,GOIA morango:MOR,MORAN,MORANG mel: condensado:COND leite:LTE,LEIT,LEI,L coco: cacau: tapioca:TAP goma: flocão: flocos:FLOC,FL aveia: granola: cereal:CER,CERE matinal:MAT,MATIN sabor:
+uva: uvas: laranja:LARAN,LARANJ limão:LIM,LIMA maracujá:MAR,MARAC,MARACU abacaxi:ABAC,ABACAX,ABACX caju: manga:MANG acerola:ACER pêssego:PESS ameixa:AMEIX banana:BAN,BANAN mamão:MAM pera: melancia:MELAN melão: graviola:GRAV cajá: tamarindo:TAMARI,TAMAR cupuaçu: açaí: goiabada: frutas:FRUT fruta: vermelho:VERM,VM,VERMELHOS vermelha: vermelhas: amarelo:AMAR amarela: roxa:RX roxo: tutti: frutti:
+iogurte:IOG,IOGU natural:NAT,NATUR grego:GREG desnatado:DESN,DESNAT desnatada: semidesnatado:SEMIDESN,SEMI coalhada:COALH coalho:COAL requeijão:REQ,REQUEIJ,REQUEI light:LIG,LGHT,LIGH cremoso:CREMOS manteiga:MANT muçarela:MUSS,MUSSARELA,MUCA,MOZZARELLA,MUZZARELLA parmesão:PARM ralado:RAL prato: minas: frescal:FRESC provolone: ricota: fermentado:FERM,FER,FERMENT bebida:BEB achocolatado:ACHOC chocolate:CHOC,CHOCOL,CHO,CHOCO baunilha:BAUN,BAU,BAUNI ovo: ovos: caipira:CAIP,CAIPIR grande:GDE,GD,GRD,GDES,GRAND grandes: médio:MED média: pequeno:PEQ jumbo:JUMB zero:Z lactose: glúten:  composto: adulto:
+linguiça:LING,LINGU,LINGUICINHA toscana:TOSC calabresa:CALAB,CAL,CALABR salsicha:SALS,SALSI presunto:PRES apresuntado:APRES mortadela:MORT,MORTAD salame:SALAM peru: hambúrguer:HAMB,HAMBURG,BURGUER,HAMBURGUE empanado:EMP,EMPAN empanada: nuggets: frango:FGO,FG,FRAN suíno:SUI,SUIN,SU suína: bovino:BOV,BOVIN bovina: filé: peito: coxa: sobrecoxa:SCOXA,SOBR,SOB coxinha:CXINHA,COX asa: asas: meio: moída: patinho:PATIN picanha: maminha: alcatra: fraldinha:FRALDI músculo:MUSC lombo: pernil:PERN cupim: contrafilé: mignon:MIG,MIGN osso: pele: congelado:CONG,CONGEL congelada: desfiado:DESF,DESFI desossado: desossada: cubos: tiras: passarinho:PASSARI,PASSAR camarão:CAM tilápia:TILAP,TIL salmão:SALM peixe: atum: sólido: sardinha: água:AG,AGU mineral:MIN,MINER gás:GAS suco:SUC néctar:NEC refrigerante:REFR,REFRIG,REFRI cerveja:CERV,CERVEJ,CVJ vinho:VIN,VH,VHO tinto:TTO seco:SECO suave:SUAV cachaça:CACH polpa:POLP chá:CHA mate: energético:ENERG citrus:CITR guaraná:
+biscoito:BISC bolacha:BOLAC,BOL recheado:RECH wafer:WAF cookies:COOK cookie: salgadinho:SALG batata:BAT,BATAT palha:PALH ondulada:OND,ONDUL cebola:CEB alho:ALH churrasco:CHUR,CHURR bala: gelatina:GELAT pastilha:PAST pirulito:PIRUL bombom:BOMB barra: chiclete:CHICLE,CHICL,CHIC hortelã:HORT,HORTEL menta:MENT sorvete:SORV picolé: bolinho: bolo: avelã:AVEL,AV amendoim:AMEND,AMENDO castanha:CAST caju:CAJ mix: amargo:AMARG amanteigado:AMANT,AMANTEIG amanteigada: sequilhos: leitinho: tablete:TAB trufa:TRU drágea:DRAG,DRAGE
+sabão: líquido:LIQ detergente:DET,DETERG neutro:NEUT,NEUTR amaciante:AMAC,AM concentrado:CONC,CONCENT lava: roupa:ROU roupas: louça:LOU,LOUCA lavanda:LAVAN desinfetante:DESINF desengordurante:DESENG limpador:LIMP multiuso:MULT,MULTI perfume:PERFUM refil: esponja:ESPONJ,ESPJ,ESPO aço: pano: papel:PAP toalha:TOA,TOAL higiênico:HIG,HIGIEN folha: folhas:FLS dupla:DUP tripla:TRIP guardanapo:GUARD saco: lixo: inseticida:INSET,INS vassoura:VASS alvejante:ALV cloro:CLOR sanitária:SANIT,SANITARIA limpeza: pesada: eucalipto:EUCAL macia:
+sabonete:SABON,SBT xampu:SHAMP,SHAMPOO condicionador:CONDIC desodorante:DESOD aerossol:AER,AERO,AEROSOL roll-on:ROLL dental:DENT,DTL escova:ESC,ESCV fio: enxaguante:ENX,ENXAG bucal: absorvente:ABS protetor: diário:DIAR abas:AB solar: hidratante:HID,HIDR,HIDRAT creme:CREM infantil:INF bebê:BB barbear:BARB carga: hastes: flexíveis:FLEX,FLEXIVEIS algodão: colônia:COL glicerina:GLIC umedecido:UMED umedecida: umedecidas: lenço:LEN fralda:FR,FRD,FRAL,FDA,FRALD descartável:DESCART noturno: masculino:MASC feminino:FEM suavidade: hidratação: anticaspa: homem: caspa:
+com:C sem:S para:P,PARA e:E de:D da: do: em: ou: ao: copo: faca: colher: garfo: pote: plástico:PLAST inox: descartáveis: pilha:PILHAS alcalina:ALCAL recarregável:RECAR,RECARREG palito: sacola: filme: alumínio:ALUM azul: cinza: marrom: bege: colorido:COLOR sortido:SORT sortidos:SORTIDAS,SORTIDA nacional:NAC importada:IMPORT,IMP importado: extra:EX,EXT especial:ESPEC,ESP premium:PREM gourmet: mini: crespa: lisa: comum: madura: selecionada:SELEC fresca: fresco: japonesa: moranga: branquinha: maço: sementes: semente:SEMEN debulhado: ralada: panela: cozido:COZ cozida: assado: assada: crocante:CROC torrados: salgado:SALGAD salgada: artesanal:ARTES fibras: grãos:GRAO,GRAOS cereais: linhaça: chia: cenoura:CENO,CEN,CENOU beterraba: espinafre: nata: iogurtes: doces: mista: misto: vegetal:VEG vegetais: vaca: cabra: búfala: ouro: prata: diesel: gasolina: aditivada: etanol: hidratado:
+João:JOAO São:SAO Emoções:EMOCOES,EMOC Betânia:BETANIA Itambé:ITAMBE Nestlé:NESTLE Nordestão:NORDESTAO Perdigão:PERDIGAO,PERD Sertão:SERTAO Seridó:SERIDO União:UNIAO Élegê:ELEGE Avô:AVO Vovó:VOVO Mônica:MONICA Mamãe:MAMAE Coração:CORACAO Corações:CORACOES,CORAC Granjão:GRANJAO Hellmann's:HELLMANNS,HELLMANN Kellogg's:KELLOGGS Hershey's:HERSHEYS Johnson's:JOHNSONS Pacovan:PACOVAM Vitória:VITORIA Itália:ITALIA Tahiti:TAITI,THAITI,TAHITY,TAIT Papaya:PAPAIA Murcote:MURGOTE,MORGOTE,MORGOT,MORGOTH,MURCOT,MURC Havaí:HAVAI Sônia:SONIA Fábrica:FABRICA Colônia:DACOLONIA Leão:LEAO
+Ninho:NINH Piraquê:PIRAQUE Caicó:CAICO Nescafé:NESCAFE Três:TRES fácil:FACIL Colômbia:COLOMBIA sabor:SAB Baião:BAIAO Maurício:MAURICIO Turma: suspiro: maisena:MAIZENA cracker:CRAC,CRACK pedaços:PEDACOS,PED peça:PECA primeira: segunda: kids: baby:
+Bob~Esponja:BOBESPONJA Da~Rosa:DAROSA Leite~de~Rosas:LEITEROSAS lava-louças:LAVALOUCAS lava-roupas:LAVAROUPAS ação:ACAO capim: Pitágoras:PITAGORAS coleção:COLECAO básico:BASICO matemática: ciências: Ypê:YPE Itália:ITA peças:PCS,PECAS rústica:RUSTICA mágico:MAGICO`.split(/\s+/).filter(Boolean).forEach(x => { const [p, a] = x.split(':'); [prNorm(p).replace(/~/g, ''), ...(a || '').split(',')].forEach(k => { if (k && !PR_PALAVRAS.has(k)) PR_PALAVRAS.set(k, p.replace(/~/g, ' ')); }); });
+  const PR_FRASES = [[/\bT JOAO\b/g, 'TIO JOAO'], [/\b(S|STA) CLARA\b/g, 'SANTA CLARA'], [/\bS BRAZ\b/g, 'SAO BRAZ'], [/\b(D|DOLCE) GUSTO?\b/g, 'DOLCE GUSTO'], [/\bCOCACOLA\b/g, 'COCA COLA'], [/\b(TRES C(OR\w*)?|3 ?COR\w*|3 ?C)(?= |$)/g, 'TRES CORACOES'], [/\b(JJ|J J|JOHNSON|JOHN)\b/g, 'JOHNSONS'],
+    [/\bM USO\b/g, 'MULTIUSO'], [/\bSEMI ?DESN\w*/g, 'SEMIDESNATADO'], [/\b(ZERO L(ACT?\w*)?|Z L(ACT?\w*)?|0%? ?LACT?\w*|0% ?LACT\w*|S LACT\w*|SEM LACT\w*|SLACT\w*)(?= |$)/g, 'ZERO LACTOSE'], [/\b(Z|ZERO|S|SEM|0) (ACU\w*|AC|A)(?= |$)/g, 'ZERO'], [/\bZ ?ACU\w*/g, 'ZERO'], [/\bARR(OZ)? AGU?\b/g, 'ARROZ AGULHINHA'], [/\bC?OZ SAB\b/g, 'COZIDO SABOR'], [/\b(\d+) ?DZS?\b/g, (_, n) => `${n * 12}UN`], [/\b(\d\d) ?X ?1\b/g, '$1UN'], [/\b(\d{1,3}) OVOS\b/g, '$1UN'], [/\bS GLUT\w*/g, 'SEM GLUTEN'], [/\b(C S|CS|CSAL)(?= |$)/g, 'COM SAL'], [/\bT (DA )?MONICA\b/g, 'TURMA DA MONICA'], [/\b(FR\w*|FDA) DESC\w*/g, 'FRALDA'], [/\bCR CRA?C\w*/g, 'CREAM CRACKER'], [/\bDA ROSA\b/g, 'DAROSA'], [/\bBOB (ESPONJA|SP)\b/g, 'BOBESPONJA'], [/\bLEITE (DE )?ROSAS\b/g, 'LEITEROSAS'], [/\b(LAVA|LV|LAV) ?LOUC?\w*/g, 'LAVALOUCAS'], [/\b(LAVA|LV|LAV|L) ?ROU(P\w*)?\b/g, 'LAVAROUPAS'], [/\b(100 ?% ?)?INT(EGRAL)?\b/g, 'INTEGRAL'], [/\bT FRUT\w*/g, 'TUTTI FRUTTI'], [/\bC ?O?R?(ACAO)? ?FRIO\b/g, 'CORACAO FRIO'], [/\bF PROPRIA\b|\bFAB\w* PROP\w*/g, ''], [/\b(TIPO|TP|T) ?0?1\b/g, ' '], [/\bUN 1\b|\bUND 1\b|\bPC 1\b/g, ' '], [/\bREF \w+/g, ' '], [/\bLT(?= ?\d)|\bLATA\b|\bCX(?= ?\d)/g, ' ']];
+  // A mesma abreviação muda de sentido conforme o grupo
+  const PR_NO_GRUPO = { 'Carnes, aves e peixes': { PTO: 'peito' }, 'Limpeza da casa': { ESP: 'esponja', LAV: 'lavanda', SAB: 'sabão', PERF: 'perfume', REF: 'refil' }, 'Higiene e beleza': { SAB: 'sabonete', DES: 'desodorante', PROT: 'protetor', SH: 'xampu', REF: 'refil' }, 'Bebê': { SAB: 'sabonete', PROT: 'proteção', SH: 'xampu', REF: 'refil' }, Bebidas: { REF: 'refrigerante' }, 'Leite, queijos e frios': { GR: 'grego', FER: 'fermentado' } };
+  const PR_RUIDO = new Set('UN UND UNI UNID UNIDADE UNIDADES PC PCT PACOTE PT CX KG KGS K GNEL GRANEL GRAN TP T1 T2 TP1 TP01 TIPO FD SC SCH SACHE SACHET BDJ BANDEJA BJ BD TB GF GFA GARRAFA PET FP FC SL QA HF UHT MSR PRODUCAO PVC SH VD VIDRO IQF RESF RESFRIADO RESFRIADA LT LATA SLEEK SLE EMB IND PDC CB A O'.split(' '));
+  const PR_LIGA = new Set(['com', 'sem', 'de', 'da', 'do', 'em', 'para', 'e', 'ao', 'ou', 'das', 'dos']);
+  // Nestes grupos a descrição já é o nome da coisa: só muda a letra, sem tirar nem reordenar palavras
+  const PR_SIMPLES = ['Celular, TV e informática', 'Eletrodomésticos e clima', 'Móveis, cama e decoração', 'Farmácia e saúde', 'Construção e ferramentas', 'Carro e oficina', 'Serviços e taxas', 'Roupas, calçados e acessórios', 'Educação', 'Brinquedos e festa', 'Esporte e camping', 'Jardim e pomar', 'Outros'];
+  const prGrande = p => p.charAt(0).toUpperCase() + p.slice(1);
+  const prMemoOpcao = new Map();
+  function opcaoPadrao(desc, grupo, tipo) {
+    const chave = `${grupo}|${tipo}|${desc}`;
+    if (prMemoOpcao.has(chave)) return prMemoOpcao.get(chave);
+    let r;
+    if (PR_SIMPLES.includes(grupo)) {
+      const nome = String(desc).replace(/\s+/g, ' ').trim();
+      r = { nome: prGrande(nome === nome.toUpperCase() ? nome.split(' ').map(t => PR_PALAVRAS.get(prNorm(t)) && t.length > 2 && prNorm(PR_PALAVRAS.get(prNorm(t))) === prNorm(t) ? PR_PALAVRAS.get(prNorm(t)) : /\d/.test(t) || t.length < 3 ? t : t.charAt(0) + t.slice(1).toLowerCase()).join(' ') : nome), resto: '', chave: prNorm(desc) };
+      r.resto = r.nome;
+    } else {
+      const composto = /,| e |^Outr/.test(tipo), doTipo = new Set(composto ? [] : prNorm(tipo).split(/[^A-Z]+/).filter(p => p.length > 1 && p !== 'DE' && p !== 'EM' && p !== 'DA').concat(prNorm(tipo).replace(/[^A-Z]/g, ''))), tamanhos = [];
+      let d = prLimpa(prNorm(desc).replace(/(\d)\.(\d{1,2})(?!\d)/g, '$1,$2').replace(/\bDE \d+,\d\d PO\w* .*$/, ''));
+      PR_FRASES.forEach(([a, b]) => { d = d.replace(a, b); });
+      // Tamanho: 1KG, 05KG, 500GR, 1000ML, 1,5LT, 6X200ML, C/30, 20UN
+      d = d.replace(/ (\d{1,3}) ?X ?(?=\d+(,\d+)? ?(KG|GR?S?|ML|L|LTS?)\b)/g, (_, n) => { tamanhos.push(`${+n} x`); return ' '; })
+        .replace(/(\d+(?:,\d+)?) ?(KGS?|QUILOS?|GRAMAS?|GRS?|G|MLS?|ML|LTS?|LITROS?|L)\b/g, (_, n, u) => {
+          let v = Number(n.replace(',', '.')), un = /^(KG|QU)/.test(u) ? 'kg' : /^G/.test(u) ? 'g' : /^M/.test(u) ? 'ml' : 'L';
+          if (v >= 1000 && (un === 'g' || un === 'ml')) { v /= 1000; un = un === 'g' ? 'kg' : 'L'; }
+          if (v > 0) tamanhos.push(`${v.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${un}`);
+          return ' ';
+        }).replace(/(\d) ?K /g, (_, n) => { tamanhos.push(`${n} kg`); return ' '; })
+        .replace(/ (?:C ?)?(\d{1,3}) ?(?:UN\w*|CPS|SACHES?)\b| C ?(\d{1,3})(?= )/g, (_, a, b) => { if (+(a || b) > 1) tamanhos.push(`${+(a || b)} un.`); return ' '; });
+      const comuns = [], marca = [], chaves = new Set();
+      let liga = [];
+      d.replace(/ ([A-Z]{3,})(\d{2,4}) $/, ' $1 $2 ').replace(/(?: \d)+ $/, ' ').trim().split(' ').forEach((t, i) => {
+        if (!t || PR_RUIDO.has(t) && !PR_NO_GRUPO[grupo]?.[t] || (i === 0 && grupo === 'Frutas, verduras e legumes' && /^(F|V|VEG)$/.test(t)) || /^\d{4,}$/.test(t) || t === '%') return;
+        const p = PR_NO_GRUPO[grupo]?.[t] || PR_PALAVRAS.get(t), n = p ? prNorm(p).replace(/[^A-Z0-9]/g, '') : t;
+        if (p && PR_LIGA.has(p) || /^\d{1,3}%?$/.test(t)) { liga.push(p || t); return; }
+        if (doTipo.has(n) || doTipo.has(n + 'S') || doTipo.has(n.replace(/S$/, ''))) { liga = []; return; }
+        if (chaves.has(n) || chaves.has(n.replace(/S$/, '').replace(/[AO]$/, ''))) { liga = []; return; }
+        if (liga.includes('sem')) chaves.add('SEM ' + n);
+        const comum = p && p === p.toLowerCase();
+        liga.forEach(l => { if (/\d/.test(l)) chaves.add(l); });
+        chaves.add(comum ? n.replace(/S$/, '').replace(/[AO]$/, '') : n);
+        (comum ? comuns : marca).push(...liga, p || (t.length < 3 || /\d/.test(t) ? t : prGrande(t.toLowerCase())));
+        liga = [];
+      });
+      marca.push(...liga.filter(l => /\d/.test(l)));
+      while (PR_LIGA.has(comuns[0]) && !['com', 'sem'].includes(comuns[0])) comuns.shift();
+      const resto = [...comuns, ...marca].join(' ').replace(/\bcom com\b/g, 'com'), medida = tamanhos.join(' ').replace(/x (?=\d)/g, 'x ');
+      const cauda = [resto, medida].filter(Boolean).join(' ');
+      r = { resto: prGrande(cauda), nome: composto ? prGrande(cauda) || tipo : `${tipo}${cauda ? ' ' + cauda : ''}`, chave: [...chaves].sort().join(' ') + '|' + medida };
+    }
+    prMemoOpcao.set(chave, r);
+    return r;
+  }
   // Redes que saem na nota com a razão social, pelo começo do CNPJ
   const PR_REDES = { '06057223': 'Assaí Atacadista', '75315333': 'Atacadão', '08030363': 'Nordestão', '01438784': 'Leroy Merlin', '47960950': 'Magazine Luiza', '61585865': 'Raia Drogasil', '06626253': 'Pague Menos', '04899316': 'Extrafarma', '63503007': 'Drogaria Globo', '61412110': 'Drogaria São Paulo', '03656804': 'Carajás', '04995526': 'Rebouças Supermercado', '45543915': 'Carrefour', '24073694': 'Nagem' };
   // "SUPERMERCADO GUARA LTDA" vira "Supermercado Guara"
@@ -1327,29 +1949,36 @@
     };
   }
 
-  // Junta os itens de todas as notas: mesmo código de barras ou mesma descrição, mais o que foi unido à mão
+  // Junta os itens de todas as notas em grupo > produto > opção. O que foi mudado à mão vale mais que o automático
   function montarProdutos(db) {
-    const notas = db.notasFiscais || [], ajustes = db.produtosNotas || {}, ean = {}, mapa = new Map(), nomeDe = prLojas(notas);
+    const notas = db.notasFiscais || [], ajustes = db.produtosNotas || {}, ean = {}, mapa = new Map(), nomeDe = prLojas(notas), info = new Map();
     notas.forEach(n => (n.itens || []).forEach(i => { if (i[5]) ean[prNorm(i[0])] = i[5]; }));
     prLinhas = [];
     notas.forEach(n => {
-      const itens = (n.itens || []).filter(i => prNorm(i[0])), valor = i => (Number(i[4]) || 0) - (Number(i[7]) || 0), bruto = itens.reduce((t, i) => t + valor(i), 0);
+      const itens = (n.itens || []).filter(i => prNorm(i[0])), semTotal = itens.every(i => !Number(i[4]));
+      // Algumas notas vêm só com o preço de cada item, sem o total da linha
+      const valor = i => (semTotal ? (Number(i[1]) || 1) * (Number(i[3]) || 0) : Number(i[4]) || 0) - (Number(i[7]) || 0), bruto = itens.reduce((t, i) => t + valor(i), 0);
       // O desconto (ou o frete) da nota é dividido entre os itens: a soma dos produtos bate com o que foi pago
       const fator = bruto > 0 ? (Number(n.total) || 0) / bruto : 1;
       const loja = nomeDe(n);
       itens.forEach(i => {
-        const nome = prNorm(i[0]), base = ean[nome] ? 'ean:' + ean[nome] : 'nm:' + nome, aj = ajustes[base] || {}, id = aj.grupo || base;
-        if (!mapa.has(id)) mapa.set(id, { id, nome: aj.nome || i[0], escolhido: '', auto: '', bases: new Set(), todas: [] });
+        const nome = prNorm(i[0]), base = ean[nome] ? 'ean:' + ean[nome] : 'nm:' + nome, aj = ajustes[base] || {};
+        let f = info.get(base);
+        if (!f || f.auto === 'Outros') {
+          const auto = grupoAutomatico(i[0], `${n.fantasia || ''} ${n.empresa || ''}`), tipoAuto = tipoAutomatico(i[0], auto), regra = ajustes[`tipo:${auto}|${tipoAuto}`] || {};
+          f = { auto, tipoAuto, grupo: aj.categoria || regra.categoria || auto, produto: aj.produto || regra.produto || tipoAuto, mao: !!(aj.categoria || aj.produto), op: opcaoPadrao(i[0], auto, tipoAuto) };
+          info.set(base, f);
+        }
+        const id = aj.grupo || `op:${f.grupo}|${f.produto}|${f.op.chave}`;
+        if (!mapa.has(id)) mapa.set(id, { id, grupo: f.grupo, produto: f.produto, auto: f.auto, tipoAuto: f.tipoAuto, mao: f.mao, nome: !aj.nome ? f.op.nome : prNorm(aj.nome).includes(prNorm(f.produto).split(/[ ,]/)[0]) ? aj.nome : `${f.produto} ${aj.nome}`, opcao: aj.nome || f.op.resto || 'Sem detalhe na nota', bases: new Set(), todas: [] });
         const p = mapa.get(id), qtd = Number(i[1]) || 1;
         p.bases.add(base);
-        p.escolhido = p.escolhido || aj.categoria || '';
-        if (!p.auto || p.auto === 'Outros') p.auto = grupoAutomatico(i[0], `${n.fantasia || ''} ${n.empresa || ''}`);
         const x = { prod: p, nota: n.id, data: n.data || '', loja, cidade: n.cidade || '', desc: String(i[0]), qtd, un: String(i[2] || ''), unit: valor(i) / qtd * Math.min(fator || 1, 1), total: valor(i) * fator };
         p.todas.push(x);
         prLinhas.push(x);
       });
     });
-    return [...mapa.values()].map(p => { p.grupo = p.escolhido || p.auto; p.todas.sort((a, b) => b.data.localeCompare(a.data)); return p; });
+    return [...mapa.values()].map(p => { p.todas.sort((a, b) => b.data.localeCompare(a.data)); return p; });
   }
 
   function renderProdutos() {
@@ -1370,63 +1999,119 @@
     $('pr-de').value = de; $('pr-ate').value = ate;
     prAplicar();
   }
-  function prLimpar() { ['pr-busca', 'pr-cat', 'pr-loja'].forEach(id => $(id).value = ''); prTrocarPeriodo('12m'); }
-  function prEscolher(id, valor) { $(id).value = $(id).value === valor ? '' : valor; prAplicar(); }
+  function prLimpar() { ['pr-busca', 'pr-cat', 'pr-tipo', 'pr-loja'].forEach(id => $(id).value = ''); prTrocarPeriodo('12m'); }
+  function prEscolher(id, valor) { $(id).value = $(id).value === valor ? '' : valor; if (id === 'pr-cat') $('pr-tipo').value = ''; prAplicar(); }
+  const prOrdemPt = (a, b) => a.localeCompare(b, 'pt-BR');
 
   function prAplicar() {
     const de = $('pr-de').value, ate = $('pr-ate').value, grupo = $('pr-cat').value, loja = $('pr-loja').value;
+    // O filtro de produto só mostra os produtos do grupo escolhido
+    const produtos = [...new Set(prProdutos.filter(p => !grupo || p.grupo === grupo).map(p => p.produto))].sort(prOrdemPt), tipo = produtos.includes($('pr-tipo').value) ? $('pr-tipo').value : '';
+    UI.opcoes('pr-tipo', produtos, 'Todos os produtos');
+    $('pr-tipo').value = tipo;
     const letras = t => prNorm(t).replace(/[^A-Z0-9]+/g, ' ').trim(), palavras = letras($('pr-busca').value).split(' ').filter(Boolean);
-    const base = prLinhas.filter(x => (!de || x.data >= de) && (!ate || x.data <= ate) && (!palavras.length || (t => palavras.every(p => t.includes(p)))(x.texto ??= letras(`${x.prod.nome} ${x.desc} ${x.prod.grupo} ${x.loja}`))));
-    const naLoja = base.filter(x => !loja || x.loja === loja), noGrupo = base.filter(x => !grupo || x.prod.grupo === grupo), linhas = noGrupo.filter(x => !loja || x.loja === loja);
+    const base = prLinhas.filter(x => (!de || x.data >= de) && (!ate || x.data <= ate) && (!palavras.length || (t => palavras.every(p => t.includes(p)))(x.texto ??= letras(`${x.prod.produto} ${x.prod.nome} ${x.desc} ${x.prod.grupo} ${x.loja}`))));
+    const naLoja = base.filter(x => !loja || x.loja === loja), noGrupo = base.filter(x => (!grupo || x.prod.grupo === grupo) && (!tipo || x.prod.produto === tipo)), linhas = noGrupo.filter(x => !loja || x.loja === loja);
 
     $('pr-periodos').innerHTML = PR_PERIODOS.map(([k, t]) => UI.html`<button type="button" class="pilula" aria-pressed="${String(prPeriodo === k)}" onclick="prTrocarPeriodo('${k}')">${t}</button>`).join('');
-    $('pr-limpar').classList.toggle('hidden', !(palavras.length || grupo || loja || prPeriodo !== '12m'));
+    $('pr-limpar').classList.toggle('hidden', !(palavras.length || grupo || tipo || loja || prPeriodo !== '12m'));
 
     const mapa = new Map();
     linhas.forEach(x => { if (!mapa.has(x.prod)) mapa.set(x.prod, []); mapa.get(x.prod).push(x); });
     prVisiveis = [...mapa].map(([p, l]) => {
       l.sort((a, b) => b.data.localeCompare(a.data));
       const precos = l.map(x => x.unit).filter(v => v > 0);
-      return { id: p.id, p, nome: p.nome, grupo: p.grupo, compras: l, total: prSoma(l), qtd: l.reduce((t, x) => t + x.qtd, 0), ultimo: l.find(x => x.unit > 0)?.unit || 0, menor: precos.length ? Math.min(...precos) : 0, maior: precos.length ? Math.max(...precos) : 0 };
+      return { id: p.id, p, nome: p.nome, opcao: p.opcao, grupo: p.grupo, produto: p.produto, compras: l, total: prSoma(l), qtd: l.reduce((t, x) => t + x.qtd, 0), ultimo: l.find(x => x.unit > 0)?.unit || 0, menor: precos.length ? Math.min(...precos) : 0, maior: precos.length ? Math.max(...precos) : 0 };
     });
     const ordem = $('pr-ordem').value;
-    prVisiveis.sort((a, b) => (ordem === 'vezes' ? b.compras.length - a.compras.length : ordem === 'data' ? b.compras[0].data.localeCompare(a.compras[0].data) : ordem === 'nome' ? a.nome.localeCompare(b.nome) : 0) || b.total - a.total || a.nome.localeCompare(b.nome));
+    const ordenar = (a, b) => (ordem === 'vezes' ? b.compras.length - a.compras.length : ordem === 'data' ? b.compras[0].data.localeCompare(a.compras[0].data) : ordem === 'nome' ? prOrdemPt(a.nome, b.nome) : 0) || b.total - a.total || prOrdemPt(a.nome, b.nome);
+    prVisiveis.sort(ordenar);
+    // As opções do mesmo produto ficam juntas, numeradas na ordem escolhida
+    const porTipo = new Map();
+    prVisiveis.forEach(g => { const k = `${g.grupo}|${g.produto}`; if (!porTipo.has(k)) porTipo.set(k, { id: k, nome: g.produto, grupo: g.grupo, opcoes: [], compras: [], total: 0 }); const t = porTipo.get(k); t.opcoes.push(g); t.compras.push(...g.compras); t.total += g.total; });
+    prTipos = [...porTipo.values()];
+    prTipos.forEach(t => { t.compras.sort((a, b) => b.data.localeCompare(a.data)); t.preco = prFaixa(t.compras); });
+    prTipos.sort(ordenar);
 
-    const total = prSoma(linhas), meses = new Set(linhas.map(x => x.data.slice(0, 7))).size, porGrupo = prAgrupar(linhas, x => x.prod.grupo), porLoja = prAgrupar(linhas, x => x.loja), maiorProduto = prVisiveis.reduce((a, b) => !a || b.total > a.total ? b : a, null);
-    const semItens = grupo || loja || palavras.length ? 0 : (loadDB().notasFiscais || []).filter(n => !(n.itens || []).length && (!de || n.data >= de) && (!ate || n.data <= ate)).length;
+    const total = prSoma(linhas), meses = new Set(linhas.map(x => x.data.slice(0, 7))).size, porGrupo = prAgrupar(linhas, x => x.prod.grupo), porLoja = prAgrupar(linhas, x => x.loja), maior = l => l.reduce((a, b) => !a || b.total > a.total ? b : a, null), maiorProduto = maior(prTipos), maiorOpcao = maior(prVisiveis), umGrupo = grupo || porGrupo.length === 1;
+    const semItens = grupo || tipo || loja || palavras.length ? 0 : (loadDB().notasFiscais || []).filter(n => !(n.itens || []).length && (!de || n.data >= de) && (!ate || n.data <= ate)).length;
     UI.resumo('pr-kpis', [
       ['Gasto', fmtBRL(total), `${prPl(new Set(linhas.map(x => x.nota)).size, 'nota')}${semItens ? `, mais ${semItens} ainda sem itens` : ''}`],
       ['Média por mês', fmtBRL(meses ? total / meses : 0), `em ${prPl(meses, 'mês', 'meses')} com compra`],
-      grupo && loja ? ['Produto que mais pesa', maiorProduto?.nome || '-', maiorProduto ? fmtBRL(maiorProduto.total) : ''] : grupo || porGrupo.length === 1 ? ['Loja em que mais gastou', porLoja[0]?.nome || '-', porLoja[0] ? fmtBRL(porLoja[0].total) : ''] : ['Grupo que mais pesa', porGrupo[0]?.nome || '-', porGrupo[0] && total ? `${Math.round(porGrupo[0].total / total * 100)}% do gasto` : ''],
-      ['Produtos diferentes', prVisiveis.length.toLocaleString('pt-BR'), prPl(linhas.length, 'compra')]
+      tipo || prTipos.length === 1 ? ['Opção que mais pesa', maiorOpcao?.opcao || '-', maiorOpcao ? fmtBRL(maiorOpcao.total) : ''] : umGrupo ? ['Produto que mais pesa', maiorProduto?.nome || '-', maiorProduto ? fmtBRL(maiorProduto.total) : ''] : ['Grupo que mais pesa', porGrupo[0]?.nome || '-', porGrupo[0] && total ? `${Math.round(porGrupo[0].total / total * 100)}% do gasto` : ''],
+      ['Produtos', prTipos.length.toLocaleString('pt-BR'), `${prPl(prVisiveis.length, 'opção', 'opções')}, ${prPl(linhas.length, 'compra')}`]
     ]);
 
-    prBarras('pr-g-grupos', prAgrupar(naLoja, x => x.prod.grupo), grupo, v => prEscolher('pr-cat', v), 9);
+    // Com um grupo escolhido, o gráfico abre o grupo e mostra os produtos dele
+    $('pr-t-grupos').textContent = grupo ? `Gasto por produto em ${grupo}` : 'Gasto por grupo';
+    $('pr-volta').classList.toggle('hidden', !grupo);
+    if (grupo) prBarras('pr-g-grupos', prAgrupar(naLoja.filter(x => x.prod.grupo === grupo), x => x.prod.produto), tipo, v => prEscolher('pr-tipo', v), 9);
+    else prBarras('pr-g-grupos', prAgrupar(naLoja, x => x.prod.grupo), '', v => prEscolher('pr-cat', v), 9);
     prBarras('pr-g-lojas', prAgrupar(noGrupo, x => x.loja), loja, v => prEscolher('pr-loja', v), 8);
     prColunas(linhas, de, ate);
     prMudancas();
 
     // Preço do que foi buscado: só o que tem a palavra no nome do produto e no grupo em que ela mais aparece
-    const card = $('pr-preco'), achou = palavras.length ? linhas.filter(x => x.unit > 0 && (t => palavras.every(p => t.includes(p)))(letras(`${x.prod.nome} ${x.desc}`))) : [], grupos = {};
+    const card = $('pr-preco'), achou = palavras.length ? linhas.filter(x => x.unit > 0 && (t => palavras.every(p => t.includes(p)))(letras(`${x.prod.produto} ${x.prod.nome} ${x.desc}`))) : tipo ? linhas.filter(x => x.unit > 0) : [], grupos = {};
     achou.forEach(x => grupos[x.prod.grupo] = (grupos[x.prod.grupo] || 0) + 1);
     const principal = Object.keys(grupos).sort((a, b) => grupos[b] - grupos[a])[0], doGrupo = achou.filter(x => x.prod.grupo === principal);
     card.classList.toggle('hidden', doGrupo.length < 2);
-    if (doGrupo.length > 1) { card.innerHTML = UI.html`<div class="card-header"><h2>Preço de “${$('pr-busca').value.trim()}”</h2>${Object.keys(grupos).length > 1 && UI.html`<span class="dica">só em ${principal}</span>`}</div><div id="pr-preco-corpo"></div>`; prPrecos('pr-preco-corpo', doGrupo); }
+    if (doGrupo.length > 1) { card.innerHTML = UI.html`<div class="card-header"><h2>Preço de ${palavras.length ? `“${$('pr-busca').value.trim()}”` : tipo}</h2>${Object.keys(grupos).length > 1 && UI.html`<span class="dica">só em ${principal}</span>`}</div><div id="pr-preco-corpo"></div>`; prPrecos('pr-preco-corpo', doGrupo); }
 
     prContarSel();
-    $('pr-total').innerHTML = UI.html`<span>${prPl(prVisiveis.length, 'produto')}</span><span>${fmtBRL(total)}</span>`;
-    UI.tabela('pr-lista', {
-      itens: prVisiveis, vazio: 'Nenhum produto com estes filtros. Os itens aparecem aqui quando uma nota com itens é salva.', abrir: g => fichaProduto([g.p]), leitura: true,
-      colunas: [
-        ['', g => UI.html`<input type="checkbox" data-prod="${g.id}" aria-label="Selecionar ${g.nome}" ${prSel.has(g.id) && 'checked'}>`, 'marca'],
-        ['Produto', g => UI.html`<strong>${g.nome}</strong><small>${g.grupo} • ${formatDate(g.compras[0].data)} em ${g.compras[0].loja}</small>`, 'princ'],
-        ['Compras', g => prPl(g.compras.length, 'compra')],
-        ['Quantidade', g => prQtd(g.qtd, g.compras[0].un)],
-        ['Último preço', g => fmtBRL(g.ultimo)],
-        ['Menor e maior', g => g.maior - g.menor < 0.01 ? '' : `${fmtBRL(g.menor)} a ${fmtBRL(g.maior)}`],
-        ['Total gasto', g => fmtBRL(g.total), 'num']
-      ]
+    $('pr-total').innerHTML = UI.html`<span>${prPl(prTipos.length, 'produto')}, ${prPl(prVisiveis.length, 'opção', 'opções')}</span><span>${fmtBRL(total)}</span>`;
+    prListar();
+  }
+
+  // Menor e maior preço: por quilo ou por litro quando a descrição traz o tamanho, senão por unidade
+  function prFaixa(compras) {
+    const v = compras.filter(x => x.unit > 0), med = v.map(x => ({ x, m: x.medida === undefined ? x.medida = prMedida(x) : x.medida })), conta = u => med.filter(o => o.m?.u === u).length;
+    const u = conta('litro') > conta('quilo') ? 'litro' : 'quilo', usar = conta(u) && conta(u) >= v.length * 0.6, l = usar ? med.filter(o => o.m?.u === u).map(o => o.x.unit / o.m.q) : v.map(x => x.unit);
+    return l.length ? { menor: Math.min(...l), maior: Math.max(...l), un: usar ? (u === 'quilo' ? '/kg' : '/L') : '' } : null;
+  }
+  const prTextoFaixa = f => !f ? '' : f.maior - f.menor < 0.01 ? fmtBRL(f.menor) + f.un : `${fmtBRL(f.menor)} a ${fmtBRL(f.maior)}${f.un}`;
+
+  /* Lista: cada produto abre e mostra as opções numeradas */
+  function prListar() {
+    // Já vem aberto quando sobram poucos produtos ou quando a busca é o nome dele
+    const caixa = $('pr-lista'), buscado = prNorm($('pr-busca').value);
+    if (!prTipos.length) { caixa.innerHTML = '<div class="empty-state">Nenhum produto com estes filtros. Os itens aparecem aqui quando uma nota com itens é salva.</div>'; return; }
+    caixa.innerHTML = UI.html`${prTipos.slice(0, prLimite).map((t, i) => UI.html`<details class="pr-tipo" data-t="${i}" ${(prAbertos.has(t.id) || prTipos.length <= 3 || prNorm(t.nome) === buscado) && 'open'}><summary>
+        <input type="checkbox" data-tipo="${i}" aria-label="Selecionar ${t.nome}">
+        <span class="pr-nome"><b>${t.nome}</b><small>${t.grupo} • última ${formatDate(t.compras[0].data)} em ${t.compras[0].loja}</small></span>
+        <span class="pr-col">${prPl(t.opcoes.length, 'opção', 'opções')}<small>${prPl(t.compras.length, 'compra')}</small></span>
+        <span class="pr-col pr-faixa">${prTextoFaixa(t.preco)}<small>${t.preco && t.preco.maior - t.preco.menor >= 0.01 ? 'menor e maior preço' : 'preço'}</small></span>
+        <span class="pr-val">${fmtBRL(t.total)}</span></summary><div class="pr-corpo"></div></details>`)}${prTipos.length > prLimite && UI.html`<button type="button" class="btn" data-mais style="margin-top:12px">Mostrar mais (${prTipos.length - prLimite})</button>`}`;
+    caixa.querySelectorAll('details').forEach(d => {
+      if (d.open) prAbrirTipo(d);
+      d.addEventListener('toggle', () => { const t = prTipos[d.dataset.t]; if (d.open) { prAbertos.add(t.id); prAbrirTipo(d); } else prAbertos.delete(t.id); });
     });
+    prMarcar();
+  }
+  function prAbrirTipo(d) {
+    const t = prTipos[d.dataset.t], corpo = d.querySelector('.pr-corpo');
+    if (corpo.firstChild) return;
+    // Entre as opções compradas nos últimos 12 meses do filtro, a de menor preço por quilo ou litro
+    const corte = (x => `${Number(x.slice(0, 4)) - 1}${x.slice(4)}`)(t.compras[0].data), porMedida = g => { const x = g.compras.find(c => c.unit > 0), m = x && prMedida(x); return m ? { v: x.unit / m.q, u: m.u === 'quilo' ? '/kg' : '/L', data: x.data } : null; };
+    const l = t.opcoes.map(g => ({ g, m: porMedida(g) })), comp = l.filter(o => o.m && o.m.data >= corte && o.m.u === t.preco?.un), barata = comp.length > 1 ? comp.reduce((a, b) => b.m.v < a.m.v ? b : a) : null;
+    const corta = l.length > 50 ? 40 : l.length;
+    const linha = (o, i) => UI.html`<li><input type="checkbox" data-prod="${o.g.id}" aria-label="Selecionar ${o.g.nome}"><button type="button" class="linha" data-op="${i}"><span class="pr-num">${i + 1}</span><span class="linha-txt"><b>${o.g.opcao}</b><span>${prPl(o.g.compras.length, 'compra')} • última ${formatDate(o.g.compras[0].data)}, ${fmtBRL(o.g.ultimo)}${o.m && Math.abs(o.m.v - o.g.ultimo) > 0.01 && ` (${fmtBRL(o.m.v)}${o.m.u})`} em ${o.g.compras[0].loja}${o === barata && UI.html` <em class="pr-desce">menor preço ${o.m.u === '/kg' ? 'por quilo' : 'por litro'}</em>`}</span></span><span class="linha-val">${fmtBRL(o.g.total)}</span></button></li>`;
+    corpo.innerHTML = UI.html`<div class="acoes">${t.compras.length > 1 && UI.html`<button type="button" class="btn btn-txt" data-comparar>Ver preços de ${t.nome}</button>`}<button type="button" class="btn btn-txt perm-edit" data-organizar>Mudar grupo ou nome do produto</button></div>
+      <ol>${l.slice(0, corta).map(linha)}</ol>${l.length > corta && UI.html`<button type="button" class="btn btn-txt" data-resto>Mostrar as outras ${l.length - corta} opções</button>`}`;
+    corpo.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.op) fichaProduto([l[b.dataset.op].g.p]);
+      else if ('comparar' in b.dataset) fichaProduto(t.opcoes.map(g => g.p), t.nome);
+      else if ('organizar' in b.dataset) organizarProdutos(prProdutos.filter(p => p.grupo === t.grupo && p.produto === t.nome), t);
+      else if ('resto' in b.dataset) { corpo.querySelector('ol').insertAdjacentHTML('beforeend', l.slice(corta).map((o, i) => String(linha(o, i + corta))).join('')); b.remove(); prMarcar(); }
+    };
+    prMarcar();
+  }
+  // Marca as caixas conforme a seleção; a do produto fica pela metade quando só parte das opções está marcada
+  function prMarcar() {
+    $('pr-lista').querySelectorAll('[data-prod]').forEach(c => { c.checked = prSel.has(c.dataset.prod); });
+    $('pr-lista').querySelectorAll('[data-tipo]').forEach(c => { const o = prTipos[c.dataset.tipo].opcoes, n = o.filter(g => prSel.has(g.id)).length; c.checked = n === o.length; c.indeterminate = n > 0 && n < o.length; });
   }
   const prQtd = (q, un) => `${q.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${/^KG|^QUILO/i.test(un) ? 'kg' : 'un.'}`;
 
@@ -1568,10 +2253,10 @@
   }
 
   /* Ficha de um produto, ou de vários comparados juntos. Usa todo o período. */
-  function fichaProduto(prods) {
+  function fichaProduto(prods, titulo) {
     const linhas = prods.flatMap(p => p.todas).sort((a, b) => b.data.localeCompare(a.data)), um = prods.length === 1 && prods[0], total = prSoma(linhas), qtd = linhas.reduce((t, x) => t + x.qtd, 0);
-    UI.janela(um ? um.nome : `${prods.length} produtos comparados`, UI.html`
-      <div class="total-lista"><span>${um ? um.grupo : prods.map(p => p.nome).slice(0, 4).join(', ') + (prods.length > 4 ? '...' : '')}</span>${um && UI.html`<button type="button" class="btn btn-txt perm-edit" id="pr-f-grupo">Mudar grupo</button>`}</div>
+    UI.janela(titulo || (um ? um.nome : `${prods.length} opções comparadas`), UI.html`
+      <div class="total-lista"><span>${um ? `${um.grupo} › ${um.produto}` : titulo ? `${prods[0].grupo}, ${prods.length} opções, todo o período` : prods.map(p => p.nome).slice(0, 4).join(', ') + (prods.length > 4 ? '...' : '')}</span>${um && UI.html`<button type="button" class="btn btn-txt perm-edit" id="pr-f-grupo">Mudar grupo ou nome</button>`}</div>
       <div class="kpi-grid" style="margin-bottom:16px; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr))">${[['Total gasto', fmtBRL(total)], ['Compras', linhas.length], ['Quantidade', prQtd(qtd, linhas[0].un)], ['Última compra', formatDate(linhas[0].data)]].map(([a, b]) => UI.html`<div class="kpi-box"><span>${a}</span><strong>${b}</strong></div>`)}</div>
       <div id="pr-f-precos"></div>
       <div class="grupo">Compras</div>
@@ -1580,24 +2265,43 @@
     prPrecos('pr-f-precos', linhas);
     const corpo = $('pr-f-precos').parentElement;
     corpo.onclick = e => { const b = e.target.closest('[data-nota]'); if (b) prAbrirNota(b.dataset.nota); };
-    if (um) $('pr-f-grupo').onclick = () => mudarGrupo([um]);
+    if (um) $('pr-f-grupo').onclick = () => organizarProdutos([um]);
   }
 
-  function mudarGrupo(prods) {
-    const nomes = [...new Set([...PR_REGRAS.map(r => r[0]), 'Outros', ...prProdutos.map(p => p.grupo)])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    UI.janela('Mudar grupo', UI.html`<form id="pr-form-grupo">
-      <p style="margin-top:0">${prods.length === 1 ? prods[0].nome : `${prods.length} produtos selecionados`}</p>
-      <label for="pr-novo">Grupo</label><select id="pr-novo" name="grupo">${nomes.map(g => UI.html`<option ${g === prods[0].grupo && 'selected'}>${g}</option>`)}</select>
+  /* Muda grupo, produto e nome. Com "tipo", a mudança vale para o produto inteiro e para as próximas notas */
+  function organizarProdutos(prods, tipo) {
+    const p0 = prods[0], um = !tipo && prods.length === 1, grupos = [...new Set([...PR_REGRAS.map(r => r[0]), 'Outros', ...prProdutos.map(p => p.grupo)])].sort(prOrdemPt);
+    const doGrupo = g => [...new Set([...(PR_TIPOS[g] || []).map(t => t[0]), ...prProdutos.filter(p => p.grupo === g).map(p => p.produto)])].sort(prOrdemPt);
+    UI.janela(tipo ? `Organizar ${tipo.nome}` : 'Organizar', UI.html`<form id="pr-form-grupo">
+      <p style="margin-top:0">${tipo ? `Vale para todas as opções de ${tipo.nome} e para as próximas notas.` : um ? p0.nome : `${prods.length} opções selecionadas`}</p>
+      <label for="pr-novo">Grupo</label><select id="pr-novo" name="grupo">${grupos.map(g => UI.html`<option ${g === p0.grupo && 'selected'}>${g}</option>`)}</select>
       <label for="pr-outro" style="margin-top:12px">Ou crie um grupo novo</label><input type="text" id="pr-outro" name="outro" placeholder="Ex.: Festa da Alice">
+      <label for="pr-prod" style="margin-top:12px">Produto</label><input type="text" id="pr-prod" name="produto" list="pr-prods" value="${prods.every(p => p.produto === p0.produto) ? p0.produto : ''}" placeholder="${prods.every(p => p.produto === p0.produto) ? '' : 'Deixe em branco para não mudar'}" autocomplete="off"><datalist id="pr-prods">${doGrupo(p0.grupo).map(t => UI.html`<option value="${t}"></option>`)}</datalist>
+      ${um && UI.html`<label for="pr-nome" style="margin-top:12px">Nome desta opção</label><input type="text" id="pr-nome" name="nome" value="${p0.opcao}">`}
       <div class="modal-acoes"><button type="button" class="btn btn-txt" id="pr-auto">Voltar ao automático</button><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Salvar</button></div></form>`);
-    const gravar = categoria => { if (prAjustar(prods, { categoria })) { UI.fecharJanela(); prSel.clear(); renderProdutos(); } };
-    $('pr-form-grupo').onsubmit = e => { e.preventDefault(); gravar(e.target.outro.value.trim() || e.target.grupo.value); };
-    $('pr-auto').onclick = () => gravar('');
+    $('pr-novo').onchange = e => { $('pr-prods').innerHTML = UI.html`${doGrupo(e.target.value).map(t => UI.html`<option value="${t}"></option>`)}`; };
+    const gravar = dados => {
+      const db = loadDB(), aj = db.produtosNotas = db.produtosNotas || {}, por = (k, d) => { aj[k] = { ...aj[k], ...d }; };
+      prods.forEach(p => {
+        // O que já tinha sido mudado à mão continua por item; o resto segue a regra do produto
+        if (tipo && !p.mao) por(`tipo:${p.auto}|${p.tipoAuto}`, dados);
+        else p.bases.forEach(b => por(b, dados));
+      });
+      if (saveDB(db)) { UI.fecharJanela(); prSel.clear(); renderProdutos(); }
+    };
+    $('pr-form-grupo').onsubmit = e => {
+      e.preventDefault();
+      const f = e.target, dados = { categoria: f.outro.value.trim() || f.grupo.value }, produto = f.produto.value.trim();
+      if (produto) dados.produto = produto;
+      if (um && f.nome.value.trim() && f.nome.value.trim() !== p0.opcao) dados.nome = f.nome.value.trim();
+      gravar(dados);
+    };
+    $('pr-auto').onclick = () => gravar({ categoria: '', produto: '', ...(tipo ? {} : { nome: '' }) });
   }
   function prAjustar(prods, dados) {
     const db = loadDB();
     db.produtosNotas = db.produtosNotas || {};
-    prods.forEach(p => p.bases.forEach(b => db.produtosNotas[b] = { ...db.produtosNotas[b], ...dados }));
+    prods.forEach(p => p.bases.forEach(b => db.produtosNotas[b] = { ...db.produtosNotas[b], ...(typeof dados === 'function' ? dados(b) : dados) }));
     return saveDB(db);
   }
 
@@ -1608,31 +2312,37 @@
   function selecionarProdutos() {
     const todos = prVisiveis.length && prVisiveis.every(g => prSel.has(g.id));
     prVisiveis.forEach(g => todos ? prSel.delete(g.id) : prSel.add(g.id));
-    prAplicar();
+    prMarcar();
+    prContarSel();
   }
 
   function loteProdutos(acao) {
     const escolhidos = prProdutos.filter(p => prSel.has(p.id));
     if (acao === 'relatorio') {
       const celula = v => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`, num = (v, c = 2) => v.toLocaleString('pt-BR', { maximumFractionDigits: c, useGrouping: false });
-      const linhas = [['Grupo', 'Produto', 'Data', 'Loja', 'Cidade', 'Descrição na nota', 'Quantidade', 'Unidade', 'Preço pago', 'Total'].map(celula).join(';')];
-      prVisiveis.filter(g => !escolhidos.length || prSel.has(g.id)).forEach(g => g.compras.forEach(x => linhas.push([g.grupo, g.nome, formatDate(x.data), x.loja, x.cidade, x.desc, num(x.qtd, 3), x.un, num(x.unit), num(x.total)].map(celula).join(';'))));
+      const linhas = [['Grupo', 'Produto', 'Opção', 'Data', 'Loja', 'Cidade', 'Descrição na nota', 'Quantidade', 'Unidade', 'Preço pago', 'Total'].map(celula).join(';')];
+      prVisiveis.filter(g => !escolhidos.length || prSel.has(g.id)).forEach(g => g.compras.forEach(x => linhas.push([g.grupo, g.produto, g.opcao, formatDate(x.data), x.loja, x.cidade, x.desc, num(x.qtd, 3), x.un, num(x.unit), num(x.total)].map(celula).join(';'))));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv' }));
       a.download = 'produtos.csv';
       a.click();
       return;
     }
-    if (!escolhidos.length) return alert('Selecione ao menos um produto.');
+    if (!escolhidos.length) return alert('Selecione ao menos uma opção.');
     if (acao === 'juntos') return fichaProduto(escolhidos);
-    if (acao === 'grupo') return mudarGrupo(escolhidos);
+    if (acao === 'grupo') return organizarProdutos(escolhidos);
     let ok;
     if (acao === 'unir') {
-      if (escolhidos.length < 2) return alert('Selecione dois ou mais produtos para unir.');
-      const nome = prompt('Nome do produto:', escolhidos[0].nome);
+      if (escolhidos.length < 2) return alert('Selecione duas ou mais opções para unir.');
+      const nome = prompt('Nome da opção:', escolhidos[0].opcao);
       if (!nome || !nome.trim()) return;
-      ok = prAjustar(escolhidos, { grupo: 'g:' + Date.now(), nome: nome.trim(), categoria: escolhidos.find(p => p.escolhido)?.escolhido || '' });
-    } else ok = prAjustar(escolhidos, { grupo: '', nome: '' });
+      ok = prAjustar(escolhidos, { grupo: 'g:' + Date.now(), nome: nome.trim(), categoria: escolhidos[0].grupo, produto: escolhidos[0].produto });
+    } else {
+      // Desfaz a união feita à mão; se foi o portal que juntou, cada descrição da nota vira uma opção
+      const unidas = escolhidos.filter(p => p.id.startsWith('g:')), juntas = escolhidos.filter(p => p.id.startsWith('op:') && p.bases.size > 1);
+      if (!unidas.length && !juntas.length) return alert('Essas opções já estão separadas.');
+      ok = prAjustar(unidas, { grupo: '', nome: '' }) && prAjustar(juntas, b => ({ grupo: 's:' + b, nome: b.startsWith('nm:') ? b.slice(3) : '' }));
+    }
     if (ok) { prSel.clear(); renderProdutos(); }
   }
 
@@ -1678,7 +2388,11 @@
   $('pr-lista').addEventListener('change', e => { const id = e.target.dataset.prod; if (id) { e.target.checked ? prSel.add(id) : prSel.delete(id); prContarSel(); } });
   ['nf-busca', 'nf-ano', 'nf-tipo', 'nf-marcador', 'nf-de', 'nf-ate'].forEach(id => $(id).oninput = () => { nfSel.clear(); renderNotas(); });
   $('pr-busca').oninput = () => { clearTimeout(prEspera); prEspera = setTimeout(prAplicar, 200); };
-  ['pr-cat', 'pr-loja', 'pr-ordem'].forEach(id => $(id).onchange = prAplicar);
+  $('pr-cat').onchange = () => { $('pr-tipo').value = ''; prAplicar(); };
+  ['pr-tipo', 'pr-loja', 'pr-ordem'].forEach(id => $(id).onchange = prAplicar);
+  $('pr-volta').onclick = () => { $('pr-cat').value = $('pr-tipo').value = ''; prAplicar(); };
+  $('pr-lista').onclick = e => { if (e.target.closest('[data-mais]')) { prLimite += 100; prListar(); } };
+  $('pr-lista').addEventListener('change', e => { const t = e.target.dataset.tipo; if (t === undefined) return prMarcar(); prTipos[t].opcoes.forEach(g => e.target.checked ? prSel.add(g.id) : prSel.delete(g.id)); prMarcar(); prContarSel(); });
   ['pr-de', 'pr-ate'].forEach(id => $(id).onchange = () => { prPeriodo = ''; prAplicar(); });
   // Calcula ao abrir a aba e refaz os gráficos quando a largura da tela muda
   new MutationObserver(() => { if (prAtrasado) renderProdutos(); }).observe(document.querySelector('[data-painel="produtos"]'), { attributes: true, attributeFilter: ['class'] });
