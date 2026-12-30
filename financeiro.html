@@ -90,11 +90,13 @@
   <div class="hidden" data-painel="notas">
     <div class="kpi-grid" id="nf-kpis"></div>
     <section class="card">
-      <div class="card-header"><h2>Notas e cupons</h2><button type="button" class="btn perm-create" onclick="completarCupons()">Completar cupons pendentes</button></div>
+      <div class="card-header"><h2>Notas e cupons</h2><button type="button" class="btn perm-create" id="nf-btn-fila" onclick="completarCupons()">Completar cupons pendentes</button></div>
+      <div id="nf-fila" class="hidden" style="margin:0 0 12px"><p class="dica" id="nf-fila-txt" aria-live="polite" style="margin:0 0 6px"></p>
+        <span class="acoes"><button type="button" class="btn" onclick="verPendentes()">Ver pendentes</button><button type="button" class="btn" onclick="copiarPendentes()">Copiar códigos pendentes</button></span></div>
       <div class="filtros" style="align-items:end">
         <input type="search" id="nf-busca" style="grid-column:1 / -1" placeholder="Buscar produto, loja ou cidade" aria-label="Buscar">
         <select id="nf-ano" aria-label="Ano"></select>
-        <select id="nf-tipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="55">NF-e</option><option value="65">NFC-e</option><option value="59">SAT</option><option value="outros">Sem chave</option></select>
+        <select id="nf-tipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="55">NF-e</option><option value="65">NFC-e</option><option value="59">SAT</option><option value="outros">Sem chave</option><option value="pend">Só as pendentes</option></select>
         <select id="nf-marcador" aria-label="Marcador"></select>
         <label style="margin:0">De<input type="date" id="nf-de"></label>
         <label style="margin:0">Até<input type="date" id="nf-ate"></label>
@@ -606,6 +608,7 @@
       if (!nota) { nota = notaDaChave(chave); db.notasFiscais.push(nota); }
       if (dados) Object.assign(nota, dados, { id: nota.id, arquivo: nota.arquivo || dados.arquivo || '' });
       if (qrLidos.has(chave)) nota.qr = qrLidos.get(chave);
+      if (!nota.pendente) { delete nota.motivo; delete nota.tentativa; }
       return saveDB(db) ? nota : null;
     };
     const salva = (nota, msg) => nota ? { ok: true, nota, msg } : { msg: 'A nota foi encontrada, mas não foi possível salvar.', parar: true };
@@ -627,7 +630,7 @@
           parar = d.parar;
         } catch { falha = 'Sem conexão com o servidor.'; }
       }
-      const nota = gravar({ ...(loja ? { empresa: loja.empresa, cidade: loja.cidade } : {}), ...(qr || {}) });
+      const nota = gravar({ ...(loja ? { empresa: loja.empresa, cidade: loja.cidade } : {}), ...(qr || {}), ...(falha ? { motivo: falha, tentativa: Date.now() } : {}) });
       if (!nota) return { msg: 'Não foi possível salvar.', parar: true };
       if (falha) return { msg: falha + ' A nota ficou salva como pendente.', parar };
       return { ok: true, nota, msg: qr ? 'Cupom SAT salvo com a data e o valor do QR Code. Edite para incluir os itens.' : 'Cupom SAT salvo como pendente. Edite para completar.' };
@@ -637,7 +640,7 @@
     if (atual?.protocolo && !trocada) return { ok: true, nota: atual, msg: 'Essa nota já estava no portal.' };
     try {
       const d = await (await fetch('/api/nfe/' + chave, { method: 'POST' })).json();
-      if (!d.ok) { gravar(); return { msg: (d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.', parar: d.parar }; }
+      if (!d.ok) { gravar({ motivo: d.error || 'Não foi possível consultar.', tentativa: Date.now() }); return { msg: (d.error || 'Não foi possível consultar.') + ' A chave ficou salva como pendente.', parar: d.parar }; }
       if (d.nota) return salva(gravar({ ...d.nota, chave, pendente: false }), 'Cupom salvo no portal.');
       const lida = notaDoXML(d.xml);
       if (!lida || lida.chave !== chave) return { msg: 'O XML recebido não corresponde a essa chave.' };
@@ -654,26 +657,79 @@
     if (botao.disabled) return;
     const novas = chaves.filter(ch => (ch.slice(20, 22) !== '59' || ch.startsWith('23')) && !acharPorChave(loadDB(), ch)?.protocolo).length;
     if (chaves.length > 1 && novas && !confirm(`Buscar ${novas} nota(s)? Cada consulta nova é cobrada do seu saldo.`)) return;
-    botao.disabled = true;
-    const falharam = [];
-    let resto = [], ok = 0, seguidas = 0, ultimo = '', erro = '', nota = null;
-    for (const [k, chave] of chaves.entries()) {
-      aviso(`Consultando ${k + 1} de ${chaves.length}...`);
-      const r = await buscarUma(chave);
-      ultimo = r.msg;
-      if (r.ok) { ok++; seguidas = 0; nota = r.nota; continue; }
-      falharam.push(chave);
-      erro = r.msg;
-      seguidas++;
-      if (r.parar || seguidas >= 10) { resto = chaves.slice(k + 1); break; }
+    // Primeiro guarda todas no portal como pendentes: se a busca parar ou a página fechar, nada se perde
+    if (chaves.length > 1) {
+      const db = loadDB();
+      db.notasFiscais = db.notasFiscais || [];
+      const guardar = chaves.filter(ch => !acharPorChave(db, ch));
+      guardar.forEach(ch => db.notasFiscais.push(notaDaChave(ch)));
+      if (guardar.length && !saveDB(db)) return aviso('Não foi possível guardar as chaves. Nada foi consultado.');
     }
+    if (consultando) return aviso('Já existe uma busca em andamento. As chaves ficaram guardadas como pendentes.');
+    botao.disabled = true;
+    const prontas = chaves.length > 1 ? chaves.filter(notaPronta) : [];
+    const r = await consultarFila(chaves.filter(ch => !prontas.includes(ch)), aviso);
     botao.disabled = false;
-    // Primeiro as que não foram tentadas; as que falharam vão para o fim, para não travar a próxima busca
-    campo.value = [...resto, ...falharam].join('\n');
-    formatarChaves(campo);
     renderNotas();
-    if (chaves.length === 1) { aviso(ultimo); if (nota) { fecharIncluirNotas(); verNota(nota); } return; }
-    aviso(`${ok} nota(s) no portal, ${falharam.length} sem sucesso${resto.length ? `, ${resto.length} ainda não tentada(s). Clique em Buscar nota para continuar` : ''}.${falharam.length ? ' Último aviso: ' + erro : ''}`);
+    if (chaves.length === 1) { aviso(r.ultimo); if (r.nota) { fecharIncluirNotas(); verNota(r.nota); } return; }
+    campo.value = '';
+    aviso((prontas.length ? `${prontas.length} já estava(m) no portal. ` : '') + resumoFila(r));
+  }
+
+  // Nota que já está completa no portal não é consultada de novo
+  function notaPronta(ch) {
+    const n = acharPorChave(loadDB(), ch);
+    return !!n && !n.pendente && (ch.slice(20, 22) === '59' || (!!n.protocolo && !(n.fonte === 'sefaz' && n.cnpj !== ch.slice(6, 20))));
+  }
+  const grupoDaChave = ch => `${{ 55: 'NF-e', 59: 'SAT', 65: 'NFC-e' }[ch.slice(20, 22)] || 'nota'} de ${UFS[ch.slice(0, 2)]}`;
+  let consultando = false;
+  // Consulta uma por uma. Se um tipo de nota falhar 5 vezes seguidas (site do estado fora do ar), pula esse tipo e segue com os outros.
+  async function consultarFila(chaves, aviso) {
+    const r = { ok: 0, falhas: 0, puladas: 0, ultimo: '', erro: '', nota: null, grupos: [] }, seguidas = {};
+    consultando = true;
+    try {
+      for (const [k, chave] of chaves.entries()) {
+        const g = grupoDaChave(chave);
+        if (seguidas[g] >= 5) { r.puladas++; continue; }
+        aviso(`Consultando ${k + 1} de ${chaves.length}... ${r.ok} completa(s), ${r.falhas} sem sucesso.`);
+        const x = await buscarUma(chave);
+        r.ultimo = x.msg;
+        if (x.ok) { r.ok++; seguidas[g] = 0; r.nota = x.nota; continue; }
+        r.falhas++;
+        r.erro = x.msg;
+        seguidas[g] = (seguidas[g] || 0) + 1;
+        if (seguidas[g] === 5) r.grupos.push(g);
+        if (x.parar) { r.puladas += chaves.length - k - 1; break; }
+      }
+    } finally { consultando = false; }
+    return r;
+  }
+  const resumoFila = r => `${r.ok} nota(s) completa(s), ${r.falhas} sem sucesso${r.puladas ? `, ${r.puladas} ainda não tentada(s)` : ''}.` +
+    (r.grupos.length ? ` Pulei ${r.grupos.join(' e ')}: 5 falhas seguidas.` : '') +
+    (r.falhas ? ` Último aviso: ${r.erro}` : '') + (r.falhas || r.puladas ? ' As que faltam estão guardadas como pendentes na aba Notas fiscais.' : '');
+
+  // Pendentes que o portal consegue consultar: nunca tentadas primeiro, depois as de tentativa mais antiga
+  const filaPendente = () => (loadDB().notasFiscais || []).filter(n => {
+    const ch = chaveDaNota(n);
+    return n.pendente && (ch.slice(20, 22) === '65' || (ch.slice(20, 22) === '59' && ch.startsWith('23')));
+  }).sort((a, b) => (a.tentativa || 0) - (b.tentativa || 0)).map(chaveDaNota);
+
+  function mostrarFila() {
+    const fila = filaPendente(), n = fila.length;
+    $('nf-fila').classList.toggle('hidden', !n && !consultando);
+    $('nf-btn-fila').textContent = n ? `Completar cupons pendentes (${n})` : 'Completar cupons pendentes';
+    if (!consultando && !$('nf-fila-txt').dataset.fim) $('nf-fila-txt').textContent = `${n} nota(s) com código guardado, faltando consultar.`;
+  }
+  function verPendentes() {
+    ['nf-busca', 'nf-ano', 'nf-marcador', 'nf-de', 'nf-ate'].forEach(id => $(id).value = '');
+    $('nf-tipo').value = 'pend';
+    nfSel.clear();
+    renderNotas();
+  }
+  async function copiarPendentes() {
+    const fila = (loadDB().notasFiscais || []).filter(n => n.pendente).map(chaveDaNota).filter(Boolean);
+    try { await navigator.clipboard.writeText(fila.join('\n')); $('nf-fila-txt').textContent = `${fila.length} código(s) copiado(s).`; }
+    catch { prompt('Copie os códigos:', fila.join(' ')); }
   }
 
   let camera = null;
@@ -781,35 +837,18 @@
     } catch { camAviso('Não foi possível abrir o leitor. Verifique a internet.'); }
   }
 
-  let completando = false;
   async function completarCupons() {
-    if (completando) return;
-    const chaveDe = n => n.chave || nfChave(n.id.split('|')[0]);
-    const fila = (loadDB().notasFiscais || []).filter(n => n.pendente && (chaveDe(n).slice(20, 22) === '65' || (chaveDe(n).slice(20, 22) === '59' && chaveDe(n).startsWith('23')))).slice(0, 50);
+    if (consultando) return alert('Já existe uma busca em andamento.');
+    const fila = filaPendente();
     if (!fila.length) return alert('Não há cupons pendentes com chave.');
-    if (!confirm(`Buscar ${fila.length} cupom(ns)? Cada consulta é cobrada do seu saldo na Infosimples.`)) return;
-    const aviso = t => document.getElementById('nf-busca-status').innerText = t;
-    completando = true;
-    let ok = 0, falhas = 0, seguidas = 0, motivo = '';
-    for (const [k, p] of fila.entries()) {
-      aviso(`Buscando cupom ${k + 1} de ${fila.length}...`);
-      let d;
-      try { d = await (await fetch('/api/nfe/' + chaveDe(p), { method: 'POST' })).json(); }
-      catch { d = { error: 'Sem conexão com o servidor.' }; }
-      const db = loadDB();
-      const nota = (db.notasFiscais || []).find(n => n.id === p.id);
-      if (d.ok && d.nota && nota) {
-        Object.assign(nota, d.nota, { chave: chaveDe(p), pendente: false });
-        if (!saveDB(db)) { motivo = 'Não foi possível salvar.'; break; }
-        ok++; seguidas = 0;
-      } else {
-        falhas++; seguidas++; motivo = d.error || 'Falha na consulta.';
-        if (d.parar || seguidas >= 10) break;
-      }
-    }
-    completando = false;
+    if (!confirm(`Consultar ${fila.length} nota(s)? Cada consulta é cobrada do seu saldo.`)) return;
+    const txt = $('nf-fila-txt'), botao = $('nf-btn-fila');
+    botao.disabled = true;
+    const r = await consultarFila(fila, t => { txt.textContent = t; });
+    botao.disabled = false;
+    txt.dataset.fim = '1';
+    txt.textContent = resumoFila(r);
     renderNotas();
-    aviso(`${ok} cupom(ns) completado(s), ${falhas} sem sucesso.${motivo ? ' Último aviso: ' + motivo : ''}`);
   }
 
   async function importarDocumentos(ev) {
@@ -1227,7 +1266,7 @@
     const PR_REGRAS = [
       ['Esporte e camping', /^.*\b(CAMPING|NAUTIKA|GUEPARDO)\b|\b(BARRACA|FOGAREIRO|COLCHONETE|HALTER|KIMONO|RAQUETE|SACO DE DORMIR|COZINHA PORTATIL)\b/],
       ['Brinquedos, livros e escola', /^.*\b(DA ALEGRIA|BARBIE|HOT WHEELS|TILIBRA|GUACHE)\b|\b(BRINQ\w*|BONECA|LEGO|QUEBRA CABECA|MASSINHA|MASSA MODELAR|SUPER MASSA|MARCA TEXTO|SLIME|TRICICLO|QUADRICICLO|VELOBABY|PATINETE|PATINS|PISCINA|BOIA REDONDA|BOLA|CHUTE A GOL|PELUCIA|BICICLETA|BRISA 16|BICHINHOS|LIVRO|CADERNO|CAD (CADER\w*|DESENHO|UNIV\w*)|CANETA\w*|HIDROCOR|LAPIS|BORRACHA|APONTADOR|MOCHILA|LANCHEIRA|KIT (MOCHILA|ESCOLAR)|ESTOJO|PAPEL (A4|SULF\w*|CHAMEX|CREPOM|CARTAO)|SULFITE|PASTA (CATAL|ELAST)\w*|CARTOLINA|TESOURA ESC\w*|AGENDA|AG ESCOLAR|TILEMBRETE|FICHARIO|GIZ|BALOES|BALAO|CONFETE|VELA ANIV|FANTASIA|LOUSA|QUADRO MAGNETICO|GEL GLITTER|GELEINHA|MAIS DE 400 RECEITAS|COLA (BRANCA|ISOPOR|BASTAO)|MINI QUADRI\w*|TRIPE)\b/],
-      ['Carro e oficina', /^.*\b(PROAUTO|LAZZ\w*|CARRO|AUTOMOTIV\w*|VEICULAR|JIMNY|BANDEIRANTE|SAMURAI|60 000KM|LIMPADOR MTECH|LIMP VIDRO TRAS)\b|\b(PNEUS?|SHELL HELIX|HELIX|CASTROL|LUBRI|LUBRAX|MOTUL|\d+W ?\d\d|ARLA|ADITIVO RAD\w*|COOLANT|CORREIA|TENSOR|AMORTECEDOR|FLUIDO|ELEMENTO FILTRA\w*|FILTRO (DE |DO )?(OLEO|AR|COMB\w*|CABINE|MOTOR)|RETENTOR|EMBREAGEM|CAR DVD|ROTULA|PARA ?BRISA|FAROL|RETROVISOR|MILITEC|LIQUID3VEL|ROLAMENTO|CILINDROS DE IGNICAO|VELA DE IGNICAO|SILICONE AUTO|TQ IOX|BOIA TANQ\w*|MODULO AMPL\w*|SUBWOOFER|PRIMER|VERNIZ POLIURETANO|CONVERTEDOR DE FERRUGEM|CERA (CARN\w*|PROAUTO)|RENOVA PLASTICO|HIDRACOURO|HIGICOURO|LIMPA COURO|RESTAURAX|TAMPA BUZINA|FERRAMENTA AUTO\w*|RASTREADOR)\b/],
+      ['Carro e oficina', /^.*\b(PROAUTO|LAZZ\w*|CARRO|AUTOMOTIV\w*|VEICULAR|JIMNY|BANDEIRANTE|SAMURAI|60 000KM|LIMPADOR MTECH|LIMP VIDRO TRAS|VONIXX)\b|\b(PNEUS?|SHELL HELIX|HELIX|CASTROL|LUBRI|LUBRAX|MOTUL|\d+W ?\d\d|ARLA|ADITIVO RAD\w*|COOLANT|CORREIA|TENSOR|AMORTECEDOR|FLUIDO|ELEMENTO FILTRA\w*|FILTRO (DE |DO )?(OLEO|AR|COMB\w*|CABINE|MOTOR)|RETENTOR|EMBREAGEM|CAR DVD|ROTULA|PARA ?BRISA|FAROL|RETROVISOR|MILITEC|LIQUID3VEL|ROLAMENTO|CILINDROS DE IGNICAO|VELA DE IGNICAO|SILICONE AUTO|TQ IOX|BOIA TANQ\w*|MODULO AMPL\w*|SUBWOOFER|PRIMER|VERNIZ POLIURETANO|CONVERTEDOR DE FERRUGEM|CERA (CARN\w*|PROAUTO)|RENOVA PLASTICO|HIDRACOURO|HIGICOURO|LIMPA COURO|LIMPA AR COND\w*|GLADIUS|SINTRA|SIO2|TOALHA MIC\w*|APLICADOR ESP|RESTAURAX|TAMPA BUZINA|FERRAMENTA AUTO\w*|RASTREADOR)\b/],
       ['Serviços e taxas', /\b(FRETE|TAXA|HONORARIOS|SERV(ICOS?)? (DE|TECNICO|ESTAC\w*)|CONSERTO|REPARO|IMPERMEABILIZACAO|MANUTENCAO|RECON|AUTENTICACAO|GARANTIA ESTENDIDA|SEGURO|MAO DE OBRA|LIMPEZA INTERNA|COUVERT|ESTACIONAMENTO|GORJETA|SEDEX|EMBALAGEM GRANDE)\b/],
       ['Combustível', /\b(GASOLINA|OLEO DIESELS?|DIESELS?|ETANOL|GNV|GAS (COMUM|ADITIV\w*))\b/],
       ['Bebê', /^.*\b(FRALDAS?|FRAL|FRD|FDA|PAMPERS|PAMP|HUG|HUGG\w*|BABYSEC|MAMYPOKO|MAMADEIRA|MAMAD|ENFAGROW|ENFAMIL|MILNUTRI|PEDIASURE|APTAMIL|NINHO FASES|PAPINHA|MUCILON|DE BEBE|BABY|BEBE|BB|ASSADURAS?|JOHNSONS)\b|\b(FR (DESC|PANTS|PAMP)|FD PAMPERS|CHUPETA|CH NUK|PROTETOR P SEIOS|MORDEDOR|(TOALHAS?|TOALHINHAS|LENCOS?|LENCO|LEN O) ?UME\w*|TRAVEL SYSTEM|BERCO|BANHEIRA|CADEIRINHA|HIPOGLOS|BABADOR|SUPLEMENTO ASCENDA|NUTREN NESTLE|ABS SEIO|NEEDS AB SEIOS)\b/],
@@ -1243,7 +1282,7 @@
       ['Ração e pet', /\b(RACAO|PEDIGREE|WHISKAS|COLEIRA|ANTIPULGAS|NEXGARD|BRAVECTO|MILHO EM GRAO|FARELO)\b/],
       ['Leite, queijos e frios', /\b(LEITE (?!COND|COCO|DE COCO)|LTE|LEI PO|L (PO|FER)|IOG\w*|RF|COALH\w*|REQ(UEIJ\w*)?|QUEIJO|QJO|QJ|QUEIX\w*|MUSS\w*|MUCARELA|PARMESAO|PROVOLONE|PAOVOLONE|RICOTA|CREAM ?CHEESE|MANT(EIGA)?|B MANT|MARG(ARINA)?|CREME (DE )?(LEITE|MINAS)|CR LEITE|CHAMY\w*|YAKULT|DANONINHO|DANONE|PETIT SUISSE|BEB(IDA)? ?(LAC\w*|PROT)|NINHO|NESCAU (?!CER)|ACHOC\w*|TODDY\w*|NESTLE FAST|OVOS?|OVO)\b/],
       ['Carnes, aves e peixes', /\b(CARNE|CAR (CG|SU)|FILE|FILEZINHO|F (MIGNON|PEITO)|PICANHA|ALCATRA|MAMINHA|FRALDINHA|CONTRA ?FILE|PATINHO|ACEM|RG ACEM|BOV|MUSCULO|COST(ELA)?|CUPIM|CHAMBARIL|MATUR\w*|ENTRECOTE|BIFE|FRANGO|FGO|FG|GALINHA|SOBRECOXA|COXA|CXINHA ASA|COXINHA (DA |DE )?ASA|ASA|MEIO (DA )?ASA|PEITO|SASSAMI|TILAPIA|SALMAO|TOLETES SALM|LAKES FISH|PEIXE|PEIXITOS|CAMARAO|CAM CIN|ATUM|SARDINHA|BACALHAU|LING\w*|LI (SEARA|PERN|FGO)|L FGO|CALABRESA|SALS(ICHA)?|HAMB\w*|BURGUER|ALMONDEGA|STEAK|EMP(ANADO)? (NUG|CHIK)\w*|NUGGETS?|MINI CHIKEN|ISCAS?|PERNIL|LOMBO|BACON|PANCETA|CHARQUE|MORT(ADELA)?|MOELA|MOR FRISON|PRES(UNTO)?|SALAME|SALAMINHO|SALAM|P DESF|OSSO|BUCHO|ENSOPADO|CASQUINHA DE CARANG\w*|PD 3F)\b/],
-      ['Bebidas', /\b(CERV(EJA)?|CER (DEV|PILS)\w*|VINHO|VIN|VH|VHO|WHISK\w*|VODKA|GIN|CACHACA|CACH|CAJUINA|ESPUMANTE|HEILIGE|BADEN|BIRRA|BARCO AM\w*|BUXTON|FREIGEIST|THAI SINGHA|RIBEIRAO LAGER|CVJ|GLADIUS|SKOL|REFR\w*|REF|COCA|GUARANA|FANTA|SPRITE|SCHWEP\w*|PEPSI|CITRUS SCH\w*|AQ FRESH|AGUA|AG (MIN|ST|COCO)\w*|SUCO|SUC|SU NAT|NECTAR|DEL VALLE|KAPO|CHA|ICE TEA|ENERG\w*|RED ?BULL|GATORADE|KOMBUCHA|POLPA (?!DE TOM)|POLP|GELO)\b/],
+      ['Bebidas', /\b(CERV(EJA)?|CER (DEV|PILS)\w*|VINHO|VIN|VH|VHO|WHISK\w*|VODKA|GIN|CACHACA|CACH|CAJUINA|ESPUMANTE|HEILIGE|BADEN|BIRRA|BARCO AM\w*|BUXTON|FREIGEIST|THAI SINGHA|RIBEIRAO LAGER|CVJ|SKOL|REFR\w*|REF|COCA|GUARANA|FANTA|SPRITE|SCHWEP\w*|PEPSI|CITRUS SCH\w*|AQ FRESH|AGUA|AG (MIN|ST|COCO)\w*|SUCO|SUC|SU NAT|NECTAR|DEL VALLE|KAPO|CHA|ICE TEA|ENERG\w*|RED ?BULL|GATORADE|KOMBUCHA|POLPA (?!DE TOM)|POLP|GELO)\b/],
       ['Doces, biscoitos e salgadinhos', /\b(CHOC\w*|BOMB?(OM|ONS)?|KINDER|LACTA|TALENTO|KITKAT|SUFLAIR|TRUFAS?|CREME FERRERO|NUTELLA|BIS|BISC\w*|BOLACHAS?|COOKIE\w*|WAFER|WAFFLE|ROSC\w*|SEQUILHOS?|TARECO|BALAS?|CHICL\w*|MENTOS|BIG MENTOS|PASTILHA|PAST VALDA|PIRULITO|DIP LOKO|GOMA DORI|GOMETS|DOCES?|GELATINA|PUDIM|SORV\w*|GELATO|PICOLE|CASQUINHA|ACAI|SALG(AD\w*)?|DORIT\w*|RUFFLES|LAYS|CHEETOS|FAND\w*|CEBOLITOS|BAT RUF|BATATA (PALHA|LAYS|RUFF\w*|OND|PRING\w*)|PALHA|PRINGLES|PIPOCA|PIP|CREMITO|KARITOS|AMENDOIM|PASTA AMENDO|STA HELENA|CASTANHA|NOZES|MIXED NUTS|BAR(RA)?|PACOCA|BRIGADEIRO|BOL(O|INHO)|PANETONE|TORTA|CHURROS|MARSHMALLOW|CHAMALLOWS|GRANULADO|RICH RECHE|MMS|CARAMELO|TRIDENT|GOMA (DE )?MASC\w*|COBERTURA|CONFEITO|MIX CONFEITO|TORRONE|TORR MULT|GOIABADA|RAPAD\w*|PASSATEMPO|CROCANTISSIMO|TIC TAC|B FINI|CHANDELLE|DONUTS|MIL FOLHAS|SNACK|FAROFITA|CHIPS|ROCKS|T COMP|ALPINO)\b/],
       ['Mercearia e padaria', /\b(ARROZ|FEIJAO (?!VERDE)|MACARRAO|MAC|MASSA|SPAGHETTI|FETTUCCINE|TALHARIM|ESPAG\w*|LASANHA|RONDELE|NHOQUE|MIOJO|LAMEN|FARINHA|FAR|FAROFA|FECULA|FUBA|FLOCAO|FLOCOS|CUSCUZ|KIMILHO|TAPIOCA|GOMA|MIST P|AVEIA|GRANOLA|CEREAL|CER NESC\w*|NESCAU CER\w*|ACUCAR|ADOC\w*|ZERO CAL|SAL|OLEO|AZEITES?|VINAGRE|MOLHO|PASSATA|POLPA DE TOM\w*|EXTRATO|CATCHUP|KETCHUP|MAION\w*|MOST\w*|SHOYU|TEMP\w*|DRY RUB|CALDO|CHUTNEY|SWEET CHILLI|PIMENTA|OREGANO|CANELA|FERMENTO|BICARB\w*|AMIDO|CAFE|CAPPU\w*|CF CAP\w*|CAPS(ULA)?|CAP (3C|DLC)|SOPA|PAPA PASTA|ERVILHA|MILHO (?!VERDE \w*UN|VERDE BDJ)|SELETA|AZEITONAS?|ALCAPARRA|CHAMP|PALMITO|LENTILHA|QUINOA|CHIA|CANJICA|PAO|PAES|BISNAG\w*|TORRADA|PALITO DE|CROISSANT|FOLHADO|ENROLADINHO|DADINHO|PIZZA|PASTEL|BURRITO|PACK BURRITO|SANDUICHE|MEL|NESCAFE|XYLITOL|MANJERIC\w*|QA ERVAS|ERVAS FINAS|AZ E|SHOYO|CHIMICHURRI|PAMONHA|ARR|FEIJ|ACUC|AC (DEM\w*|ORG)|CACAU|L COND|VINAG|FERM|PAPRICA|MACAR|DUETO|CERE MOCA|RAP 10|PAN PREM\w*|POPC|MIL VERD|CREPIOCA|T BAIANO|GELEIA|LEITE (COND\w*|COCO|DE COCO)|ALGA|TOFU|COXINHA|PT MISTO|B PA EX)\b/],
       ['Frutas, verduras e legumes', /\b(BANANA|BAN PRATA|LARANJA|MACA|MAMAO|MANGA|UVA|QA UVA|MELAO|MELANCIA|ABACAXI|ABACATE|MORANGO|LIMAO|MEX[EI]RICA|TANGERINA|PERA|KIWI|GOIABA|MARACUJA|AMEIXA|PESSEGO|COCO|CAJU|JABUTICABA|PITAYA|MIRTILO|TOMATE|CEBOLA|CEB KITAN|ALHO|BATATA|BAT (BEM|CONG|QUAL\w*)|GREG BAT|CENOURA|BETERRABA|CHUCHU|ABOBORA|ABOBRINHA|JERIMUM|PEPINO|PIMENTAO|BERINJELA|MACAXEIRA|MANDIOCA|INHAME|QUIABO|VAGEM|MILHO VERDE|FEIJAO VERDE|ALFACE|RUCULA|COUVE|BROCOL\w*|REPOLHO|ESPINAFRE|COENTRO|CEBOLINHA|CHEIRO|SALSA|HORTELA|MANJERICAO|GENGIBRE|SALADA|COGUMELO|ABACX|TANGER|CARAMBOLA|AB JAPONESA|V BATATINHA|FRUTAS?|VERDURA\w*|LEGUMES?)\b/],
@@ -1605,12 +1644,13 @@
     const ano = $('nf-ano').value, marcador = $('nf-marcador').value, tipo = $('nf-tipo').value, de = $('nf-de').value, ate = $('nf-ate').value;
     const q = nfNorm($('nf-busca').value.trim());
     const lista = todas.filter(n => (!ano || n.data.startsWith(ano)) &&
-      (!tipo || nfModelo(n) === tipo) && (!de || n.data >= de) && (!ate || n.data <= ate) &&
+      (!tipo || (tipo === 'pend' ? n.pendente : nfModelo(n) === tipo)) && (!de || n.data >= de) && (!ate || n.data <= ate) &&
       (!marcador || n.marcador === marcador) &&
       (!q || nfNorm(`${n.empresa} ${n.fantasia || ''} ${n.cidade} ${n.anotacao || ''} ${n.itens.map(i => i[0]).join(' ')}`).includes(q)))
       .sort((a, b) => b.data.localeCompare(a.data));
     nfFiltradas = lista;
     nfContarSel();
+    mostrarFila();
     UI.resumo('nf-kpis', [
       ['Notas', lista.length, `${lista.reduce((s, n) => s + n.itens.length, 0)} itens`],
       ['Valor das notas', fmtBRL(lista.reduce((s, n) => s + (Number(n.total) || 0), 0)), 'não soma no fluxo financeiro'],
@@ -1627,7 +1667,7 @@
           const itens = achados.length ? achados : n.itens;
           return UI.html`<strong>${n.empresa}</strong> ${n.pendente && UI.html`<span class="selo atencao">Completar</span>`} ${n.marcador && UI.html`<span class="selo">${n.marcador}</span>`}
             ${itens.length > 0 && UI.html`<details ${achados.length && 'open'}><summary><small style="display:inline">${itens.length} ${achados.length ? 'item(ns) encontrado(s)' : 'item(ns)'}</small></summary><small>${itens.map(i => `${i[0]} (${i[1]} ${i[2]} × ${fmtBRL(i[3])}) = ${fmtBRL(i[4])}`).join('\n')}</small></details>`}
-            ${n.anotacao && UI.html`<small>Anotação: ${n.anotacao}</small>`}${String(n.arquivo).startsWith('/api/file/') && UI.html`<small><a href="${n.arquivo}" target="_blank" rel="noopener">Abrir arquivo</a></small>`}`;
+            ${n.pendente && n.motivo && UI.html`<small>Última tentativa: ${n.motivo}</small>`}${n.anotacao && UI.html`<small>Anotação: ${n.anotacao}</small>`}${String(n.arquivo).startsWith('/api/file/') && UI.html`<small><a href="${n.arquivo}" target="_blank" rel="noopener">Abrir arquivo</a></small>`}`;
         }, 'princ'],
         ['Cidade', n => [n.cidade, n.uf].filter(Boolean).join('/')],
         ['Total', n => fmtBRL(n.total), 'num']
