@@ -18,7 +18,7 @@
   <div class="page-top-bar">
     <div>
       <h2>💧 Água</h2>
-      <p>Gestão da água: vazão, contas da associação, hidrômetro e carros-pipa</p>
+      <p>Gestão da água: vazão, contas da associação, hidrômetro e carros-pipa <span class="dica">Versão 31/12/2026 - 6</span></p>
     </div>
     <div class="acoes perm-create">
       <button type="button" class="btn" id="ag-importar">⬆️ Importar contas (PDF)</button>
@@ -57,9 +57,9 @@
       <div id="gs-simula"></div>
     </section>
     <section class="card">
-      <div class="card-header"><h2>Períodos com água chegando</h2></div>
-      <div id="gs-periodos"></div>
-      <p class="dica">Calculado pelas fotos do hidrômetro. Conta como água chegando a vazão média acima de 100 litros por hora entre duas fotos.</p>
+      <div class="card-header"><h2>Chegadas de água da associação</h2></div>
+      <div id="gs-chegadas"></div>
+      <p class="dica">Tempo de água aberta = volume da conta dividido pela vazão média medida nas fotos.</p>
     </section>
     <section class="card">
       <div class="card-header"><h2>Quanto custa cada 1.000 litros</h2></div>
@@ -471,9 +471,9 @@
     const saida = [];
     lista.filter(x => x.vazao >= VAZAO_MIN).forEach(x => {
       const p = saida[saida.length - 1];
-      if (p && quando(x.a) - quando(p.fim) <= 864e5) p.fim = x.b; else saida.push({ id: x.id, ini: x.a, fim: x.b });
+      if (p && quando(x.a) - quando(p.fim) <= 864e5) { p.fim = x.b; p.ultimo = x; } else saida.push({ ini: x.a, fim: x.b, primeiro: x, ultimo: x });
     });
-    return saida.map(p => ({ ...p, horas: (quando(p.fim) - quando(p.ini)) / 36e5, litros: Math.round((p.fim.leitura - p.ini.leitura) * 1000) })).reverse();
+    return saida;
   }
 
   // Média e máxima só de trechos de até 24 h: nos mais longos a água pode ter faltado em parte do tempo
@@ -507,7 +507,7 @@
     $('gs-vazao').innerHTML = v ? quadro([
       ['Vazão média', UI.html`<strong>${UI.num(Math.round(v.media))} litros por hora</strong>`],
       ['Por minuto', UI.num(arred(v.media / 60, 1), 'litros')],
-      ['Por dia', UI.num(Math.round(v.media * 24), 'litros')],
+      ['Por dia', UI.num(Math.round(v.media) * 24, 'litros')],
       ['Maior vazão', `${UI.num(Math.round(v.maior.vazao))} litros por hora, em ${formatDate(v.maior.b.data)}`],
       ['Última leitura', `${UI.num(ultima.leitura, 'm³')}, ${diaHora(ultima)}`]
     ]) + UI.html`<p class="dica" style="margin-top:10px">Média de ${v.qtd} medições feitas com a água chegando.</p>` : UI.html`<div class="empty-state">Inclua pelo menos duas fotos do hidrômetro, tiradas no mesmo dia, na aba Hidrômetro.</div>`;
@@ -536,13 +536,13 @@
     if (!$('sm-reserv').value) $('sm-reserv').value = (((db.aguaOrigens || []).join(' ').match(/cisterna\s+([\d.]+)\s*L/i) || [])[1] || '').replace(/\./g, '');
     simular();
 
-    UI.tabela('gs-periodos', {
-      itens: periodosComAgua(lista), vazio: 'Nenhum período medido ainda.', leitura: true,
+    UI.tabela('gs-chegadas', {
+      itens: contas().filter(c => c.litros > 1000), vazio: 'As chegadas aparecem depois de importar as contas.', leitura: true, abrir: abrirConta,
       colunas: [
-        ['Período', p => UI.html`<strong>${diaHora(p.ini)}</strong><small>até ${diaHora(p.fim)}</small>`, 'princ'],
-        ['Duração', p => duracao(p.horas)],
-        ['Vazão média', p => UI.num(Math.round(p.litros / p.horas), 'L/h')],
-        ['Volume', p => UI.num(p.litros, 'L'), 'num']
+        ['Água chegou em', c => UI.html`<strong>${diasAgua(c).join(', ') || 'Dias não informados'}</strong><small>Conta ${mesAno(c.competencia)}</small>`, 'princ'],
+        ['Tempo de água aberta', c => v ? `cerca de ${duracao(c.litros / v.media)}` : ''],
+        ['Volume', c => UI.num(c.litros, 'L')],
+        ['Valor', c => fmtBRL(c.valorConta), 'num']
       ]
     });
 
@@ -679,51 +679,83 @@
     } finally { enviando = false; }
   }
 
-  /* ---------- Lançamentos à mão que repetem uma conta ---------- */
+  /* ---------- Correções sugeridas ---------- */
   // A água lançada à mão pertence à primeira conta emitida depois dela, em até 45 dias
   function repetidos() {
     const lista = contas().filter(c => c.emissao).sort((a, b) => a.emissao.localeCompare(b.emissao));
-    return loadDB().agua.filter(a => ehManual(a) && !a.naoEhConta && a.data && /cajueiro|associa/i.test(a.origem || ''))
-      .map(a => ({ a, c: lista.find(c => c.emissao >= a.data && diasEntre(a.data, c.emissao) <= 45) })).filter(x => x.c)
-      .sort((x, y) => x.a.data.localeCompare(y.a.data));
+    return loadDB().agua.filter(a => ehManual(a) && !a.naoCorrigir && a.data && /cajueiro|associa/i.test(a.origem || ''))
+      .map(a => ({ a, c: lista.find(c => c.emissao >= a.data && diasEntre(a.data, c.emissao) <= 45) })).filter(x => x.c);
+  }
+
+  const diaLocal = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  // Dias da água de uma conta pelas fotos. Nos trechos longos das pontas, desconta o tempo parado usando a vazão média
+  function diasPelasFotos(c) {
+    const lista = trechos(), v = vazaoDaRede(lista);
+    if (!v) return null;
+    const p = periodosComAgua(lista).filter(x => Math.min(x.fim.leitura, c.leituraAtual) - Math.max(x.ini.leitura, c.leituraAnterior) > 1).pop();
+    if (!p) return null;
+    const horas = x => x.litros / v.media * 36e5;
+    const de = p.primeiro.horas > 24 ? new Date(quando(p.primeiro.b) - horas(p.primeiro)) : quando(p.ini);
+    const ate = p.ultimo.horas > 24 ? new Date(+quando(p.ultimo.a) + horas(p.ultimo)) : quando(p.fim);
+    return { de: diaLocal(de), ate: diaLocal(ate) };
+  }
+
+  // Cada correção diz o que está errado, o que passa a valer e como fica a lista
+  function correcoes() {
+    const db = loadDB(), saida = [], juntar = (dias, d) => dias.some(x => x.de <= d.de && x.ate >= d.ate) ? dias : [...dias, d].sort((a, b) => a.de.localeCompare(b.de));
+    const rep = repetidos().sort((x, y) => x.a.data.localeCompare(y.a.data)), agua = periodosComAgua(trechos());
+    rep.forEach(({ a, c }) => {
+      // se as fotos mostram água correndo até 7 dias depois, o período vai até a última foto
+      const p = agua.find(x => diasEntre(a.data, x.ini.data) >= 0 && diasEntre(a.data, x.ini.data) <= 7), d = { de: a.data, ate: p ? p.fim.data : a.data };
+      saida.push({
+        id: a.id, titulo: `${formatDate(a.data)}: ${fmtBRL(a.valor)} lançados à mão`,
+        texto: `Repete a conta ${mesAno(c.competencia)}, de ${UI.num(c.litros, 'L')} e ${fmtBRL(c.valorConta)}. Sai da lista, e a conta fica com a água em ${diasAgua({ chegadas: [d] })[0]}.`,
+        fazer: lista => lista.filter(x => x.id !== a.id).map(x => x.id !== c.id ? x : {
+          ...x, chegadas: juntar(x.chegadas || [], d),
+          notas: [x.notas, `Substitui o lançamento à mão de ${formatDate(a.data)} (${UI.num(a.litros, 'L')}, ${fmtBRL(a.valor)}).`].filter(Boolean).join(' ')
+        })
+      });
+    });
+    // Carro-pipa sem litros: usa o preço por 1.000 litros que mais se repete nos outros
+    const pipas = db.agua.filter(a => ehManual(a) && /pipa/i.test(a.origem || '') && Number(a.valor) > 0), precos = {};
+    pipas.filter(a => Number(a.litros) > 0).forEach(a => { const x = arred(a.valor / a.litros * 1000, 2); precos[x] = (precos[x] || 0) + 1; });
+    const [preco, vezes] = Object.entries(precos).sort((a, b) => b[1] - a[1])[0] || [0, 0];
+    if (vezes > 1) pipas.filter(a => !Number(a.litros) && !a.naoCorrigir).sort((a, b) => a.data.localeCompare(b.data)).forEach(a => {
+      const litros = Math.round(a.valor / preco * 1000);
+      saida.push({ id: a.id, titulo: `${formatDate(a.data)}: carro-pipa sem o volume`, texto: `${fmtBRL(a.valor)} a ${fmtBRL(preco)} por 1.000 litros: fica com ${UI.num(litros, 'L')}.`, fazer: lista => lista.map(x => x.id === a.id ? { ...x, litros } : x) });
+    });
+    contas().filter(c => !(c.chegadas || []).length && !c.naoCorrigir && !rep.some(x => x.c.id === c.id)).forEach(c => {
+      const d = diasPelasFotos(c);
+      if (d) saida.push({ id: c.id, titulo: `Conta ${mesAno(c.competencia)}: sem os dias da água`, texto: `Pelas fotos do hidrômetro, a água chegou de ${diasAgua({ chegadas: [d] })[0]}. É uma estimativa pela vazão.`, fazer: lista => lista.map(x => x.id === c.id ? { ...x, chegadas: [d] } : x) });
+    });
+    return saida;
   }
 
   function abrirAjuste() {
-    const lista = repetidos(), semData = lista.filter(x => x.c.situacao !== 'Paga').map(x => mesAno(x.c.competencia));
+    const lista = correcoes(), agua = loadDB().agua;
     if (!lista.length) return;
-    UI.janela('Ajustar lançamentos antigos', UI.html`
-      <p class="dica" style="margin:0 0 10px">Lançados à mão antes de você importar as contas. Parecem ser a mesma água.</p>
-      <table class="tabela"><thead><tr><th>Lançamento à mão</th><th>Conta da mesma água</th><th class="num">Sai do Financeiro</th></tr></thead><tbody>
-        ${lista.map(({ a, c }) => UI.html`<tr><td class="princ"><strong>${formatDate(a.data)}</strong><small>${UI.num(a.litros, 'L')}</small></td><td>Conta ${mesAno(c.competencia)}: ${m3(c.litros / 1000)}, ${fmtBRL(c.valorConta)}</td><td class="num">${fmtBRL(a.valor)}</td></tr>`)}
-      </tbody></table>
-      <div class="quadro"><b>O que muda</b>
-        <p class="dica">Os lançamentos à mão saem da lista e a data de cada um vira "Água chegou em" na conta. No Financeiro saem ${fmtBRL(soma(lista.map(x => x.a), 'valor'))} e fica valendo o valor da conta.</p>
-        ${semData.length > 0 && UI.html`<p class="dica"><strong>Falta a data do pagamento de ${semData.join(' e ')}.</strong> Enquanto você não informar, o valor não soma no Financeiro.</p>`}</div>
-      <div class="modal-acoes">
-        <button type="button" class="btn btn-txt" id="aj-nao">Não são a mesma água</button>
-        <button type="button" class="btn" data-fechar>Cancelar</button>
-        <button type="button" class="btn btn-pri" id="aj-sim">Ajustar</button>
-      </div>`);
-    $('aj-sim').onclick = () => gravarAjuste(lista, true);
-    $('aj-nao').onclick = () => gravarAjuste(lista, false);
-  }
-
-  function gravarAjuste(lista, mesmaAgua) {
-    const db = loadDB(), manuais = new Map(lista.map(x => [String(x.a.id), x]));
-    db.agua = db.agua.filter(a => !mesmaAgua || !manuais.has(String(a.id))).map(a => {
-      if (!mesmaAgua) return manuais.has(String(a.id)) ? { ...a, naoEhConta: true } : a;
-      const meus = lista.filter(x => x.c.id === a.id).map(x => x.a);
-      if (!meus.length) return a;
-      const dias = [...(a.chegadas || [])];
-      meus.forEach(m => { if (!dias.some(d => d.de <= m.data && d.ate >= m.data)) dias.push({ de: m.data, ate: m.data }); });
-      return {
-        ...a, chegadas: dias.sort((x, y) => x.de.localeCompare(y.de)),
-        notas: [a.notas, ...meus.map(m => `Substitui o lançamento à mão de ${formatDate(m.data)} (${UI.num(m.litros, 'L')}, ${fmtBRL(m.valor)}).`)].filter(Boolean).join(' ')
-      };
-    });
-    if (!saveDB(db)) return;
-    UI.fecharJanela();
-    renderAllAgua();
+    UI.janela('Corrigir os lançamentos', UI.html`
+      <p class="dica" style="margin:0 0 6px">Nada muda antes de você clicar em Corrigir. O que você desmarcar fica como está e não aparece mais aqui.</p>
+      <table class="tabela"><tbody>${lista.map((x, i) => UI.html`<tr><td class="marca"><input type="checkbox" checked data-i="${i}" aria-label="${x.titulo}"></td><td class="princ"><strong>${x.titulo}</strong><small>${x.texto}</small></td></tr>`)}</tbody></table>
+      <div class="quadro"><b>Como ficam os totais</b><dl class="dados" id="aj-totais"></dl></div>
+      <div class="modal-acoes"><button type="button" class="btn" data-fechar>Agora não</button><button type="button" class="btn btn-pri" id="aj-sim">Corrigir</button></div>`, { larga: true });
+    const marcada = i => document.querySelector(`#ui-janela [data-i="${i}"]`).checked;
+    const totais = () => {
+      const depois = lista.reduce((l, x, i) => marcada(i) ? x.fazer(l) : l, agua);
+      $('aj-totais').innerHTML = UI.html`<dt>Volume recebido</dt><dd>${UI.num(soma(agua, 'litros'), 'L')} → <strong>${UI.num(soma(depois, 'litros'), 'L')}</strong></dd><dt>Total pago</dt><dd>${fmtBRL(soma(agua, 'valor'))} → <strong>${fmtBRL(soma(depois, 'valor'))}</strong></dd>`;
+    };
+    document.querySelector('#ui-janela .tabela').onchange = totais;
+    totais();
+    $('aj-sim').onclick = () => {
+      // Refaz a lista na hora: outro aparelho pode ter corrigido enquanto a janela estava aberta
+      const sim = new Set(), nao = new Set();
+      lista.forEach((x, i) => (marcada(i) ? sim : nao).add(String(x.id)));
+      const db = loadDB(), agora = correcoes();
+      db.agua = agora.filter(x => sim.has(String(x.id))).reduce((l, x) => x.fazer(l), db.agua).map(a => nao.has(String(a.id)) ? { ...a, naoCorrigir: true } : a);
+      if (!saveDB(db)) return;
+      UI.fecharJanela();
+      renderAllAgua();
+    };
   }
 
   /* ---------- Telas ---------- */
@@ -738,8 +770,8 @@
       const antes = lista.slice(i + 1, i + 4), media = soma(antes, 'litros') / 1000 / (antes.length || 1), consumo = c.litros / 1000;
       if (c.situacao === 'A pagar' && antes.length === 3 && consumo > 15 && consumo > media * 3) avisos.push(UI.html`<strong>Consumo alto em ${mesAno(c.competencia)}: ${m3(consumo)}.</strong> A média dos 3 meses anteriores foi ${m3(Math.round(media))}. ${conferencia(c) ? `As fotos confirmam a leitura: ${conferencia(c)}.` : 'Confira o hidrômetro e procure vazamento.'}`);
     });
-    const antigos = canDelete() ? repetidos() : [];
-    if (antigos.length) avisos.push(UI.html`<strong>${antigos.length} lançamento(s) à mão da associação parecem repetir contas já importadas.</strong> Do jeito que está, a mesma água conta duas vezes. <button type="button" class="btn btn-txt" data-ajustar>Ver e ajustar</button>`);
+    const pendentes = canDelete() ? correcoes().length : 0;
+    if (pendentes) avisos.push(UI.html`<strong>${pendentes} ${pendentes > 1 ? 'correções sugeridas' : 'correção sugerida'} nos lançamentos.</strong> <button type="button" class="btn btn-txt" data-ajustar>Ver e corrigir</button>`);
     $('agua-avisos').innerHTML = avisos.map(a => UI.html`<div class="aviso">${a}</div>`).join('');
   }
 
@@ -829,7 +861,16 @@
   window.addEventListener('beforeunload', e => { if (enviando) e.preventDefault(); });
   let irPara = () => {};
 
-  if (checkAuthSession(true, false)) { renderAllAgua(); irPara = UI.abas('agua-abas'); }
+  if (checkAuthSession(true, false)) {
+    renderAllAgua();
+    irPara = UI.abas('agua-abas');
+    // Havendo correção pendente, a janela abre sozinha uma vez, depois que os dados da nuvem chegam
+    setTimeout(() => {
+      if (!canDelete() || document.querySelector('.modal-backdrop:not(.hidden)')) return;
+      try { if (sessionStorage.getItem('agua_correcoes')) return; sessionStorage.setItem('agua_correcoes', '1'); } catch {}
+      abrirAjuste();
+    }, 2500);
+  }
 </script>
 </body>
 </html>
