@@ -18,14 +18,42 @@
   <div class="page-top-bar">
     <div>
       <h2>💧 Água</h2>
-      <p>Carros-pipa, adutora e cisterna</p>
+      <p>Contas da associação, carros-pipa e cisterna</p>
     </div>
-    <div class="acoes perm-create"><button type="button" class="btn btn-pri" id="ag-novo">+ Novo abastecimento</button></div>
+    <div class="acoes perm-create">
+      <button type="button" class="btn" id="ag-importar">⬆️ Importar contas (PDF)</button>
+      <button type="button" class="btn btn-pri" id="ag-novo">+ Novo abastecimento</button>
+    </div>
   </div>
 
+  <div id="agua-avisos"></div>
   <div class="kpi-grid" id="agua-kpis"></div>
 
-  <div class="colunas">
+  <div class="abas" id="agua-abas">
+    <button type="button" class="aba" data-aba="contas" aria-selected="true">Contas da associação</button>
+    <button type="button" class="aba" data-aba="abastecimentos">Abastecimentos</button>
+  </div>
+
+  <div class="colunas" data-painel="contas">
+    <section class="card">
+      <div class="card-header">
+        <h2>Contas por mês</h2>
+        <button type="button" class="btn btn-txt perm-create" id="ct-nova">+ Lançar sem PDF</button>
+      </div>
+      <div class="filtros">
+        <select id="ct-f-situacao" aria-label="Filtrar por situação"></select>
+        <select id="ct-f-ano" aria-label="Filtrar por ano"></select>
+      </div>
+      <div class="total-lista" id="ct-total"></div>
+      <div id="tabela-contas"></div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Consumo por mês</h2></div>
+      <div id="chart-agua-mes"></div>
+    </section>
+  </div>
+
+  <div class="colunas hidden" data-painel="abastecimentos">
     <section class="card">
       <div class="card-header"><h2>Abastecimentos</h2></div>
       <div class="filtros">
@@ -39,6 +67,7 @@
     <section class="card">
       <div class="card-header"><h2>Volume por origem</h2></div>
       <div id="chart-agua-origem"></div>
+      <p class="dica">Inclui as contas da associação.</p>
     </section>
   </div>
 </main>
@@ -63,27 +92,329 @@
   </form>
 </div>
 
+<div id="pop-conta" class="modal-backdrop hidden">
+  <form class="modal-card">
+      <div class="card-header"><h2></h2><button type="button" class="btn btn-txt" data-fechar>Fechar ✕</button></div>
+      <div class="form-grid">
+        <div><label for="ct-competencia">Mês da conta</label><input type="month" id="ct-competencia" name="competencia" pattern="\d{4}-\d{2}" placeholder="2026-09" required></div>
+        <div><label for="ct-vencimento">Vencimento</label><input type="date" id="ct-vencimento" name="vencimento" required></div>
+        <div><label for="ct-anterior">Leitura anterior (m³)</label><input type="number" id="ct-anterior" name="leituraAnterior" min="0" step="0.001" inputmode="decimal" required></div>
+        <div><label for="ct-atual">Leitura atual (m³)</label><input type="number" id="ct-atual" name="leituraAtual" min="0" step="0.001" inputmode="decimal" required></div>
+        <div><label for="ct-valor">Valor da conta (R$)</label><input type="number" id="ct-valor" name="valorConta" min="0.01" step="0.01" inputmode="decimal" required></div>
+        <div><label for="ct-situacao">Situação</label><select id="ct-situacao" name="situacao"></select></div>
+        <div data-se-paga><label for="ct-pago-em">Pago em</label><input type="date" id="ct-pago-em" name="pagoEm"></div>
+        <div data-se-paga><label for="ct-pago">Valor pago (R$)</label><input type="number" id="ct-pago" name="valorPago" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="quadro campo-largo">
+          <b>Dias em que a água chegou</b>
+          <div class="filtros">
+            <div><label for="ct-dia">Dia</label><input type="date" id="ct-dia"></div>
+            <div><label for="ct-dia-ate">Até (se foram vários)</label><input type="date" id="ct-dia-ate"></div>
+            <button type="button" class="btn" id="ct-mais-dia" style="align-self:end">+ Adicionar</button>
+          </div>
+          <div class="chips" id="ct-dias"></div>
+        </div>
+        <div class="campo-largo"><label for="ct-pdf">PDF da conta (opcional)</label><input type="file" id="ct-pdf" accept="application/pdf,.pdf"></div>
+        <div class="campo-largo"><label for="ct-notas">Observações</label><input type="text" id="ct-notas" name="notas"></div>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-perigo" data-excluir>Excluir</button>
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-pri">Salvar</button>
+      </div>
+  </form>
+</div>
+
 <nav class="bottom-nav auth-only"></nav>
 
 <script src="app.js"></script>
 <script>
+  /* A conta da associação mora na mesma lista dos abastecimentos (db.agua), marcada com tipo "conta".
+     "valor" só é preenchido quando ela é paga: assim o Financeiro não soma conta em aberto. */
   const $ = id => document.getElementById(id);
+  const soma = (lista, campo) => lista.reduce((t, a) => t + (Number(a[campo]) || 0), 0);
+  const ehConta = a => a.tipo === 'conta';
+  const contas = () => loadDB().agua.filter(ehConta).sort((a, b) => b.competencia.localeCompare(a.competencia));
+  const mesAno = c => c ? `${c.slice(5, 7)}/${c.slice(0, 4)}` : '';
+  const m3 = v => UI.num(v, 'm³');
+  const SITUACOES = ['A pagar', 'Conferir', 'Paga'];
+  const ORIGEM_PADRAO = 'Associação Comunitária Chã do Cajueiro';
+  const origemConta = db => (db.aguaOrigens || []).find(o => /cajueiro/i.test(o)) || ORIGEM_PADRAO;
+  const diasAte = data => Math.round((new Date(data + 'T12:00') - new Date(UI.hoje() + 'T12:00')) / 864e5);
 
+  function selo(c) {
+    if (c.situacao === 'Paga') return ['Paga', 'ok'];
+    if (c.situacao === 'Conferir') return ['Conferir pagamento', 'atencao'];
+    const d = diasAte(c.vencimento);
+    return d < 0 ? ['Vencida', 'perigo'] : [d === 0 ? 'Vence hoje' : d === 1 ? 'Vence amanhã' : 'A pagar', d <= 3 ? 'perigo' : 'atencao'];
+  }
+
+  // Dias em que a água chegou: [{ de, ate }]. Um dia só tem as duas datas iguais
+  const diasAgua = (c, curto) => (c.chegadas || []).map(({ de, ate }) => {
+    const fim = curto ? formatDate(ate).slice(0, 5) : formatDate(ate);
+    return de === ate ? fim : `${formatDate(de).slice(0, de.slice(0, 4) === ate.slice(0, 4) ? 5 : 10)} a ${fim}`;
+  });
+
+  // Campos que o resto do portal lê (data, litros, valor, obs) saem sempre dos dados da conta
+  function completar(c) {
+    const paga = c.situacao === 'Paga';
+    return {
+      ...c, tipo: 'conta',
+      data: paga ? c.pagoEm : c.vencimento,
+      litros: Math.round((c.leituraAtual - c.leituraAnterior) * 1000),
+      valor: paga ? c.valorPago : 0,
+      pagoEm: paga ? c.pagoEm : '', valorPago: paga ? c.valorPago : 0,
+      titulo: `Conta de água ${mesAno(c.competencia)}`, obs: `Conta de água ${mesAno(c.competencia)}`
+    };
+  }
+
+  /* ---------- Cadastros ---------- */
   const popAgua = UI.popup('pop-agua', {
     titulo: a => a ? `Abastecimento de ${formatDate(a.data)}` : 'Novo abastecimento',
     salvar: (dados, id) => UI.gravar('agua', id, dados) && (renderAllAgua(), true),
     excluir: id => UI.apagar('agua', id) && (renderAllAgua(), true)
   });
-  $('ag-novo').onclick = () => popAgua.novo({ data: UI.hoje() });
-  $('ag-mais-origem').onclick = () => abrirQuickAdd({ title: 'Origens da água', label: 'Nome da origem', listKey: 'aguaOrigens', selectId: 'ag-origem', onAfterRender: renderAllAgua });
-  ['ag-busca', 'ag-f-origem', 'ag-f-ano'].forEach(id => $(id).oninput = renderListaAgua);
 
-  const soma = (lista, campo) => lista.reduce((t, a) => t + (Number(a[campo]) || 0), 0);
+  let chegadas = [];
+  function mostrarDias() {
+    $('ct-dias').innerHTML = diasAgua({ chegadas }).map((t, i) => UI.html`<span class="chip">${t}<button type="button" data-i="${i}" aria-label="Tirar ${t}">✕</button></span>`).join('');
+  }
+  function incluirDia() {
+    const de = $('ct-dia').value, ate = $('ct-dia-ate').value || de;
+    if (!de) { if (ate) alert('Informe o primeiro dia em que a água chegou.'); return !ate; }
+    if (ate < de) { alert('O último dia não pode ser antes do primeiro.'); return false; }
+    if (!chegadas.some(d => d.de === de && d.ate === ate)) chegadas = [...chegadas, { de, ate }].sort((a, b) => a.de.localeCompare(b.de));
+    $('ct-dia').value = $('ct-dia-ate').value = '';
+    mostrarDias();
+    return true;
+  }
+
+  const mostrarPagamento = () => document.querySelectorAll('[data-se-paga]').forEach(d => d.classList.toggle('hidden', $('ct-situacao').value !== 'Paga'));
+  const popConta = UI.popup('pop-conta', {
+    titulo: c => c ? `Conta de ${mesAno(c.competencia)}` : 'Nova conta da associação',
+    aoAbrir: c => { chegadas = [...(c.chegadas || [])]; mostrarDias(); mostrarPagamento(); },
+    salvar: salvarConta,
+    excluir: id => UI.apagar('agua', id, 'Excluir esta conta?') && (renderAllAgua(), true)
+  });
+
+  async function salvarConta(dados, id) {
+    const recusar = msg => { alert(msg); return false; };
+    if (dados.leituraAtual < dados.leituraAnterior) return recusar('A leitura atual não pode ser menor que a anterior.');
+    if (dados.situacao === 'Paga' && (!dados.pagoEm || !dados.valorPago)) return recusar('Informe a data e o valor do pagamento.');
+    if (contas().some(c => c.competencia === dados.competencia && String(c.id) !== String(id))) return recusar(`Já existe a conta de ${mesAno(dados.competencia)}.`);
+    if (!incluirDia()) return false; // data escolhida sem tocar em "+ Adicionar" também vale
+    dados.chegadas = chegadas;
+    const arquivo = $('ct-pdf').files[0];
+    if (arquivo) {
+      const url = await enviarPdf(arquivo);
+      if (!url) return recusar('O PDF não subiu para a nuvem. Confira a internet e salve de novo.');
+      dados.pdfs = [{ titulo: arquivo.name, url, pagina: 1 }];
+    }
+    if (id == null) dados.origem = origemConta(loadDB());
+    return UI.gravar('agua', id, completar(dados)) && (renderAllAgua(), true);
+  }
+
+  // Sem internet o app.js devolve o próprio arquivo em texto, que encheria o banco: aqui isso conta como falha
+  async function enviarPdf(arquivo) {
+    const texto = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(''); r.readAsDataURL(arquivo); });
+    if (!texto) return '';
+    const url = await uploadDataUrlToR2(texto.replace(/^data:[^;,]*/, 'data:application/pdf'));
+    return String(url).startsWith('data:') ? '' : url;
+  }
+
+  const pagarConta = c => popConta.editar({ ...c, situacao: 'Paga', pagoEm: c.pagoEm || UI.hoje(), valorPago: c.valorPago || c.valorConta });
+
+  /* ---------- Detalhes ---------- */
+  function abrirConta(c) {
+    if (!c) return;
+    const [texto, cor] = selo(c), consumo = c.leituraAtual - c.leituraAnterior, pdf = (c.pdfs || [])[0];
+    const agua = (c.itens || []).find(i => /consumo/i.test(i.nome));
+    const linhas = [
+      ['Situação', UI.html`<span class="selo ${cor}">${texto}</span>`],
+      ['Vencimento', formatDate(c.vencimento)],
+      c.situacao === 'Paga' && ['Pagamento', `${formatDate(c.pagoEm)}, ${fmtBRL(c.valorPago)}`],
+      ['Água chegou em', diasAgua(c).join('\n') || 'Não informado. Toque em Editar.'],
+      ['Leitura', `${UI.num(c.leituraAnterior)} → ${UI.num(c.leituraAtual)}`],
+      ['Consumo', `${m3(consumo)} (${UI.num(consumo * 1000, 'litros')})`],
+      ...(c.itens || []).map(i => [i.nome, fmtBRL(i.valor)]),
+      c.encargos > 0 && ['Juros e multa', fmtBRL(c.encargos)],
+      ['Total da conta', fmtBRL(c.valorConta)],
+      agua && consumo > 0 && ['Preço médio da água', `${fmtBRL(agua.valor / consumo)} por m³`],
+      c.emissao && ['Emitida em', formatDate(c.emissao)],
+      c.documento && ['Documento', c.documento],
+      c.notas && ['Observações', c.notas]
+    ].filter(Boolean);
+    UI.janela(`Conta de ${mesAno(c.competencia)}`, UI.html`
+      <dl class="dados">${linhas.map(([t, v]) => UI.html`<dt>${t}</dt><dd>${v}</dd>`)}</dl>
+      ${c.situacao === 'Conferir' && UI.html`<div class="aviso" style="margin:14px 0 0">${c.pareceQuitada ? 'O PDF traz o campo "Valor cobrado" preenchido, sinal de que esta conta já foi paga. ' : ''}Falta informar a data do pagamento.</div>`}
+      <div class="modal-acoes">
+        ${pdf && UI.html`<a class="btn btn-txt" href="${pdf.url}#page=${pdf.pagina || 1}" target="_blank" rel="noopener">📄 Abrir PDF</a>`}
+        ${canWrite() && UI.html`<button type="button" class="btn" id="ct-editar">Editar</button>`}
+        ${canWrite() && c.situacao !== 'Paga' && UI.html`<button type="button" class="btn btn-pri" id="ct-pagar">Marcar como paga</button>`}
+      </div>`);
+    if ($('ct-editar')) $('ct-editar').onclick = () => { UI.fecharJanela(); popConta.editar(c); };
+    if ($('ct-pagar')) $('ct-pagar').onclick = () => { UI.fecharJanela(); pagarConta(c); };
+  }
+
+  /* ---------- Leitura dos PDFs da associação ---------- */
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  async function paginasDoPdf(arquivo) {
+    if (!window.pdfjsLib) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error('leitor')); }; document.head.appendChild(s); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+    const doc = await pdfjsLib.getDocument({ data: await arquivo.arrayBuffer() }).promise, paginas = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const itens = (await (await doc.getPage(p)).getTextContent()).items.filter(i => i.str.trim()).sort((a, b) => b.transform[5] - a.transform[5]);
+      const linhas = []; let grupo = [], y = null;
+      const fechar = () => { if (grupo.length) linhas.push(grupo.sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str.trim()).join(' ')); grupo = []; };
+      itens.forEach(i => { if (y !== null && Math.abs(i.transform[5] - y) > 3) fechar(); if (!grupo.length) y = i.transform[5]; grupo.push(i); });
+      fechar();
+      paginas.push(linhas.join('\n'));
+    }
+    return paginas;
+  }
+
+  const nBR = v => Number(String(v).replace(/\./g, '').replace(',', '.')) || 0;
+  const iso = d => d.split('/').reverse().join('-');
+  function lerConta(texto) {
+    const comp = texto.match(/COMPET[ÊE]NCIA\s+(\d{2})\/(\d{4})/), leitura = texto.match(/Atual\s+([\d.,]+)\s*-\s*Anterior\s+([\d.,]+)/);
+    const venc = texto.match(/AP[ÓO]S\s+(\d{2}\/\d{2}\/\d{4})\s+COBRAR/), total = texto.match(/R\$\s*(\d[\d.]*,\d{2})/);
+    if (!comp || !leitura || !venc || !total) return null;
+    const itens = new Map(), enc = texto.match(/Juros:\s*([\d.,]+)\s+Multa:\s*([\d.,]+)/), doc = texto.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{4,})\s+DM/);
+    for (const [, nome, valor] of texto.matchAll(/(CONSUMO DE ÁGUA|RATEIO [A-Za-zÀ-ÿ ]+?)\s*\.{3,}\s*([\d.,]+)/g)) itens.set(nome, nBR(valor));
+    const nomes = { 'CONSUMO DE ÁGUA': 'Consumo de água', 'RATEIO OUTROS ENCARGOS SOCIAIS': 'Outros encargos sociais', 'RATEIO Taxa de administração': 'Taxa de administração' };
+    const c = {
+      competencia: `${comp[2]}-${comp[1]}`, vencimento: iso(venc[1]), valorConta: nBR(total[1]),
+      leituraAnterior: nBR(leitura[2]), leituraAtual: nBR(leitura[1]),
+      itens: [...itens].map(([nome, valor]) => ({ nome: nomes[nome] || nome, valor })),
+      encargos: enc ? Math.round((nBR(enc[1]) + nBR(enc[2])) * 100) / 100 : 0,
+      emissao: doc ? iso(doc[1]) : '', documento: doc ? doc[2] : '',
+      pareceQuitada: /R\$\s*0,00/.test(texto) // desconto, multa e valor cobrado só vêm preenchidos nos boletos já baixados
+    };
+    c.situacao = c.pareceQuitada || c.vencimento < UI.hoje() ? 'Conferir' : 'A pagar';
+    c.confere = Math.abs(soma(c.itens, 'valor') + c.encargos - c.valorConta) < 0.011;
+    return c;
+  }
+
+  let enviando = false;
+  function abrirImportar() {
+    if (!canWrite()) return alert('Seu perfil é apenas de visualização.');
+    UI.janela('Importar contas da associação', UI.html`
+      <label class="soltar" for="imp-pdfs"><b>Escolher os PDFs</b>Pode marcar vários de uma vez. Nada é gravado antes de você conferir.</label>
+      <input type="file" id="imp-pdfs" accept="application/pdf,.pdf" multiple class="hidden">
+      <div id="imp-lista" style="margin-top:14px"></div>`, { larga: true, podeFechar: () => !enviando });
+    $('imp-pdfs').onchange = e => lerPdfs([...e.target.files]);
+  }
+
+  async function lerPdfs(arquivos) {
+    if (!arquivos.length) return;
+    const caixa = $('imp-lista'), achadas = new Map(), fora = [];
+    caixa.innerHTML = '<p class="dica">Lendo os PDFs...</p>';
+    for (const arquivo of arquivos) {
+      let lidas = [];
+      try { lidas = (await paginasDoPdf(arquivo)).map((t, i) => ({ c: lerConta(t), pagina: i + 1 })).filter(x => x.c); }
+      catch (e) { if (e.message === 'leitor') { caixa.innerHTML = UI.html`<div class="aviso">Não consegui carregar o leitor de PDF. Confira a internet e tente de novo.</div>`; return; } }
+      if (!lidas.length) fora.push(arquivo.name);
+      lidas.forEach(({ c, pagina }) => { if (!achadas.has(c.competencia)) achadas.set(c.competencia, { ...c, arquivo, pagina }); });
+    }
+    conferirImportacao([...achadas.values()].sort((a, b) => a.competencia.localeCompare(b.competencia)), fora);
+  }
+
+  function conferirImportacao(lista, fora) {
+    const jaTem = new Set(contas().map(c => c.competencia)), novas = lista.filter(c => !jaTem.has(c.competencia));
+    const quitadas = novas.filter(c => c.pareceQuitada);
+    document.querySelector('#ui-janela .soltar').classList.toggle('hidden', lista.length > 0);
+    $('imp-lista').innerHTML = UI.html`
+      ${fora.length > 0 && UI.html`<div class="aviso" style="overflow-wrap:anywhere">Não é conta da associação e fica de fora: ${fora.join(', ')}.</div>`}
+      ${lista.length > 0 && UI.html`<div class="conferir"><div class="table-wrap"><table class="tabela"><thead><tr><th></th><th>Mês</th><th>Leitura</th><th>Vencimento</th><th>Situação</th><th class="num">Valor</th></tr></thead><tbody>
+        ${lista.map((c, i) => { const tem = jaTem.has(c.competencia), [texto, cor] = selo(c); return UI.html`<tr>
+          <td class="marca"><input type="checkbox" data-i="${i}" aria-label="Incluir ${mesAno(c.competencia)}" ${new UI.Html(tem ? 'disabled' : 'checked')}></td>
+          <td class="princ"><strong>${mesAno(c.competencia)}</strong>${!c.confere && UI.html`<small>A soma dos itens não bate com o total. Confira no PDF.</small>`}</td>
+          <td>${UI.num(c.leituraAnterior)} → ${UI.num(c.leituraAtual)} (${m3(c.leituraAtual - c.leituraAnterior)})</td>
+          <td>${formatDate(c.vencimento)}</td>
+          <td><span class="selo ${tem ? '' : cor}">${tem ? 'Já está no portal' : texto}</span></td>
+          <td class="num">${fmtBRL(c.valorConta)}</td></tr>`; })}
+      </tbody></table></div></div>`}
+      ${quitadas.length > 0 && UI.html`<div class="quadro"><label class="marcar"><input type="checkbox" id="imp-quitadas">Lançar como pagas, com a data do vencimento</label>
+        <p class="dica">Vale para ${quitadas.map(c => mesAno(c.competencia)).join(', ')}, que têm sinal de quitadas no PDF. Sem marcar, elas entram como "Conferir pagamento" e não somam no Financeiro.</p></div>`}
+      <div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-pri" id="imp-gravar"></button></div>`;
+    const marcadas = () => [...document.querySelectorAll('#imp-lista [data-i]:checked')].map(x => lista[x.dataset.i]);
+    const rotulo = () => { const n = marcadas().length; $('imp-gravar').textContent = n ? `Gravar ${n} conta${n > 1 ? 's' : ''}` : 'Nada novo para gravar'; $('imp-gravar').disabled = !n; };
+    $('imp-lista').onchange = rotulo;
+    rotulo();
+    $('imp-gravar').onclick = () => gravarImportacao(marcadas(), !!($('imp-quitadas') || {}).checked);
+  }
+
+  async function gravarImportacao(lista, lancarQuitadas) {
+    if (enviando || !lista.length) return;
+    const botao = $('imp-gravar'), urls = new Map();
+    enviando = true; botao.disabled = true;
+    document.querySelectorAll('#imp-lista input').forEach(x => { x.disabled = true; });
+    try {
+      for (const arquivo of new Set(lista.map(c => c.arquivo))) {
+        botao.textContent = `Enviando PDF ${urls.size + 1}...`;
+        const url = await enviarPdf(arquivo);
+        if (!url) {
+          alert('Um PDF não subiu para a nuvem. Nada foi gravado. Confira a internet e tente de novo.');
+          document.querySelectorAll('#imp-lista input').forEach(x => { x.disabled = false; });
+          botao.disabled = false; botao.textContent = 'Tentar de novo';
+          return;
+        }
+        urls.set(arquivo, url);
+      }
+      // Lê o banco só agora: outro aparelho pode ter gravado durante o envio
+      const db = loadDB(), origem = origemConta(db), tem = new Set(db.agua.filter(ehConta).map(c => c.competencia));
+      if (!(db.aguaOrigens || []).includes(origem)) db.aguaOrigens = [...(db.aguaOrigens || []), origem];
+      const novas = lista.filter(c => !tem.has(c.competencia)).map(({ arquivo, pagina, confere, ...c }) => completar({
+        id: `conta_agua_${c.competencia}`, origem, ...c,
+        ...(lancarQuitadas && c.pareceQuitada ? { situacao: 'Paga', pagoEm: c.vencimento, valorPago: c.valorConta } : {}),
+        pdfs: [{ titulo: arquivo.name, url: urls.get(arquivo), pagina }]
+      }));
+      db.agua.unshift(...novas.reverse());
+      if (!saveDB(db)) return;
+      enviando = false;
+      UI.fecharJanela();
+      irPara('contas');
+      renderAllAgua();
+    } finally { enviando = false; }
+  }
+
+  /* ---------- Telas ---------- */
+  function renderAvisos(lista) {
+    const abertas = lista.filter(c => c.situacao === 'A pagar'), urgentes = abertas.filter(c => diasAte(c.vencimento) <= 7), avisos = [];
+    if (urgentes.length) {
+      const primeira = urgentes.map(c => c.vencimento).sort()[0], d = diasAte(primeira);
+      avisos.push(UI.html`<strong>${urgentes.length} conta${urgentes.length > 1 ? 's' : ''} a pagar: ${fmtBRL(soma(urgentes, 'valorConta'))}.</strong> ${d < 0 ? `A mais antiga venceu em ${formatDate(primeira)}.` : `Vencimento ${d === 0 ? 'hoje' : d === 1 ? 'amanhã' : 'em ' + formatDate(primeira)}${d < 2 ? `, ${formatDate(primeira)}` : ''}.`}`);
+    }
+    // Consumo muito acima dos três meses anteriores, enquanto a conta não for paga
+    lista.forEach((c, i) => {
+      const antes = lista.slice(i + 1, i + 4), media = soma(antes, 'litros') / 1000 / (antes.length || 1), consumo = c.litros / 1000;
+      if (c.situacao === 'A pagar' && antes.length === 3 && consumo > 15 && consumo > media * 3) avisos.push(UI.html`<strong>Consumo alto em ${mesAno(c.competencia)}: ${m3(consumo)}.</strong> A média dos 3 meses anteriores foi ${m3(Math.round(media))}. Confira o hidrômetro e procure vazamento.`);
+    });
+    $('agua-avisos').innerHTML = avisos.map(a => UI.html`<div class="aviso">${a}</div>`).join('');
+  }
+
+  function renderContas() {
+    const todas = contas(), sit = $('ct-f-situacao').value, ano = $('ct-f-ano').value;
+    const itens = todas.filter(c => (!sit || c.situacao === sit) && (!ano || c.competencia.startsWith(ano)));
+    $('ct-total').innerHTML = UI.html`<span>${itens.length} conta(s) • ${m3(soma(itens, 'litros') / 1000)}</span><span>${fmtBRL(soma(itens, 'valorConta'))}</span>`;
+    UI.tabela('tabela-contas', {
+      itens, vazio: todas.length ? 'Nenhuma conta com esse filtro.' : 'Nenhuma conta ainda. Toque em "Importar contas (PDF)".', abrir: abrirConta, leitura: true,
+      colunas: [
+        ['Mês', c => UI.html`<strong>${mesAno(c.competencia)}</strong><small>Leitura ${UI.num(c.leituraAnterior)} → ${UI.num(c.leituraAtual)}</small>${diasAgua(c).length > 0 && UI.html`<small>Água em ${diasAgua(c, true).join(', ')}</small>`}`, 'princ'],
+        ['Consumo', c => m3(c.litros / 1000)],
+        ['Vencimento', c => formatDate(c.vencimento)],
+        ['Situação', c => { const [t, cor] = selo(c); return UI.html`<span class="selo ${cor}">${t}</span>`; }],
+        ['Valor', c => fmtBRL(c.valorConta), 'num']
+      ]
+    });
+    const barras = todas.filter(c => !ano || c.competencia.startsWith(ano)).slice(0, 12), max = Math.max(1, ...barras.map(c => c.litros));
+    $('chart-agua-mes').innerHTML = barras.length ? barras.map(c => UI.html`<button type="button" class="bar-row" data-id="${c.id}"><span class="bar-label"><span>${mesAno(c.competencia)}</span><span>${m3(c.litros / 1000)} <small>${fmtBRL(c.valorConta)}</small></span></span><span class="bar-track"><span class="bar-fill" style="width:${(c.litros / max * 100).toFixed(1)}%; background:var(--water)"></span></span></button>`).join('')
+      : '<p class="dica">O consumo aparece aqui depois da primeira conta.</p>';
+  }
 
   function renderListaAgua() {
     const busca = normalizarChaveCadastro($('ag-busca').value), origem = $('ag-f-origem').value, ano = $('ag-f-ano').value;
     const itens = loadDB().agua
-      .filter(a => (!origem || a.origem === origem) && (!ano || (a.data || '').startsWith(ano)) && normalizarChaveCadastro(`${a.origem} ${a.obs}`).includes(busca))
+      .filter(a => !ehConta(a) && (!origem || a.origem === origem) && (!ano || (a.data || '').startsWith(ano)) && normalizarChaveCadastro(`${a.origem} ${a.obs}`).includes(busca))
       .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
     $('ag-total').innerHTML = UI.html`<span>${itens.length} registro(s)</span><span>${UI.num(soma(itens, 'litros'), 'L')} • ${fmtBRL(soma(itens, 'valor'))}</span>`;
     UI.tabela('tabela-agua', {
@@ -98,23 +429,44 @@
   }
 
   function renderAllAgua() {
-    const db = loadDB(), agua = db.agua, litros = soma(agua, 'litros'), valor = soma(agua, 'valor');
-    const origens = [...new Set([...(db.aguaOrigens || []), ...agua.map(a => a.origem).filter(Boolean)])];
+    const db = loadDB(), agua = db.agua, lista = contas(), avulsos = agua.filter(a => !ehConta(a));
+    const abertas = lista.filter(c => c.situacao === 'A pagar'), conferir = lista.filter(c => c.situacao === 'Conferir');
+    const pagosComVolume = agua.filter(a => Number(a.valor) > 0 && Number(a.litros) > 0), litrosPagos = soma(pagosComVolume, 'litros');
+    const origens = [...new Set([...(db.aguaOrigens || []), ...avulsos.map(a => a.origem).filter(Boolean)])];
     UI.opcoes('ag-origem', db.aguaOrigens || [], 'Selecione a origem');
     UI.opcoes('ag-f-origem', origens, 'Todas as origens');
-    UI.opcoes('ag-f-ano', [...new Set(agua.map(a => (a.data || '').slice(0, 4)).filter(Boolean))].sort().reverse(), 'Todos os anos');
+    UI.opcoes('ag-f-ano', [...new Set(avulsos.map(a => (a.data || '').slice(0, 4)).filter(Boolean))].sort().reverse(), 'Todos os anos');
+    UI.opcoes('ct-f-situacao', SITUACOES.map(s => [s, s === 'Conferir' ? 'Conferir pagamento' : s]), 'Todas as situações');
+    UI.opcoes('ct-situacao', SITUACOES.map(s => [s, s === 'Conferir' ? 'Conferir pagamento' : s]));
+    UI.opcoes('ct-f-ano', [...new Set(lista.map(c => c.competencia.slice(0, 4)))], 'Todos os anos');
     UI.resumo('agua-kpis', [
-      ['Volume acumulado', UI.num(litros, 'L'), `${agua.length} abastecimento(s)`, 'water'],
-      ['Total pago', fmtBRL(valor), 'Adutora e carros-pipa'],
-      ['Custo médio por 1.000 L', litros ? fmtBRL(valor / litros * 1000) : '—', 'Média de todo o período']
+      ['Contas a pagar', fmtBRL(soma(abertas, 'valorConta')), abertas.length ? `${abertas.length} em aberto` : 'Nada em aberto', abertas.length ? 'danger' : 'forest'],
+      ['Total pago', fmtBRL(soma(agua, 'valor')), conferir.length ? `Faltam ${conferir.length} conta(s) a conferir` : 'Associação e carros-pipa'],
+      ['Volume recebido', UI.num(soma(agua, 'litros'), 'L'), `${lista.length} conta(s) e ${avulsos.length} abastecimento(s)`, 'water'],
+      ['Custo médio por 1.000 L', litrosPagos ? fmtBRL(soma(pagosComVolume, 'valor') / litrosPagos * 1000) : '—', 'Só do que foi pago e tem volume']
     ]);
     const porOrigem = {};
     agua.forEach(a => { const o = a.origem || 'Sem origem'; porOrigem[o] = (porOrigem[o] || 0) + (Number(a.litros) || 0); });
     renderBars('chart-agua-origem', porOrigem, v => UI.num(v, 'L'), 'var(--water)', 'Sem volumes registrados.');
+    renderAvisos(lista);
+    renderContas();
     renderListaAgua();
   }
 
-  if (checkAuthSession(true, false)) renderAllAgua();
+  $('ag-novo').onclick = () => popAgua.novo({ data: UI.hoje() });
+  $('ag-importar').onclick = abrirImportar;
+  $('ct-nova').onclick = () => { const u = contas()[0]; popConta.novo({ situacao: 'A pagar', leituraAnterior: u ? u.leituraAtual : 0 }); };
+  $('ct-situacao').onchange = mostrarPagamento;
+  $('ct-mais-dia').onclick = incluirDia;
+  $('ct-dias').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { chegadas = chegadas.filter((d, i) => i !== Number(b.dataset.i)); mostrarDias(); } };
+  $('ag-mais-origem').onclick = () => abrirQuickAdd({ title: 'Origens da água', label: 'Nome da origem', listKey: 'aguaOrigens', selectId: 'ag-origem', onAfterRender: renderAllAgua });
+  $('chart-agua-mes').onclick = e => { const b = e.target.closest('[data-id]'); if (b) abrirConta(contas().find(c => String(c.id) === b.dataset.id)); };
+  ['ag-busca', 'ag-f-origem', 'ag-f-ano'].forEach(id => $(id).oninput = renderListaAgua);
+  ['ct-f-situacao', 'ct-f-ano'].forEach(id => $(id).oninput = renderContas);
+  window.addEventListener('beforeunload', e => { if (enviando) e.preventDefault(); });
+  let irPara = () => {};
+
+  if (checkAuthSession(true, false)) { renderAllAgua(); irPara = UI.abas('agua-abas'); }
 </script>
 </body>
 </html>
