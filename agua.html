@@ -139,7 +139,8 @@
   const SITUACOES = ['A pagar', 'Conferir', 'Paga'];
   const ORIGEM_PADRAO = 'Associação Comunitária Chã do Cajueiro';
   const origemConta = db => (db.aguaOrigens || []).find(o => /cajueiro/i.test(o)) || ORIGEM_PADRAO;
-  const diasAte = data => Math.round((new Date(data + 'T12:00') - new Date(UI.hoje() + 'T12:00')) / 864e5);
+  const diasEntre = (de, ate) => Math.round((new Date(ate + 'T12:00') - new Date(de + 'T12:00')) / 864e5);
+  const diasAte = data => diasEntre(UI.hoje(), data);
 
   function selo(c) {
     if (c.situacao === 'Paga') return ['Paga', 'ok'];
@@ -365,7 +366,7 @@
       if (!(db.aguaOrigens || []).includes(origem)) db.aguaOrigens = [...(db.aguaOrigens || []), origem];
       const novas = lista.filter(c => !tem.has(c.competencia)).map(({ arquivo, pagina, confere, ...c }) => completar({
         id: `conta_agua_${c.competencia}`, origem, ...c,
-        ...(lancarQuitadas && c.pareceQuitada ? { situacao: 'Paga', pagoEm: c.vencimento, valorPago: c.valorConta } : {}),
+        ...(lancarQuitadas && c.pareceQuitada ? { situacao: 'Paga', pagoEm: c.vencimento, valorPago: c.valorConta, notas: 'Data do pagamento não informada: usado o vencimento.' } : {}),
         pdfs: [{ titulo: arquivo.name, url: urls.get(arquivo), pagina }]
       }));
       db.agua.unshift(...novas.reverse());
@@ -375,6 +376,53 @@
       irPara('contas');
       renderAllAgua();
     } finally { enviando = false; }
+  }
+
+  /* ---------- Lançamentos à mão que repetem uma conta ---------- */
+  // A água lançada à mão pertence à primeira conta emitida depois dela, em até 45 dias
+  function repetidos() {
+    const lista = contas().filter(c => c.emissao).sort((a, b) => a.emissao.localeCompare(b.emissao));
+    return loadDB().agua.filter(a => !ehConta(a) && !a.naoEhConta && a.data && /cajueiro|associa/i.test(a.origem || ''))
+      .map(a => ({ a, c: lista.find(c => c.emissao >= a.data && diasEntre(a.data, c.emissao) <= 45) })).filter(x => x.c)
+      .sort((x, y) => x.a.data.localeCompare(y.a.data));
+  }
+
+  function abrirAjuste() {
+    const lista = repetidos(), semData = lista.filter(x => x.c.situacao !== 'Paga').map(x => mesAno(x.c.competencia));
+    if (!lista.length) return;
+    UI.janela('Ajustar lançamentos antigos', UI.html`
+      <p class="dica" style="margin:0 0 10px">Lançados à mão antes de você importar as contas. Parecem ser a mesma água.</p>
+      <table class="tabela"><thead><tr><th>Lançamento à mão</th><th>Conta da mesma água</th><th class="num">Sai do Financeiro</th></tr></thead><tbody>
+        ${lista.map(({ a, c }) => UI.html`<tr><td class="princ"><strong>${formatDate(a.data)}</strong><small>${UI.num(a.litros, 'L')}</small></td><td>Conta ${mesAno(c.competencia)}: ${m3(c.litros / 1000)}, ${fmtBRL(c.valorConta)}</td><td class="num">${fmtBRL(a.valor)}</td></tr>`)}
+      </tbody></table>
+      <div class="quadro"><b>O que muda</b>
+        <p class="dica">Os lançamentos à mão saem da lista e a data de cada um vira "Água chegou em" na conta. No Financeiro saem ${fmtBRL(soma(lista.map(x => x.a), 'valor'))} e fica valendo o valor da conta.</p>
+        ${semData.length > 0 && UI.html`<p class="dica"><strong>Falta a data do pagamento de ${semData.join(' e ')}.</strong> Enquanto você não informar, o valor não soma no Financeiro.</p>`}</div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-txt" id="aj-nao">Não são a mesma água</button>
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="button" class="btn btn-pri" id="aj-sim">Ajustar</button>
+      </div>`);
+    $('aj-sim').onclick = () => gravarAjuste(lista, true);
+    $('aj-nao').onclick = () => gravarAjuste(lista, false);
+  }
+
+  function gravarAjuste(lista, mesmaAgua) {
+    const db = loadDB(), manuais = new Map(lista.map(x => [String(x.a.id), x]));
+    db.agua = db.agua.filter(a => !mesmaAgua || !manuais.has(String(a.id))).map(a => {
+      if (!mesmaAgua) return manuais.has(String(a.id)) ? { ...a, naoEhConta: true } : a;
+      const meus = lista.filter(x => x.c.id === a.id).map(x => x.a);
+      if (!meus.length) return a;
+      const dias = [...(a.chegadas || [])];
+      meus.forEach(m => { if (!dias.some(d => d.de <= m.data && d.ate >= m.data)) dias.push({ de: m.data, ate: m.data }); });
+      return {
+        ...a, chegadas: dias.sort((x, y) => x.de.localeCompare(y.de)),
+        notas: [a.notas, ...meus.map(m => `Substitui o lançamento à mão de ${formatDate(m.data)} (${UI.num(m.litros, 'L')}, ${fmtBRL(m.valor)}).`)].filter(Boolean).join(' ')
+      };
+    });
+    if (!saveDB(db)) return;
+    UI.fecharJanela();
+    renderAllAgua();
   }
 
   /* ---------- Telas ---------- */
@@ -389,6 +437,8 @@
       const antes = lista.slice(i + 1, i + 4), media = soma(antes, 'litros') / 1000 / (antes.length || 1), consumo = c.litros / 1000;
       if (c.situacao === 'A pagar' && antes.length === 3 && consumo > 15 && consumo > media * 3) avisos.push(UI.html`<strong>Consumo alto em ${mesAno(c.competencia)}: ${m3(consumo)}.</strong> A média dos 3 meses anteriores foi ${m3(Math.round(media))}. Confira o hidrômetro e procure vazamento.`);
     });
+    const antigos = canDelete() ? repetidos() : [];
+    if (antigos.length) avisos.push(UI.html`<strong>${antigos.length} lançamento(s) à mão da associação parecem repetir contas já importadas.</strong> Do jeito que está, a mesma água conta duas vezes. <button type="button" class="btn btn-txt" data-ajustar>Ver e ajustar</button>`);
     $('agua-avisos').innerHTML = avisos.map(a => UI.html`<div class="aviso">${a}</div>`).join('');
   }
 
@@ -455,6 +505,7 @@
 
   $('ag-novo').onclick = () => popAgua.novo({ data: UI.hoje() });
   $('ag-importar').onclick = abrirImportar;
+  $('agua-avisos').onclick = e => { if (e.target.closest('[data-ajustar]')) abrirAjuste(); };
   $('ct-nova').onclick = () => { const u = contas()[0]; popConta.novo({ situacao: 'A pagar', leituraAnterior: u ? u.leituraAtual : 0 }); };
   $('ct-situacao').onchange = mostrarPagamento;
   $('ct-mais-dia').onclick = incluirDia;
