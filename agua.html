@@ -113,7 +113,6 @@
     <section class="card">
       <div class="card-header"><h2>Volume por origem</h2></div>
       <div id="chart-agua-origem"></div>
-      <p class="dica">Inclui as contas da associação.</p>
     </section>
   </div>
 </main>
@@ -219,6 +218,9 @@
     const fim = curto ? formatDate(ate).slice(0, 5) : formatDate(ate);
     return de === ate ? fim : `${formatDate(de).slice(0, de.slice(0, 4) === ate.slice(0, 4) ? 5 : 10)} a ${fim}`;
   });
+
+  // Dia em que a água chegou. Conta sem os dias informados fica no fim do mês a que se refere
+  const dataAgua = a => !ehConta(a) ? a.data || '' : (a.chegadas || []).length ? a.chegadas[a.chegadas.length - 1].ate : `${a.competencia}-31`;
 
   // Campos que o resto do portal lê (data, litros, valor, obs) saem sempre dos dados da conta
   function completar(c) {
@@ -444,6 +446,7 @@
       UI.fecharJanela();
       irPara('contas');
       renderAllAgua();
+      if (canDelete()) abrirAjuste();
     } finally { enviando = false; }
   }
 
@@ -759,19 +762,24 @@
       : '<p class="dica">O consumo aparece aqui depois da primeira conta.</p>';
   }
 
+  // Tudo o que chegou de água: carros-pipa e contas da associação na mesma lista
   function renderListaAgua() {
     const busca = normalizarChaveCadastro($('ag-busca').value), origem = $('ag-f-origem').value, ano = $('ag-f-ano').value;
+    const repete = new Map(repetidos().map(x => [String(x.a.id), mesAno(x.c.competencia)]));
     const itens = loadDB().agua
-      .filter(a => ehManual(a) && (!origem || a.origem === origem) && (!ano || (a.data || '').startsWith(ano)) && normalizarChaveCadastro(`${a.origem} ${a.obs}`).includes(busca))
-      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-    $('ag-total').innerHTML = UI.html`<span>${itens.length} registro(s)</span><span>${UI.num(soma(itens, 'litros'), 'L')} • ${fmtBRL(soma(itens, 'valor'))}</span>`;
+      .filter(a => !ehLeitura(a) && (!origem || a.origem === origem) && (!ano || dataAgua(a).startsWith(ano)) && normalizarChaveCadastro(`${a.origem} ${a.obs} ${a.notas || ''}`).includes(busca))
+      .sort((a, b) => dataAgua(b).localeCompare(dataAgua(a)));
+    const aberto = soma(itens.filter(a => ehConta(a) && a.situacao !== 'Paga'), 'valorConta');
+    $('ag-total').innerHTML = UI.html`<span>${itens.length} registro(s) • ${UI.num(soma(itens, 'litros'), 'L')}</span><span>${fmtBRL(soma(itens, 'valor'))} pagos${aberto > 0 && ` • ${fmtBRL(aberto)} a pagar ou conferir`}</span>`;
     UI.tabela('tabela-agua', {
-      itens, vazio: 'Nenhum abastecimento encontrado.', abrir: popAgua.editar,
+      itens, vazio: 'Nenhum abastecimento encontrado.', leitura: true,
+      abrir: a => ehConta(a) ? abrirConta(a) : canWrite() && popAgua.editar(a),
       colunas: [
-        ['Data', a => formatDate(a.data)],
-        ['Origem', a => UI.html`<strong>${a.origem}</strong>${a.obs && UI.html`<small>${a.obs}</small>`}`, 'princ'],
-        ['Volume', a => a.litros ? UI.num(a.litros, 'L') : ''],
-        ['Valor', a => fmtBRL(a.valor), 'num']
+        ['Data', a => ehConta(a) ? diasAgua(a).join(', ') || mesAno(a.competencia) : formatDate(a.data)],
+        ['Origem', a => UI.html`<strong>${a.origem}</strong>${a.obs && UI.html`<small>${a.obs}</small>`}${repete.has(String(a.id)) && UI.html`<small style="color:var(--amber)">Parece repetir a conta ${repete.get(String(a.id))}. Veja o aviso no topo.</small>`}`, 'princ'],
+        ['Volume', a => a.litros || ehConta(a) ? UI.num(a.litros, 'L').replace(' ', '\u00a0') : ''],
+        ['Situação', a => { if (!ehConta(a)) return ''; const [s, cor] = selo(a); return UI.html`<span class="selo ${cor}">${s}</span>`; }],
+        ['Valor', a => fmtBRL(ehConta(a) ? a.valorConta : a.valor), 'num']
       ]
     });
   }
@@ -780,17 +788,17 @@
     const db = loadDB(), agua = db.agua, lista = contas(), avulsos = agua.filter(ehManual);
     const abertas = lista.filter(c => c.situacao === 'A pagar'), conferir = lista.filter(c => c.situacao === 'Conferir');
     const pagosComVolume = agua.filter(a => Number(a.valor) > 0 && Number(a.litros) > 0), litrosPagos = soma(pagosComVolume, 'litros');
-    const origens = [...new Set([...(db.aguaOrigens || []), ...avulsos.map(a => a.origem).filter(Boolean)])];
+    const origens = [...new Set([...(db.aguaOrigens || []), ...[...avulsos, ...lista].map(a => a.origem).filter(Boolean)])];
     UI.opcoes('ag-origem', db.aguaOrigens || [], 'Selecione a origem');
     UI.opcoes('ag-f-origem', origens, 'Todas as origens');
-    UI.opcoes('ag-f-ano', [...new Set(avulsos.map(a => (a.data || '').slice(0, 4)).filter(Boolean))].sort().reverse(), 'Todos os anos');
+    UI.opcoes('ag-f-ano', [...new Set([...avulsos, ...lista].map(a => dataAgua(a).slice(0, 4)).filter(Boolean))].sort().reverse(), 'Todos os anos');
     UI.opcoes('ct-f-situacao', SITUACOES.map(s => [s, s === 'Conferir' ? 'Conferir pagamento' : s]), 'Todas as situações');
     UI.opcoes('ct-situacao', SITUACOES.map(s => [s, s === 'Conferir' ? 'Conferir pagamento' : s]));
     UI.opcoes('ct-f-ano', [...new Set(lista.map(c => c.competencia.slice(0, 4)))], 'Todos os anos');
     UI.resumo('agua-kpis', [
       ['Contas a pagar', fmtBRL(soma(abertas, 'valorConta')), abertas.length ? `${abertas.length} em aberto` : 'Nada em aberto', abertas.length ? 'danger' : 'forest'],
       ['Total pago', fmtBRL(soma(agua, 'valor')), conferir.length ? `Faltam ${conferir.length} conta(s) a conferir` : 'Associação e carros-pipa'],
-      ['Volume recebido', UI.num(soma(agua, 'litros'), 'L'), `${lista.length} conta(s) e ${avulsos.length} abastecimento(s)`, 'water'],
+      ['Volume recebido', UI.num(soma(agua, 'litros'), 'L'), `${lista.length} conta(s) e ${avulsos.length} lançamento(s) à mão`, 'water'],
       ['Custo médio por 1.000 L', litrosPagos ? fmtBRL(soma(pagosComVolume, 'valor') / litrosPagos * 1000) : '—', 'Só do que foi pago e tem volume']
     ]);
     const porOrigem = {};
