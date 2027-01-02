@@ -9,6 +9,47 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* Sequência em tela cheia */
+    .seq { display: none; padding: 0; gap: 0; justify-content: flex-start; background: #0c0805; }
+    .seq.aberta { display: flex; }
+    .seq .seq-topo { width: 100%; flex-wrap: nowrap; gap: 8px; padding: 10px 12px; }
+    .seq .seq-topo span { margin-right: auto; font-size: 0.86rem; font-weight: 700; }
+    .seq .seq-meio { position: relative; flex: 1; width: 100%; min-height: 0; flex-wrap: nowrap; gap: 0; }
+    .seq .seq-palco { flex: 1; width: 100%; height: 100%; min-height: 0; flex-wrap: nowrap; overflow: hidden; touch-action: pan-y pinch-zoom; }
+    .seq .seq-palco > :is(img, video) { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0; }
+    .seq .seq-palco > iframe.largo { width: min(100%, 960px); aspect-ratio: 16 / 9; border: 0; }
+    .seq .seq-palco.zoom { display: block; overflow: auto; touch-action: auto; }
+    .seq .seq-palco.zoom > img { max-width: none; max-height: none; width: 230%; }
+    .seq .seq-lado { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; padding: 0; border-radius: 50%; background: rgba(34, 24, 18, 0.72); font-size: 1.5rem; line-height: 1; z-index: 2; }
+    .seq .seq-lado:disabled { visibility: hidden; }
+    .seq #seq-antes { left: 8px; } .seq #seq-depois { right: 8px; }
+    .seq .seq-pe { width: 100%; max-width: 760px; flex-direction: column; flex-wrap: nowrap; gap: 4px; padding: 10px 16px 4px; text-align: center; }
+    .seq .seq-pe p { max-height: 4.6em; overflow-y: auto; font-size: 0.84rem; color: #e6d9cb; white-space: pre-line; }
+    .seq .seq-pe a { color: #f5d0b5; font-weight: 700; font-size: 0.84rem; }
+    .seq .seq-tira { width: 100%; flex: none; flex-wrap: nowrap; justify-content: safe center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+    .seq .seq-tira button { position: relative; flex: none; width: 50px; height: 50px; padding: 0; overflow: hidden; border-radius: 8px; opacity: 0.5; }
+    .seq .seq-tira button[aria-current="true"] { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
+    .seq .seq-tira img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; }
+    .seq .seq-tira i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; text-shadow: 0 0 6px #000; }
+    /* Vídeo do Instagram sem o cabeçalho e o rodapé da janela deles */
+    .quadro-ig, .seq .quadro-ig { display: block; position: relative; flex: none; overflow: hidden; background: #000; }
+    .quadro-ig iframe { position: absolute; left: 0; top: 0; width: 500px; height: 720px; border: 0; transform-origin: 0 0; background: transparent; }
+    .evolucao { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; }
+    .evolucao button { position: relative; flex: none; width: 150px; padding: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font: inherit; text-align: left; cursor: pointer; }
+    .evolucao img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .evolucao span { display: block; padding: 6px 8px; font-size: 0.74rem; color: var(--muted); }
+    .evolucao b { display: block; color: var(--text); font-size: 0.8rem; }
+    .registro-pomar { display: flex; gap: 12px; align-items: flex-start; padding: 12px 4px; border-bottom: 1px solid var(--bg-soft); }
+    .registro-pomar .fotos { margin: 8px 0 0; }
+    @media (max-width: 720px) {
+      .so-pc { display: none !important; }
+      .conferir .filtros, [data-painel="cronologia"] .filtros { grid-template-columns: minmax(0, 1fr); }
+      .conferir .linha { align-items: flex-start; }
+      .lado-a-lado .btn { flex: 1; padding: 8px 6px; }
+    }
+    @media (max-height: 560px) { .seq .seq-tira { display: none; } }
+  </style>
 </head>
 <body class="guest-mode">
 
@@ -18,10 +59,11 @@
   <div class="page-top-bar">
     <div>
       <h2>🌱 Pomar</h2>
-      <p>Plantios, manejo e custo de cada cultura</p>
+      <p>Plantios, manejo, custo e a evolução em fotos <span class="dica">Versão 01/01/2027 - 1</span></p>
     </div>
     <div class="acoes perm-create">
-      <button type="button" class="btn btn-pri" id="pl-novo">+ Novo plantio</button>
+      <button type="button" class="btn btn-pri" id="ft-nova">📷 Incluir fotos</button>
+      <button type="button" class="btn" id="pl-novo">+ Novo plantio</button>
     </div>
   </div>
 
@@ -29,6 +71,7 @@
 
   <div class="abas" id="pomar-abas" role="tablist">
     <button type="button" class="aba" role="tab" data-aba="culturas" aria-selected="true">Culturas</button>
+    <button type="button" class="aba" role="tab" data-aba="cronologia">Cronologia de fotos</button>
     <button type="button" class="aba" role="tab" data-aba="custos">Custos e distribuição</button>
   </div>
 
@@ -40,6 +83,19 @@
     </div>
     <div class="total-lista" id="pl-total"></div>
     <div id="grid-culturas"></div>
+  </section>
+
+  <section class="card hidden" data-painel="cronologia">
+    <div class="filtros">
+      <select id="cr-cultura" aria-label="Filtrar por cultura"></select>
+      <select id="cr-ordem" aria-label="Ordem das fotos"><option value="novas">Mais recentes primeiro</option><option value="antigas">Do plantio até hoje</option></select>
+    </div>
+    <div class="acoes lado-a-lado" style="margin:4px 0 10px;">
+      <button type="button" class="btn" id="cr-sequencia">▶ Ver em sequência</button>
+      <button type="button" class="btn" id="cr-comparar">⇄ Antes e agora</button>
+    </div>
+    <div class="total-lista" id="cr-total"></div>
+    <div id="cr-lista"></div>
   </section>
 
   <div class="grade2 hidden" data-painel="custos">
@@ -62,7 +118,7 @@
         <div><label for="pl-qtd">Quantidade de mudas</label><input type="number" id="pl-qtd" name="qtd" min="1" step="1" inputmode="numeric" required></div>
         <div><label for="pl-data">Data do plantio</label><input type="date" id="pl-data" name="data"></div>
         <div id="pl-custo-box"><label for="pl-custo">Custo inicial (R$)</label><input type="number" id="pl-custo" name="custo" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-        <div><label for="pl-foto">Foto de capa</label><input type="file" id="pl-foto" accept="image/*"></div>
+        <div><label for="pl-foto">Foto de hoje (vira a capa)</label><input type="file" id="pl-foto" accept="image/*"></div>
         <div class="campo-largo"><label for="pl-notas">Observações</label><textarea id="pl-notas" name="notas" rows="2" placeholder="Espaçamento, adubação de cova, viveiro"></textarea></div>
         <small class="dica campo-largo">O custo entra sozinho no Financeiro, na área Pomar.</small>
       </div>
@@ -84,7 +140,8 @@
             <button type="button" class="btn-select-add" id="man-mais-tipo" title="Editar a lista de manejos" aria-label="Editar a lista de manejos">+</button></div></div>
         <div class="campo-largo"><label for="man-desc">O que foi feito</label><input type="text" id="man-desc" name="desc" placeholder="Ex.: 200 g de NPK e esterco curtido"></div>
         <div><label for="man-custo">Custo (R$)</label><input type="number" id="man-custo" name="custo" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-        <div><label for="man-foto">Foto</label><input type="file" id="man-foto" accept="image/*"></div>
+        <div><label for="man-foto">Fotos (pode escolher várias)</label><input type="file" id="man-foto" accept="image/*" multiple></div>
+        <div class="fotos campo-largo" id="man-fotos" style="margin:0;"></div>
         <div class="campo-largo" id="man-status-box"><label for="man-status">Estágio da cultura</label><select id="man-status" name="status"></select></div>
       </div>
       <div class="modal-acoes">
@@ -93,6 +150,34 @@
         <button type="submit" class="btn btn-pri">Salvar</button>
       </div>
   </form>
+</div>
+
+<div id="pop-foto" class="modal-backdrop hidden">
+  <form class="modal-card">
+      <div class="card-header"><h2></h2><button type="button" class="btn btn-txt" data-fechar>Fechar ✕</button></div>
+      <div class="form-grid">
+        <div class="campo-largo palco"><img id="ef-img" alt="" style="max-height:38vh;"></div>
+        <div><label for="ef-data">Dia da foto</label><input type="date" id="ef-data" name="data" required></div>
+        <div><label for="ef-legenda">Legenda</label><input type="text" id="ef-legenda" name="legenda" placeholder="Ex.: primeira florada"></div>
+        <label class="marcar campo-largo"><input type="checkbox" id="ef-capa">Usar como capa da cultura</label>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-perigo" data-excluir>Excluir foto</button>
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-pri">Salvar</button>
+      </div>
+  </form>
+</div>
+
+<div id="sequencia" class="visor seq" role="dialog" aria-modal="true" aria-label="Fotos e vídeos em sequência">
+  <div class="seq-topo"><span id="seq-conta"></span><button type="button" id="seq-passar">▶ Passar</button><button type="button" id="seq-fechar" data-fechar>Fechar ✕</button></div>
+  <div class="seq-meio">
+    <div class="seq-palco" id="seq-palco"></div>
+    <button type="button" class="seq-lado" id="seq-antes" aria-label="Anterior">‹</button>
+    <button type="button" class="seq-lado" id="seq-depois" aria-label="Próxima">›</button>
+  </div>
+  <div class="seq-pe" id="seq-pe"></div>
+  <div class="seq-tira" id="seq-tira"></div>
 </div>
 
 <nav class="bottom-nav auth-only"></nav>
@@ -105,18 +190,317 @@
   const soma = (lista, f) => lista.reduce((s, p) => s + (Number(f(p)) || 0), 0);
   const emProducao = p => /frutific|flora/i.test(p.status || '');
   const acharPlanta = (db, id) => db.plantas.find(p => String(p.id) === String(id));
+  const TIPO_FOTO = 'Foto';
 
-  UI.abas('pomar-abas');
+  /* ---------- Sequência em tela cheia ----------
+     Cada item: { tipo: 'foto' | 'video' | 'instagram' | 'youtube', src, capa, titulo, texto, link, acao: [texto, função] } */
+  let seqItens = [], seqAtual = 0, seqRelogio = null, seqVigia = null, seqFoco = null;
+  const seqAberta = () => $('sequencia').classList.contains('aberta');
+
+  function abrirSequencia(itens, i = 0) {
+    if (!itens.length) return;
+    seqItens = itens;
+    if (!seqAberta()) {
+      seqFoco = document.activeElement;
+      document.body.appendChild($('sequencia')); // fica por cima de qualquer janela aberta
+      $('sequencia').classList.add('aberta');
+      document.body.style.overflow = 'hidden';
+      // Botão voltar do Android fecha a tela. A versão nova do app.js já cuida disso sozinha
+      if (window.CloseWatcher && typeof dadosProntos === 'undefined') { seqVigia = new CloseWatcher(); seqVigia.onclose = fecharSequencia; }
+    }
+    $('seq-tira').innerHTML = itens.length > 1 ? itens.map((x, n) => UI.html`<button type="button" data-n="${n}" aria-label="${x.titulo || 'Item'} ${n + 1}" ${x.tipo === 'instagram' && !x.capa && UI.html`data-capa-ig="${x.src}"`}>${x.tipo === 'foto' || x.capa ? UI.html`<img src="${x.capa || x.src}" alt="" loading="lazy">` : ''}${x.tipo !== 'foto' && UI.html`<i>▶</i>`}</button>`).join('') : '';
+    if (typeof vigiaCapas !== 'undefined') $('seq-tira').querySelectorAll('[data-capa-ig]').forEach(b => vigiaCapas.observe(b)); // miniatura do vídeo sem foto
+    $('seq-passar').classList.toggle('hidden', itens.filter(x => x.tipo === 'foto').length < 2);
+    irSequencia(i);
+    $('seq-fechar').focus();
+  }
+  function fecharSequencia() {
+    if (!seqAberta()) return;
+    pararSequencia();
+    $('sequencia').classList.remove('aberta');
+    $('seq-palco').innerHTML = $('seq-tira').innerHTML = ''; // para o vídeo que esteja tocando
+    document.body.style.overflow = '';
+    if (seqVigia) { seqVigia.onclose = null; seqVigia.destroy(); seqVigia = null; }
+    if (seqFoco && seqFoco.isConnected) seqFoco.focus({ preventScroll: true });
+  }
+  function irSequencia(i) {
+    if (i < 0 || i >= seqItens.length) return pararSequencia();
+    seqAtual = i;
+    const x = seqItens[i], palco = $('seq-palco');
+    palco.classList.remove('zoom');
+    mostrarMidia(palco, x, true);
+    $('seq-conta').textContent = `${i + 1} de ${seqItens.length}`;
+    $('seq-antes').disabled = !i;
+    $('seq-depois').disabled = i === seqItens.length - 1;
+    $('seq-pe').innerHTML = UI.html`${x.titulo && UI.html`<strong>${x.titulo}</strong>`}${x.texto && UI.html`<p>${x.texto}</p>`}<div>${x.acao && UI.html`<button type="button" id="seq-acao">${x.acao[0]}</button>`}${x.link && UI.html`<a href="${x.link}" target="_blank" rel="noopener">${x.tipo === 'instagram' ? 'Abrir no Instagram ↗' : 'Abrir a fonte ↗'}</a>`}</div>`;
+    if (x.acao) $('seq-acao').onclick = () => { fecharSequencia(); x.acao[1](); };
+    $('seq-tira').querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-current', n === i));
+    UI.centralizar($('seq-tira'), $('seq-tira').children[i]);
+    const prox = seqItens[i + 1];
+    if (prox && prox.tipo === 'foto') new Image().src = prox.src; // a próxima foto já fica carregada
+  }
+  function pararSequencia() { clearInterval(seqRelogio); seqRelogio = null; $('seq-passar').textContent = '▶ Passar'; }
+  $('seq-passar').onclick = () => {
+    if (seqRelogio) return pararSequencia();
+    if (seqAtual === seqItens.length - 1) irSequencia(0);
+    $('seq-passar').textContent = '❚❚ Parar';
+    seqRelogio = setInterval(() => { irSequencia(seqAtual + 1); if (seqItens[seqAtual].tipo !== 'foto' || seqAtual === seqItens.length - 1) pararSequencia(); }, 2200);
+  };
+  $('seq-antes').onclick = () => { pararSequencia(); irSequencia(seqAtual - 1); };
+  $('seq-depois').onclick = () => { pararSequencia(); irSequencia(seqAtual + 1); };
+  $('seq-fechar').onclick = fecharSequencia;
+  $('seq-tira').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { pararSequencia(); irSequencia(Number(b.dataset.n)); } };
+  $('seq-palco').ondblclick = e => { if (e.target.tagName === 'IMG') { pararSequencia(); $('seq-palco').classList.toggle('zoom'); } };
+  document.addEventListener('keydown', e => {
+    if (!seqAberta()) return;
+    if (e.key === 'Escape') { e.preventDefault(); fecharSequencia(); }
+    else if (e.key === 'ArrowLeft') $('seq-antes').click();
+    else if (e.key === 'ArrowRight') $('seq-depois').click();
+  }, true);
+
+  // Põe a foto ou o vídeo dentro da caixa. tocar: o vídeo próprio começa sozinho
+  function mostrarMidia(caixa, x, tocar) {
+    if (x.tipo === 'instagram') return mostrarInstagram(caixa, x);
+    caixa.innerHTML = x.tipo === 'youtube' ? UI.html`<iframe class="largo" src="${x.src}${tocar && '?autoplay=1'}" title="${x.titulo}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : x.tipo === 'video' ? UI.html`<video src="${x.src}" poster="${x.capa}" controls playsinline preload="metadata" ${tocar && 'autoplay'}></video>`
+      : UI.html`<img src="${x.src}" alt="${x.titulo}" draggable="false">`;
+  }
+  // A janela do Instagram tem 500 px de largura: 54 de cabeçalho e 625 de vídeo. Mostra só o vídeo, do tamanho que couber
+  function mostrarInstagram(caixa, x) {
+    const larg = caixa.clientWidth, alt = caixa.clientHeight, emPe = x.src.includes('/reel/');
+    const s = Math.min(alt / 625, larg / (emPe ? 352 : 500)), w = Math.min(larg, 500 * s);
+    caixa.innerHTML = UI.html`<div class="quadro-ig" style="width:${w.toFixed(1)}px; height:${(625 * s).toFixed(1)}px;"><iframe src="${x.src}" title="${x.titulo}" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="transform:translate(${((w - 500 * s) / 2).toFixed(1)}px, ${(-54 * s).toFixed(1)}px) scale(${s.toFixed(4)});"></iframe></div>`;
+  }
+  // Passar com o dedo: ir(1) avança, ir(-1) volta. arrasta: a foto acompanha o dedo
+  function deslizar(el, ir, arrasta = true) {
+    let x0 = null, y0 = 0;
+    const alvo = () => arrasta && el.firstElementChild;
+    el.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !el.classList.contains('zoom') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchmove', e => { if (x0 === null || e.touches.length > 1) { x0 = null; if (alvo()) alvo().style.translate = ''; return; } if (alvo()) alvo().style.translate = `${e.touches[0].clientX - x0}px 0`; }, { passive: true });
+    const fim = e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (alvo()) alvo().style.translate = '';
+      if (e.type === 'touchend' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) ir(dx < 0 ? 1 : -1);
+    };
+    el.addEventListener('touchend', fim); el.addEventListener('touchcancel', fim);
+  }
+  const passarComDedo = d => (d > 0 ? $('seq-depois') : $('seq-antes')).click();
+  deslizar($('seq-palco'), passarComDedo);
+  deslizar($('seq-pe'), passarComDedo, false); // em cima do vídeo do Instagram o toque é dele; no texto, passa
+
+  /* ---------- Fotos do pomar ----------
+     Cada registro do histórico guarda fotos: [{ src, legenda, data }]. O campo antigo "foto" continua com a primeira delas. */
+  const fotosDoRegistro = h => Array.isArray(h.fotos) && h.fotos.length ? h.fotos : h.foto ? [{ src: h.foto }] : [];
+  const comFotos = (h, fotos) => ({ ...h, fotos, foto: fotos[0] ? fotos[0].src : '' });
+  const porData = (a, b) => (a.data || '').localeCompare(b.data || '');
+
+  // Todas as fotos de uma cultura, da mais antiga para a mais nova
+  function fotosDaPlanta(p) {
+    const lista = (p.historico || []).flatMap(h => fotosDoRegistro(h).map(f => ({ src: f.src, legenda: f.legenda || '', data: f.data || h.data || p.data || '', planta: p, registro: h })));
+    // capa antiga, que nunca entrou no histórico: aparece no dia do plantio
+    if (p.fotoCapa && !lista.some(f => f.src === p.fotoCapa)) lista.push({ src: p.fotoCapa, legenda: 'Foto de capa', data: p.data || '', planta: p, registro: null });
+    return lista.sort(porData);
+  }
+  // Fotos de plantio e solo que já estão no diário da obra. Só aparecem aqui; continuam guardadas em Obras
+  function fotosDaObra(db) {
+    if (!isAdmin() && !(currentUser.allowedPages || []).includes('obras.html')) return [];
+    return (db.galeriaEtapas || []).filter(g => g.src && /agroflor|pomar/i.test(g.etapa || '')).map(g => ({ src: g.src, legenda: g.legenda || '', data: g.data || '', planta: null })).sort(porData);
+  }
+  const capaDe = p => p.fotoCapa || (fotosDaPlanta(p).pop() || {}).src || '';
+  const nFotos = n => `${n} foto${n === 1 ? '' : 's'}`, nDias = n => `${n} dia${n === 1 ? '' : 's'}`;
+  const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+  const mesExtenso = d => d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase()) : 'Sem data';
+  function idadeNaFoto(f) {
+    const dias = f.planta && f.planta.data && f.data ? diasEntre(f.planta.data, f.data) : -1;
+    return dias < 0 ? '' : dias === 0 ? 'dia do plantio' : dias < 60 ? `${nDias(dias)} de plantio` : `${Math.floor(dias / 30.44)} meses de plantio`;
+  }
+  const paraSequencia = f => ({
+    tipo: 'foto', src: f.src, titulo: f.planta ? f.planta.nome : 'Diário da obra',
+    texto: [[formatDate(f.data), idadeNaFoto(f)].filter(Boolean).join(' • '), f.legenda, f.registro && f.registro.tipo !== TIPO_FOTO ? [f.registro.tipo, f.registro.desc].filter(Boolean).join(': ') : ''].filter(Boolean).join('\n'),
+    acao: f.registro && canWrite() ? ['Editar foto', () => editarFoto(f)] : null
+  });
+  const verFotos = (lista, src) => abrirSequencia(lista.map(paraSequencia), Math.max(0, lista.findIndex(f => f.src === src)));
+
+  // Muda uma cultura no banco. mudar(p) altera o registro; devolve false se não gravou
+  function mudarPlanta(id, mudar) {
+    const db = loadDB(), p = acharPlanta(db, id);
+    if (!p) { alert('Esta cultura foi excluída em outro aparelho.'); return false; }
+    p.historico = p.historico || [];
+    if (mudar(p) === false || !saveDB(db)) return false;
+    renderAllPomar();
+    return true;
+  }
+
+  // Sem internet o app.js devolve a foto em texto, que encheria o banco: aqui isso conta como falha
+  async function enviarFoto(file) {
+    const url = await compressImageFile(file, 1600, 0.84);
+    return !url || String(url).startsWith('data:') ? '' : url;
+  }
+
+  // Dia em que a foto foi tirada: dados da câmera, nome do arquivo ou data do arquivo
+  async function diaDaFoto(file) {
+    try {
+      const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+      if (v.getUint16(0) === 0xFFD8) for (let p = 2; p < v.byteLength - 4;) {
+        const marca = v.getUint16(p), tam = v.getUint16(p + 2);
+        if (marca === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {
+          const t = p + 10, le = v.getUint16(t) === 0x4949, u16 = o => v.getUint16(o, le), u32 = o => v.getUint32(o, le);
+          const campo = (dir, id) => { for (let i = 0, n = u16(dir); i < n; i++) { const e = dir + 2 + i * 12; if (u16(e) === id) return e; } return 0; };
+          const d0 = t + u32(t + 4), exif = campo(d0, 0x8769), d1 = exif && t + u32(exif + 8), e = (d1 && campo(d1, 0x9003)) || campo(d0, 0x0132);
+          if (e) { const o = t + u32(e + 8), s = String.fromCharCode(...Array.from({ length: 10 }, (_, i) => v.getUint8(o + i))); if (/^(19|20)\d\d:\d\d:\d\d$/.test(s)) return s.replace(/:/g, '-'); }
+          break;
+        }
+        if ((marca & 0xFF00) !== 0xFF00 || marca === 0xFFDA) break;
+        p += 2 + tam;
+      }
+    } catch {}
+    const m = file.name.match(/(?:^|\D)(20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?!\d)/);
+    if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    return new Date(file.lastModified - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  /* ---------- Incluir várias fotos de uma vez ---------- */
+  let enviandoFotos = false;
+  window.addEventListener('beforeunload', e => { if (enviandoFotos) e.preventDefault(); });
+  function incluirFotos(plantaId = '') {
+    const plantas = loadDB().plantas;
+    if (!canWrite()) return alert('Seu perfil é apenas de visualização.');
+    if (!plantas.length) return alert('Cadastre primeiro a cultura, em "+ Novo plantio".');
+    UI.janela('Incluir fotos', UI.html`
+      <div style="margin-bottom:12px;"><label for="if-cultura">Cultura</label><select id="if-cultura">${plantas.length > 1 && UI.html`<option value="">Escolha a cultura</option>`}${plantas.map(p => UI.html`<option value="${p.id}">${p.nome}</option>`)}</select></div>
+      <label class="soltar" for="if-arquivos"><b>Escolher as fotos</b>Pode marcar várias. O dia de cada uma é lido da própria foto.</label>
+      <input type="file" id="if-arquivos" accept="image/*" multiple class="hidden"><div id="if-lista"></div>`, { larga: true, podeFechar: () => !enviandoFotos });
+    if (plantaId) $('if-cultura').value = String(plantaId);
+    $('if-arquivos').onchange = async e => {
+      const files = [...e.target.files], novas = [];
+      if (!files.length) return;
+      $('if-lista').innerHTML = '<p class="dica">Lendo as fotos...</p>';
+      for (const file of files) novas.push({ file, previa: URL.createObjectURL(file), data: await diaDaFoto(file), legenda: '' });
+      conferirFotos(novas.sort(porData));
+    };
+  }
+  function conferirFotos(fotos) {
+    document.querySelector('#ui-janela .soltar').classList.add('hidden');
+    $('if-lista').innerHTML = UI.html`<div class="conferir">${fotos.map((f, i) => UI.html`<div class="linha" data-i="${i}">
+        <span class="linha-foto" style="width:64px; height:64px;"><img src="${f.previa}" alt=""></span>
+        <div class="linha-txt"><div class="filtros" style="margin:0; gap:6px;"><input type="date" data-c="data" value="${f.data}" aria-label="Dia da foto"><input type="text" data-c="legenda" placeholder="Legenda (opcional)" aria-label="Legenda"></div></div>
+        <button type="button" class="btn-x" aria-label="Tirar esta foto">✕</button></div>`)}</div>
+      <div class="modal-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn btn-pri" id="if-gravar"></button></div>`;
+    const linhas = () => [...document.querySelectorAll('#if-lista [data-i]')];
+    const rotulo = () => { const n = linhas().length; $('if-gravar').textContent = n ? `Gravar ${n} foto${n > 1 ? 's' : ''}` : 'Nenhuma foto'; $('if-gravar').disabled = !n; };
+    $('if-lista').onclick = e => { const x = e.target.closest('.btn-x'); if (x && !enviandoFotos) { x.closest('[data-i]').remove(); rotulo(); } };
+    // Foto que o navegador não abre (HEIC de iPhone, por exemplo) sai da lista com aviso
+    $('if-lista').querySelectorAll('img').forEach(img => { img.onerror = () => { const l = img.closest('[data-i]'); alert(`Não consegui abrir ${fotos[l.dataset.i].file.name}. Salve como JPG ou PNG e tente de novo.`); l.remove(); rotulo(); }; });
+    rotulo();
+    $('if-gravar').onclick = () => gravarFotos(linhas().map(l => Object.assign(fotos[l.dataset.i], { data: l.querySelector('[data-c=data]').value, legenda: l.querySelector('[data-c=legenda]').value.trim() })));
+  }
+  async function gravarFotos(fotos) {
+    const id = $('if-cultura').value, botao = $('if-gravar');
+    if (enviandoFotos || !fotos.length) return;
+    if (!id) { alert('Escolha a cultura destas fotos.'); return $('if-cultura').focus(); }
+    if (fotos.some(f => !f.data)) return alert('Informe o dia de todas as fotos.');
+    enviandoFotos = true; botao.disabled = true;
+    try {
+      let n = 0;
+      for (const f of fotos) {
+        botao.textContent = `Enviando foto ${++n} de ${fotos.length}...`;
+        f.src = f.src || await enviarFoto(f.file);
+        if (!f.src) { alert('Uma foto não subiu para a nuvem. Nada foi gravado. Confira a internet e tente de novo.'); botao.disabled = false; botao.textContent = 'Tentar de novo'; return; }
+      }
+      const gravou = mudarPlanta(id, p => {
+        // um registro por dia; se já houver fotos avulsas naquele dia, junta
+        for (const dia of [...new Set(fotos.map(f => f.data))]) {
+          const novas = fotos.filter(f => f.data === dia).map(({ src, legenda }) => ({ src, legenda })), i = p.historico.findIndex(h => h.tipo === TIPO_FOTO && h.data === dia);
+          if (i > -1) p.historico[i] = comFotos(p.historico[i], [...fotosDoRegistro(p.historico[i]), ...novas]);
+          else p.historico.unshift(comFotos({ id: novoIdCadastro('man'), data: dia, tipo: TIPO_FOTO, desc: '', custo: 0 }, novas));
+        }
+      });
+      if (!gravou) return;
+      enviandoFotos = false;
+      abrirFicha(id);
+    } finally { enviandoFotos = false; }
+  }
+
+  /* ---------- Editar uma foto ---------- */
+  let fotoAtual = null;
+  const popFoto = UI.popup('pop-foto', {
+    titulo: () => 'Editar foto',
+    aoAbrir: f => { $('ef-img').src = f.src; $('ef-capa').checked = f.planta.fotoCapa === f.src; },
+    salvar: dados => trocarFoto(f => ({ ...f, ...dados }), $('ef-capa').checked),
+    excluir: () => canDelete() && confirm('Excluir esta foto da cronologia?') && trocarFoto(() => null, false)
+  });
+  function editarFoto(f) { fotoAtual = f; UI.fecharJanela(); popFoto.editar({ id: f.src, src: f.src, planta: f.planta, data: f.data, legenda: f.legenda }); }
+  function trocarFoto(mudar, capa) {
+    const { src, planta } = fotoAtual;
+    const ok = mudarPlanta(planta.id, p => {
+      const i = p.historico.findIndex(h => fotosDoRegistro(h).some(f => f.src === src));
+      if (i < 0) { alert('Esta foto foi alterada em outro aparelho. Abra de novo.'); return false; }
+      const fotos = fotosDoRegistro(p.historico[i]).map(f => f.src === src ? mudar(f) : f).filter(Boolean);
+      if (!fotos.length && p.historico[i].tipo === TIPO_FOTO) p.historico.splice(i, 1); else p.historico[i] = comFotos(p.historico[i], fotos);
+      const existe = p.historico.some(h => fotosDoRegistro(h).some(f => f.src === src));
+      if (capa) p.fotoCapa = src; else if (p.fotoCapa === src) p.fotoCapa = ''; // sem capa escolhida, vale a foto mais nova
+      if (!existe && p.fotoCapa === src) p.fotoCapa = '';
+    });
+    if (ok) abrirFicha(planta.id);
+    return ok;
+  }
+
+  /* ---------- Comparar duas datas ---------- */
+  function abrirComparar(lista) {
+    if (lista.length < 2) return alert('Para comparar, esta cultura precisa de pelo menos duas fotos.');
+    const opcoes = lista.map((f, i) => UI.html`<option value="${i}">${formatDate(f.data)}${f.legenda && ` • ${f.legenda}`}</option>`);
+    const escolha = (id, nome) => UI.html`<div><label for="${id}">${nome}</label><select id="${id}">${opcoes}</select></div>`;
+    UI.janela(`${lista[0].planta ? lista[0].planta.nome : 'Diário da obra'}: antes e agora`, UI.html`<div class="filtros">${escolha('cp-a', 'Antes')}${escolha('cp-b', 'Agora')}</div><div id="cp-fotos"></div>`, { larga: true });
+    $('cp-a').value = 0; $('cp-b').value = lista.length - 1;
+    const mostrar = () => {
+      const par = [lista[$('cp-a').value], lista[$('cp-b').value]], dias = par[0].data && par[1].data ? Math.abs(diasEntre(par[0].data, par[1].data)) : 0;
+      $('cp-fotos').innerHTML = UI.html`<div class="compara">${par.map((f, i) => UI.html`<button type="button" data-k="${i}" aria-label="Ampliar a foto de ${formatDate(f.data)}"><img src="${f.src}" alt=""><em>${formatDate(f.data)}</em></button>`)}</div><p class="dica">${dias ? `${nDias(dias)} entre as duas fotos.` : 'Fotos do mesmo dia.'} Toque numa foto para ampliar.</p>`;
+      $('cp-fotos').querySelectorAll('[data-k]').forEach(b => { b.onclick = () => abrirSequencia(par.map(paraSequencia), Number(b.dataset.k)); });
+    };
+    $('cp-a').onchange = $('cp-b').onchange = mostrar;
+    mostrar();
+  }
+
+  /* ---------- Cronologia de todas as culturas ---------- */
+  const OBRA = '__obra__';
+  function fotosFiltradas() {
+    const db = loadDB(), c = $('cr-cultura').value;
+    const lista = [...(c === OBRA ? [] : db.plantas.filter(p => !c || String(p.id) === c).flatMap(fotosDaPlanta)), ...(!c || c === OBRA ? fotosDaObra(db) : [])].sort(porData);
+    return $('cr-ordem').value === 'novas' ? lista.reverse() : lista;
+  }
+  function renderCronologia() {
+    const db = loadDB(), obra = fotosDaObra(db).length;
+    UI.opcoes('cr-cultura', [...db.plantas.map(p => [String(p.id), `${p.nome} (${fotosDaPlanta(p).length})`]), ...(obra ? [[OBRA, `Diário da obra (${obra})`]] : [])], 'Todas as culturas');
+    const lista = fotosFiltradas(), meses = [...new Set(lista.map(f => mesExtenso(f.data)))];
+    $('cr-total').innerHTML = UI.html`<span>${nFotos(lista.length)}</span><span class="so-pc">${lista.length > 0 && 'Toque numa foto para abrir e passar as outras'}</span>`;
+    $('cr-sequencia').disabled = !lista.length;
+    $('cr-comparar').disabled = lista.length < 2 || !$('cr-cultura').value;
+    $('cr-comparar').title = $('cr-cultura').value ? '' : 'Escolha uma cultura para comparar';
+    $('cr-lista').innerHTML = lista.length ? meses.map(m => UI.html`<div class="grupo"><span>${m}</span><span>${nFotos(lista.filter(f => mesExtenso(f.data) === m).length)}</span></div><div class="album">${lista.filter(f => mesExtenso(f.data) === m).map(f => UI.html`
+      <button type="button" data-src="${f.src}"><img src="${f.src}" alt="" loading="lazy"><em>${f.data ? formatDate(f.data).slice(0, 5) : ''}</em><span>${!$('cr-cultura').value && UI.html`<b>${f.planta ? f.planta.nome : 'Diário da obra'}</b><br>`}${f.legenda || idadeNaFoto(f)}</span></button>`)}</div>`).join('')
+      : UI.html`<div class="empty-state">Nenhuma foto ainda. Toque em "📷 Incluir fotos" e escolha várias de uma vez: o dia é lido de cada foto.</div>`;
+  }
+  $('cr-lista').onclick = e => { const b = e.target.closest('[data-src]'); if (b) verFotos(fotosFiltradas(), b.dataset.src); };
+  $('cr-sequencia').onclick = () => verFotos(fotosFiltradas());
+  $('cr-comparar').onclick = () => abrirComparar([...fotosFiltradas()].sort(porData));
+  $('cr-cultura').oninput = $('cr-ordem').oninput = renderCronologia;
+  $('ft-nova').onclick = () => incluirFotos($('cr-cultura').value === OBRA ? '' : $('cr-cultura').value);
+  // No celular, a cronologia começa direto nas fotos
+  UI.abas('pomar-abas', aba => $('pomar-kpis').classList.toggle('so-pc', aba === 'cronologia'));
 
   // ----- Culturas -----
   const popPlanta = UI.popup('pop-planta', {
     titulo: p => p ? 'Editar cultura' : 'Novo plantio',
     aoAbrir: (p, novo) => $('pl-custo-box').classList.toggle('hidden', !novo),
     async salvar({ custo, ...dados }, id) {
-      const arquivo = $('pl-foto').files[0], foto = arquivo ? await compressImageFile(arquivo, 1000, 0.8) : '';
-      if (arquivo && !foto) return false;
+      const arquivo = $('pl-foto').files[0], foto = arquivo ? await enviarFoto(arquivo) : '';
+      if (arquivo && !foto) { alert('A foto não subiu para a nuvem. Confira a internet e toque em Salvar de novo.'); return false; }
       if (foto) dados.fotoCapa = foto;
-      if (id == null) dados.historico = [{ id: novoIdCadastro('man'), data: dados.data || UI.hoje(), tipo: 'Plantio / Aquisição', desc: dados.notas || `Cadastro inicial (${dados.qtd} muda(s))`, custo, foto }];
+      const fotos = foto ? [{ src: foto, legenda: '' }] : [];
+      if (id == null) dados.historico = [comFotos({ id: novoIdCadastro('man'), data: dados.data || UI.hoje(), tipo: 'Plantio / Aquisição', desc: dados.notas || `Cadastro inicial (${dados.qtd} muda(s))`, custo }, fotos)];
+      else if (foto) { const p = acharPlanta(loadDB(), id); if (p) dados.historico = [comFotos({ id: novoIdCadastro('man'), data: await diaDaFoto(arquivo), tipo: TIPO_FOTO, desc: '', custo: 0 }, fotos), ...(p.historico || [])]; }
       if (!UI.gravar('plantas', id, dados)) return false;
       renderAllPomar();
       if (id != null) abrirFicha(id);
@@ -133,16 +517,16 @@
     const q = semAcento($('pl-busca').value), setor = $('pl-f-setor').value, estagio = $('pl-f-status').value;
     const lista = loadDB().plantas.filter(p => (!setor || p.setor === setor) && (!estagio || p.status === estagio) && semAcento(`${p.nome} ${p.notas || ''} ${p.setor || ''}`).includes(q));
     $('pl-total').innerHTML = UI.html`<span>${lista.length} cultura(s) • ${UI.num(soma(lista, p => p.qtd))} mudas</span><span>${fmtBRL(soma(lista, custoDe))}</span>`;
-    $('grid-culturas').innerHTML = lista.length ? UI.html`<div class="cartoes">${lista.map(p => UI.html`
+    $('grid-culturas').innerHTML = lista.length ? UI.html`<div class="cartoes">${lista.map(p => { const n = fotosDaPlanta(p).length, capa = capaDe(p); return UI.html`
       <article class="cartao" data-id="${p.id}" tabindex="0" aria-label="Abrir ${p.nome}">
-        <div class="cartao-capa">${p.fotoCapa ? UI.html`<img src="${p.fotoCapa}" alt="" loading="lazy">` : '🌱'}</div>
+        <div class="cartao-capa">${capa ? UI.html`<img src="${capa}" alt="" loading="lazy">` : '🌱'}${n > 0 && UI.html`<span class="selo baixo">📷 ${n}</span>`}</div>
         <div class="cartao-corpo">
           <h3>${p.nome}</h3>
           <p>${p.setor || 'Sem setor'} • ${UI.num(p.qtd)} muda(s)</p>
           <div>${p.status && UI.html`<span class="selo ${emProducao(p) && 'ok'}">${p.status}</span>`}</div>
         </div>
         <div class="cartao-pe"><span>${(p.historico || []).length} registro(s)</span><b>${fmtBRL(custoDe(p))}</b></div>
-      </article>`)}</div>` : '<div class="empty-state">Nenhuma cultura encontrada.</div>';
+      </article>`; })}</div>` : '<div class="empty-state">Nenhuma cultura encontrada.</div>';
   }
   UI.cartoes('grid-culturas', abrirFicha);
 
@@ -154,17 +538,29 @@
     fichaAtual = p.id;
     const hist = (p.historico || []).map((h, i) => ({ h, i })).sort((a, b) => (b.h.data || '').localeCompare(a.h.data || ''));
     const campos = [['Setor', p.setor], ['Mudas', UI.num(p.qtd)], ['Estágio', p.status], ['Plantio', formatDate(p.data)], ['Custo total', fmtBRL(custoDe(p))], ['Observações', p.notas]].filter(c => c[1]);
+    const fotos = fotosDaPlanta(p), capa = capaDe(p);
     UI.janela(p.nome, UI.html`
-      <div class="ficha-topo"><div class="cartao-capa" style="border-radius:12px;">${p.fotoCapa ? UI.html`<img src="${p.fotoCapa}" alt="${p.nome}">` : '🌱'}</div>
+      <div class="ficha-topo"><div class="cartao-capa" style="border-radius:12px;">${capa ? UI.html`<img src="${capa}" alt="${p.nome}">` : '🌱'}</div>
         <dl class="dados">${campos.map(([a, b]) => UI.html`<dt>${a}</dt><dd>${b}</dd>`)}</dl></div>
       <div class="acoes" style="margin-top:14px;">
-        <button type="button" class="btn btn-pri perm-create" onclick="novoManejo()">+ Registrar manejo</button>
+        <button type="button" class="btn btn-pri perm-create" id="fc-fotos">📷 Incluir fotos</button>
+        <button type="button" class="btn perm-create" onclick="novoManejo()">+ Registrar manejo</button>
         <button type="button" class="btn perm-edit" onclick="editarPlanta()">Editar cultura</button></div>
+      <div class="grupo"><span>Evolução em fotos</span><span>${nFotos(fotos.length)}</span></div>
+      ${fotos.length ? UI.html`<div class="evolucao">${fotos.map(f => UI.html`<button type="button" data-src="${f.src}"><img src="${f.src}" alt="" loading="lazy"><span><b>${formatDate(f.data)}</b>${f.legenda || idadeNaFoto(f)}</span></button>`)}</div>
+        ${fotos.length > 1 && UI.html`<div class="acoes lado-a-lado"><button type="button" class="btn" id="fc-sequencia">▶ Ver em sequência</button><button type="button" class="btn" id="fc-comparar">⇄ Antes e agora</button></div>`}`
+        : UI.html`<div class="empty-state">Nenhuma foto ainda. Uma por mês já mostra o crescimento.</div>`}
       <div class="grupo"><span>Linha do tempo</span><span>${hist.length} registro(s)</span></div>
-      ${hist.length ? hist.map(({ h, i }) => UI.html`<button type="button" class="linha" onclick="editarManejo(${i})">
-        ${h.foto ? UI.html`<span class="linha-foto"><img src="${h.foto}" alt="" loading="lazy"></span>` : UI.html`<span class="linha-ico">🌿</span>`}
-        <span class="linha-txt"><b>${h.tipo}</b><span>${formatDate(h.data)}</span>${h.desc && UI.html`<span>${h.desc}</span>`}</span>
-        <span class="linha-val">${Number(h.custo) > 0 && fmtBRL(h.custo)}</span></button>`) : UI.html`<div class="empty-state">Nenhum registro na linha do tempo.</div>`}`, { larga: true });
+      ${hist.length ? hist.map(({ h, i }) => { const fs = fotosDoRegistro(h), soFoto = h.tipo === TIPO_FOTO; return UI.html`<div class="registro-pomar">
+        <span class="linha-ico">${soFoto ? '📷' : '🌿'}</span>
+        <div class="linha-txt"><b>${soFoto ? nFotos(fs.length) : h.tipo}</b><span>${formatDate(h.data)}</span>${h.desc && UI.html`<span>${h.desc}</span>`}
+          ${fs.length > 0 && UI.html`<div class="fotos">${fs.map(f => UI.html`<button type="button" class="foto" data-src="${f.src}" aria-label="Ampliar foto"><img src="${f.src}" alt="" loading="lazy"></button>`)}</div>`}</div>
+        <span class="linha-val">${Number(h.custo) > 0 && fmtBRL(h.custo)}${!soFoto && canWrite() && UI.html`<small><button type="button" class="btn btn-txt" onclick="editarManejo(${i})">Editar</button></small>`}</span></div>`; }) : UI.html`<div class="empty-state">Nenhum registro na linha do tempo.</div>`}`, { larga: true });
+    $('ui-janela-corpo').onclick = e => { const b = $('ui-janela').querySelector('.evolucao, .registro-pomar') && e.target.closest('[data-src]'); if (b) verFotos(fotosDaPlanta(acharPlanta(loadDB(), p.id) || p), b.dataset.src); };
+    $('fc-fotos').onclick = () => incluirFotos(p.id);
+    if ($('fc-sequencia')) { $('fc-sequencia').onclick = () => verFotos(fotos); $('fc-comparar').onclick = () => abrirComparar(fotos); }
+    const tira = document.querySelector('#ui-janela .evolucao');
+    if (tira) tira.scrollLeft = tira.scrollWidth; // começa na foto mais nova
   }
   function editarPlanta() { const p = acharPlanta(loadDB(), fichaAtual); if (p && canWrite()) { UI.fecharJanela(); popPlanta.editar(p); } }
 
@@ -182,16 +578,27 @@
     abrirFicha(fichaAtual);
     return true;
   }
+  let fotosForm = []; // { src, legenda } já no portal | { file, previa } ainda por enviar
+  function mostrarFotosForm() {
+    $('man-fotos').innerHTML = fotosForm.map((f, i) => UI.html`<span class="foto"><img src="${f.src || f.previa}" alt="Foto ${i + 1}"><button type="button" data-tirar="${i}" aria-label="Tirar foto">✕</button></span>`).join('');
+  }
+  $('man-fotos').onclick = e => { const i = e.target.dataset.tirar; if (i !== undefined) { fotosForm.splice(Number(i), 1); mostrarFotosForm(); } };
+  $('man-foto').onchange = e => { fotosForm.push(...[...e.target.files].map(file => ({ file, previa: URL.createObjectURL(file) }))); e.target.value = ''; mostrarFotosForm(); };
   const popManejo = UI.popup('pop-manejo', {
     titulo: h => h ? 'Editar manejo' : 'Registrar manejo',
-    aoAbrir: (h, novo) => { $('man-status-box').classList.toggle('hidden', !novo); manejoAntes = novo ? null : JSON.stringify(h.original); },
-    async salvar({ status, ...dados }, id) {
-      const arquivo = $('man-foto').files[0], foto = arquivo ? await compressImageFile(arquivo, 1000, 0.8) : '';
-      if (arquivo && !foto) return false;
+    aoAbrir: (h, novo) => { $('man-status-box').classList.toggle('hidden', !novo); manejoAntes = novo ? null : JSON.stringify(h.original); fotosForm = novo ? [] : fotosDoRegistro(h.original).map(f => ({ ...f })); mostrarFotosForm(); },
+    async salvar({ status, ...dados }, id, botao) {
+      const enviar = fotosForm.filter(f => f.file);
+      for (const [n, f] of enviar.entries()) {
+        if (botao) botao.textContent = `Enviando foto ${n + 1} de ${enviar.length}...`;
+        const src = await enviarFoto(f.file);
+        if (!src) { alert('A foto não subiu para a nuvem. Confira a internet e toque em Salvar de novo. Nada foi perdido.'); return false; }
+        f.src = src; f.legenda = ''; delete f.file; delete f.previa;
+      }
+      const fotos = fotosForm.map(f => ({ ...f }));
       return alterarHistorico((p, i) => {
-        if (i > -1) p.historico[i] = { ...p.historico[i], ...dados, foto: foto || p.historico[i].foto || '' };
-        else { p.historico.unshift({ id: novoIdCadastro('man'), ...dados, foto }); if (status) p.status = status; }
-        if (foto && !p.fotoCapa) p.fotoCapa = foto;
+        if (i > -1) p.historico[i] = comFotos({ ...p.historico[i], ...dados }, fotos);
+        else { p.historico.unshift(comFotos({ id: novoIdCadastro('man'), ...dados }, fotos)); if (status) p.status = status; }
       });
     },
     excluir: () => canDelete() && confirm('Excluir este registro da linha do tempo?') && alterarHistorico((p, i) => p.historico.splice(i, 1))
@@ -218,20 +625,24 @@
     UI.opcoes('man-tipo', db.pomarManejoTipos || [], 'Selecione o tipo');
     UI.opcoes('pl-f-setor', [...new Set([...setores, ...plantas.map(p => p.setor)].filter(Boolean))], 'Todos os setores');
     UI.opcoes('pl-f-status', [...new Set(plantas.map(p => p.status).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')), 'Todos os estágios');
+    const fotos = plantas.flatMap(fotosDaPlanta).sort(porData);
     UI.resumo('pomar-kpis', [
       ['Plantas e mudas', UI.num(soma(plantas, p => p.qtd)), `${plantas.length} cultura(s)`, 'forest'],
       ['Florando ou frutificando', plantas.filter(emProducao).length, 'cultura(s)'],
       ['Custo total', fmtBRL(soma(plantas, custoDe)), 'Mudas, adubação e manejo'],
-      ['Setores', setores.length, 'na lista']
+      ['Fotos', fotos.length, fotos.length ? `Última em ${formatDate(fotos[fotos.length - 1].data)}` : 'Inclua a primeira']
     ]);
     const mudas = {}, custos = {};
     plantas.forEach(p => { mudas[p.setor || 'Sem setor'] = (mudas[p.setor || 'Sem setor'] || 0) + (Number(p.qtd) || 0); custos[p.nome] = (custos[p.nome] || 0) + custoDe(p); });
     renderBars('chart-pomar-setor', mudas, v => `${UI.num(v)} mudas`, 'var(--forest)', 'Nenhuma muda cadastrada.');
     renderBars('chart-pomar-custo', custos, fmtBRL, 'var(--corten)', 'Nenhum custo registrado.');
     renderCulturas();
+    renderCronologia();
   }
 
-  if (checkAuthSession(true, false)) renderAllPomar();
+  // A versão do app.js de 31/12 lê os dados antes de abrir a página; a anterior abre direto
+  const iniciarPagina = () => { if (checkAuthSession(true, false)) renderAllPomar(); };
+  if (typeof aoAbrir === 'function') aoAbrir(iniciarPagina); else iniciarPagina();
 </script>
 </body>
 </html>
