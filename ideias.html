@@ -9,6 +9,59 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#221812">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* Sequência em tela cheia */
+    .seq { display: none; padding: 0; gap: 0; justify-content: flex-start; background: #0c0805; }
+    .seq.aberta { display: flex; }
+    .seq .seq-topo { width: 100%; flex-wrap: nowrap; gap: 8px; padding: 10px 12px; }
+    .seq .seq-topo span { margin-right: auto; font-size: 0.86rem; font-weight: 700; }
+    .seq .seq-meio { position: relative; flex: 1; width: 100%; min-height: 0; flex-wrap: nowrap; gap: 0; }
+    .seq .seq-palco { flex: 1; width: 100%; height: 100%; min-height: 0; flex-wrap: nowrap; overflow: hidden; touch-action: pan-y pinch-zoom; }
+    .seq .seq-palco > :is(img, video) { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0; }
+    .seq .seq-palco > iframe.largo { width: min(100%, 960px); aspect-ratio: 16 / 9; border: 0; }
+    .seq .seq-palco.zoom { display: block; overflow: auto; touch-action: auto; }
+    .seq .seq-palco.zoom > img { max-width: none; max-height: none; width: 230%; }
+    .seq .seq-lado { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; padding: 0; border-radius: 50%; background: rgba(34, 24, 18, 0.72); font-size: 1.5rem; line-height: 1; z-index: 2; }
+    .seq .seq-lado:disabled { visibility: hidden; }
+    .seq #seq-antes { left: 8px; } .seq #seq-depois { right: 8px; }
+    .seq .seq-pe { width: 100%; max-width: 760px; flex-direction: column; flex-wrap: nowrap; gap: 4px; padding: 10px 16px 4px; text-align: center; }
+    .seq .seq-pe p { max-height: 4.6em; overflow-y: auto; font-size: 0.84rem; color: #e6d9cb; white-space: pre-line; }
+    .seq .seq-pe a { color: #f5d0b5; font-weight: 700; font-size: 0.84rem; }
+    .seq .seq-tira { width: 100%; flex: none; flex-wrap: nowrap; justify-content: safe center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+    .seq .seq-tira button { position: relative; flex: none; width: 50px; height: 50px; padding: 0; overflow: hidden; border-radius: 8px; opacity: 0.5; }
+    .seq .seq-tira button[aria-current="true"] { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
+    .seq .seq-tira img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; }
+    .seq .seq-tira i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; text-shadow: 0 0 6px #000; }
+    /* Vídeo do Instagram sem o cabeçalho e o rodapé da janela deles */
+    .quadro-ig, .seq .quadro-ig { display: block; position: relative; flex: none; overflow: hidden; background: #000; }
+    .quadro-ig iframe { position: absolute; left: 0; top: 0; width: 500px; height: 720px; border: 0; transform-origin: 0 0; background: transparent; }
+    .det-palco { position: relative; display: flex; align-items: center; justify-content: center; height: min(56vh, 520px); overflow: hidden; background: #140e0a; border-radius: 12px; touch-action: pan-y pinch-zoom; }
+    .det-palco > div:first-child { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .det-palco :is(img, video) { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .det-palco img { cursor: zoom-in; }
+    .det-palco iframe.largo { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+    .det-lado { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(34, 24, 18, 0.72); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+    .det-lado:disabled { visibility: hidden; }
+    .det-amplia { position: absolute; top: 8px; right: 8px; padding: 6px 12px; border: 0; border-radius: 99px; background: rgba(34, 24, 18, 0.78); color: #fff; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .cartao-capa { cursor: zoom-in; }
+    #ideia-fotos .foto { width: 104px; height: 104px; }
+    #ideia-fotos .foto > button.ordem { top: auto; bottom: 3px; }
+    #ideia-fotos .foto > button.volta { right: auto; left: 3px; }
+    #ideia-fotos .foto em { left: 50%; bottom: auto; top: 5px; transform: translateX(-50%); }
+    #det-minis { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    #det-minis .foto { flex: none; width: 66px; height: 66px; overflow: hidden; border-radius: 10px; }
+    #det-minis .foto.atual { outline: 2px solid var(--corten); outline-offset: -2px; }
+    #det-minis .play { width: 28px; height: 28px; font-size: 0.75rem; padding-left: 2px; }
+    @media (max-width: 720px) {
+      .galeria .cartao-pe { display: none; }
+      #ideias-situacoes { display: flex; gap: 8px; margin: 0 -12px 12px; padding: 2px 12px; overflow-x: auto; scrollbar-width: none; }
+      #ideias-situacoes > .kpi-box { flex: none; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 14px; border-radius: 99px; }
+      #ideias-situacoes strong { margin: 0; font-size: 1rem; }
+      #ideias-ordem { grid-column: 1 / -1; }
+      .lado-a-lado .btn { flex: 1; padding: 8px 6px; }
+    }
+    @media (max-height: 560px) { .seq .seq-tira { display: none; } }
+  </style>
 </head>
 <body class="guest-mode">
 
@@ -18,7 +71,7 @@
   <div class="page-top-bar">
     <div>
       <h2>💡 Ideias</h2>
-      <p>Fotos, vídeos e links de referência para a casa, o mirante e a área de lazer</p>
+      <p>Fotos, vídeos e links de referência para a casa, o mirante e a área de lazer <span class="dica">Versão 01/01/2027 - 1</span></p>
     </div>
     <div class="acoes perm-create">
       <button type="button" class="btn" id="id-importar">Importar</button>
@@ -32,14 +85,24 @@
     <div class="filtros">
       <input type="search" id="ideias-busca" placeholder="Buscar título, área ou descrição" aria-label="Buscar">
       <select id="ideias-area" aria-label="Filtrar por área"></select>
+      <select id="ideias-midia" aria-label="Filtrar por tipo">
+        <option value="">Fotos e vídeos</option>
+        <option value="video">Só com vídeo</option>
+        <option value="foto">Só com foto</option>
+      </select>
       <select id="ideias-ordem" aria-label="Ordenar">
         <option value="recentes">Mais recentes</option>
         <option value="antigas">Mais antigas</option>
         <option value="titulo">Título (A a Z)</option>
       </select>
     </div>
+    <div class="acoes lado-a-lado" style="margin:6px 0 2px;">
+      <button type="button" class="btn" id="ideias-sequencia">▶ Ver em sequência</button>
+      <button type="button" class="btn" id="ideias-videos">🎬 Só os vídeos</button>
+    </div>
     <div class="total-lista" id="ideias-total"></div>
     <div class="cartoes galeria" id="ideias-grid"></div>
+    <div id="ideias-mais" style="text-align:center; margin-top:14px;"></div>
     <div class="empty-state hidden" id="ideias-vazio"></div>
   </section>
 </main>
@@ -58,7 +121,8 @@
         <div><label for="ideia-etapa">Etapa da obra</label><select id="ideia-etapa" name="etapa"></select></div>
         <div id="ideia-custo-box"><label for="ideia-custo">Custo estimado (R$)</label><input type="text" id="ideia-custo" name="custo" inputmode="decimal" placeholder="0,00"></div>
         <div><label for="ideia-sugerido">Quem sugeriu</label><input type="text" id="ideia-sugerido" name="sugeridoPor"></div>
-        <div class="campo-largo"><label for="ideia-file">Fotos (pode escolher várias)</label><input type="file" id="ideia-file" accept="image/*" multiple>
+        <div class="campo-largo"><label for="ideia-file">Fotos e vídeos do aparelho (pode escolher vários)</label><input type="file" id="ideia-file" accept="image/*,video/*" multiple>
+          <small class="dica">A primeira foto é a capa. Use ‹ › para mudar a ordem. Vídeo de até 40 MB.</small>
           <div class="fotos" id="ideia-fotos"></div></div>
       </div>
       <div class="modal-acoes">
@@ -67,6 +131,17 @@
         <button type="submit" class="btn btn-pri">Salvar</button>
       </div>
   </form>
+</div>
+
+<div id="sequencia" class="visor seq" role="dialog" aria-modal="true" aria-label="Fotos e vídeos em sequência">
+  <div class="seq-topo"><span id="seq-conta"></span><button type="button" id="seq-passar">▶ Passar</button><button type="button" id="seq-fechar" data-fechar>Fechar ✕</button></div>
+  <div class="seq-meio">
+    <div class="seq-palco" id="seq-palco"></div>
+    <button type="button" class="seq-lado" id="seq-antes" aria-label="Anterior">‹</button>
+    <button type="button" class="seq-lado" id="seq-depois" aria-label="Próxima">›</button>
+  </div>
+  <div class="seq-pe" id="seq-pe"></div>
+  <div class="seq-tira" id="seq-tira"></div>
 </div>
 
 <nav class="bottom-nav auth-only"></nav>
@@ -135,6 +210,126 @@
     return null;
   }
   const videoDe = item => videoDoLink(item.video) || videoDoLink(item.link);
+  // Vídeos enviados do aparelho: [{ src, capa }]
+  const videosDe = item => (Array.isArray(item.videos) ? item.videos : []).filter(v => v && v.src);
+
+  /* ---------- Sequência em tela cheia ----------
+     Cada item: { tipo: 'foto' | 'video' | 'instagram' | 'youtube', src, capa, titulo, texto, link, acao: [texto, função] } */
+  let seqItens = [], seqAtual = 0, seqRelogio = null, seqVigia = null, seqFoco = null;
+  const seqAberta = () => $('sequencia').classList.contains('aberta');
+
+  function abrirSequencia(itens, i = 0) {
+    if (!itens.length) return;
+    seqItens = itens;
+    if (!seqAberta()) {
+      seqFoco = document.activeElement;
+      document.body.appendChild($('sequencia')); // fica por cima de qualquer janela aberta
+      $('sequencia').classList.add('aberta');
+      document.body.style.overflow = 'hidden';
+      // Botão voltar do Android fecha a tela. A versão nova do app.js já cuida disso sozinha
+      if (window.CloseWatcher && typeof dadosProntos === 'undefined') { seqVigia = new CloseWatcher(); seqVigia.onclose = fecharSequencia; }
+    }
+    $('seq-tira').innerHTML = itens.length > 1 ? itens.map((x, n) => UI.html`<button type="button" data-n="${n}" aria-label="${x.titulo || 'Item'} ${n + 1}" ${x.tipo === 'instagram' && !x.capa && UI.html`data-capa-ig="${x.src}"`}>${x.tipo === 'foto' || x.capa ? UI.html`<img src="${x.capa || x.src}" alt="" loading="lazy">` : ''}${x.tipo !== 'foto' && UI.html`<i>▶</i>`}</button>`).join('') : '';
+    if (typeof vigiaCapas !== 'undefined') $('seq-tira').querySelectorAll('[data-capa-ig]').forEach(b => vigiaCapas.observe(b)); // miniatura do vídeo sem foto
+    $('seq-passar').classList.toggle('hidden', itens.filter(x => x.tipo === 'foto').length < 2);
+    irSequencia(i);
+    $('seq-fechar').focus();
+  }
+  function fecharSequencia() {
+    if (!seqAberta()) return;
+    pararSequencia();
+    $('sequencia').classList.remove('aberta');
+    $('seq-palco').innerHTML = $('seq-tira').innerHTML = ''; // para o vídeo que esteja tocando
+    document.body.style.overflow = '';
+    if (seqVigia) { seqVigia.onclose = null; seqVigia.destroy(); seqVigia = null; }
+    if (seqFoco && seqFoco.isConnected) seqFoco.focus({ preventScroll: true });
+  }
+  function irSequencia(i) {
+    if (i < 0 || i >= seqItens.length) return pararSequencia();
+    seqAtual = i;
+    const x = seqItens[i], palco = $('seq-palco');
+    palco.classList.remove('zoom');
+    mostrarMidia(palco, x, true);
+    $('seq-conta').textContent = `${i + 1} de ${seqItens.length}`;
+    $('seq-antes').disabled = !i;
+    $('seq-depois').disabled = i === seqItens.length - 1;
+    $('seq-pe').innerHTML = UI.html`${x.titulo && UI.html`<strong>${x.titulo}</strong>`}${x.texto && UI.html`<p>${x.texto}</p>`}<div>${x.acao && UI.html`<button type="button" id="seq-acao">${x.acao[0]}</button>`}${x.link && UI.html`<a href="${x.link}" target="_blank" rel="noopener">${x.tipo === 'instagram' ? 'Abrir no Instagram ↗' : 'Abrir a fonte ↗'}</a>`}</div>`;
+    if (x.acao) $('seq-acao').onclick = () => { fecharSequencia(); x.acao[1](); };
+    $('seq-tira').querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-current', n === i));
+    UI.centralizar($('seq-tira'), $('seq-tira').children[i]);
+    const prox = seqItens[i + 1];
+    if (prox && prox.tipo === 'foto') new Image().src = prox.src; // a próxima foto já fica carregada
+  }
+  function pararSequencia() { clearInterval(seqRelogio); seqRelogio = null; $('seq-passar').textContent = '▶ Passar'; }
+  $('seq-passar').onclick = () => {
+    if (seqRelogio) return pararSequencia();
+    if (seqAtual === seqItens.length - 1) irSequencia(0);
+    $('seq-passar').textContent = '❚❚ Parar';
+    seqRelogio = setInterval(() => { irSequencia(seqAtual + 1); if (seqItens[seqAtual].tipo !== 'foto' || seqAtual === seqItens.length - 1) pararSequencia(); }, 2200);
+  };
+  $('seq-antes').onclick = () => { pararSequencia(); irSequencia(seqAtual - 1); };
+  $('seq-depois').onclick = () => { pararSequencia(); irSequencia(seqAtual + 1); };
+  $('seq-fechar').onclick = fecharSequencia;
+  $('seq-tira').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { pararSequencia(); irSequencia(Number(b.dataset.n)); } };
+  $('seq-palco').ondblclick = e => { if (e.target.tagName === 'IMG') { pararSequencia(); $('seq-palco').classList.toggle('zoom'); } };
+  document.addEventListener('keydown', e => {
+    if (!seqAberta()) return;
+    if (e.key === 'Escape') { e.preventDefault(); fecharSequencia(); }
+    else if (e.key === 'ArrowLeft') $('seq-antes').click();
+    else if (e.key === 'ArrowRight') $('seq-depois').click();
+  }, true);
+
+  // Põe a foto ou o vídeo dentro da caixa. tocar: o vídeo próprio começa sozinho
+  function mostrarMidia(caixa, x, tocar) {
+    if (x.tipo === 'instagram') return mostrarInstagram(caixa, x);
+    caixa.innerHTML = x.tipo === 'youtube' ? UI.html`<iframe class="largo" src="${x.src}${tocar && '?autoplay=1'}" title="${x.titulo}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : x.tipo === 'video' ? UI.html`<video src="${x.src}" poster="${x.capa}" controls playsinline preload="metadata" ${tocar && 'autoplay'}></video>`
+      : UI.html`<img src="${x.src}" alt="${x.titulo}" draggable="false">`;
+  }
+  // A janela do Instagram tem 500 px de largura: 54 de cabeçalho e 625 de vídeo. Mostra só o vídeo, do tamanho que couber
+  function mostrarInstagram(caixa, x) {
+    const larg = caixa.clientWidth, alt = caixa.clientHeight, emPe = x.src.includes('/reel/');
+    const s = Math.min(alt / 625, larg / (emPe ? 352 : 500)), w = Math.min(larg, 500 * s);
+    caixa.innerHTML = UI.html`<div class="quadro-ig" style="width:${w.toFixed(1)}px; height:${(625 * s).toFixed(1)}px;"><iframe src="${x.src}" title="${x.titulo}" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="transform:translate(${((w - 500 * s) / 2).toFixed(1)}px, ${(-54 * s).toFixed(1)}px) scale(${s.toFixed(4)});"></iframe></div>`;
+  }
+  // Passar com o dedo: ir(1) avança, ir(-1) volta. arrasta: a foto acompanha o dedo
+  function deslizar(el, ir, arrasta = true) {
+    let x0 = null, y0 = 0;
+    const alvo = () => arrasta && el.firstElementChild;
+    el.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !el.classList.contains('zoom') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchmove', e => { if (x0 === null || e.touches.length > 1) { x0 = null; if (alvo()) alvo().style.translate = ''; return; } if (alvo()) alvo().style.translate = `${e.touches[0].clientX - x0}px 0`; }, { passive: true });
+    const fim = e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (alvo()) alvo().style.translate = '';
+      if (e.type === 'touchend' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) ir(dx < 0 ? 1 : -1);
+    };
+    el.addEventListener('touchend', fim); el.addEventListener('touchcancel', fim);
+  }
+  const passarComDedo = d => (d > 0 ? $('seq-depois') : $('seq-antes')).click();
+  deslizar($('seq-palco'), passarComDedo);
+  deslizar($('seq-pe'), passarComDedo, false); // em cima do vídeo do Instagram o toque é dele; no texto, passa
+
+  // Tudo o que a ideia tem para ver, na ordem: fotos, vídeos do aparelho e o vídeo do link
+  function midiasDe(item) {
+    const v = videoDe(item), capa = fotosDe(item)[0] || '', link = linkSeguro(item.link) || linkSeguro(item.video);
+    return [
+      ...fotosDe(item).map(src => ({ tipo: 'foto', src })),
+      ...videosDe(item).map(x => ({ tipo: 'video', src: x.src, capa: x.capa || '' })),
+      ...(v ? [{ tipo: v.tipo, src: v.embed, capa: v.capa || capa }] : [])
+    ].map(m => ({ ...m, titulo: item.titulo, link, ideia: item.id }));
+  }
+  const temVideo = item => !!(videoDe(item) || videosDe(item).length);
+  // Passa por várias ideias seguidas. tipo: '' (tudo), 'foto' ou 'video'
+  function verEmSequencia(ideias, tipo = '', comecar) {
+    const itens = ideias.flatMap(i => {
+      const m = midiasDe(i), serve = tipo === 'video' ? m.filter(x => x.tipo !== 'foto') : tipo === 'foto' ? m.filter(x => x.tipo === 'foto') : m;
+      return serve.map(x => ({ ...x, texto: [i.categoria || 'Geral', i.desc].filter(Boolean).join('\n'), acao: ['Ver detalhes', () => abrirDetalhes(i.id)] }));
+    });
+    if (!itens.length) return alert(tipo === 'video' ? 'Nenhum vídeo com esse filtro.' : 'Nada para mostrar com esse filtro.');
+    abrirSequencia(itens, Math.max(0, itens.findIndex(x => String(x.ideia) === String(comecar))));
+  }
 
   function dataOrdem(item) {
     const p = String(item.data || '').split('/');
@@ -156,18 +351,23 @@
   // O app.js chama renderAllIdeias quando chegam dados novos da nuvem
   function renderAllIdeias() { if (currentUser) renderIdeias(); }
 
+  // Mostra aos poucos, para a página abrir rápido; trocar o filtro volta para o começo
+  const IDEIAS_POR_VEZ = matchMedia('(max-width: 720px)').matches ? 12 : 24;
+  let ideiasNaTela = IDEIAS_POR_VEZ, ideiasFiltradas = [];
+  const filtrarIdeias = () => { ideiasNaTela = IDEIAS_POR_VEZ; renderIdeias(); };
   function renderIdeias() {
     const lista = listaIdeias(), areaDe = i => i.categoria || 'Geral';
     const busca = semAcento($('ideias-busca').value.trim());
     const naBusca = i => !busca || semAcento(`${i.titulo} ${i.categoria} ${i.desc} ${i.etapa || ''} ${autorDe(i)}`).includes(busca);
-    const naSituacao = i => !sitIdeiaAtiva || situacaoDe(i).nome === sitIdeiaAtiva;
+    const midia = $('ideias-midia').value, naMidia = i => !midia || (midia === 'video' ? temVideo(i) : fotosDe(i).length > 0);
+    const naSituacao = i => (!sitIdeiaAtiva || situacaoDe(i).nome === sitIdeiaAtiva) && naMidia(i);
 
     const areas = [...new Set(lista.map(areaDe))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     const paraArea = lista.filter(i => naBusca(i) && naSituacao(i));
     UI.opcoes('ideias-area', areas.map(a => [a, `${a} (${paraArea.filter(i => areaDe(i) === a).length})`]), 'Todas as áreas');
     const area = $('ideias-area').value, naArea = i => !area || areaDe(i) === area;
 
-    const paraSituacao = lista.filter(i => naBusca(i) && naArea(i));
+    const paraSituacao = lista.filter(i => naBusca(i) && naArea(i) && naMidia(i));
     $('ideias-situacoes').innerHTML = [{ nome: '', plural: 'Todas' }, ...SITUACOES].map(s => UI.html`<button type="button" class="kpi-box" aria-pressed="${String(sitIdeiaAtiva === s.nome)}" data-sit="${s.nome}"><span>${s.plural}</span><strong>${paraSituacao.filter(i => !s.nome || situacaoDe(i).nome === s.nome).length}</strong></button>`).join('');
 
     const ordem = $('ideias-ordem').value;
@@ -177,9 +377,14 @@
 
     const custo = podeIdeia('financeiro') ? filtradas.reduce((t, i) => t + (Number(i.custo) || 0), 0) : 0;
     $('ideias-total').innerHTML = UI.html`<span>${filtradas.length} ideia(s)</span><span>${custo > 0 && `Custo estimado: ${fmtBRL(custo)}`}</span>`;
-    desenharCartoes(lista, filtradas);
+    ideiasFiltradas = filtradas;
+    $('ideias-sequencia').disabled = !filtradas.some(i => midiasDe(i).length);
+    $('ideias-videos').disabled = !filtradas.some(temVideo);
+    $('ideias-videos').textContent = `🎬 Só os vídeos (${filtradas.filter(temVideo).length})`;
+    desenharCartoes(lista, filtradas.slice(0, ideiasNaTela));
+    $('ideias-mais').innerHTML = filtradas.length > ideiasNaTela ? UI.html`<button type="button" class="btn">Mostrar mais (${filtradas.length - ideiasNaTela})</button>` : '';
   }
-  $('ideias-situacoes').onclick = e => { const b = e.target.closest('[data-sit]'); if (b) { sitIdeiaAtiva = b.dataset.sit; renderIdeias(); } };
+  $('ideias-situacoes').onclick = e => { const b = e.target.closest('[data-sit]'); if (b) { sitIdeiaAtiva = b.dataset.sit; filtrarIdeias(); } };
 
   // Os cartões continuam na página e o filtro só esconde: assim as capas dos vídeos não recarregam a cada clique
   const cartoes = new Map(); // id -> { html, el }
@@ -225,13 +430,13 @@
   window.addEventListener('resize', () => document.querySelectorAll('.capa-ig').forEach(q => ajustarCapa(q.parentElement, q)));
 
   function cartaoIdeia(item) {
-    const sit = situacaoDe(item), fotos = fotosDe(item), video = videoDe(item), capa = fotos[0] || (video && video.capa);
-    const capaIg = !fotos.length && video && video.tipo === 'instagram' ? video.embed : '';
+    const sit = situacaoDe(item), fotos = fotosDe(item), video = videoDe(item), proprios = videosDe(item), capa = fotos[0] || (proprios[0] || {}).capa || (video && video.capa);
+    const capaIg = !capa && video && video.tipo === 'instagram' ? video.embed : '';
     return UI.html`
       <article class="cartao ${sit.nome === 'Descartada' && 'apagado'}" data-id="${item.id}" tabindex="0" aria-label="Abrir ${item.titulo}">
         <div class="cartao-capa" ${capaIg && UI.html`data-capa-ig="${capaIg}"`}>
-          ${capa ? UI.html`<img src="${capa}" alt="" loading="lazy">` : !video && (linkSeguro(item.link) ? '🔗' : '💡')}
-          ${video && UI.html`<span class="play">▶</span>`}
+          ${capa ? UI.html`<img src="${capa}" alt="" loading="lazy">` : !video && !proprios.length && (linkSeguro(item.link) ? '🔗' : '💡')}
+          ${(video || proprios.length > 0) && UI.html`<span class="play">▶</span>`}
           ${sit.nome !== 'Ideia' && UI.html`<span class="selo ${sit.selo}">${sit.nome}</span>`}
           ${fotos.length > 1 && UI.html`<span class="selo baixo">${fotos.length} fotos</span>`}
         </div>
@@ -247,32 +452,58 @@
   }
 
   /* ---------- Detalhes ---------- */
-  function abrirDetalhes(id, mostrar) {
+  function abrirDetalhes(id) {
     const item = acharIdeia(id);
     if (!item) return;
-    const fotos = fotosDe(item), video = videoDe(item);
-    const atual = mostrar ?? (fotos.length ? 0 : 'video');
-    const link = linkSeguro(item.link), linkVideo = linkSeguro(item.video);
-    const palco = atual === 'video' && video ? UI.html`<iframe class="${video.tipo === 'youtube' && 'largo'}" src="${video.embed}" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
-      : fotos[atual] ? UI.html`<img src="${fotos[atual]}" alt="${item.titulo}">` : '';
-    const mini = (v, dentro, nome) => UI.html`<button type="button" class="foto ${atual === v && 'atual'}" onclick="abrirDetalhes(this.closest('[data-ideia]').dataset.ideia, ${v === 'video' ? new UI.Html("'video'") : v})" aria-label="${nome}">${dentro}</button>`;
-    const minis = fotos.map((f, i) => mini(i, UI.html`<img src="${f}" alt="">`, `Foto ${i + 1}`));
-    if (video) minis.push(mini('video', UI.html`<span class="play">▶</span>`, 'Vídeo'));
-
-    const dados = [['Área', item.categoria || 'Geral'], ['Situação', situacaoDe(item).nome], ['Sugerida por', autorDe(item)], ['Data', item.data], ['Etapa da obra', item.etapa],
+    const midias = midiasDe(item), link = linkSeguro(item.link), linkVideo = linkSeguro(item.video);
+    const pos = ideiasFiltradas.findIndex(i => String(i.id) === String(id)), antes = ideiasFiltradas[pos - 1], depois = pos > -1 && ideiasFiltradas[pos + 1];
+    const dados = [['Área', item.categoria || 'Geral'], ['Sugerida por', autorDe(item)], ['Data', item.data], ['Etapa da obra', item.etapa],
       ['Custo estimado', Number(item.custo) > 0 && podeIdeia('financeiro') ? fmtBRL(item.custo) : ''], ['O que aproveitar', item.desc]].filter(d => d[1]);
     const fora = (url, texto) => UI.html`<a class="btn btn-txt" href="${url}" target="_blank" rel="noopener">${texto}</a>`;
 
     UI.janela(item.titulo, UI.html`<div data-ideia="${item.id}">
-      ${palco && UI.html`<div class="palco">${palco}</div>`}
-      ${atual === 'video' && video && video.tipo === 'instagram' && UI.html`<small class="dica">Se o vídeo não tocar aqui, use "Abrir fonte". Alguns reels só tocam no Instagram.</small>`}
-      ${minis.length > 1 && UI.html`<div class="fotos">${minis}</div>`}
+      ${midias.length > 0 && UI.html`<div class="det-palco" id="det-palco"><div id="det-midia"></div>
+        <button type="button" class="det-lado" id="det-antes" style="left:8px;" aria-label="Anterior">‹</button><button type="button" class="det-lado" id="det-depois" style="right:8px;" aria-label="Próxima">›</button>
+        <button type="button" class="det-amplia" id="det-amplia">⤢ Tela cheia</button></div>`}
+      ${midias.length > 1 && UI.html`<div class="fotos" id="det-minis">${midias.map((m, n) => UI.html`<button type="button" class="foto" data-n="${n}" ${m.tipo === 'instagram' && !m.capa && UI.html`data-capa-ig="${m.src}"`} aria-label="${m.tipo === 'foto' ? 'Foto' : 'Vídeo'} ${n + 1}">${(m.tipo === 'foto' || m.capa) && UI.html`<img src="${m.capa || m.src}" alt="">`}${m.tipo !== 'foto' && UI.html`<span class="play">▶</span>`}</button>`)}</div>`}
+      <small class="dica" id="det-aviso"></small>
+      ${podeIdeia('editar') ? UI.html`<div class="pilulas" id="det-situacao" style="margin-top:12px;"></div>` : UI.html`<p><span class="selo ${situacaoDe(item).selo}">${situacaoDe(item).nome}</span></p>`}
       <dl class="dados" style="margin-top:14px;">${dados.map(([a, b]) => UI.html`<dt>${a}</dt><dd>${b}</dd>`)}</dl>
       <div class="modal-acoes" style="flex-wrap:wrap;">
         ${link && fora(link, 'Abrir fonte ↗')}${linkVideo && linkVideo !== link && fora(linkVideo, 'Abrir vídeo ↗')}
         ${item.pendenciaId ? UI.html`<a class="btn btn-txt" href="obras.html">Já está nas pendências da obra</a>` : UI.html`<button type="button" class="btn perm-edit" onclick="criarPendencia(this.closest('[data-ideia]').dataset.ideia)">Criar pendência na obra</button>`}
         <button type="button" class="btn btn-pri perm-edit" onclick="editarIdeia(this.closest('[data-ideia]').dataset.ideia)">Editar</button>
-      </div></div>`, { larga: true });
+      </div>
+      ${(antes || depois) && UI.html`<div class="acoes" style="justify-content:space-between; margin-top:12px;">
+        <button type="button" class="btn" id="det-ideia-antes" ${!antes && 'disabled'}>‹ Ideia anterior</button><button type="button" class="btn" id="det-ideia-depois" ${!depois && 'disabled'}>Próxima ideia ›</button></div>`}</div>`, { larga: true });
+
+    if ($('det-situacao')) {
+      const pintar = atual => UI.pilulas('det-situacao', SITUACOES.map(s => [s.nome, s.nome]), atual, nome => { mudarSituacao(id, nome); pintar(nome); });
+      pintar(situacaoDe(item).nome);
+    }
+    if (antes) $('det-ideia-antes').onclick = () => abrirDetalhes(antes.id);
+    if (depois) $('det-ideia-depois').onclick = () => abrirDetalhes(depois.id);
+    if (!midias.length) return;
+    let n = 0;
+    // Troca só a foto ou o vídeo, sem redesenhar a janela
+    const ir = i => {
+      if (i < 0 || i >= midias.length) return;
+      n = i;
+      mostrarMidia($('det-midia'), midias[n], false);
+      $('det-antes').disabled = !n;
+      $('det-depois').disabled = n === midias.length - 1;
+      $('det-aviso').textContent = midias[n].tipo === 'instagram' ? 'Toque no vídeo para tocar. Se não abrir aqui, use "Abrir fonte".' : '';
+      document.querySelectorAll('#det-minis [data-n]').forEach((b, k) => b.classList.toggle('atual', k === n));
+    };
+    $('det-antes').onclick = () => ir(n - 1);
+    $('det-depois').onclick = () => ir(n + 1);
+    document.querySelectorAll('#det-minis [data-capa-ig]').forEach(b => vigiaCapas.observe(b));
+    if ($('det-minis')) $('det-minis').onclick = e => { const b = e.target.closest('[data-n]'); if (b) ir(Number(b.dataset.n)); };
+    const ampliar = () => { $('det-midia').querySelectorAll('video').forEach(v => v.pause()); abrirSequencia(midias.map(m => ({ ...m, texto: item.categoria || 'Geral' })), n); };
+    $('det-amplia').onclick = ampliar;
+    $('det-midia').onclick = e => { if (e.target.tagName === 'IMG') ampliar(); };
+    deslizar($('det-midia'), d => ir(n + d));
+    ir(0);
   }
 
   function criarPendencia(id) {
@@ -294,7 +525,7 @@
     aoAbrir(item, novo) {
       $('ideia-area-nova').classList.add('hidden');
       $('ideia-custo-box').classList.toggle('hidden', !podeIdeia('financeiro'));
-      fotosForm = novo ? [] : fotosDe(item).map(src => ({ src }));
+      fotosForm = novo ? [] : [...fotosDe(item).map(src => ({ src })), ...videosDe(item).map(v => ({ ...v, video: true }))];
       renderFotosForm();
     },
     salvar: salvarIdeia,
@@ -324,12 +555,16 @@
   }
 
   function renderFotosForm() {
-    $('ideia-fotos').innerHTML = fotosForm.map((f, i) => UI.html`<span class="foto ${i === 0 && 'atual'}"><img src="${f.src || f.previa}" alt="Foto ${i + 1}">${i === 0 ? UI.html`<em>Capa</em>` : UI.html`<button type="button" class="capa" data-capa="${i}" title="Usar como capa">★</button>`}<button type="button" data-tirar="${i}" title="Tirar foto" aria-label="Tirar foto">✕</button></span>`).join('');
+    const capa = fotosForm.findIndex(f => !f.video), fim = fotosForm.length - 1;
+    $('ideia-fotos').innerHTML = fotosForm.map((f, i) => { const img = f.video ? f.capa || f.previaCapa : f.src || f.previa; return UI.html`<span class="foto ${i === capa && 'atual'}">${img && UI.html`<img src="${img}" alt="${f.video ? 'Vídeo' : 'Foto'} ${i + 1}">`}
+      ${f.video && UI.html`<span class="play" style="width:34px; height:34px; font-size:0.9rem;">▶</span>`}${i === capa && UI.html`<em>Capa</em>`}
+      <button type="button" data-tirar="${i}" aria-label="Tirar">✕</button>
+      ${i > 0 && UI.html`<button type="button" class="ordem volta" data-mover="${i},-1" aria-label="Mover para antes">‹</button>`}${i < fim && UI.html`<button type="button" class="ordem" data-mover="${i},1" aria-label="Mover para depois">›</button>`}</span>`; }).join('');
   }
   $('ideia-fotos').onclick = e => {
-    const { capa, tirar } = e.target.dataset;
-    if (capa) fotosForm.unshift(...fotosForm.splice(Number(capa), 1));
-    else if (tirar) fotosForm.splice(Number(tirar), 1);
+    const { tirar, mover } = e.target.dataset;
+    if (tirar !== undefined) fotosForm.splice(Number(tirar), 1);
+    else if (mover) { const [i, d] = mover.split(',').map(Number); fotosForm.splice(i + d, 0, ...fotosForm.splice(i, 1)); }
     else return;
     renderFotosForm();
   };
@@ -338,13 +573,43 @@
   function fotoAbre(url) {
     return new Promise(ok => { const img = new Image(); img.onload = () => ok(true); img.onerror = () => ok(false); img.src = url; });
   }
+  // Um quadro do próprio vídeo serve de capa
+  function quadroDoVideo(url) {
+    return new Promise(ok => {
+      const v = document.createElement('video'), fim = img => { clearTimeout(limite); v.removeAttribute('src'); ok(img); }, limite = setTimeout(() => fim(''), 8000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+      v.onseeked = () => {
+        try {
+          const c = document.createElement('canvas'), s = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+          c.width = v.videoWidth * s; c.height = v.videoHeight * s;
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          fim(c.toDataURL('image/jpeg', 0.8));
+        } catch { fim(''); }
+      };
+      v.onerror = () => fim('');
+      v.src = url;
+    });
+  }
+  async function enviarVideo(file) {
+    try {
+      const fd = new FormData();
+      fd.append('file', file, file.name);
+      const d = await (await fetch('/api/upload', { method: 'POST', body: fd })).json();
+      return d.ok && d.url ? d.url : '';
+    } catch { return ''; }
+  }
+
   async function receberFotos(input) {
     const arquivos = Array.from(input.files || []);
     input.value = '';
     const recusadas = [];
     for (const file of arquivos) {
       const previa = URL.createObjectURL(file);
-      if (await fotoAbre(previa)) fotosForm.push({ file, previa });
+      if (file.type.startsWith('video/')) {
+        if (file.size > 40 * 1048576) { alert(`${file.name} tem ${Math.round(file.size / 1048576)} MB. O limite é 40 MB: corte um trecho menor ou cole o link do vídeo.`); continue; }
+        fotosForm.push({ file, video: true, previaCapa: await quadroDoVideo(previa) });
+      } else if (await fotoAbre(previa)) fotosForm.push({ file, previa });
       else { URL.revokeObjectURL(previa); recusadas.push(file.name); }
     }
     renderFotosForm();
@@ -364,13 +629,16 @@
     let n = 0;
     for (const f of fotosForm) {
       if (!f.file) continue;
-      botao.textContent = `Enviando foto ${++n} de ${porEnviar}...`;
-      const url = await compressImageFile(f.file, 1280, 0.82);
+      botao.textContent = `Enviando ${f.video ? 'vídeo' : 'foto'} ${++n} de ${porEnviar}...`;
+      const url = f.video ? await enviarVideo(f.file) : await compressImageFile(f.file, 1280, 0.82);
       // Sem internet o app.js devolve a foto em texto, que encheria o banco. Melhor não gravar.
-      if (!url || String(url).startsWith('data:')) return alert('A foto não subiu para a nuvem. Confira a internet e toque em Salvar de novo. Nada foi perdido.');
+      if (!url || String(url).startsWith('data:')) return alert(`${f.video ? 'O vídeo' : 'A foto'} não subiu para a nuvem. Confira a internet e toque em Salvar de novo. Nada foi perdido.`);
+      if (f.video && f.previaCapa) { const c = await uploadDataUrlToR2(f.previaCapa); f.capa = String(c).startsWith('data:') ? '' : c; }
       f.src = url; delete f.file;
     }
-    const fotos = fotosForm.map(f => f.src);
+    const fotos = fotosForm.filter(f => !f.video).map(f => f.src);
+    const videos = fotosForm.filter(f => f.video).map(f => ({ src: f.src, capa: f.capa || '' }));
+    if (videos.length || (id != null && (acharIdeia(id) || {}).videos)) dados.videos = videos;
     if (podeIdeia('financeiro')) dados.custo = lerValor(dados.custo); else delete dados.custo;
     return UI.gravar('ideias', id, { ...dados, imagem: fotos[0] || '', fotos, ...(id == null ? { data: new Date().toLocaleDateString('pt-BR') } : {}) }) && (renderIdeias(), true);
   }
@@ -511,7 +779,17 @@
   $('id-nova').onclick = novaIdeia;
   $('id-importar').onclick = abrirImportar;
   UI.cartoes('ideias-grid', id => abrirDetalhes(id));
-  ['ideias-busca', 'ideias-area', 'ideias-ordem'].forEach(id => $(id).oninput = renderIdeias);
+  // Tocar na imagem abre a tela cheia a partir daquela ideia; tocar no texto abre os detalhes
+  $('ideias-grid').addEventListener('click', e => {
+    const c = e.target.closest('.cartao-capa') && e.target.closest('[data-id]'), item = c && acharIdeia(c.dataset.id);
+    if (!item || !midiasDe(item).length) return;
+    e.stopImmediatePropagation();
+    verEmSequencia(ideiasFiltradas, $('ideias-midia').value, item.id);
+  }, true);
+  $('ideias-sequencia').onclick = () => verEmSequencia(ideiasFiltradas, $('ideias-midia').value);
+  $('ideias-videos').onclick = () => verEmSequencia(ideiasFiltradas, 'video');
+  $('ideias-mais').onclick = e => { if (e.target.closest('button')) { ideiasNaTela += 24; renderIdeias(); } };
+  ['ideias-busca', 'ideias-area', 'ideias-midia', 'ideias-ordem'].forEach(id => $(id).oninput = filtrarIdeias);
   $('ideia-file').onchange = e => receberFotos(e.target);
   $('ideia-categoria').onchange = e => $('ideia-area-nova').classList.toggle('hidden', e.target.value !== OUTRA_AREA);
   document.addEventListener('change', e => {
@@ -522,7 +800,9 @@
   });
   window.addEventListener('beforeunload', e => { if (importando) e.preventDefault(); });
 
-  if (checkAuthSession(true, false)) renderIdeias();
+  // A versão do app.js de 31/12 lê os dados antes de abrir a página; a anterior abre direto
+  const iniciarPagina = () => { if (checkAuthSession(true, false)) renderIdeias(); };
+  if (typeof aoAbrir === 'function') aoAbrir(iniciarPagina); else iniciarPagina();
 </script>
 </body>
 </html>
